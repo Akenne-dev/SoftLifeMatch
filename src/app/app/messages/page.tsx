@@ -1,0 +1,66 @@
+"use client";
+
+import { CalendarHeart, HeartHandshake, MessageCircle } from "lucide-react";
+import Link from "next/link";
+import { useQuery, useSubscription } from "urql";
+import { PageHeader } from "@/components/app/common";
+import { Button } from "@/components/ui/button";
+import { Avatar } from "@/components/ui/profile-art";
+import { Badge, EmptyState, ErrorNotice, Skeleton } from "@/components/ui/primitives";
+import { errorMessage } from "@/graphql/client";
+import { ConversationsQuery, MessageReceivedSubscription } from "@/graphql/documents/connect";
+import { cn, timeAgo } from "@/lib/utils";
+
+export default function MessagesPage() {
+  const [{ data, fetching, error }, refetch] = useQuery({ query: ConversationsQuery });
+  useSubscription({ query: MessageReceivedSubscription, variables: {} }, (_p, e) => {
+    refetch({ requestPolicy: "network-only" });
+    return e;
+  });
+
+  if (error && !data) return <ErrorNotice message={errorMessage(error)} onRetry={() => refetch()} />;
+  const conversations = data?.conversations.nodes ?? [];
+
+  return (
+    <div>
+      <PageHeader eyebrow="Messages" title="Conversations" description="Only people you've matched with, and approved activity groups, can message you." />
+      {fetching && !data ? (
+        <div className="space-y-2">{Array.from({ length: 5 }, (_, i) => <Skeleton key={i} className="h-20" />)}</div>
+      ) : conversations.length === 0 ? (
+        <EmptyState icon={<MessageCircle />} title="No conversations yet" body="Match with someone or join an activity to start chatting." action={<Button asChild variant="accent"><Link href="/app/discover">Discover people</Link></Button>} />
+      ) : (
+        <ul className="divide-y divide-plum/8 overflow-hidden rounded-[var(--radius-card)] border border-plum/8 bg-white shadow-soft">
+          {conversations.map((c) => {
+            const other = c.otherProfile;
+            const last = c.lastMessage;
+            return (
+              <li key={c.id}>
+                <Link href={`/app/messages/${c.id}`} className="flex items-center gap-4 px-4 py-3.5 transition hover:bg-cream">
+                  {other ? (
+                    <Avatar seed={other.avatarSeed} name={other.displayName} photoUrl={other.photos[0]?.url} size={52} verified={other.isPhotoVerified} />
+                  ) : (
+                    <span className="grid size-[52px] place-items-center rounded-full bg-accent-soft text-accent-ink">{c.kind === "DOUBLE_DATE" ? <HeartHandshake /> : <CalendarHeart />}</span>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <p className="flex items-center gap-2">
+                      <span className={cn("truncate font-display font-bold", c.unreadCount ? "text-plum" : "text-plum/85")}>{c.title}</span>
+                      {c.kind === "ACTIVITY" ? <Badge tone="mint">Activity group</Badge> : c.kind === "DOUBLE_DATE" ? <Badge tone="accent">Double date</Badge> : c.matchMode ? <Badge tone={c.matchMode === "DATING" ? "coral" : "lavender"}>{c.matchMode === "DATING" ? "Dating" : "Friends"}</Badge> : null}
+                      {c.closed ? <Badge>Closed</Badge> : null}
+                    </p>
+                    <p className={cn("truncate text-sm", c.unreadCount ? "font-semibold text-plum" : "text-plum-muted")}>
+                      {last ? `${last.isMine ? "You: " : ""}${last.deleted ? "Message deleted" : last.body ?? (last.kind === "GIFT" ? "Sent a gift" : last.kind === "VOICE" ? "Voice note" : last.kind === "IMAGE" ? "Photo" : "")}` : "No messages yet. Say hi!"}
+                    </p>
+                  </div>
+                  <div className="flex flex-col items-end gap-1">
+                    <span className="text-xs text-plum-muted">{timeAgo(c.updatedAt)}</span>
+                    {c.unreadCount ? <span className="grid min-w-5 place-items-center rounded-full bg-unread px-1.5 text-[11px] font-bold text-white">{c.unreadCount}</span> : null}
+                  </div>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}
