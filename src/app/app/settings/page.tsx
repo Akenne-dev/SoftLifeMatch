@@ -36,20 +36,20 @@ function PreferencesEditor({ pref, onSaved }: { pref: Pref; onSaved: () => void 
   const [v, setV] = useState(pref);
   const toggle = <T,>(list: T[], item: T) => (list.includes(item) ? list.filter((x) => x !== item) : [...list, item]);
   return (
-    <div className="space-y-4 rounded-2xl border border-plum/8 p-4" data-mode={pref.mode}>
+    <div className="space-y-4 rounded-2xl border border-ink/8 p-4" data-mode={pref.mode}>
       <div className="flex items-center justify-between">
-        <p className="font-display font-bold text-plum">{pref.mode === "DATING" ? "Dating" : "Friendship & activities"}</p>
+        <p className="font-display font-bold text-ink">{pref.mode === "DATING" ? "Dating" : "Friendship & activities"}</p>
         <Switch checked={v.discoverable} onCheckedChange={(d) => setV({ ...v, discoverable: d })} aria-label={`Discoverable in ${pref.mode.toLowerCase()} mode`} />
       </div>
-      <p className="text-sm text-plum-muted">{v.discoverable ? "You can be discovered in this mode." : "Hidden from discovery in this mode. Existing connections stay."}</p>
+      <p className="text-sm text-ink-muted">{v.discoverable ? "You can be discovered in this mode." : "Hidden from discovery in this mode. Existing connections stay."}</p>
       <div className="flex items-center gap-2">
         <Input type="number" min={18} max={100} aria-label="Minimum age" value={v.minAge} onChange={(e) => setV({ ...v, minAge: Number(e.target.value) })} className="w-24" />
-        <span className="text-plum-muted">to</span>
+        <span className="text-ink-muted">to</span>
         <Input type="number" min={18} max={100} aria-label="Maximum age" value={v.maxAge} onChange={(e) => setV({ ...v, maxAge: Number(e.target.value) })} className="w-24" />
-        <span className="text-sm text-plum-muted">years</span>
+        <span className="text-sm text-ink-muted">years</span>
       </div>
       <div>
-        <p className="text-sm font-semibold text-plum">Show me</p>
+        <p className="text-sm font-semibold text-ink">Show me</p>
         <div className="mt-2 flex flex-wrap gap-2">
           {GENDERS.map((g) => (
             <Chip key={g} selected={v.genders.includes(g)} onClick={() => setV({ ...v, genders: toggle<Gender>(v.genders, g) })}>
@@ -57,11 +57,11 @@ function PreferencesEditor({ pref, onSaved }: { pref: Pref; onSaved: () => void 
             </Chip>
           ))}
         </div>
-        <p className="mt-1 text-xs text-plum-muted">{v.genders.length ? "Only people you choose, who are also open to meeting you." : "Everyone."}</p>
+        <p className="mt-1 text-xs text-ink-muted">{v.genders.length ? "Only people you choose, who are also open to meeting you." : "Everyone."}</p>
       </div>
       {pref.mode === "DATING" ? (
         <div>
-          <p className="text-sm font-semibold text-plum">Only show people looking for</p>
+          <p className="text-sm font-semibold text-ink">Only show people looking for</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {INTENTIONS.filter((i) => INTENTION_INFO[i].family !== "platonic").map((i) => (
               <Chip key={i} selected={v.acceptableIntentions.includes(i)} onClick={() => setV({ ...v, acceptableIntentions: toggle<Intention>(v.acceptableIntentions, i) })}>
@@ -155,8 +155,8 @@ export default function SettingsPage() {
         <CardBody className="space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="font-semibold text-plum">Email</p>
-              <p className="text-sm text-plum-muted">{me.email}</p>
+              <p className="font-semibold text-ink">Email</p>
+              <p className="text-sm text-ink-muted">{me.email}</p>
             </div>
             {me.emailVerified ? (
               <Badge tone="mint">
@@ -182,10 +182,10 @@ export default function SettingsPage() {
           <div className="space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <p className="flex items-center gap-1.5 font-semibold text-plum">
+                <p className="flex items-center gap-1.5 font-semibold text-ink">
                   <Phone className="size-4" /> Phone number
                 </p>
-                <p className="text-sm text-plum-muted">{me.phone ?? "Not added. Used for account security, never shown on your profile."}</p>
+                <p className="text-sm text-ink-muted">{me.phone ?? "Not added. Used for account security, never shown on your profile."}</p>
               </div>
               {me.phoneVerified ? (
                 <Badge tone="mint">
@@ -212,7 +212,7 @@ export default function SettingsPage() {
                   >
                     Verify
                   </Button>
-                  <p className="w-full text-xs text-plum-muted">{phoneSent}</p>
+                  <p className="w-full text-xs text-ink-muted">{phoneSent}</p>
                 </div>
               ) : (
                 <div className="flex flex-wrap gap-2">
@@ -233,14 +233,14 @@ export default function SettingsPage() {
               )
             ) : null}
           </div>
-          <div className="rounded-2xl bg-cream p-4">
-            <p className="flex items-center gap-1.5 font-semibold text-plum">
+          <div className="rounded-2xl bg-canvas p-4">
+            <p className="flex items-center gap-1.5 font-semibold text-ink">
               <BadgeCheck className="size-4 text-verified" /> Photo verification
             </p>
             {me.profile?.isPhotoVerified ? (
               <p className="mt-1 text-sm text-success">You&apos;re photo verified.</p>
             ) : verification?.status === "PENDING" ? (
-              <div className="mt-2 space-y-2 text-sm text-plum">
+              <div className="mt-2 space-y-2 text-sm text-ink">
                 <p>
                   Pose: <strong>{verification.poseHint}</strong>. Take a clear selfie doing this pose. A moderator compares it with your profile photos.
                 </p>
@@ -270,10 +270,10 @@ export default function SettingsPage() {
                 <Button size="sm" variant="accent" onClick={() => selfieRef.current?.click()} disabled={uploadingSelfie || photoState.fetching}>
                   {uploadingSelfie ? <Loader2 className="animate-spin" /> : <Camera />} Upload selfie
                 </Button>
-                <p className="text-xs text-plum-muted">If you&apos;ve already uploaded, it&apos;s waiting for a moderator. You&apos;ll be notified.</p>
+                <p className="text-xs text-ink-muted">If you&apos;ve already uploaded, it&apos;s waiting for a moderator. You&apos;ll be notified.</p>
               </div>
             ) : (
-              <div className="mt-2 text-sm text-plum">
+              <div className="mt-2 text-sm text-ink">
                 {verification?.status === "REJECTED" ? <p className="mb-2 text-danger">Last attempt wasn&apos;t approved{verification.reviewNote ? `: ${verification.reviewNote}` : "."}</p> : null}
                 <Button
                   size="sm"
@@ -294,11 +294,11 @@ export default function SettingsPage() {
 
       <Card id="privacy">
         <CardHeader title="Privacy" description="Your exact location, email, phone and birthday are never shown." />
-        <CardBody className="divide-y divide-plum/8 py-2">
+        <CardBody className="divide-y divide-ink/8 py-2">
           <div className="flex flex-wrap items-center justify-between gap-3 py-3">
             <div>
-              <p className="text-sm font-semibold text-plum">Profile visibility</p>
-              <p className="text-sm text-plum-muted">Hidden profiles don&apos;t appear in discovery.</p>
+              <p className="text-sm font-semibold text-ink">Profile visibility</p>
+              <p className="text-sm text-ink-muted">Hidden profiles don&apos;t appear in discovery.</p>
             </div>
             <NativeSelect aria-label="Profile visibility" value={privacy.profileVisibility} onChange={(e) => setPrivacy({ profileVisibility: e.target.value as typeof privacy.profileVisibility })} className="h-10 w-52">
               <option value="EVERYONE">Everyone</option>
@@ -307,7 +307,7 @@ export default function SettingsPage() {
             </NativeSelect>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-3 py-3">
-            <p className="text-sm font-semibold text-plum">Vibe Check answers visible to</p>
+            <p className="text-sm font-semibold text-ink">Vibe Check answers visible to</p>
             <NativeSelect aria-label="Vibe answers visibility" value={privacy.vibeAnswersVisibility} onChange={(e) => setPrivacy({ vibeAnswersVisibility: e.target.value as typeof privacy.vibeAnswersVisibility })} className="h-10 w-52">
               <option value="EVERYONE">Everyone</option>
               <option value="CONNECTIONS">Connections</option>
@@ -315,7 +315,7 @@ export default function SettingsPage() {
             </NativeSelect>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-3 py-3">
-            <p className="text-sm font-semibold text-plum">Gifts from</p>
+            <p className="text-sm font-semibold text-ink">Gifts from</p>
             <NativeSelect aria-label="Allow gifts from" value={privacy.allowGiftsFrom} onChange={(e) => setPrivacy({ allowGiftsFrom: e.target.value as typeof privacy.allowGiftsFrom })} className="h-10 w-52">
               <option value="CONNECTIONS">My connections</option>
               <option value="NOBODY">Nobody (gifts off)</option>
@@ -378,10 +378,10 @@ export default function SettingsPage() {
           {data.safetyCheckins.length ? (
             <ul className="space-y-2">
               {data.safetyCheckins.map((c) => (
-                <li key={c.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-cream p-3 text-sm">
-                  <Clock className="size-4 text-plum-muted" />
+                <li key={c.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-canvas p-3 text-sm">
+                  <Clock className="size-4 text-ink-muted" />
                   <span className="min-w-0 flex-1">
-                    <span className="font-semibold text-plum">{c.label}</span> · {formatDateTime(c.checkInAt)}
+                    <span className="font-semibold text-ink">{c.label}</span> · {formatDateTime(c.checkInAt)}
                     {c.trustedContactName ? ` · contact: ${c.trustedContactName}` : ""}
                   </span>
                   <Badge tone={c.status === "SAFE" ? "mint" : c.status === "MISSED" ? "danger" : c.status === "CANCELLED" ? "neutral" : "warning"}>{c.status}</Badge>
@@ -399,9 +399,9 @@ export default function SettingsPage() {
               ))}
             </ul>
           ) : null}
-          <details className="rounded-2xl border border-plum/8 p-4 text-sm">
-            <summary className="cursor-pointer font-semibold text-plum">Safety tips</summary>
-            <ul className="mt-2 list-disc space-y-1 pl-5 text-plum-muted">
+          <details className="rounded-2xl border border-ink/8 p-4 text-sm">
+            <summary className="cursor-pointer font-semibold text-ink">Safety tips</summary>
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-ink-muted">
               {data.safetyTips.map((t) => (
                 <li key={t}>{t}</li>
               ))}
@@ -418,7 +418,7 @@ export default function SettingsPage() {
               {data.blockedUsers.map((b) => (
                 <li key={b.userId} className="flex items-center gap-3">
                   <Avatar seed={b.avatarSeed} name={b.displayName} size={36} />
-                  <span className="flex-1 text-sm font-semibold text-plum">{b.displayName}</span>
+                  <span className="flex-1 text-sm font-semibold text-ink">{b.displayName}</span>
                   <Button size="sm" variant="outline" onClick={async () => { await unblock({ userId: b.userId }); reload(); }}>
                     Unblock
                   </Button>
@@ -426,7 +426,7 @@ export default function SettingsPage() {
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-plum-muted">You haven&apos;t blocked anyone.</p>
+            <p className="text-sm text-ink-muted">You haven&apos;t blocked anyone.</p>
           )}
         </CardBody>
       </Card>
@@ -437,8 +437,8 @@ export default function SettingsPage() {
           <CardBody>
             <ul className="space-y-2 text-sm">
               {data.myReports.map((r) => (
-                <li key={r.id} className="flex items-center justify-between gap-2 rounded-xl bg-cream px-3 py-2">
-                  <span className="text-plum">
+                <li key={r.id} className="flex items-center justify-between gap-2 rounded-xl bg-canvas px-3 py-2">
+                  <span className="text-ink">
                     {r.targetKind.toLowerCase()} · {r.reason.toLowerCase().replace(/_/g, " ")} · {new Date(r.createdAt).toLocaleDateString()}
                   </span>
                   <Badge tone={r.status === "ACTIONED" ? "mint" : r.status === "DISMISSED" ? "neutral" : "warning"}>{r.status.replace("_", " ")}</Badge>
@@ -453,7 +453,7 @@ export default function SettingsPage() {
         <CardHeader title="Account" />
         <CardBody className="space-y-4">
           {me.isDemo ? (
-            <p className="flex items-center gap-2 rounded-2xl bg-[#fff4d6] p-3 text-sm text-[#6b4c00]">
+            <p className="flex items-center gap-2 rounded-2xl bg-notice p-3 text-sm text-notice-ink">
               <FlaskConical className="size-4" /> This is a demo account with fictional data.
             </p>
           ) : null}
@@ -468,7 +468,7 @@ export default function SettingsPage() {
             <LogOut /> Log out
           </Button>
           {me.status === "PENDING_DELETION" ? (
-            <div className="rounded-2xl bg-[#fde3e5] p-4 text-sm text-danger">
+            <div className="rounded-2xl bg-danger/15 p-4 text-sm text-danger">
               <p>Your account will be permanently deleted 30 days after {me.deletionRequestedAt ? new Date(me.deletionRequestedAt).toLocaleDateString() : "your request"}.</p>
               <Button
                 size="sm"

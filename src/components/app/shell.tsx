@@ -92,7 +92,7 @@ function ModeSwitcher({ mode, onChange, busy }: { mode: DiscoveryMode; onChange:
     { value: "FRIENDSHIP", label: "Friends", icon: Users },
   ];
   return (
-    <div className="flex rounded-full bg-plum/6 p-1" role="radiogroup" aria-label="Connection mode">
+    <div className="flex rounded-full bg-ink/6 p-1" role="radiogroup" aria-label="Connection mode">
       {options.map((o) => {
         const active = mode === o.value;
         const I = o.icon;
@@ -103,7 +103,7 @@ function ModeSwitcher({ mode, onChange, busy }: { mode: DiscoveryMode; onChange:
             aria-checked={active}
             disabled={busy}
             onClick={() => !active && onChange(o.value)}
-            className={cn("relative flex flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition-colors", active ? "text-white" : "text-plum-muted hover:text-plum")}
+            className={cn("relative flex flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition-colors", active ? "text-white" : "text-ink-muted hover:text-ink")}
           >
             {active ? <motion.span layoutId={pillId} className="absolute inset-0 rounded-full bg-accent-strong" transition={{ type: "spring", duration: reduce ? 0 : 0.45 }} /> : null}
             <span className="relative flex items-center gap-1.5">
@@ -194,7 +194,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         href={item.href}
         aria-current={active ? "page" : undefined}
         onClick={() => setMoreOpen(false)}
-        className={cn("flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-semibold transition", active ? "bg-accent-soft text-accent-ink" : "text-plum/75 hover:bg-plum/5 hover:text-plum")}
+        className={cn("flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-semibold transition", active ? "bg-accent-soft text-accent-ink" : "text-ink/75 hover:bg-ink/5 hover:text-ink")}
       >
         <I className="size-5" /> {item.label}
         <CountBadge n={badge} />
@@ -205,12 +205,12 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <ShellContext.Provider value={value}>
       <div className="min-h-dvh lg:grid lg:grid-cols-[272px_1fr]">
-        <a href="#app-main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-plum focus:px-4 focus:py-2 focus:text-cream">
+        <a href="#app-main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-panel focus:px-4 focus:py-2 focus:text-cream">
           Skip to content
         </a>
 
         {/* Desktop sidebar */}
-        <aside className="sticky top-0 hidden h-dvh flex-col gap-4 overflow-y-auto border-r border-plum/8 bg-white/70 px-4 py-5 backdrop-blur lg:flex" aria-label="App navigation">
+        <aside className="sticky top-0 hidden h-dvh flex-col gap-4 overflow-y-auto border-r border-ink/8 bg-surface/70 px-4 py-5 backdrop-blur lg:flex" aria-label="App navigation">
           <Link href="/app" className="px-2" aria-label="SoftLifeMatch home">
             <Logo />
           </Link>
@@ -218,16 +218,16 @@ export function AppShell({ children }: { children: ReactNode }) {
           <nav className="space-y-0.5" aria-label="Main">
             {PRIMARY.map(navLink)}
           </nav>
-          <div className="h-px bg-plum/8" />
+          <div className="h-px bg-ink/8" />
           <nav className="space-y-0.5" aria-label="More">
             {SECONDARY.map(navLink)}
             {isStaff ? navLink({ href: "/admin", label: "Trust & safety", icon: LayoutDashboard }) : null}
           </nav>
-          <div className="mt-auto flex items-center gap-3 rounded-2xl bg-cream p-3">
+          <div className="mt-auto flex items-center gap-3 rounded-2xl bg-canvas p-3">
             <Avatar seed={p?.avatarSeed ?? viewer.id} name={p?.displayName ?? "You"} photoUrl={p?.photos[0]?.url} verified={p?.isPhotoVerified} size={40} />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-bold text-plum">{p?.displayName}</p>
-              <p className="truncate text-xs text-plum-muted">{viewer.email}</p>
+              <p className="truncate text-sm font-bold text-ink">{p?.displayName}</p>
+              <p className="truncate text-xs text-ink-muted">{viewer.email}</p>
             </div>
             <Button variant="ghost" size="icon-sm" onClick={signOut} aria-label="Log out">
               <LogOut />
@@ -237,7 +237,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         <div className="flex min-w-0 flex-col">
           {/* Top bar */}
-          <header className="sticky top-0 z-30 border-b border-plum/8 bg-cream/85 backdrop-blur-lg">
+          <header className="sticky top-0 z-30 border-b border-ink/8 bg-canvas/85 backdrop-blur-lg">
             <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
               <Link href="/app" className="lg:hidden" aria-label="Home">
                 <Logo className="[&_span:last-child]:hidden sm:[&_span:last-child]:inline" />
@@ -248,11 +248,11 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </div>
               </div>
               <div className="ml-auto flex items-center gap-1">
-                {switchState.fetching ? <Loader2 className="size-4 animate-spin text-plum-muted" /> : null}
+                {switchState.fetching ? <Loader2 className="size-4 animate-spin text-ink-muted" /> : null}
                 <Button asChild variant="ghost" size="icon" aria-label={`Notifications${unread.notifications ? `, ${unread.notifications} unread` : ""}`}>
                   <Link href="/app/notifications" className="relative">
                     <Bell />
-                    {unread.notifications ? <span className="absolute right-1.5 top-1.5 size-2.5 rounded-full bg-unread ring-2 ring-cream" /> : null}
+                    {unread.notifications ? <span className="absolute right-1.5 top-1.5 size-2.5 rounded-full bg-unread ring-2 ring-canvas" /> : null}
                   </Link>
                 </Button>
                 <Link href="/app/profile" className="hidden sm:block lg:hidden" aria-label="Your profile">
@@ -261,12 +261,12 @@ export function AppShell({ children }: { children: ReactNode }) {
               </div>
             </div>
             {data.appConfig.demoMode ? (
-              <div className="flex items-center justify-center gap-2 bg-[#fff4d6] px-4 py-1.5 text-center text-xs font-medium text-[#6b4c00]">
+              <div className="flex items-center justify-center gap-2 bg-notice px-4 py-1.5 text-center text-xs font-medium text-notice-ink">
                 <FlaskConical className="size-3.5 shrink-0" /> Demo mode: fictional data. Demo personas may respond automatically so you can try features solo.
               </div>
             ) : null}
             {viewer.status !== "ACTIVE" ? (
-              <div className="bg-[#fde3e5] px-4 py-2 text-center text-sm font-medium text-danger">
+              <div className="bg-danger/15 px-4 py-2 text-center text-sm font-medium text-danger">
                 {viewer.status === "PENDING_DELETION" ? (
                   <>
                     Your account is scheduled for deletion.{" "}
@@ -289,7 +289,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
 
         {/* Mobile bottom navigation */}
-        <nav className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-plum/8 bg-white/95 backdrop-blur-lg lg:hidden" aria-label="Main">
+        <nav className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-ink/8 bg-surface/95 backdrop-blur-lg lg:hidden" aria-label="Main">
           <ul className="grid grid-cols-5">
             {MOBILE.map((item) => {
               const active = isActive(pathname, item.href);
@@ -297,7 +297,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               const badge = "badge" in item && item.badge ? unread[item.badge] : 0;
               return (
                 <li key={item.href}>
-                  <Link href={item.href} aria-current={active ? "page" : undefined} className={cn("relative flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-semibold", active ? "text-accent-strong" : "text-plum-muted")}>
+                  <Link href={item.href} aria-current={active ? "page" : undefined} className={cn("relative flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-semibold", active ? "text-accent-ink" : "text-ink-muted")}>
                     <I className="size-6" />
                     {item.label}
                     {badge ? <span className="absolute right-[28%] top-1.5 size-2.5 rounded-full bg-unread" /> : null}
@@ -306,7 +306,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               );
             })}
             <li>
-              <button type="button" onClick={() => setMoreOpen(true)} aria-expanded={moreOpen} className="flex w-full flex-col items-center gap-0.5 py-2.5 text-[11px] font-semibold text-plum-muted">
+              <button type="button" onClick={() => setMoreOpen(true)} aria-expanded={moreOpen} className="flex w-full flex-col items-center gap-0.5 py-2.5 text-[11px] font-semibold text-ink-muted">
                 <MoreHorizontal className="size-6" />
                 More
                 {unread.likes ? <span className="absolute size-2.5 translate-x-3 rounded-full bg-unread" /> : null}
@@ -317,10 +317,10 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         {moreOpen ? (
           <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="More navigation">
-            <button className="absolute inset-0 bg-plum/40" aria-label="Close menu" onClick={() => setMoreOpen(false)} />
-            <div className="safe-bottom absolute inset-x-0 bottom-0 max-h-[80dvh] overflow-y-auto rounded-t-[var(--radius-panel)] bg-white p-5">
+            <button className="absolute inset-0 bg-black/40" aria-label="Close menu" onClick={() => setMoreOpen(false)} />
+            <div className="safe-bottom absolute inset-x-0 bottom-0 max-h-[80dvh] overflow-y-auto rounded-t-[var(--radius-panel)] bg-surface p-5">
               <div className="mb-3 flex items-center justify-between">
-                <p className="font-display text-lg font-bold text-plum">More</p>
+                <p className="font-display text-lg font-bold text-ink">More</p>
                 <Button variant="ghost" size="icon-sm" onClick={() => setMoreOpen(false)} aria-label="Close">
                   <X />
                 </Button>

@@ -11,8 +11,8 @@ export default function NotFound() {
           <Logo />
         </div>
         <Compass className="mx-auto mt-10 size-12 text-coral" aria-hidden />
-        <h1 className="mt-4 font-display text-3xl font-extrabold text-plum">We couldn&apos;t find that page</h1>
-        <p className="mt-2 text-plum-muted">The link may be old, or the page may have moved.</p>
+        <h1 className="mt-4 font-display text-3xl font-extrabold text-ink">We couldn&apos;t find that page</h1>
+        <p className="mt-2 text-ink-muted">The link may be old, or the page may have moved.</p>
         <Button asChild className="mt-6">
           <Link href="/">Back home</Link>
         </Button>

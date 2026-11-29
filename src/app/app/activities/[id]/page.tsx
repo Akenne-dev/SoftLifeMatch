@@ -67,11 +67,11 @@ export default function ActivityDetailPage() {
         <div className="relative">
           <div className="flex flex-wrap gap-2">
             <Badge tone="plum">{a.category.name}</Badge>
-            <Badge tone="neutral" className="bg-white/80">{INTENTION[a.intention]}</Badge>
+            <Badge tone="neutral" className="bg-surface/80">{INTENTION[a.intention]}</Badge>
             {a.status !== "OPEN" ? <Badge tone={a.status === "FULL" ? "warning" : "danger"}>{a.status === "FULL" ? "Full" : a.status === "CANCELLED" ? "Cancelled" : a.status}</Badge> : null}
           </div>
-          <h1 className="mt-3 font-display text-3xl font-extrabold text-plum sm:text-4xl">{a.title}</h1>
-          <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm font-medium text-plum">
+          <h1 className="mt-3 font-display text-3xl font-extrabold text-ink sm:text-4xl">{a.title}</h1>
+          <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm font-medium text-ink">
             <span className="flex items-center gap-1.5">
               <CalendarDays className="size-4" /> {formatDateTime(a.startsAt)}
             </span>
@@ -92,24 +92,24 @@ export default function ActivityDetailPage() {
       <div className="grid gap-6 md:grid-cols-[1.4fr_1fr]">
         <div className="space-y-5">
           <Card className="p-5">
-            <h2 className="font-display font-bold text-plum">About this activity</h2>
-            <p className="mt-2 whitespace-pre-wrap leading-relaxed text-plum">{a.description}</p>
+            <h2 className="font-display font-bold text-ink">About this activity</h2>
+            <p className="mt-2 whitespace-pre-wrap leading-relaxed text-ink">{a.description}</p>
           </Card>
 
           {a.isHost && a.pendingRequests.length ? (
             <Card className="p-5">
-              <h2 className="font-display font-bold text-plum">Requests to join ({a.pendingRequests.length})</h2>
+              <h2 className="font-display font-bold text-ink">Requests to join ({a.pendingRequests.length})</h2>
               <ul className="mt-3 space-y-3">
                 {a.pendingRequests.map((r) =>
                   r.profile ? (
-                    <li key={r.id} className="flex items-center gap-3 rounded-2xl bg-cream p-3">
+                    <li key={r.id} className="flex items-center gap-3 rounded-2xl bg-canvas p-3">
                       <Avatar seed={r.profile.avatarSeed} name={r.profile.displayName} photoUrl={r.profile.photos[0]?.url} size={44} verified={r.profile.isPhotoVerified} />
                       <div className="min-w-0 flex-1">
-                        <Link href={`/app/profile/${r.profile.id}`} className="font-semibold text-plum hover:underline">
+                        <Link href={`/app/profile/${r.profile.id}`} className="font-semibold text-ink hover:underline">
                           {r.profile.displayName}
                           {r.profile.age ? `, ${r.profile.age}` : ""}
                         </Link>
-                        {r.message ? <p className="truncate text-sm text-plum-muted">“{r.message}”</p> : null}
+                        {r.message ? <p className="truncate text-sm text-ink-muted">“{r.message}”</p> : null}
                       </div>
                       <Button size="icon-sm" variant="outline" aria-label={`Decline ${r.profile.displayName}`} onClick={() => run(decline({ requestId: r.id }))}>
                         <X />
@@ -125,10 +125,10 @@ export default function ActivityDetailPage() {
           ) : null}
 
           <Card className="p-5">
-            <h2 className="flex items-center gap-2 font-display font-bold text-plum">
+            <h2 className="flex items-center gap-2 font-display font-bold text-ink">
               <ShieldCheck className="size-5 text-success" /> Safety tips
             </h2>
-            <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm text-plum">
+            <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm text-ink">
               {a.safetyTips.map((t) => (
                 <li key={t}>{t}</li>
               ))}
@@ -141,7 +141,7 @@ export default function ActivityDetailPage() {
 
         <div className="space-y-5">
           <Card className="space-y-3 p-5">
-            <p className="text-sm font-semibold text-plum">
+            <p className="text-sm font-semibold text-ink">
               {a.participantCount} going · {a.spotsLeft > 0 ? `${a.spotsLeft} of ${a.maxParticipants - 1} guest spots left` : "Full"}
             </p>
             {a.isHost ? (
@@ -186,29 +186,29 @@ export default function ActivityDetailPage() {
                 </Button>
               </>
             ) : a.myRequestStatus === "DECLINED" ? (
-              <p className="text-sm text-plum-muted">The host isn&apos;t able to add you to this one.</p>
+              <p className="text-sm text-ink-muted">The host isn&apos;t able to add you to this one.</p>
             ) : a.status === "OPEN" ? (
               <Button variant="accent" className="w-full" size="lg" onClick={() => setJoinOpen(true)}>
                 <Users /> Request to join
               </Button>
             ) : (
-              <p className="text-sm text-plum-muted">This activity isn&apos;t taking requests.</p>
+              <p className="text-sm text-ink-muted">This activity isn&apos;t taking requests.</p>
             )}
           </Card>
 
           <Card className="p-5">
-            <p className="text-sm font-bold text-plum-muted">Host</p>
+            <p className="text-sm font-bold text-ink-muted">Host</p>
             {a.host ? (
               <Link href={`/app/profile/${a.host.id}`} className="mt-2 flex items-center gap-3">
                 <Avatar seed={a.host.avatarSeed} name={a.host.displayName} photoUrl={a.host.photos[0]?.url} size={44} verified={a.host.isPhotoVerified} />
-                <span className="font-semibold text-plum">{a.host.displayName}</span>
+                <span className="font-semibold text-ink">{a.host.displayName}</span>
               </Link>
             ) : null}
-            <p className="mt-4 text-sm font-bold text-plum-muted">Who&apos;s going</p>
+            <p className="mt-4 text-sm font-bold text-ink-muted">Who&apos;s going</p>
             <ul className="mt-2 space-y-2">
               {a.participants.map((p) => (
                 <li key={p.id}>
-                  <Link href={`/app/profile/${p.id}`} className="flex items-center gap-2 text-sm text-plum hover:underline">
+                  <Link href={`/app/profile/${p.id}`} className="flex items-center gap-2 text-sm text-ink hover:underline">
                     <Avatar seed={p.avatarSeed} name={p.displayName} photoUrl={p.photos[0]?.url} size={32} />
                     {p.displayName}
                     <TrustBadges demo={p.isDemo} />
@@ -219,7 +219,7 @@ export default function ActivityDetailPage() {
           </Card>
 
           {!a.isHost ? (
-            <Button variant="ghost" size="sm" className="text-plum-muted" onClick={() => setReporting(true)}>
+            <Button variant="ghost" size="sm" className="text-ink-muted" onClick={() => setReporting(true)}>
               <Flag /> Report this activity
             </Button>
           ) : null}

@@ -44,16 +44,16 @@ export default function NotificationsPage() {
       ) : items.length === 0 ? (
         <EmptyState icon={<Bell />} title="You're all caught up" body="Matches, messages, gifts and activity updates will show up here." />
       ) : (
-        <ul className="divide-y divide-plum/8 overflow-hidden rounded-[var(--radius-card)] border border-plum/8 bg-white shadow-soft">
+        <ul className="divide-y divide-ink/8 overflow-hidden rounded-[var(--radius-card)] border border-ink/8 bg-surface shadow-soft">
           {items.map((n) => {
             const content = (
               <div className={cn("flex gap-3 px-4 py-3.5", !n.readAt && "bg-accent-soft/40")}>
                 <span className={cn("mt-1.5 size-2.5 shrink-0 rounded-full", n.readAt ? "bg-transparent" : "bg-unread")} aria-hidden />
                 <div className="min-w-0 flex-1">
-                  <p className="font-semibold text-plum">{n.title}</p>
-                  {n.body ? <p className="text-sm text-plum-muted">{n.body}</p> : null}
+                  <p className="font-semibold text-ink">{n.title}</p>
+                  {n.body ? <p className="text-sm text-ink-muted">{n.body}</p> : null}
                 </div>
-                <span className="shrink-0 text-xs text-plum-muted">{timeAgo(n.createdAt)}</span>
+                <span className="shrink-0 text-xs text-ink-muted">{timeAgo(n.createdAt)}</span>
               </div>
             );
             return (
@@ -64,7 +64,7 @@ export default function NotificationsPage() {
                     onClick={() => {
                       if (!n.readAt) void markRead({ id: n.id }).then(refresh);
                     }}
-                    className="block transition hover:bg-cream"
+                    className="block transition hover:bg-canvas"
                   >
                     {content}
                   </Link>

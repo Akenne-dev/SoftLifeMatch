@@ -16,15 +16,15 @@ export default function ForgotPasswordPage() {
 
   return (
     <div>
-      <h1 className="font-display text-3xl font-extrabold text-plum">Reset your password</h1>
-      <p className="mt-2 text-plum-muted">Enter your email and we&apos;ll send you a reset link.</p>
+      <h1 className="font-display text-3xl font-extrabold text-ink">Reset your password</h1>
+      <p className="mt-2 text-ink-muted">Enter your email and we&apos;ll send you a reset link.</p>
       {result ? (
         <div className="mt-8 space-y-4">
           <div role="status" className="rounded-2xl bg-mint p-4 text-sm text-mint-deep">
             {result.message}
           </div>
           {result.demoPreview ? (
-            <div className="rounded-2xl border border-[#f0d58c] bg-[#fff8e6] p-4 text-sm text-[#6b4c00]">
+            <div className="rounded-2xl border border-notice-line bg-notice p-4 text-sm text-notice-ink">
               <p className="flex items-center gap-2 font-bold">
                 <FlaskConical className="size-4" /> Demo mode: email isn&apos;t configured
               </p>

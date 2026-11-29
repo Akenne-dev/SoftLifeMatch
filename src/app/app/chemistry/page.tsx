@@ -51,7 +51,7 @@ export default function ChemistryPage() {
               <Skeleton className="h-48" />
             ) : active.length ? (
               active.map((s) => (
-                <Link key={s.id} href={`/app/chemistry/${s.id}`} className="block rounded-[var(--radius-card)] bg-plum p-6 text-cream shadow-lift transition hover:brightness-110">
+                <Link key={s.id} href={`/app/chemistry/${s.id}`} className="block rounded-[var(--radius-card)] bg-panel p-6 text-cream shadow-lift transition hover:brightness-110">
                   <p className="text-xs font-bold uppercase tracking-wider text-lavender">Stage {s.stageNumber} of 5</p>
                   <p className="mt-2 font-display text-2xl font-extrabold">{s.partner.revealed ? `You & ${s.partner.profile?.displayName}` : `You & ${s.partner.alias}`}</p>
                   <p className="mt-1 text-sm text-cream/70">
@@ -63,9 +63,9 @@ export default function ChemistryPage() {
               ))
             ) : data?.chemistryQueued ? (
               <Card className="p-6 text-center">
-                <Loader2 className="mx-auto size-8 animate-spin text-accent-strong" />
-                <p className="mt-3 font-display text-xl font-bold text-plum">You&apos;re in the queue</p>
-                <p className="mt-1 text-sm text-plum-muted">We&apos;ll introduce you as soon as someone compatible is ready, and notify you.</p>
+                <Loader2 className="mx-auto size-8 animate-spin text-accent-ink" />
+                <p className="mt-3 font-display text-xl font-bold text-ink">You&apos;re in the queue</p>
+                <p className="mt-1 text-sm text-ink-muted">We&apos;ll introduce you as soon as someone compatible is ready, and notify you.</p>
                 <div className="mt-4 flex justify-center gap-2">
                   <Button variant="accent" onClick={begin} disabled={startState.fetching}>
                     Check again
@@ -83,9 +83,9 @@ export default function ChemistryPage() {
               </Card>
             ) : (
               <Card className="bg-accent-gradient p-8 text-center">
-                <Sparkles className="mx-auto size-10 text-plum" />
-                <p className="mt-3 font-display text-2xl font-extrabold text-plum">Ready for a little chemistry?</p>
-                <p className="mx-auto mt-2 max-w-sm text-plum/80">We&apos;ll pair you with someone whose intentions are compatible with yours.</p>
+                <Sparkles className="mx-auto size-10 text-ink" />
+                <p className="mt-3 font-display text-2xl font-extrabold text-ink">Ready for a little chemistry?</p>
+                <p className="mx-auto mt-2 max-w-sm text-ink/80">We&apos;ll pair you with someone whose intentions are compatible with yours.</p>
                 <Button size="lg" className="mt-5" onClick={begin} disabled={startState.fetching}>
                   {startState.fetching ? <Loader2 className="animate-spin" /> : <Sparkles />} Start Chemistry
                 </Button>
@@ -93,7 +93,7 @@ export default function ChemistryPage() {
             )}
             {connected.length ? (
               <Card className="p-5">
-                <p className="font-display font-bold text-plum">Past chemistry that clicked</p>
+                <p className="font-display font-bold text-ink">Past chemistry that clicked</p>
                 <ul className="mt-2 space-y-1 text-sm">
                   {connected.map((s) => (
                     <li key={s.id}>
@@ -109,7 +109,7 @@ export default function ChemistryPage() {
             ) : null}
           </div>
           <Card className="p-6">
-            <p className="font-display text-lg font-bold text-plum">How it works</p>
+            <p className="font-display text-lg font-bold text-ink">How it works</p>
             <ol className="mt-4 space-y-4">
               {STEPS.map(({ icon: I, title, body }, i) => (
                 <li key={title} className="flex gap-3">
@@ -117,15 +117,15 @@ export default function ChemistryPage() {
                     <I className="size-5" />
                   </span>
                   <span>
-                    <span className="block font-semibold text-plum">
+                    <span className="block font-semibold text-ink">
                       {i + 1}. {title}
                     </span>
-                    <span className="block text-sm text-plum-muted">{body}</span>
+                    <span className="block text-sm text-ink-muted">{body}</span>
                   </span>
                 </li>
               ))}
             </ol>
-            <p className="mt-5 rounded-2xl bg-cream p-3 text-xs text-plum-muted">Either of you can end a session at any time, no explanation needed. Contact details and handles aren&apos;t allowed before you both reveal.</p>
+            <p className="mt-5 rounded-2xl bg-canvas p-3 text-xs text-ink-muted">Either of you can end a session at any time, no explanation needed. Contact details and handles aren&apos;t allowed before you both reveal.</p>
           </Card>
         </div>
       )}

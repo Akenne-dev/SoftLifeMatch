@@ -78,11 +78,11 @@ export default function ProfileViewPage() {
               <TrustBadges verified={p.isPhotoVerified} demo={p.isDemo} />
               {p.lastActiveLabel ? <Badge tone="mint">{p.lastActiveLabel}</Badge> : null}
             </div>
-            <h1 className="mt-2 font-display text-4xl font-extrabold text-plum">
+            <h1 className="mt-2 font-display text-4xl font-extrabold text-ink">
               {p.displayName}
-              {p.age ? <span className="font-bold text-plum-muted">, {p.age}</span> : null}
+              {p.age ? <span className="font-bold text-ink-muted">, {p.age}</span> : null}
             </h1>
-            <p className="mt-1 flex flex-wrap items-center gap-x-3 text-plum-muted">
+            <p className="mt-1 flex flex-wrap items-center gap-x-3 text-ink-muted">
               {p.city ? (
                 <span className="flex items-center gap-1">
                   <MapPin className="size-4" /> {p.city}
@@ -96,8 +96,8 @@ export default function ProfileViewPage() {
 
           <IntentionBadges intentions={p.intentions} max={6} />
           {p.energyLevels.length ? (
-            <p className="text-sm text-plum-muted">
-              Connection energy: <span className="font-semibold text-plum">{p.energyLevels.map((l) => ENERGY_LEVELS[l - 1]?.label).join(" · ")}</span>
+            <p className="text-sm text-ink-muted">
+              Connection energy: <span className="font-semibold text-ink">{p.energyLevels.map((l) => ENERGY_LEVELS[l - 1]?.label).join(" · ")}</span>
             </p>
           ) : null}
 
@@ -137,14 +137,14 @@ export default function ProfileViewPage() {
                   <MoreHorizontal />
                 </Button>
                 {menu ? (
-                  <div className="absolute right-0 z-20 mt-1 w-56 rounded-2xl border border-plum/10 bg-white p-1.5 shadow-lift" role="menu">
-                    <button role="menuitem" className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm text-plum hover:bg-cream" onClick={() => { setMenu(false); setComplimenting(true); }}>
+                  <div className="absolute right-0 z-20 mt-1 w-56 rounded-2xl border border-ink/10 bg-surface p-1.5 shadow-lift" role="menu">
+                    <button role="menuitem" className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm text-ink hover:bg-canvas" onClick={() => { setMenu(false); setComplimenting(true); }}>
                       <Smile className="size-4" /> Send anonymous compliment
                     </button>
-                    <button role="menuitem" className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm text-plum hover:bg-cream" onClick={() => { setMenu(false); setReporting(true); }}>
+                    <button role="menuitem" className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm text-ink hover:bg-canvas" onClick={() => { setMenu(false); setReporting(true); }}>
                       <Flag className="size-4" /> Report
                     </button>
-                    <button role="menuitem" className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm text-danger hover:bg-cream" onClick={() => { setMenu(false); setConfirmBlock(true); }}>
+                    <button role="menuitem" className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm text-danger hover:bg-canvas" onClick={() => { setMenu(false); setConfirmBlock(true); }}>
                       <Ban className="size-4" /> Block
                     </button>
                   </div>
@@ -157,18 +157,18 @@ export default function ProfileViewPage() {
             </Button>
           )}
 
-          {p.bio ? <p className="leading-relaxed text-plum">{p.bio}</p> : null}
+          {p.bio ? <p className="leading-relaxed text-ink">{p.bio}</p> : null}
           {p.voiceIntroUrl ? (
             <figure>
-              <figcaption className="mb-1 text-xs font-bold text-plum-muted">Voice introduction</figcaption>
+              <figcaption className="mb-1 text-xs font-bold text-ink-muted">Voice introduction</figcaption>
               <audio controls src={p.voiceIntroUrl} className="max-w-full" />
             </figure>
           ) : null}
 
           {p.prompts.map((pr) => (
             <Card key={pr.key} className="p-4">
-              <p className="text-xs font-bold text-plum-muted">{pr.prompt}</p>
-              <p className="mt-1 font-display text-lg font-semibold text-plum">{pr.answer}</p>
+              <p className="text-xs font-bold text-ink-muted">{pr.prompt}</p>
+              <p className="mt-1 font-display text-lg font-semibold text-ink">{pr.answer}</p>
             </Card>
           ))}
         </div>
@@ -177,7 +177,7 @@ export default function ProfileViewPage() {
       <div className="mt-8 grid gap-5 md:grid-cols-2">
         {p.interests.length ? (
           <Card className="p-5">
-            <h2 className="font-display font-bold text-plum">Interests</h2>
+            <h2 className="font-display font-bold text-ink">Interests</h2>
             <div className="mt-3 flex flex-wrap gap-1.5">
               {p.interests.map((i) => (
                 <Badge key={i.id} tone="accent">
@@ -189,30 +189,30 @@ export default function ProfileViewPage() {
         ) : null}
 
         <Card className="p-5">
-          <h2 className="font-display font-bold text-plum">How they connect</h2>
+          <h2 className="font-display font-bold text-ink">How they connect</h2>
           <dl className="mt-3 space-y-2 text-sm">
             {p.communicationStyle ? (
               <div className="flex justify-between gap-3">
-                <dt className="text-plum-muted">Prefers</dt>
-                <dd className="font-semibold text-plum">{COMMUNICATION_LABEL[p.communicationStyle]}</dd>
+                <dt className="text-ink-muted">Prefers</dt>
+                <dd className="font-semibold text-ink">{COMMUNICATION_LABEL[p.communicationStyle]}</dd>
               </div>
             ) : null}
             {p.loveLanguages.length ? (
               <div className="flex justify-between gap-3">
-                <dt className="text-plum-muted">Feels appreciated through</dt>
-                <dd className="text-right font-semibold text-plum">{p.loveLanguages.map((l) => LOVE_LANGUAGE_LABEL[l] ?? l).join(", ")}</dd>
+                <dt className="text-ink-muted">Feels appreciated through</dt>
+                <dd className="text-right font-semibold text-ink">{p.loveLanguages.map((l) => LOVE_LANGUAGE_LABEL[l] ?? l).join(", ")}</dd>
               </div>
             ) : null}
             {p.coreValues.length ? (
               <div className="flex justify-between gap-3">
-                <dt className="text-plum-muted">Values</dt>
-                <dd className="text-right font-semibold text-plum">{p.coreValues.map((v) => CORE_VALUE_LABEL[v] ?? v).join(", ")}</dd>
+                <dt className="text-ink-muted">Values</dt>
+                <dd className="text-right font-semibold text-ink">{p.coreValues.map((v) => CORE_VALUE_LABEL[v] ?? v).join(", ")}</dd>
               </div>
             ) : null}
             {p.lifestyle.map((l) => (
               <div key={l.key} className="flex justify-between gap-3">
-                <dt className="text-plum-muted">{LIFESTYLE_FIELDS[l.key as LifestyleKey]?.label ?? l.key}</dt>
-                <dd className="font-semibold text-plum">{l.value}</dd>
+                <dt className="text-ink-muted">{LIFESTYLE_FIELDS[l.key as LifestyleKey]?.label ?? l.key}</dt>
+                <dd className="font-semibold text-ink">{l.value}</dd>
               </div>
             ))}
           </dl>
@@ -220,10 +220,10 @@ export default function ProfileViewPage() {
 
         {p.loveDna ? (
           <Card className="p-5">
-            <h2 className="flex items-center gap-2 font-display font-bold text-plum">
-              <Dna className="size-4 text-accent-strong" /> Love DNA: {p.loveDna.title}
+            <h2 className="flex items-center gap-2 font-display font-bold text-ink">
+              <Dna className="size-4 text-accent-ink" /> Love DNA: {p.loveDna.title}
             </h2>
-            <p className="mt-1 text-sm italic text-plum-muted">“{p.loveDna.tagline}”</p>
+            <p className="mt-1 text-sm italic text-ink-muted">“{p.loveDna.tagline}”</p>
             <div className="mt-3 space-y-2">
               {p.loveDna.dimensions
                 .slice()
@@ -231,11 +231,11 @@ export default function ProfileViewPage() {
                 .slice(0, 4)
                 .map((d) => (
                   <div key={d.key}>
-                    <div className="flex justify-between text-xs font-semibold text-plum">
+                    <div className="flex justify-between text-xs font-semibold text-ink">
                       <span>{d.label}</span>
                       <span>{d.score}</span>
                     </div>
-                    <div className="mt-1 h-1.5 rounded-full bg-plum/8">
+                    <div className="mt-1 h-1.5 rounded-full bg-ink/8">
                       <div className="h-full rounded-full bg-accent-strong" style={{ width: `${d.score}%` }} />
                     </div>
                   </div>
@@ -246,17 +246,17 @@ export default function ProfileViewPage() {
 
         {p.vibeAnswers.length ? (
           <Card className="p-5">
-            <h2 className="flex items-center gap-2 font-display font-bold text-plum">
-              <Sparkles className="size-4 text-accent-strong" /> Vibe Check answers
+            <h2 className="flex items-center gap-2 font-display font-bold text-ink">
+              <Sparkles className="size-4 text-accent-ink" /> Vibe Check answers
             </h2>
             <ul className="mt-3 space-y-2 text-sm">
               {p.vibeAnswers.map((v) => {
                 const theirs = v.choice === "A" ? v.question.optionA : v.question.optionB;
                 const same = v.question.myChoice === v.choice;
                 return (
-                  <li key={v.question.id} className="flex items-center justify-between gap-3 rounded-xl bg-cream px-3 py-2">
-                    <span className="text-plum-muted">{v.question.prompt}</span>
-                    <span className={cn("shrink-0 font-semibold", same ? "text-success" : "text-plum")}>
+                  <li key={v.question.id} className="flex items-center justify-between gap-3 rounded-xl bg-canvas px-3 py-2">
+                    <span className="text-ink-muted">{v.question.prompt}</span>
+                    <span className={cn("shrink-0 font-semibold", same ? "text-success" : "text-ink")}>
                       {theirs}
                       {same ? " · same as you" : ""}
                     </span>
@@ -269,7 +269,7 @@ export default function ProfileViewPage() {
 
         {p.receivedGifts.length ? (
           <Card className="p-5">
-            <h2 className="font-display font-bold text-plum">Gifts received</h2>
+            <h2 className="font-display font-bold text-ink">Gifts received</h2>
             <div className="mt-3 flex flex-wrap gap-2">
               {p.receivedGifts.map((g) => (
                 <span key={g.gift.id} className={cn("flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold", TONE_CLASSES[g.gift.tone])}>

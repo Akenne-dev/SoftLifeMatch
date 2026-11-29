@@ -14,9 +14,9 @@ export function PageHeader({ title, description, actions, eyebrow }: { title: st
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        {eyebrow ? <p className="text-xs font-bold uppercase tracking-[0.16em] text-accent-strong">{eyebrow}</p> : null}
-        <h1 className="font-display text-3xl font-extrabold text-plum sm:text-4xl">{title}</h1>
-        {description ? <p className="mt-1.5 max-w-2xl text-plum-muted">{description}</p> : null}
+        {eyebrow ? <p className="text-xs font-bold uppercase tracking-[0.16em] text-accent-ink">{eyebrow}</p> : null}
+        <h1 className="font-display text-3xl font-extrabold text-ink sm:text-4xl">{title}</h1>
+        {description ? <p className="mt-1.5 max-w-2xl text-ink-muted">{description}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
     </div>
@@ -118,17 +118,17 @@ export function MatchCelebration({
   return (
     <AnimatePresence>
       {match ? (
-        <motion.div className="fixed inset-0 z-50 grid place-items-center bg-plum/70 p-6 backdrop-blur" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} role="dialog" aria-modal="true" aria-label="New match">
-          <motion.div initial={reduce ? false : { scale: 0.8, y: 30 }} animate={{ scale: 1, y: 0 }} transition={{ type: "spring", duration: 0.6 }} className="w-full max-w-sm rounded-[var(--radius-panel)] bg-white p-8 text-center shadow-lift" data-mode={match.mode}>
+        <motion.div className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-6 backdrop-blur" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} role="dialog" aria-modal="true" aria-label="New match">
+          <motion.div initial={reduce ? false : { scale: 0.8, y: 30 }} animate={{ scale: 1, y: 0 }} transition={{ type: "spring", duration: 0.6 }} className="w-full max-w-sm rounded-[var(--radius-panel)] bg-surface p-8 text-center shadow-lift" data-mode={match.mode}>
             <div className="relative mx-auto w-fit">
               <ProfileArt seed={match.seed} name={match.name} photoUrl={match.photoUrl} className="size-28 text-2xl" rounded="rounded-full" />
               <span className="absolute -bottom-2 -right-2 grid size-11 place-items-center rounded-full bg-accent-strong text-white shadow-glow">
                 {match.mode === "DATING" ? <Heart className="size-5" /> : <Users className="size-5" />}
               </span>
             </div>
-            <h2 className="mt-6 font-display text-3xl font-extrabold text-plum">{match.mode === "DATING" ? "It's a match!" : "New friend!"}</h2>
-            <p className="mt-2 text-plum-muted">You and {match.name} both said yes. Say hi whenever you&apos;re ready, no pressure.</p>
-            {match.demoAutoReply ? <p className="mt-2 text-xs font-semibold text-[#7a5600]">Demo persona: this like-back was automatic.</p> : null}
+            <h2 className="mt-6 font-display text-3xl font-extrabold text-ink">{match.mode === "DATING" ? "It's a match!" : "New friend!"}</h2>
+            <p className="mt-2 text-ink-muted">You and {match.name} both said yes. Say hi whenever you&apos;re ready, no pressure.</p>
+            {match.demoAutoReply ? <p className="mt-2 text-xs font-semibold text-notice-ink">Demo persona: this like-back was automatic.</p> : null}
             <div className="mt-6 grid gap-2">
               {match.conversationId ? (
                 <Button asChild variant="accent" size="lg">
@@ -151,7 +151,7 @@ export function MatchCelebration({
 export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
     <div className="mb-3 flex items-center justify-between gap-3">
-      <h2 className="font-display text-lg font-bold text-plum">{children}</h2>
+      <h2 className="font-display text-lg font-bold text-ink">{children}</h2>
       {action}
     </div>
   );

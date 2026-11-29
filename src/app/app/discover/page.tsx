@@ -35,8 +35,8 @@ function CompatibilityDialog({ profileId, mode, onClose }: { profileId: string |
             ) : null}
             {c.highlights.length ? (
               <div>
-                <p className="font-bold text-plum">What you share</p>
-                <ul className="mt-1 list-disc space-y-1 pl-5 text-plum">
+                <p className="font-bold text-ink">What you share</p>
+                <ul className="mt-1 list-disc space-y-1 pl-5 text-ink">
                   {c.highlights.map((h) => (
                     <li key={h}>{h}</li>
                   ))}
@@ -45,15 +45,15 @@ function CompatibilityDialog({ profileId, mode, onClose }: { profileId: string |
             ) : null}
             {c.differences.length ? (
               <div>
-                <p className="font-bold text-plum">Where you differ</p>
-                <ul className="mt-1 list-disc space-y-1 pl-5 text-plum">
+                <p className="font-bold text-ink">Where you differ</p>
+                <ul className="mt-1 list-disc space-y-1 pl-5 text-ink">
                   {c.differences.map((h) => (
                     <li key={h}>{h}</li>
                   ))}
                 </ul>
               </div>
             ) : null}
-            <p className="rounded-xl bg-cream p-3 text-xs text-plum-muted">{c.disclaimer}</p>
+            <p className="rounded-xl bg-canvas p-3 text-xs text-ink-muted">{c.disclaimer}</p>
           </div>
         ) : null}
       </DialogContent>
@@ -171,27 +171,27 @@ export default function DiscoverPage() {
         </div>
         <aside className="space-y-4">
           <Card className="p-5">
-            <p className="flex items-center gap-2 font-display font-bold text-plum">
-              <Sparkles className="size-4 text-accent-strong" /> Up next
+            <p className="flex items-center gap-2 font-display font-bold text-ink">
+              <Sparkles className="size-4 text-accent-ink" /> Up next
             </p>
             {deck.length > 1 ? (
               <ul className="mt-3 space-y-2">
                 {deck.slice(1, 6).map((c) => (
-                  <li key={c.profile.id + c.mode} className="flex items-center justify-between gap-3 rounded-xl bg-cream px-3 py-2 text-sm">
-                    <span className="font-semibold text-plum">
+                  <li key={c.profile.id + c.mode} className="flex items-center justify-between gap-3 rounded-xl bg-canvas px-3 py-2 text-sm">
+                    <span className="font-semibold text-ink">
                       {c.profile.displayName}
                       {c.profile.age ? `, ${c.profile.age}` : ""}
                     </span>
-                    <span className="truncate text-xs text-plum-muted">{c.reasons[0]?.label ?? c.strength}</span>
+                    <span className="truncate text-xs text-ink-muted">{c.reasons[0]?.label ?? c.strength}</span>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="mt-2 text-sm text-plum-muted">That&apos;s everyone in this batch.</p>
+              <p className="mt-2 text-sm text-ink-muted">That&apos;s everyone in this batch.</p>
             )}
           </Card>
-          <Card className="p-5 text-sm text-plum-muted">
-            <p className="font-display font-bold text-plum">How recommendations work</p>
+          <Card className="p-5 text-sm text-ink-muted">
+            <p className="font-display font-bold text-ink">How recommendations work</p>
             <p className="mt-2">
               {mode === "FRIENDSHIP"
                 ? "Friendship suggestions prioritise shared interests and activities, then location."

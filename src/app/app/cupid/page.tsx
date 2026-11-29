@@ -18,10 +18,10 @@ function Suggestions({ result, onUse }: { result: Result | null; onUse?: (s: str
     <div className="mt-4 space-y-2">
       <div className="flex items-center gap-2">
         <Badge tone={result.source === "AI" ? "lavender" : "neutral"}>{result.source === "AI" ? "AI suggestions" : "Built-in suggestions"}</Badge>
-        {result.notice ? <span className="text-xs text-plum-muted">{result.notice}</span> : null}
+        {result.notice ? <span className="text-xs text-ink-muted">{result.notice}</span> : null}
       </div>
       {result.suggestions.map((s) => (
-        <div key={s} className="flex items-start gap-2 rounded-2xl bg-cream p-3 text-sm text-plum">
+        <div key={s} className="flex items-start gap-2 rounded-2xl bg-canvas p-3 text-sm text-ink">
           <span className="flex-1">{s}</span>
           {onUse ? (
             <Button size="sm" variant="soft" onClick={() => onUse(s)}>
@@ -69,17 +69,17 @@ export default function CupidPage() {
     <div className="space-y-6">
       <PageHeader eyebrow="Cupid AI" title="A little help, never a ghostwriter" description="Cupid suggests; you decide. It never sends messages for you, and it only sees public profile details, never your email, phone, birthday, location or chats." />
       {!data?.appConfig.aiConfigured ? (
-        <p className="flex items-start gap-2 rounded-2xl border border-plum/10 bg-white p-4 text-sm text-plum-muted">
+        <p className="flex items-start gap-2 rounded-2xl border border-ink/10 bg-surface p-4 text-sm text-ink-muted">
           <Info className="mt-0.5 size-4 shrink-0" /> The AI model isn&apos;t switched on in this environment, so Cupid uses built-in suggestions based on your profile. They&apos;re clearly labelled.
         </p>
       ) : null}
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card className="p-6">
-          <p className="flex items-center gap-2 font-display text-lg font-bold text-plum">
-            <PenLine className="size-5 text-accent-strong" /> Bio ideas
+          <p className="flex items-center gap-2 font-display text-lg font-bold text-ink">
+            <PenLine className="size-5 text-accent-ink" /> Bio ideas
           </p>
-          {data?.me?.profile?.bio ? <p className="mt-2 rounded-xl bg-cream p-3 text-sm text-plum-muted">Current: {data.me.profile.bio}</p> : null}
+          {data?.me?.profile?.bio ? <p className="mt-2 rounded-xl bg-canvas p-3 text-sm text-ink-muted">Current: {data.me.profile.bio}</p> : null}
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             <Field label="Tone">
               {(p) => (
@@ -116,8 +116,8 @@ export default function CupidPage() {
         </Card>
 
         <Card className="p-6">
-          <p className="flex items-center gap-2 font-display text-lg font-bold text-plum">
-            <MessageCircle className="size-5 text-accent-strong" /> Conversation starters
+          <p className="flex items-center gap-2 font-display text-lg font-bold text-ink">
+            <MessageCircle className="size-5 text-accent-ink" /> Conversation starters
           </p>
           <Field label="For" className="mt-3">
             {(p) => (
@@ -147,8 +147,8 @@ export default function CupidPage() {
         </Card>
 
         <Card className="p-6 lg:col-span-2">
-          <p className="flex items-center gap-2 font-display text-lg font-bold text-plum">
-            <CalendarHeart className="size-5 text-accent-strong" /> Date & hangout ideas
+          <p className="flex items-center gap-2 font-display text-lg font-bold text-ink">
+            <CalendarHeart className="size-5 text-accent-ink" /> Date & hangout ideas
           </p>
           <div className="mt-3 grid gap-3 sm:grid-cols-3">
             <Field label="With (optional)">

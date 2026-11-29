@@ -92,7 +92,7 @@ export function ActivityForm({ activity }: { activity?: ActivityFormValues }) {
       <PageHeader eyebrow="Host" title={activity ? "Edit activity" : "Host an activity"} description="Bring people together around something you love. You'll approve everyone who joins." />
       <form onSubmit={submit} className="space-y-5" noValidate>
         <Card className="space-y-4 p-5">
-          <p className="font-semibold text-plum">Category</p>
+          <p className="font-semibold text-ink">Category</p>
           <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Category">
             {data?.activityCategories.map((c) => (
               <Chip key={c.id} selected={categoryId === c.id} onClick={() => setCategoryId(c.id)} role="radio" aria-checked={categoryId === c.id}>

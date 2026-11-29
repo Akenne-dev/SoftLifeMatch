@@ -39,9 +39,9 @@ function layout(title: string, body: string, cta?: { label: string; url: string 
   const button = cta
     ? `<p style="margin:28px 0"><a href="${cta.url}" style="background:#FF6B5B;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:600">${cta.label}</a></p>`
     : "";
-  return `<!doctype html><html><body style="margin:0;background:#E7DBE6;font-family:Arial,sans-serif;color:#241E26">
+  return `<!doctype html><html><body style="margin:0;background:#F6ECEB;font-family:Arial,sans-serif;color:#241E26">
   <div style="max-width:520px;margin:0 auto;padding:32px 24px">
-    <p style="font-size:20px;font-weight:700;color:#2D142C;margin:0 0 24px">SoftLifeMatch</p>
+    <p style="font-size:20px;font-weight:700;color:#6A1626;margin:0 0 24px">SoftLifeMatch</p>
     <h1 style="font-size:22px;color:#2D142C;margin:0 0 12px">${title}</h1>
     <div style="font-size:15px;line-height:1.6">${body}</div>${button}
     <p style="font-size:12px;color:#6b5d6e;margin-top:32px">If you didn't request this, you can ignore this email.</p>

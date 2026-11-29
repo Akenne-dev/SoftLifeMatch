@@ -53,7 +53,7 @@ export default function ChemistrySessionPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-6" data-mode="DATING">
       <Card className="overflow-hidden">
-        <div className="bg-plum p-6 text-cream">
+        <div className="bg-panel p-6 text-cream">
           <div className="flex items-center justify-between gap-3">
             <Badge tone="lavender">
               Stage {Math.min(s.stageNumber, 5)} of 5 · {STAGE_TITLE[s.stage]}
@@ -75,7 +75,7 @@ export default function ChemistrySessionPage() {
             </div>
             <Heart className="size-6 text-coral" />
             <div className="text-center">
-              <span className="grid size-[72px] place-items-center rounded-full bg-gradient-to-br from-lavender to-mint text-lg font-black text-plum">You</span>
+              <span className="grid size-[72px] place-items-center rounded-full bg-gradient-to-br from-lavender to-mint-deep text-lg font-black text-plum">You</span>
               <p className="mt-2 font-display font-bold">You</p>
             </div>
           </div>
@@ -89,17 +89,17 @@ export default function ChemistrySessionPage() {
 
       {s.stage === "ENDED" ? (
         <Card className="p-6 text-center">
-          <p className="font-display text-xl font-bold text-plum">This session has ended</p>
-          <p className="mt-1 text-sm text-plum-muted">No hard feelings. Chemistry isn&apos;t always there, and that&apos;s okay.</p>
+          <p className="font-display text-xl font-bold text-ink">This session has ended</p>
+          <p className="mt-1 text-sm text-ink-muted">No hard feelings. Chemistry isn&apos;t always there, and that&apos;s okay.</p>
           <Button asChild className="mt-4">
             <Link href="/app/chemistry">Try again</Link>
           </Button>
         </Card>
       ) : s.stage === "CONNECTED" ? (
         <Card className="p-6 text-center">
-          <Sparkles className="mx-auto size-10 text-accent-strong" />
-          <p className="mt-3 font-display text-2xl font-extrabold text-plum">Chemistry confirmed!</p>
-          <p className="mt-1 text-plum-muted">You both chose to connect. Your chat is open.</p>
+          <Sparkles className="mx-auto size-10 text-accent-ink" />
+          <p className="mt-3 font-display text-2xl font-extrabold text-ink">Chemistry confirmed!</p>
+          <p className="mt-1 text-ink-muted">You both chose to connect. Your chat is open.</p>
           {s.matchId ? (
             <Button asChild variant="accent" className="mt-5">
               <Link href={`/app/matches/${s.matchId}`}>
@@ -111,13 +111,13 @@ export default function ChemistrySessionPage() {
       ) : s.stage === "REVEAL" ? (
         <Card className="space-y-5 p-6">
           <div className="text-center">
-            <Eye className="mx-auto size-10 text-accent-strong" />
-            <p className="mt-3 font-display text-2xl font-extrabold text-plum">Ready to reveal?</p>
-            <p className="mt-1 text-plum-muted">Profiles are shown only if you both choose to reveal. It&apos;s completely okay to say no and end here.</p>
+            <Eye className="mx-auto size-10 text-accent-ink" />
+            <p className="mt-3 font-display text-2xl font-extrabold text-ink">Ready to reveal?</p>
+            <p className="mt-1 text-ink-muted">Profiles are shown only if you both choose to reveal. It&apos;s completely okay to say no and end here.</p>
           </div>
           <div className="grid grid-cols-2 gap-3 text-center text-sm">
-            <div className={cn("rounded-2xl p-3", s.iRevealed ? "bg-mint text-mint-deep" : "bg-cream text-plum-muted")}>{s.iRevealed ? "You chose to reveal" : "You haven't revealed"}</div>
-            <div className={cn("rounded-2xl p-3", s.partnerRevealed ? "bg-mint text-mint-deep" : "bg-cream text-plum-muted")}>{s.partnerRevealed ? `${s.partner.alias} chose to reveal` : "Waiting for them"}</div>
+            <div className={cn("rounded-2xl p-3", s.iRevealed ? "bg-mint text-mint-deep" : "bg-canvas text-ink-muted")}>{s.iRevealed ? "You chose to reveal" : "You haven't revealed"}</div>
+            <div className={cn("rounded-2xl p-3", s.partnerRevealed ? "bg-mint text-mint-deep" : "bg-canvas text-ink-muted")}>{s.partnerRevealed ? `${s.partner.alias} chose to reveal` : "Waiting for them"}</div>
           </div>
           {!s.iRevealed ? (
             <Button variant="accent" size="lg" className="w-full" disabled={revealState.fetching} onClick={() => run(reveal({ sessionId: s.id }))}>
@@ -125,11 +125,11 @@ export default function ChemistrySessionPage() {
             </Button>
           ) : null}
           {s.partner.revealed && s.partner.profile ? (
-            <div className="rounded-[var(--radius-card)] border border-plum/8 p-4">
+            <div className="rounded-[var(--radius-card)] border border-ink/8 p-4">
               <div className="flex items-center gap-4">
                 <ProfileArt seed={s.partner.profile.avatarSeed} name={s.partner.profile.displayName} photoUrl={s.partner.profile.photos[0]?.url} className="size-20 text-xl" />
                 <div>
-                  <p className="font-display text-xl font-bold text-plum">
+                  <p className="font-display text-xl font-bold text-ink">
                     {s.partner.profile.displayName}
                     {s.partner.profile.age ? `, ${s.partner.profile.age}` : ""}
                   </p>
@@ -141,7 +141,7 @@ export default function ChemistrySessionPage() {
                   </Link>
                 </div>
               </div>
-              {s.partner.profile.bio ? <p className="mt-3 text-sm text-plum">{s.partner.profile.bio}</p> : null}
+              {s.partner.profile.bio ? <p className="mt-3 text-sm text-ink">{s.partner.profile.bio}</p> : null}
               <div className="mt-4 flex gap-2">
                 {s.iAccepted ? (
                   <Badge tone="mint">You accepted · {s.partnerAccepted ? "they accepted too" : "waiting for them"}</Badge>
@@ -158,8 +158,8 @@ export default function ChemistrySessionPage() {
         <Card className="space-y-5 p-6">
           {s.prompts.map((p) => (
             <div key={p.key} className="space-y-2">
-              <p className="font-display font-bold text-plum">
-                {p.prompt} {p.optional ? <span className="text-xs font-normal text-plum-muted">(optional)</span> : null}
+              <p className="font-display font-bold text-ink">
+                {p.prompt} {p.optional ? <span className="text-xs font-normal text-ink-muted">(optional)</span> : null}
               </p>
               {p.myAnswer ? (
                 <div className="grid gap-2 sm:grid-cols-2">
@@ -167,9 +167,9 @@ export default function ChemistrySessionPage() {
                     <p className="text-xs font-bold">You</p>
                     {p.myAnswer}
                   </div>
-                  <div className="rounded-2xl bg-cream p-3 text-sm text-plum">
+                  <div className="rounded-2xl bg-canvas p-3 text-sm text-ink">
                     <p className="text-xs font-bold">{s.partner.alias}</p>
-                    {p.partnerAnswer ?? <span className="italic text-plum-muted">{p.partnerAnswered ? "…" : "Hasn't answered yet"}</span>}
+                    {p.partnerAnswer ?? <span className="italic text-ink-muted">{p.partnerAnswered ? "…" : "Hasn't answered yet"}</span>}
                     {p.partnerAnswer && p.kind === "CHOICE" && p.partnerAnswer === p.myAnswer ? <span className="ml-2 inline-flex items-center gap-1 text-xs font-bold text-success"><Check className="size-3" /> Same!</span> : null}
                   </div>
                 </div>
@@ -197,14 +197,14 @@ export default function ChemistrySessionPage() {
                 </form>
               )}
               {p.partnerAnswered && !p.myAnswer ? (
-                <p className="flex items-center gap-1 text-xs text-plum-muted">
+                <p className="flex items-center gap-1 text-xs text-ink-muted">
                   <Lock className="size-3" /> {s.partner.alias} answered. Answer to see theirs.
                 </p>
               ) : null}
             </div>
           ))}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-plum/8 pt-4">
-            <p className="text-sm text-plum-muted">{s.iAdvanced ? (s.partnerAdvanced ? "Moving on…" : `Waiting for ${s.partner.alias} to continue`) : s.partnerAdvanced ? `${s.partner.alias} is ready to continue` : "Continue when you're ready"}</p>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-ink/8 pt-4">
+            <p className="text-sm text-ink-muted">{s.iAdvanced ? (s.partnerAdvanced ? "Moving on…" : `Waiting for ${s.partner.alias} to continue`) : s.partnerAdvanced ? `${s.partner.alias} is ready to continue` : "Continue when you're ready"}</p>
             <Button variant="accent" disabled={!iAnsweredAll || s.iAdvanced || advanceState.fetching} onClick={() => run(advance({ sessionId: s.id }))}>
               {advanceState.fetching ? <Loader2 className="animate-spin" /> : <ArrowRight />} {s.iAdvanced ? "Ready" : "Continue"}
             </Button>
@@ -214,14 +214,14 @@ export default function ChemistrySessionPage() {
 
       {s.history.length ? (
         <Card className="p-5">
-          <p className="font-display font-bold text-plum">Earlier answers</p>
+          <p className="font-display font-bold text-ink">Earlier answers</p>
           <ul className="mt-3 space-y-2 text-sm">
             {s.history
               .filter((h) => h.myAnswer)
               .map((h) => (
-                <li key={h.key} className="rounded-xl bg-cream p-3">
-                  <p className="text-xs font-bold text-plum-muted">{h.prompt}</p>
-                  <p className="text-plum">
+                <li key={h.key} className="rounded-xl bg-canvas p-3">
+                  <p className="text-xs font-bold text-ink-muted">{h.prompt}</p>
+                  <p className="text-ink">
                     You: {h.myAnswer} · {s.partner.alias}: {h.partnerAnswer ?? "—"}
                   </p>
                 </li>

@@ -50,7 +50,7 @@ export default function AdminUsersPage() {
 
   return (
     <div className="space-y-5">
-      <h1 className="font-display text-3xl font-extrabold text-plum">Users</h1>
+      <h1 className="font-display text-3xl font-extrabold text-ink">Users</h1>
       <form
         className="flex flex-wrap gap-2"
         onSubmit={(e) => {
@@ -70,14 +70,14 @@ export default function AdminUsersPage() {
           <Search /> Search
         </Button>
       </form>
-      {!isAdmin ? <p className="text-sm text-plum-muted">Emails are masked for moderators. Bans and role changes are admin-only.</p> : null}
+      {!isAdmin ? <p className="text-sm text-ink-muted">Emails are masked for moderators. Bans and role changes are admin-only.</p> : null}
       {fetching && !data ? (
         <Skeleton className="h-96" />
       ) : (
         <Card className="overflow-x-auto">
           <table className="w-full min-w-[720px] text-sm">
             <thead>
-              <tr className="border-b border-plum/8 text-left text-plum-muted">
+              <tr className="border-b border-ink/8 text-left text-ink-muted">
                 <th className="px-4 py-3 font-semibold">Member</th>
                 <th className="px-4 py-3 font-semibold">Status</th>
                 <th className="px-4 py-3 font-semibold">Role</th>
@@ -88,16 +88,16 @@ export default function AdminUsersPage() {
             </thead>
             <tbody>
               {data?.adminUsers.nodes.map((u) => (
-                <tr key={u.id} className="border-b border-plum/6 text-plum">
+                <tr key={u.id} className="border-b border-ink/6 text-ink">
                   <td className="px-4 py-3">
                     <p className="font-semibold">
                       {u.displayName} {u.isDemo ? <Badge tone="demo">demo</Badge> : null} {u.photoVerified ? <Badge tone="verified">verified</Badge> : null}
                     </p>
-                    <p className="text-xs text-plum-muted">{u.email}</p>
+                    <p className="text-xs text-ink-muted">{u.email}</p>
                   </td>
                   <td className="px-4 py-3">
                     <Badge tone={u.status === "ACTIVE" ? "mint" : u.status === "BANNED" ? "danger" : "warning"}>{u.status.toLowerCase().replace("_", " ")}</Badge>
-                    {u.statusReason ? <p className="mt-1 max-w-48 truncate text-xs text-plum-muted">{u.statusReason}</p> : null}
+                    {u.statusReason ? <p className="mt-1 max-w-48 truncate text-xs text-ink-muted">{u.statusReason}</p> : null}
                   </td>
                   <td className="px-4 py-3">{u.role.toLowerCase()}</td>
                   <td className="px-4 py-3 tabular-nums">{u.reportsAgainst}</td>
