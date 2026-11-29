@@ -22,8 +22,8 @@ import { screenText } from "@/server/domain/moderation";
 import { toIsoDate } from "@/server/domain/streaks";
 import { selectDailyQuestions, VIBE_COOLDOWN_DAYS } from "@/server/domain/vibeCheck";
 import { audit } from "@/server/services/activityLog";
-import { mapStreak, recordStreak, recordVoiceIntroMilestone } from "@/server/services/engagement";
-import { avatarSeedFor, confirmUpload, createUploadTarget, mediaUrl } from "@/server/services/storage";
+import { mapStreak, recordStreak } from "@/server/services/engagement";
+import { avatarSeedFor, confirmUpload, createUploadTarget, deleteMedia, mediaUrl } from "@/server/services/storage";
 import { requireViewer, type GraphQLContext } from "../context";
 import { badInput, guard, notFound } from "../errors";
 import type { LoveDnaResult, Resolvers, UpdateProfileInput } from "../generated/resolvers-types";
@@ -227,9 +227,7 @@ export const profileResolvers: Resolvers = {
         .slice(0, n)
         .map((r) => ({ question: { id: r.id, prompt: r.prompt, option_a: r.option_a, option_b: r.option_b, category: r.category }, choice: r.choice, answeredOn: r.answered_on }));
     },
-    voiceIntroUrl: (p) => mediaUrl(p.voice_intro_path),
     isPhotoVerified: (p) => p.is_photo_verified,
-    isDemo: async (p, _a, ctx) => (await ctx.loaders.publicFacts.load(p.user_id))?.is_demo ?? false,
     badges: async (p, _a, ctx) =>
       (await ctx.loaders.badges.load(p.user_id)).map((b) => ({
         key: b.badge_key,
@@ -560,7 +558,7 @@ export const profileResolvers: Resolvers = {
           const count = await q.one<{ n: number }>(`select count(*)::int as n from public.profile_photos where user_id = $1 and deleted_at is null`, [viewer.id]);
           if ((count?.n ?? 0) >= 6) throw badInput("You can have up to 6 photos. Remove one to add another.");
           return q.one<{ id: string; user_id: string; storage_path: string; position: number; moderation_status: "PENDING" | "APPROVED" | "REJECTED" }>(
-            `insert into public.profile_photos (user_id, storage_path, position) values ($1, $2, $3)
+            `insert into public.profile_photos (user_id, storage_path, position) values ($1, $2, greatest($3::int, (select coalesce(max(position) + 1, 0) from public.profile_photos where user_id = $1 and deleted_at is null)))
              returning id, user_id, storage_path, position, moderation_status`,
             [viewer.id, path, count?.n ?? 0],
           );
@@ -578,12 +576,14 @@ export const profileResolvers: Resolvers = {
       guard(async () => {
         const viewer = requireViewer(ctx);
         const rows = await ctx.db.asUser(viewer.id, (q) =>
-          q.query(`update public.profile_photos set deleted_at = now() where id = $1 and user_id = $2 and deleted_at is null returning id`, [
+          q.query<{ storage_path: string }>(`update public.profile_photos set deleted_at = now() where id = $1 and user_id = $2 and deleted_at is null returning storage_path`, [
             assertUuid(photoId, "photo id"),
             viewer.id,
           ]),
         );
         if (rows.length === 0) throw notFound("That photo");
+        ctx.loaders.photos.clear(viewer.id);
+        await deleteMedia(rows.map((r) => r.storage_path));
         return true;
       }),
 
@@ -597,20 +597,6 @@ export const profileResolvers: Resolvers = {
         });
         ctx.loaders.photos.clear(viewer.id);
         return ctx.loaders.photos.load(viewer.id);
-      }),
-
-    setVoiceIntro: (_p, { uploadToken }, ctx) =>
-      guard(async () => {
-        const viewer = requireViewer(ctx);
-        const path = uploadToken ? (await confirmUpload(uploadToken, viewer.id, ["VOICE_INTRO"])).path : null;
-        await ctx.db.asUser(viewer.id, (q) => q.query(`update public.profiles set voice_intro_path = $2 where user_id = $1`, [viewer.id, path]));
-        if (path) {
-          await ctx.db.asService(async (q) => {
-            const matches = await q.query<{ id: string }>(`select id from public.matches where (user_a = $1 or user_b = $1) and ended_at is null`, [viewer.id]);
-            for (const m of matches) await recordVoiceIntroMilestone(q, m.id);
-          });
-        }
-        return myProfile(ctx, viewer.id);
       }),
 
     updateProfileVisibility: (_p, { visibility }, ctx) =>

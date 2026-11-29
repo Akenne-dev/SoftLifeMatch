@@ -17,7 +17,6 @@ export const SendLikeMutation = graphql(`
   mutation SendLike($input: SendLikeInput!) {
     sendLike(input: $input) {
       isNewMatch
-      demoAutoReply
       like {
         id
         mode
@@ -367,6 +366,12 @@ export const ActivitiesQuery = graphql(`
       city
       memberCount
       isMember
+      isMine
+      conversationId
+      creator {
+        id
+        displayName
+      }
       category {
         icon
         tone
@@ -497,12 +502,37 @@ export const CancelActivityMutation = graphql(`
   }
 `);
 
+export const CreateCommunityMutation = graphql(`
+  mutation CreateCommunity($input: CommunityInput!) {
+    createCommunity(input: $input) {
+      id
+      name
+      conversationId
+    }
+  }
+`);
+
+export const DeleteCommunityMutation = graphql(`
+  mutation DeleteCommunity($communityId: ID!) {
+    deleteCommunity(communityId: $communityId)
+  }
+`);
+
+export const ReportCommunityMutation = graphql(`
+  mutation ReportCommunity($communityId: ID!, $reason: ReportReason!, $details: String) {
+    reportCommunity(communityId: $communityId, reason: $reason, details: $details) {
+      id
+    }
+  }
+`);
+
 export const JoinCommunityMutation = graphql(`
   mutation JoinCommunity($communityId: ID!) {
     joinCommunity(communityId: $communityId) {
       id
       isMember
       memberCount
+      conversationId
     }
   }
 `);
@@ -513,6 +543,26 @@ export const LeaveCommunityMutation = graphql(`
       id
       isMember
       memberCount
+      conversationId
+    }
+  }
+`);
+
+export const MatchCelebrationQuery = graphql(`
+  query MatchCelebration($id: ID!) {
+    matchDetails(id: $id) {
+      id
+      mode
+      conversationId
+      otherProfile {
+        id
+        displayName
+        avatarSeed
+        photos {
+          id
+          url
+        }
+      }
     }
   }
 `);

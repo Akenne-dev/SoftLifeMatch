@@ -2,15 +2,11 @@ import type { Intention } from "@/lib/constants";
 import { hashPassword } from "@/server/auth/password";
 import { computeLoveDna, type LoveDnaAnswer, type LoveDnaQuestion } from "@/server/domain/loveDna";
 import { seededRandom } from "@/server/domain/ranking";
-import type { Database, Queryable } from "./types";
+import type { Database, Queryable } from "../../src/server/db/types";
 
 /**
- * DEMONSTRATION DATA ONLY.
- *
- * Every account created here is fictional and flagged `is_demo = true`; the UI
- * labels them "Demo persona". No persona is marked as photo-verified: badges
- * only appear after a moderator approves a verification in the admin console.
- * Photos are generated artwork (`generated:<seed>`), not pictures of people.
+ * TEST FIXTURE ONLY: fictional accounts that give the integration tests a
+ * populated database. The application never creates them.
  */
 
 export const DEMO_PASSWORD = "softlife-demo-2026";
@@ -275,12 +271,6 @@ export async function ensureDemoSeed(db: Database, opts: { log?: (m: string) => 
       }
     }
 
-    // Communities.
-    const communityIds = (await q.query<{ id: string; slug: string }>(`select id, slug from public.communities`)).map((r) => r);
-    for (const [key, id] of byKey) {
-      if (["admin", "moderator", "kenny"].includes(key)) continue;
-      for (const c of communityIds) if (rand() > 0.7) await q.query(`insert into public.community_members (community_id, user_id) values ($1, $2) on conflict do nothing`, [c.id, id]);
-    }
 
     return Object.fromEntries(byKey) as Record<string, string>;
   });
@@ -409,62 +399,10 @@ export async function ensureDemoSeed(db: Database, opts: { log?: (m: string) => 
     await q.query(`insert into public.connection_milestones (match_id, key, kind, achieved_at) values ($1, 'SHARED_ACTIVITY', 'SYSTEM', now()) on conflict do nothing`, [ope!.id]);
     void runActivity;
 
-    // Moments.
-    const moments: { author: string; kind: string; body: string; poll?: string[]; hoursAgo: number; visibility?: string }[] = [
-      { author: "ope", kind: "TEXT", body: "Run club hit 30 people last Saturday! Beginners are always welcome, we never leave anyone behind.", hoursAgo: 3 },
-      { author: "aisha", kind: "POLL", body: "Best weekend getaway from Lagos?", poll: ["Erin Ijesha", "Badagry", "Abeokuta (Olumo Rock)", "Ibadan food tour"], hoursAgo: 5 },
-      { author: "ebuka", kind: "QUESTION", body: "What song instantly puts you in a good mood? I'm building a playlist for the suya crawl.", hoursAgo: 8 },
-      { author: "amara", kind: "TEXT", body: "Spent the afternoon at a gallery in Ikoyi and now I want to paint everything. Who's coming to Seun's paint & sip?", hoursAgo: 12 },
-      { author: "femi", kind: "TEXT", body: "Board game night was chaos in the best way. Someone traded 6 sheep for a single brick. Iconic.", hoursAgo: 20 },
-      { author: "kemi", kind: "POLL", body: "Amapiano or Afrobeats for the rooftop party?", poll: ["Amapiano all night", "Afrobeats classics", "A bit of both"], hoursAgo: 26 },
-      { author: "zainab", kind: "TEXT", body: "Our first book club meet-up was so warm. Next month we're reading 'Freshwater'. Join us!", hoursAgo: 30 },
-      { author: "chidi", kind: "TEXT", body: "Sunset from the trail yesterday. Some views make the climb completely worth it.", hoursAgo: 40 },
-      { author: "temi", kind: "QUESTION", body: "Small act of kindness that made your week?", hoursAgo: 52 },
-      { author: "seun", kind: "TEXT", body: "Thrifted a vintage denim jacket for ₦3,000. The Yaba market never misses.", hoursAgo: 60 },
-      { author: "musa", kind: "TEXT", body: "Looking for a chess partner in Abuja. Coffee's on whoever loses.", hoursAgo: 70 },
-      { author: "simi", kind: "TEXT", body: "New podcast episode idea: 'Lagos brunch spots ranked by vibes, not food'. Thoughts?", hoursAgo: 80 },
-    ];
-    const momentIds: string[] = [];
-    for (const m of moments) {
-      const row = await q.one<{ id: string }>(
-        `insert into public.moments (author_id, kind, body, poll_options, visibility, created_at) values ($1, $2, $3, $4::jsonb, $5, $6) returning id`,
-        [ids[m.author], m.kind, m.body, m.poll ? JSON.stringify(m.poll) : null, m.visibility ?? "PUBLIC", minutesAgo(m.hoursAgo * 60)],
-      );
-      momentIds.push(row!.id);
-    }
-    const reactors = ["amara", "tolu", "ebuka", "zainab", "ope", "kemi", "chidi", "simi", "femi", "temi"];
-    const reactions = ["LOVE", "FIRE", "LAUGH", "WOW", "HUG"];
-    for (const id of momentIds) {
-      for (const r of reactors) {
-        if (rand() > 0.55) await q.query(`insert into public.moment_reactions (moment_id, user_id, reaction) values ($1, $2, $3) on conflict do nothing`, [id, ids[r], reactions[Math.floor(rand() * reactions.length)]]);
-      }
-    }
-    const comments: [number, string, string][] = [
-      [0, "amara", "Coming this Saturday!"],
-      [0, "simi", "Do you have a slower pace group? Asking for me."],
-      [2, "kemi", "'Love Nwantiti' and I won't be taking questions."],
-      [2, "tolu", "Anything by Asa. Instant serotonin."],
-      [4, "funmi", "The sheep trade was me and I stand by it."],
-      [8, "zainab", "A stranger paid for my bus fare when my card failed."],
-    ];
-    for (const [idx, who, body] of comments) {
-      await q.query(`insert into public.moment_comments (moment_id, author_id, body) values ($1, $2, $3)`, [momentIds[idx], ids[who], body]);
-    }
-    for (const r of reactors) {
-      if (rand() > 0.4) await q.query(`insert into public.moment_poll_votes (moment_id, user_id, option_index) values ($1, $2, $3) on conflict do nothing`, [momentIds[1], ids[r], Math.floor(rand() * 4)]);
-    }
-
-    // Spam moment + reports so moderators have a realistic queue.
-    const spamMoment = await q.one<{ id: string }>(
-      `insert into public.moments (author_id, kind, body, visibility) values ($1, 'TEXT', $2, 'PUBLIC') returning id`,
-      [ids.kenny, "Guaranteed 300% returns in 7 days! Send BTC to start. DM me now!!!"],
-    );
+    // A reported spam profile so moderators have a queue.
     await q.query(
-      `insert into public.reports (reporter_id, target_user_id, target_kind, target_id, reason, details) values
-        ($1, $3, 'USER', $3, 'SCAM', 'Profile is advertising an investment scheme and asking for crypto.'),
-        ($2, $3, 'MOMENT', $4, 'SCAM', 'Asking people to send bitcoin.'),
-        ($5, $3, 'MOMENT', $4, 'SPAM', null)`,
-      [ids.kemi, ids.amara, ids.kenny, spamMoment!.id, ids.chidi],
+      `insert into public.reports (reporter_id, target_user_id, target_kind, target_id, reason, details) values ($1, $2, 'USER', $2, 'SCAM', 'Profile is advertising an investment scheme and asking for crypto.')`,
+      [ids.kemi, ids.kenny],
     );
 
     // A pending photo verification for the moderation console.
@@ -501,6 +439,6 @@ export async function ensureDemoSeed(db: Database, opts: { log?: (m: string) => 
     await q.query(`select public.send_gift($1, $2, $3, $4)`, [ids.tolu, rose!.id, "For the best photo-walk guide in Lagos.", "seed-amara-rose-0001"]);
   });
 
-  log(`Seeded ${PERSONAS.length + 1} demo personas, staff accounts, activities, moments and conversations.`);
+  log(`Seeded ${PERSONAS.length + 1} demo personas, staff accounts, activities and conversations.`);
   return true;
 }

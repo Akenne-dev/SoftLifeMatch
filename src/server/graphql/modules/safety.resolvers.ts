@@ -1,10 +1,11 @@
 import { checkinSchema, reportInputSchema } from "@/lib/validation";
 import { screenText } from "@/server/domain/moderation";
 import type { Database } from "@/server/db";
+import { deleteAccountPermanently } from "@/server/services/accounts";
 import { audit, notify, publishNotificationsSince } from "@/server/services/activityLog";
 import { emailTemplates, sendEmail } from "@/server/services/email";
 import { avatarSeedFor } from "@/server/services/storage";
-import { loadViewer, requireOnboarded, requireViewer, type GraphQLContext } from "../context";
+import { requireOnboarded, requireViewer, type GraphQLContext } from "../context";
 import { AppError, badInput, fromDatabaseError, guard, notFound } from "../errors";
 import type { PrivacySettingsInput, ReportReason, ReportTargetKind, Resolvers } from "../generated/resolvers-types";
 import { enforce } from "../rateLimit";
@@ -247,34 +248,14 @@ export const safetyResolvers: Resolvers = {
         return mapPrivacy(row!);
       }),
 
-    requestAccountDeletion: (_p, { confirmation }, ctx) =>
+    deleteAccount: (_p, { confirmation }, ctx) =>
       guard(async () => {
         const viewer = requireViewer(ctx, { allowRestricted: true });
         if (confirmation.trim() !== "DELETE") throw badInput("Type DELETE to confirm.");
-        await ctx.db.asService(async (q) => {
-          await q.query(`update public.users set status = 'PENDING_DELETION', deletion_requested_at = now() where id = $1 and status in ('ACTIVE', 'SUSPENDED')`, [viewer.id]);
-          await q.query(`update public.user_preferences set discoverable = false where user_id = $1`, [viewer.id]);
-          await q.query(`delete from public.chemistry_queue where user_id = $1`, [viewer.id]);
-          await audit(q, { actorId: viewer.id, action: "account.deletion_requested", ip: ctx.ip });
-        });
-        ctx.viewer = await loadViewer(ctx.db, viewer.id);
-        return ctx.viewer!;
-      }),
-
-    cancelAccountDeletion: (_p, _a, ctx) =>
-      guard(async () => {
-        const viewer = requireViewer(ctx, { allowRestricted: true });
-        await ctx.db.asService(async (q) => {
-          await q.query(`update public.users set status = 'ACTIVE', deletion_requested_at = null where id = $1 and status = 'PENDING_DELETION'`, [viewer.id]);
-          await q.query(
-            `update public.user_preferences up set discoverable = case when up.mode = 'DATING' then p.dating_enabled else p.friendship_enabled end
-             from public.profiles p where p.user_id = up.user_id and up.user_id = $1`,
-            [viewer.id],
-          );
-          await audit(q, { actorId: viewer.id, action: "account.deletion_cancelled" });
-        });
-        ctx.viewer = await loadViewer(ctx.db, viewer.id);
-        return ctx.viewer!;
+        await deleteAccountPermanently(ctx.db, ctx.auth, viewer.id, { actorId: viewer.id, ip: ctx.ip });
+        await ctx.auth.logout(ctx.jar);
+        ctx.viewer = null;
+        return true;
       }),
 
     scheduleSafetyCheckin: (_p, { input }, ctx) =>

@@ -291,6 +291,58 @@
   }
 }
 
+/* Marquee: two identical lists; sliding by half the track lands exactly where it began. */
+.marquee {
+  display: grid;
+  gap: 0.75rem;
+  overflow: hidden;
+}
+.marquee-row {
+  min-width: 0;
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee linear infinite;
+  will-change: transform;
+}
+/* Playing the same movement backwards carries the cards from left to right. */
+.marquee-track[data-direction="right"] {
+  animation-direction: reverse;
+}
+.marquee-list {
+  display: flex;
+  flex-shrink: 0;
+  align-items: stretch;
+  gap: 0.75rem;
+  /* The trailing space equals the gap, so the seam looks like any other. */
+  padding-right: 0.75rem;
+}
+@keyframes marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    width: auto;
+    animation: none;
+  }
+  .marquee-list {
+    flex-shrink: 1;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding-right: 0;
+  }
+  .marquee-copy,
+  .marquee-extra {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

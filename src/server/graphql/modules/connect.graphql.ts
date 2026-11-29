@@ -74,8 +74,6 @@ export const discoveryTypeDefs = /* GraphQL */ `
     like: Like!
     match: Match
     isNewMatch: Boolean!
-    "Demo mode: whether a demo persona automatically liked you back."
-    demoAutoReply: Boolean!
   }
 
   input SendLikeInput {
@@ -114,6 +112,19 @@ export const discoveryTypeDefs = /* GraphQL */ `
     category: ActivityCategory
     memberCount: Int!
     isMember: Boolean!
+    "Whether you created it."
+    isMine: Boolean!
+    "The group chat, visible to members."
+    conversationId: ID
+    creator: Profile
+    createdAt: DateTime!
+  }
+
+  input CommunityInput {
+    name: String!
+    description: String!
+    city: String
+    categoryId: ID
   }
 
   extend type Query {
@@ -132,8 +143,11 @@ export const discoveryTypeDefs = /* GraphQL */ `
     passProfile(profileId: ID!, mode: ConnectionMode!): Boolean!
     undoLike(profileId: ID!, mode: ConnectionMode!): Boolean!
     unmatch(matchId: ID!, reason: String): Boolean!
+    createCommunity(input: CommunityInput!): Community!
     joinCommunity(communityId: ID!): Community!
     leaveCommunity(communityId: ID!): Community!
+    deleteCommunity(communityId: ID!): Boolean!
+    reportCommunity(communityId: ID!, reason: ReportReason!, details: String): Report!
   }
 `;
 
@@ -143,6 +157,7 @@ export const messagingTypeDefs = /* GraphQL */ `
     ACTIVITY
     DOUBLE_DATE
     CHEMISTRY
+    COMMUNITY
   }
 
   enum MessageKind {
@@ -184,6 +199,7 @@ export const messagingTypeDefs = /* GraphQL */ `
   type GiftMessageInfo {
     slug: String!
     name: String!
+    emoji: String
   }
 
   type Message {
@@ -386,7 +402,6 @@ export const chemistryTypeDefs = /* GraphQL */ `
     "Only after BOTH people chose to reveal."
     profile: Profile
     sharedInterestCount: Int!
-    isDemo: Boolean!
   }
 
   type ChemistrySession {

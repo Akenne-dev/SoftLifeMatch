@@ -38,7 +38,7 @@ export const STAGE_PROMPTS: Record<ChemistryStage, ChemistryPrompt[]> = {
   VOICE: [
     {
       key: "voice",
-      prompt: "Share a short voice intro, or describe how you'd say hello in person.",
+      prompt: "How would you say hello in person?",
       kind: "TEXT",
       optional: true,
     },

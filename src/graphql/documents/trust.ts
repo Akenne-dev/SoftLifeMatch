@@ -141,23 +141,9 @@ export const ReportMessageMutation = graphql(`
   }
 `);
 
-export const RequestDeletionMutation = graphql(`
-  mutation RequestDeletion($confirmation: String!) {
-    requestAccountDeletion(confirmation: $confirmation) {
-      id
-      status
-      deletionRequestedAt
-    }
-  }
-`);
-
-export const CancelDeletionMutation = graphql(`
-  mutation CancelDeletion {
-    cancelAccountDeletion {
-      id
-      status
-      deletionRequestedAt
-    }
+export const DeleteAccountMutation = graphql(`
+  mutation DeleteAccount($confirmation: String!) {
+    deleteAccount(confirmation: $confirmation)
   }
 `);
 
@@ -268,7 +254,6 @@ export const AdminUserFields = graphql(`
     role
     status
     statusReason
-    isDemo
     photoVerified
     reportsAgainst
     createdAt
@@ -411,5 +396,71 @@ export const AuditLogsQuery = graphql(`
         endCursor
       }
     }
+  }
+`);
+
+export const AdminContentQuery = graphql(`
+  query AdminContent {
+    adminActivities {
+      id
+      title
+      description
+      city
+      status
+      startsAt
+      participantCount
+      host {
+        ...AdminUserFields
+      }
+    }
+    adminCommunities {
+      id
+      name
+      description
+      city
+      memberCount
+      createdAt
+      creator {
+        ...AdminUserFields
+      }
+    }
+    adminPhotos {
+      id
+      url
+      createdAt
+      user {
+        ...AdminUserFields
+      }
+    }
+  }
+`);
+
+export const AdminRemoveActivityMutation = graphql(`
+  mutation AdminRemoveActivity($activityId: ID!, $reason: String!) {
+    adminRemoveActivity(activityId: $activityId, reason: $reason)
+  }
+`);
+
+export const AdminDeleteCommunityMutation = graphql(`
+  mutation AdminDeleteCommunity($communityId: ID!, $reason: String!) {
+    adminDeleteCommunity(communityId: $communityId, reason: $reason)
+  }
+`);
+
+export const AdminRemovePhotoMutation = graphql(`
+  mutation AdminRemovePhoto($photoId: ID!, $reason: String!) {
+    adminRemovePhoto(photoId: $photoId, reason: $reason)
+  }
+`);
+
+export const AdminDeleteUserMutation = graphql(`
+  mutation AdminDeleteUser($userId: ID!, $reason: String!) {
+    adminDeleteUser(userId: $userId, reason: $reason)
+  }
+`);
+
+export const AdminSendAnnouncementMutation = graphql(`
+  mutation AdminSendAnnouncement($title: String!, $body: String!) {
+    adminSendAnnouncement(title: $title, body: $body)
   }
 `);

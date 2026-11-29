@@ -6,9 +6,10 @@ import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { useMutation, useQuery } from "urql";
 import { DiscoveryCardView } from "@/components/app/cards";
-import { MatchCelebration, PageHeader } from "@/components/app/common";
+import { PageHeader } from "@/components/app/common";
 import { useShell } from "@/components/app/shell";
 import { CityField } from "@/components/app/location-fields";
+import { MatchCelebration } from "@/components/app/match-celebration";
 import { Button } from "@/components/ui/button";
 import { Badge, Card, Dialog, DialogContent, EmptyState, ErrorNotice, Field, Input, Skeleton, Tabs, TabsList, TabsTrigger } from "@/components/ui/primitives";
 import { errorMessage } from "@/graphql/client";
@@ -98,7 +99,6 @@ export default function DiscoverPage() {
         name: current.profile.displayName,
         seed: current.profile.avatarSeed,
         photoUrl: current.profile.photos[0]?.url,
-        demoAutoReply: r.demoAutoReply,
       });
     } else toast.success(m === "DATING" ? `You liked ${current.profile.displayName}` : `Friend request sent to ${current.profile.displayName}`);
     dismiss(current);

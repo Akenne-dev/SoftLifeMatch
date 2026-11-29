@@ -7,10 +7,10 @@ import { useMutation, useQuery } from "urql";
 import { Button } from "@/components/ui/button";
 import { Badge, Card, Dialog, DialogContent, ErrorNotice, Field, Input, NativeSelect, Skeleton, Textarea } from "@/components/ui/primitives";
 import { errorMessage } from "@/graphql/client";
-import { AdminUsersQuery, BanUserMutation, RestoreUserMutation, SetUserRoleMutation, SuspendUserMutation } from "@/graphql/documents/trust";
+import { AdminDeleteUserMutation, AdminUsersQuery, BanUserMutation, RestoreUserMutation, SetUserRoleMutation, SuspendUserMutation } from "@/graphql/documents/trust";
 import type { AccountStatus, UserRole } from "@/graphql/generated/graphql";
 
-type Action = { kind: "suspend" | "ban" | "restore" | "role"; userId: string; name: string };
+type Action = { kind: "suspend" | "ban" | "restore" | "role" | "delete"; userId: string; name: string };
 
 export default function AdminUsersPage() {
   const [search, setSearch] = useState("");
@@ -21,6 +21,7 @@ export default function AdminUsersPage() {
   const [, ban] = useMutation(BanUserMutation);
   const [, restore] = useMutation(RestoreUserMutation);
   const [, setRole] = useMutation(SetUserRoleMutation);
+  const [, deleteUser] = useMutation(AdminDeleteUserMutation);
   const [action, setAction] = useState<Action | null>(null);
   const [reason, setReason] = useState("");
   const [days, setDays] = useState("7");
@@ -36,7 +37,9 @@ export default function AdminUsersPage() {
           ? await ban({ userId: action.userId, reason })
           : action.kind === "restore"
             ? await restore({ userId: action.userId, reason })
-            : await setRole({ userId: action.userId, role, reason });
+            : action.kind === "delete"
+              ? await deleteUser({ userId: action.userId, reason }, { additionalTypenames: ["AdminUserSummary"] })
+              : await setRole({ userId: action.userId, role, reason });
     if (res.error) toast.error(errorMessage(res.error));
     else {
       toast.success("Done. Recorded in the audit log.");
@@ -91,7 +94,7 @@ export default function AdminUsersPage() {
                 <tr key={u.id} className="border-b border-ink/6 text-ink">
                   <td className="px-4 py-3">
                     <p className="font-semibold">
-                      {u.displayName} {u.isDemo ? <Badge tone="demo">demo</Badge> : null} {u.photoVerified ? <Badge tone="verified">verified</Badge> : null}
+                      {u.displayName} {u.photoVerified ? <Badge tone="verified">verified</Badge> : null}
                     </p>
                     <p className="text-xs text-ink-muted">{u.email}</p>
                   </td>
@@ -123,6 +126,11 @@ export default function AdminUsersPage() {
                           Role
                         </Button>
                       ) : null}
+                      {isAdmin && u.id !== data?.me?.id ? (
+                        <Button size="sm" variant="ghost" className="text-danger" onClick={() => setAction({ kind: "delete", userId: u.id, name: u.displayName })}>
+                          Delete
+                        </Button>
+                      ) : null}
                     </div>
                   </td>
                 </tr>
@@ -133,7 +141,7 @@ export default function AdminUsersPage() {
       )}
 
       <Dialog open={Boolean(action)} onOpenChange={(o) => !o && setAction(null)}>
-        <DialogContent title={action ? `${action.kind === "role" ? "Change role for" : action.kind[0]!.toUpperCase() + action.kind.slice(1)} ${action.name}` : ""} description="A reason is required and recorded in the audit log.">
+        <DialogContent title={action ? `${action.kind === "role" ? "Change role for" : action.kind[0]!.toUpperCase() + action.kind.slice(1)} ${action.name}` : ""} description={action?.kind === "delete" ? "This permanently deletes the account, its photos and messages. It cannot be undone. A reason is required." : "A reason is required and recorded in the audit log."}>
           <div className="space-y-3">
             {action?.kind === "suspend" ? <Field label="Days">{(p) => <Input {...p} type="number" min={1} max={365} value={days} onChange={(e) => setDays(e.target.value)} />}</Field> : null}
             {action?.kind === "role" ? (

@@ -3,7 +3,7 @@ import { createLocalAuthProvider } from "@/server/auth/providers";
 import { createDatabase } from "@/server/db/database";
 import { createPGliteDriver, createPostgresDriver } from "@/server/db/drivers";
 import { runMigrations } from "@/server/db/migrate";
-import { ensureDemoSeed } from "@/server/db/seed";
+import { DEMO_ACCOUNTS, DEMO_PASSWORD, ensureDemoSeed } from "../fixtures/seed";
 import type { Database, Driver } from "@/server/db/types";
 import { env, resetEnvForTests, type ServerEnv } from "@/server/env";
 import type { PubSubTopics } from "@/server/graphql/pubsub";
@@ -150,4 +150,22 @@ export async function registerAndOnboard(
     },
   });
   return { client, id: reg.register.viewer.id, email };
+}
+
+/** Signs in as one of the sample accounts from the test fixture. */
+export async function signInAs(app: TestApp, account: keyof typeof DEMO_ACCOUNTS): Promise<TestClient> {
+  const client = app.client();
+  await client.ok(`mutation($i: LoginInput!) { login(input: $i) { viewer { id } } }`, { i: { email: DEMO_ACCOUNTS[account], password: DEMO_PASSWORD } });
+  return client;
+}
+
+/** The link or code in the latest message sent to an address or phone number. */
+export function lastMessageTo(to: string): string {
+  const found = [...globalThis.__outbox].reverse().find((m) => m.to.toLowerCase() === to.toLowerCase());
+  if (!found) throw new Error(`Nothing was sent to ${to}`);
+  return found.text;
+}
+
+export function tokenFrom(text: string): string {
+  return /token=([A-Za-z0-9_-]+)/.exec(text)![1]!;
 }

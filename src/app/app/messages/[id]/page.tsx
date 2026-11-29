@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Check, CheckCheck, Flag, Gift, Loader2, Lock, Send, ShieldAlert, Trash2 } from "lucide-react";
+import { ArrowLeft, Check, CheckCheck, Flag, Loader2, Lock, Send, ShieldAlert, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -10,7 +10,7 @@ import { ReportDialog } from "@/components/app/common";
 import { useShell } from "@/components/app/shell";
 import { Button } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/profile-art";
-import { Badge, ConfirmDialog, ErrorNotice, Skeleton, Textarea } from "@/components/ui/primitives";
+import { ConfirmDialog, ErrorNotice, Skeleton, Textarea } from "@/components/ui/primitives";
 import { errorMessage } from "@/graphql/client";
 import {
   ConversationQuery,
@@ -70,13 +70,20 @@ export default function ConversationPage() {
   }, [older, data, live, deletedIds]);
   const olderCursor = olderCursorChoice !== undefined ? olderCursorChoice : data?.messages.pageInfo.hasNextPage ? (data.messages.pageInfo.endCursor ?? null) : null;
 
-  const read = useCallback(() => {
-    void markRead({ conversationId: id }).then(() => refreshShell());
-  }, [id, markRead, refreshShell]);
-
+  // The shell hands out a new refresh function on every render. Holding it in a ref
+  // stops "mark as read" from running again each time the shell updates, forever.
+  const refreshRef = useRef(refreshShell);
   useEffect(() => {
-    if (data?.conversation) read();
-  }, [data?.conversation, read]);
+    refreshRef.current = refreshShell;
+  });
+  const read = useCallback(() => {
+    void markRead({ conversationId: id }).then(() => refreshRef.current());
+  }, [id, markRead]);
+
+  const openedConversation = data?.conversation?.id;
+  useEffect(() => {
+    if (openedConversation) read();
+  }, [openedConversation, read]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
@@ -176,7 +183,6 @@ export default function ConversationPage() {
             {typingName ? <span className="font-semibold text-accent-ink">{typingName} is typing…</span> : c.kind === "MATCH" ? (other?.lastActiveLabel ?? (c.matchMode === "DATING" ? "Dating match" : "Friend")) : `${c.members.length} members`}
           </p>
         </div>
-        {other?.isDemo ? <Badge tone="demo">Demo persona</Badge> : null}
       </div>
 
       <div className="flex-1 overflow-y-auto px-4 py-4 sm:px-6" aria-live="polite" aria-relevant="additions">
@@ -223,7 +229,7 @@ export default function ConversationPage() {
                         "Message deleted"
                       ) : m.kind === "GIFT" ? (
                         <span className="flex items-center gap-2 font-semibold">
-                          <Gift className="size-4" /> {m.isMine ? "You sent" : "Sent you"} {m.gift?.name ?? "a gift"}
+                          <span aria-hidden className="text-3xl leading-none">{m.gift?.emoji ?? "🎁"}</span> {m.isMine ? "You sent" : "Sent you"} {m.gift?.name ?? "a gift"}
                           {m.body ? <span className="font-normal">: “{m.body}”</span> : null}
                         </span>
                       ) : m.mediaUrl && m.kind === "IMAGE" ? (

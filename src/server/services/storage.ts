@@ -1,19 +1,22 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { SignJWT } from "jose";
 import { env } from "@/server/env";
 import { signUploadToken, verifyUploadToken } from "@/server/auth/session";
 import { badInput } from "@/server/graphql/errors";
+import { cloudinaryExists, deleteFromCloudinary, deliveryUrl, uploadToCloudinary } from "./cloudinary";
+import { reportError } from "./observability";
 
 /**
  * Media storage with signed, short-lived upload and download URLs.
  *
  *   1. createUploadTarget(): validates purpose, MIME type and size, and returns
  *      a signed upload URL bound to one path (10-minute expiry).
- *   2. The browser uploads the bytes directly (to /api/uploads locally, or to
- *      Supabase Storage's signed upload URL in production).
+ *   2. The browser sends the bytes to /api/uploads, which checks them and stores
+ *      them in Cloudinary or on local disk (or, with Supabase Storage, the browser
+ *      uploads straight to Supabase).
  *   3. confirmUpload(token): the GraphQL mutation verifies the token and that
  *      the object exists before recording it in the database.
  *
@@ -21,16 +24,11 @@ import { badInput } from "@/server/graphql/errors";
  * only issued by resolvers after RLS has confirmed the viewer may see the item.
  */
 
-export type UploadPurpose = "PROFILE_PHOTO" | "MOMENT_MEDIA" | "VOICE_INTRO" | "VERIFICATION" | "MESSAGE_MEDIA";
+export type UploadPurpose = "PROFILE_PHOTO" | "VERIFICATION" | "MESSAGE_MEDIA";
 
 const RULES: Record<UploadPurpose, { types: Record<string, string>; maxBytes: number }> = {
   PROFILE_PHOTO: { types: { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" }, maxBytes: 8 * 1024 * 1024 },
   VERIFICATION: { types: { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" }, maxBytes: 8 * 1024 * 1024 },
-  MOMENT_MEDIA: {
-    types: { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "video/mp4": "mp4", "video/webm": "webm" },
-    maxBytes: 25 * 1024 * 1024,
-  },
-  VOICE_INTRO: { types: { "audio/webm": "webm", "audio/mpeg": "mp3", "audio/mp4": "m4a", "audio/ogg": "ogg" }, maxBytes: 5 * 1024 * 1024 },
   MESSAGE_MEDIA: {
     types: { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "audio/webm": "webm", "audio/mpeg": "mp3", "audio/mp4": "m4a" },
     maxBytes: 8 * 1024 * 1024,
@@ -129,13 +127,18 @@ export function sniffMatches(contentType: string, bytes: Uint8Array): boolean {
   }
 }
 
-/** Local-provider upload handler body (called by the /api/uploads route). */
-export async function storeLocalUpload(token: string, contentType: string, bytes: Uint8Array): Promise<{ path: string }> {
+/** Upload handler body for Cloudinary and local disk (called by the /api/uploads route). */
+export async function storeUpload(token: string, contentType: string, bytes: Uint8Array): Promise<{ path: string }> {
   const claims = await verifyUploadToken(token, env().sessionSecret);
   if (!claims) throw badInput("This upload link has expired. Please try again.");
   if (claims.contentType !== contentType) throw badInput("The file type doesn't match the upload request.");
   if (bytes.byteLength === 0 || bytes.byteLength > claims.maxBytes) throw badInput("The file is too large.");
   if (!sniffMatches(contentType, bytes)) throw badInput("The file contents don't match its type.");
+  const { storageProvider, cloudinary } = env();
+  if (storageProvider === "cloudinary" && cloudinary) {
+    await uploadToCloudinary(cloudinary, claims.path, contentType, bytes);
+    return { path: claims.path };
+  }
   const full = safeLocalPath(claims.path);
   await mkdir(path.dirname(full), { recursive: true });
   await writeFile(full, bytes, { flag: "wx" });
@@ -153,6 +156,8 @@ export async function confirmUpload(token: string, expectedUserId: string, purpo
     const dir = path.posix.dirname(claims.path);
     const { data } = await admin.storage.from(e.SUPABASE_STORAGE_BUCKET).list(dir, { search: path.posix.basename(claims.path) });
     if (!data || data.length === 0) throw badInput("We couldn't find the uploaded file. Please try again.");
+  } else if (e.storageProvider === "cloudinary" && e.cloudinary) {
+    if (!(await cloudinaryExists(e.cloudinary, claims.path))) throw badInput("We couldn't find the uploaded file. Please try again.");
   } else {
     try {
       await stat(safeLocalPath(claims.path));
@@ -177,8 +182,29 @@ export async function mediaUrl(objectPath: string | null | undefined): Promise<s
   return `/api/media/${objectPath}?t=${token}`;
 }
 
-export async function readLocalMedia(objectPath: string): Promise<Buffer> {
-  return readFile(safeLocalPath(objectPath));
+export async function readMedia(objectPath: string): Promise<Uint8Array<ArrayBuffer>> {
+  const { storageProvider, cloudinary } = env();
+  if (storageProvider === "cloudinary" && cloudinary) {
+    const res = await fetch(deliveryUrl(cloudinary, objectPath));
+    if (!res.ok) throw new Error(`Cloudinary download failed (${res.status})`);
+    return new Uint8Array(await res.arrayBuffer());
+  }
+  return new Uint8Array(await readFile(safeLocalPath(objectPath)));
+}
+
+/** Best effort: removes stored files after their database rows are gone. */
+export async function deleteMedia(objectPaths: string[]): Promise<void> {
+  const e = env();
+  for (const objectPath of objectPaths) {
+    if (!objectPath || objectPath.startsWith("generated:")) continue;
+    try {
+      if (e.storageProvider === "cloudinary" && e.cloudinary) await deleteFromCloudinary(e.cloudinary, objectPath);
+      else if (e.storageProvider === "supabase") await (await supabaseAdmin()).storage.from(e.SUPABASE_STORAGE_BUCKET).remove([objectPath]);
+      else await rm(safeLocalPath(objectPath), { force: true });
+    } catch (error) {
+      reportError(error, { area: "storage" });
+    }
+  }
 }
 
 export async function supabaseSignedDownload(objectPath: string): Promise<string> {
@@ -196,7 +222,7 @@ export function contentTypeForPath(p: string): string {
       png: "image/png",
       webp: "image/webp",
       mp4: "video/mp4",
-      webm: p.startsWith("voice") || p.startsWith("message") ? "audio/webm" : "video/webm",
+      webm: "audio/webm",
       mp3: "audio/mpeg",
       m4a: "audio/mp4",
       ogg: "audio/ogg",

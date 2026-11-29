@@ -28,10 +28,7 @@ export const profileTypeDefs = /* GraphQL */ `
     prompts: [ProfilePrompt!]!
     loveDna: LoveDnaResult
     vibeAnswers(limit: Int = 6): [VibeAnswer!]!
-    voiceIntroUrl: String
     isPhotoVerified: Boolean!
-    "Fictional demonstration account (seed data)."
-    isDemo: Boolean!
     badges: [Badge!]!
     receivedGifts: [GiftShowcaseItem!]!
     lastActiveLabel: String
@@ -226,7 +223,6 @@ export const profileTypeDefs = /* GraphQL */ `
     uploadProfilePhoto(uploadToken: String!): Photo!
     removeProfilePhoto(photoId: ID!): Boolean!
     reorderProfilePhotos(photoIds: [ID!]!): [Photo!]!
-    setVoiceIntro(uploadToken: String): Profile!
     updateProfileVisibility(visibility: ProfileVisibility!): PrivacySettings!
     updateDatingPreferences(input: DiscoveryPreferencesInput!): DiscoveryPreferences!
     requestPhotoVerification: VerificationStatus!

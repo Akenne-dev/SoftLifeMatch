@@ -23,7 +23,7 @@ export default function MessagesPage() {
 
   return (
     <div>
-      <PageHeader eyebrow="Messages" title="Conversations" description="Only people you've matched with, and approved activity groups, can message you." />
+      <PageHeader eyebrow="Messages" title="Conversations" description="Only your matches, activity groups you've joined and your communities can message you." />
       {fetching && !data ? (
         <div className="space-y-2">{Array.from({ length: 5 }, (_, i) => <Skeleton key={i} className="h-20" />)}</div>
       ) : conversations.length === 0 ? (
@@ -44,11 +44,11 @@ export default function MessagesPage() {
                   <div className="min-w-0 flex-1">
                     <p className="flex items-center gap-2">
                       <span className={cn("truncate font-display font-bold", c.unreadCount ? "text-ink" : "text-ink/85")}>{c.title}</span>
-                      {c.kind === "ACTIVITY" ? <Badge tone="mint">Activity group</Badge> : c.kind === "DOUBLE_DATE" ? <Badge tone="accent">Double date</Badge> : c.matchMode ? <Badge tone={c.matchMode === "DATING" ? "coral" : "lavender"}>{c.matchMode === "DATING" ? "Dating" : "Friends"}</Badge> : null}
+                      {c.kind === "COMMUNITY" ? <Badge tone="mint">Community</Badge> : c.kind === "ACTIVITY" ? <Badge tone="mint">Activity group</Badge> : c.kind === "DOUBLE_DATE" ? <Badge tone="accent">Double date</Badge> : c.matchMode ? <Badge tone={c.matchMode === "DATING" ? "coral" : "lavender"}>{c.matchMode === "DATING" ? "Dating" : "Friends"}</Badge> : null}
                       {c.closed ? <Badge>Closed</Badge> : null}
                     </p>
                     <p className={cn("truncate text-sm", c.unreadCount ? "font-semibold text-ink" : "text-ink-muted")}>
-                      {last ? `${last.isMine ? "You: " : ""}${last.deleted ? "Message deleted" : last.body ?? (last.kind === "GIFT" ? "Sent a gift" : last.kind === "VOICE" ? "Voice note" : last.kind === "IMAGE" ? "Photo" : "")}` : "No messages yet. Say hi!"}
+                      {last ? `${last.isMine ? "You: " : ""}${last.deleted ? "Message deleted" : last.body ?? (last.kind === "GIFT" ? "Sent a gift" : last.kind === "IMAGE" ? "Photo" : "")}` : "No messages yet. Say hi!"}
                     </p>
                   </div>
                   <div className="flex flex-col items-end gap-1">

@@ -18,7 +18,6 @@ export const SYSTEM_MILESTONES = [
   "BOTH_CHATTING",
   "FIRST_CHALLENGE",
   "FIRST_GIFT",
-  "VOICE_INTROS",
   "SHARED_ACTIVITY",
   "CONSISTENT_CONVERSATIONS",
 ] as const;
@@ -33,7 +32,6 @@ export const MILESTONE_INFO: Record<MilestoneKey, { title: string; friendshipTit
   BOTH_CHATTING: { title: "Two-way conversation", description: "You've both joined the conversation." },
   FIRST_CHALLENGE: { title: "First challenge", description: "You completed a challenge together." },
   FIRST_GIFT: { title: "First gift", description: "A little something was shared." },
-  VOICE_INTROS: { title: "Voice intros", description: "You've both heard each other's voice." },
   SHARED_ACTIVITY: { title: "Shared activity", description: "You joined the same activity." },
   CONSISTENT_CONVERSATIONS: { title: "Keeping in touch", description: "Conversations on several different days." },
   FIRST_DATE_PLANNED: { title: "First date planned", friendshipTitle: "First hangout planned", description: "You both confirmed a plan to meet." },
@@ -52,7 +50,7 @@ export interface StageInfo {
 export const STAGES: StageInfo[] = [
   { stage: 1, key: "SPARK", title: "The Spark", description: "A mutual yes. Everything starts here." },
   { stage: 2, key: "BREAKING_THE_ICE", title: "Breaking the Ice", description: "First messages, first questions, first games." },
-  { stage: 3, key: "GETTING_COMFORTABLE", title: "Getting Comfortable", description: "Shared interests, voice intros, little challenges." },
+  { stage: 3, key: "GETTING_COMFORTABLE", title: "Getting Comfortable", description: "Shared interests and little challenges." },
   { stage: 4, key: "GROWING_CLOSER", title: "Growing Closer", description: "Conversations that keep going and things done together." },
   { stage: 5, key: "REAL_CONNECTION", title: "Real Connection", description: "Plans to meet, and shared intentions you've both confirmed." },
   { stage: 6, key: "SOMETHING_SPECIAL", title: "Something Special", description: "A connection you've both chosen to celebrate." },
@@ -71,7 +69,7 @@ export function computeStage(milestones: readonly MilestoneState[], relationship
   const has = (k: MilestoneKey) => milestones.some((m) => m.key === k && m.achieved);
   let stage = 1;
   if (has("FIRST_MESSAGE") || has("FIRST_CHALLENGE")) stage = 2;
-  if (stage >= 2 && has("BOTH_CHATTING") && (has("FIRST_CHALLENGE") || has("VOICE_INTROS") || has("FIRST_GIFT"))) stage = 3;
+  if (stage >= 2 && has("BOTH_CHATTING") && (has("FIRST_CHALLENGE") || has("FIRST_GIFT"))) stage = 3;
   if (stage >= 3 && (has("CONSISTENT_CONVERSATIONS") || has("SHARED_ACTIVITY"))) stage = 4;
   if (stage >= 2 && (has("FIRST_DATE_PLANNED") || has("MET_IN_PERSON") || has("INTENTIONS_ALIGNED"))) stage = Math.max(stage, 5);
   if ((SPECIAL_STATUSES as readonly string[]).includes(relationshipStatus) || has("SOMETHING_SPECIAL")) stage = 6;
@@ -133,7 +131,7 @@ export function journeySuggestions(stage: number, mode: ConnectionMode): string[
     case 1:
       return ["Say hi with something from their profile", "Try a quick challenge together"];
     case 2:
-      return ["Play 'Would You Rather?'", "Swap voice intros"];
+      return ["Play 'Would You Rather?'", "Ask about their favourite weekend"];
     case 3:
       return ["Find an activity you'd both enjoy", dating ? "Ask what a great first date looks like to them" : "Plan a hangout idea"];
     case 4:

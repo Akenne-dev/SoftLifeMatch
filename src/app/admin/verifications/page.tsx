@@ -54,7 +54,6 @@ export default function VerificationsPage() {
                     Requested pose: <strong>{v.poseHint}</strong>
                   </p>
                   <p className="text-xs text-ink-muted">Submitted {timeAgo(v.createdAt)} ago</p>
-                  {!v.evidenceUrl ? <p className="mt-1 text-xs text-warning">Demo seed record: generated placeholder, not a real selfie.</p> : null}
                 </div>
               </div>
               <Input className="mt-4" aria-label="Review note" placeholder="Note (required for rejection)" value={notes[v.id] ?? ""} onChange={(e) => setNotes({ ...notes, [v.id]: e.target.value })} />

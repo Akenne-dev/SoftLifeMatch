@@ -20,7 +20,6 @@ import { PROFILE_COLUMNS } from "./models";
 export interface PublicFacts {
   user_id: string;
   age: number;
-  is_demo: boolean;
   status: string;
   last_active_at: Date | string | null;
   show_age: boolean;
@@ -65,7 +64,7 @@ export function createLoaders(db: Database, viewerId: string | null) {
     publicFacts: new DataLoader<string, PublicFacts | null>(async (ids) => {
       const rows = await db.asService((q) =>
         q.query<PublicFacts>(
-          `select u.id as user_id, date_part('year', age(u.date_of_birth))::int as age, u.is_demo, u.status, u.last_active_at,
+          `select u.id as user_id, date_part('year', age(u.date_of_birth))::int as age, u.status, u.last_active_at,
                   coalesce(ps.show_age, true) as show_age, coalesce(ps.show_city, true) as show_city,
                   coalesce(ps.show_online_status, true) as show_online_status, coalesce(ps.show_received_gifts, false) as show_received_gifts
            from public.users u left join public.privacy_settings ps on ps.user_id = u.id
@@ -165,40 +164,6 @@ export function createLoaders(db: Database, viewerId: string | null) {
       return ids.map((id) => map.get(id) ?? { isParticipant: false, requestStatus: null });
     }),
 
-    momentStats: new DataLoader<
-      string,
-      { reactions: { reaction: string; count: number }[]; myReaction: string | null; commentCount: number; votes: Record<number, number>; myVote: number | null }
-    >(async (ids) => {
-      const empty = { reactions: [], myReaction: null, commentCount: 0, votes: {}, myVote: null };
-      if (!viewerId) return ids.map(() => empty);
-      const { reactions, comments, votes } = await db.asUser(viewerId, async (q) => ({
-        reactions: await q.query<{ moment_id: string; reaction: string; n: number; mine: boolean }>(
-          `select moment_id, reaction, count(*)::int as n, bool_or(user_id = auth.uid()) as mine
-           from public.moment_reactions where moment_id = any($1::uuid[]) group by moment_id, reaction`,
-          [ids],
-        ),
-        comments: await q.query<{ moment_id: string; n: number }>(
-          `select moment_id, count(*)::int as n from public.moment_comments where moment_id = any($1::uuid[]) and deleted_at is null and moderation_status = 'VISIBLE' group by moment_id`,
-          [ids],
-        ),
-        votes: await q.query<{ moment_id: string; option_index: number; n: number; mine: boolean }>(
-          `select moment_id, option_index, count(*)::int as n, bool_or(user_id = auth.uid()) as mine
-           from public.moment_poll_votes where moment_id = any($1::uuid[]) group by moment_id, option_index`,
-          [ids],
-        ),
-      }));
-      return ids.map((id) => {
-        const r = reactions.filter((x) => x.moment_id === id);
-        const v = votes.filter((x) => x.moment_id === id);
-        return {
-          reactions: r.map((x) => ({ reaction: x.reaction, count: x.n })),
-          myReaction: r.find((x) => x.mine)?.reaction ?? null,
-          commentCount: comments.find((x) => x.moment_id === id)?.n ?? 0,
-          votes: Object.fromEntries(v.map((x) => [x.option_index, x.n])),
-          myVote: v.find((x) => x.mine)?.option_index ?? null,
-        };
-      });
-    }),
 
     lastMessage: new DataLoader<string, MessageModel | null>(async (ids) => {
       const rows = await asViewer(

@@ -7,7 +7,7 @@ import { useMutation, useQuery } from "urql";
 import { PageHeader, SectionTitle } from "@/components/app/common";
 import { GiftPicker } from "@/components/app/gift-picker";
 import { Button } from "@/components/ui/button";
-import { Icon, TONE_CLASSES } from "@/components/ui/icon";
+import { TONE_CLASSES } from "@/components/ui/icon";
 import { Avatar } from "@/components/ui/profile-art";
 import { Badge, Card, EmptyState, ErrorNotice, NativeSelect, Skeleton, Switch, Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/primitives";
 import { errorMessage } from "@/graphql/client";
@@ -84,7 +84,7 @@ export default function GiftsPage() {
             <div className="mt-2 flex flex-wrap gap-2">
               {inv.items.map((i) => (
                 <span key={i.gift.id} className={cn("flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold", TONE_CLASSES[i.gift.tone])}>
-                  <Icon name={i.gift.icon} className="size-4" /> {i.gift.name} ×{i.quantity}
+                  <span aria-hidden className="text-lg leading-none">{i.gift.icon}</span> {i.gift.name} ×{i.quantity}
                 </span>
               ))}
             </div>
@@ -106,7 +106,7 @@ export default function GiftsPage() {
                 {gifts.map((g) => (
                   <div key={g.id} className={cn("rounded-[var(--radius-card)] border border-ink/8 theme-ivory p-4 shadow-soft", !g.available && "opacity-75")}>
                     <span className={cn("grid size-12 place-items-center rounded-2xl", TONE_CLASSES[g.tone])}>
-                      <Icon name={g.icon} className="size-6" />
+                      <span aria-hidden className="text-3xl leading-none">{g.icon}</span>
                     </span>
                     <p className="mt-2 font-display font-bold text-ink">{g.name}</p>
                     <p className="line-clamp-2 text-xs text-ink-muted">{g.description}</p>
@@ -145,7 +145,7 @@ export default function GiftsPage() {
                   {(tab === "received" ? received : sent).map((g) => (
                     <li key={g.id} className="flex flex-wrap items-center gap-3 rounded-2xl theme-ivory p-3 shadow-soft">
                       <span className={cn("grid size-11 place-items-center rounded-xl", TONE_CLASSES[g.gift.tone])}>
-                        <Icon name={g.gift.icon} className="size-5" />
+                        <span aria-hidden className="text-2xl leading-none">{g.gift.icon}</span>
                       </span>
                       {g.counterpart ? <Avatar seed={g.counterpart.avatarSeed} name={g.counterpart.displayName} photoUrl={g.counterpart.photos[0]?.url} size={32} /> : null}
                       <div className="min-w-0 flex-1">

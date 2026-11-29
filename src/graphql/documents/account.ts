@@ -6,12 +6,12 @@ export const AppShellQuery = graphql(`
       ...ViewerFields
     }
     appConfig {
-      demoMode
       authProvider
       aiConfigured
       paymentsConfigured
       emailConfigured
       smsConfigured
+      googleConfigured
     }
     unreadCounts {
       notifications
@@ -24,13 +24,27 @@ export const AppShellQuery = graphql(`
 export const AppConfigQuery = graphql(`
   query AppConfig {
     appConfig {
-      demoMode
       authProvider
       emailConfigured
-      demoAccounts {
-        label
-        email
-        password
+      googleConfigured
+    }
+  }
+`);
+
+export const PendingGoogleSignupQuery = graphql(`
+  query PendingGoogleSignup {
+    pendingGoogleSignup {
+      email
+      name
+    }
+  }
+`);
+
+export const CompleteGoogleSignupMutation = graphql(`
+  mutation CompleteGoogleSignup($input: GoogleSignupInput!) {
+    completeGoogleSignup(input: $input) {
+      viewer {
+        id
       }
     }
   }
@@ -60,18 +74,6 @@ export const LoginMutation = graphql(`
   }
 `);
 
-export const DemoLoginMutation = graphql(`
-  mutation DemoLogin($account: String) {
-    demoLogin(account: $account) {
-      viewer {
-        id
-        onboardingCompleted
-        role
-      }
-    }
-  }
-`);
-
 export const LogoutMutation = graphql(`
   mutation Logout {
     logout
@@ -83,7 +85,6 @@ export const RequestPasswordResetMutation = graphql(`
     requestPasswordReset(email: $email) {
       delivered
       deliveryConfigured
-      demoPreview
       message
     }
   }
@@ -109,7 +110,6 @@ export const RequestEmailVerificationMutation = graphql(`
     requestEmailVerification {
       delivered
       deliveryConfigured
-      demoPreview
       message
     }
   }
@@ -120,7 +120,6 @@ export const RequestPhoneVerificationMutation = graphql(`
     requestPhoneVerification(phone: $phone) {
       delivered
       deliveryConfigured
-      demoPreview
       message
     }
   }

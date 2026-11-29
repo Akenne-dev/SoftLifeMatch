@@ -60,6 +60,9 @@ export async function createPostgresDriver(connectionString: string): Promise<Dr
   // TLS is controlled by the connection string (e.g. `?sslmode=verify-full`
   // with the Supabase CA certificate). Certificate checks are never disabled here.
   const pool = new Pool({ connectionString, max: 10, idleTimeoutMillis: 30_000 });
+  // Hosted databases close idle connections, for example when they go to sleep.
+  // The pool replaces them; without this listener Node would exit instead.
+  pool.on("error", (error) => console.warn(`[db] idle connection closed: ${error.message}`));
 
   return {
     name: "postgres",

@@ -1,14 +1,15 @@
 import { timingSafeEqual } from "node:crypto";
 import { randomInt } from "node:crypto";
-import { loginSchema, passwordSchema, phoneSchema, registerSchema } from "@/lib/validation";
+import { googleSignupSchema, loginSchema, passwordSchema, phoneSchema, registerSchema } from "@/lib/validation";
 import { randomToken, sha256 } from "@/server/auth/providers";
-import { DEMO_ACCOUNTS, DEMO_PASSWORD } from "@/server/db/seed";
+import { GOOGLE_SIGNUP_COOKIE, openGoogleSignup } from "@/server/auth/google";
 import { profileCompletion } from "@/server/domain/achievements";
+import { createAccountRecords } from "@/server/services/accounts";
 import { audit } from "@/server/services/activityLog";
 import { emailTemplates, sendEmail } from "@/server/services/email";
 import { sendSms } from "@/server/services/sms";
 import { loadViewer, requireViewer, type GraphQLContext } from "../context";
-import { AppError, badInput, forbidden, guard } from "../errors";
+import { AppError, badInput, guard } from "../errors";
 import type { Resolvers, VerificationDispatch } from "../generated/resolvers-types";
 import { createLoaders } from "../loaders";
 import { enforce } from "../rateLimit";
@@ -23,24 +24,14 @@ async function signInAs(ctx: GraphQLContext, userId: string) {
   return ctx.viewer;
 }
 
-function dispatchMessage(ctx: GraphQLContext, channel: "email" | "sms", result: { configured: boolean; delivered: boolean }, preview: string, target: string): VerificationDispatch {
+function dispatchMessage(channel: "email" | "sms", result: { configured: boolean; delivered: boolean }, target: string): VerificationDispatch {
   if (result.delivered) {
-    return { delivered: true, deliveryConfigured: true, channel, demoPreview: null, message: channel === "email" ? `We've sent a link to ${target}.` : `We've sent a code to ${target}.` };
-  }
-  if (!result.configured && ctx.env.demoMode) {
-    return {
-      delivered: false,
-      deliveryConfigured: false,
-      channel,
-      demoPreview: preview,
-      message: `Demo mode: ${channel === "email" ? "email" : "SMS"} delivery isn't configured, so it's shown here instead of being sent.`,
-    };
+    return { delivered: true, deliveryConfigured: true, channel, message: channel === "email" ? `We've sent a link to ${target}. Check your inbox and spam folder.` : `We've sent a code to ${target}.` };
   }
   return {
     delivered: false,
     deliveryConfigured: result.configured,
     channel,
-    demoPreview: null,
     message: result.configured
       ? "We couldn't send that right now. Please try again in a few minutes."
       : `${channel === "email" ? "Email" : "SMS"} delivery isn't set up yet. Please contact support.`,
@@ -59,7 +50,7 @@ async function sendVerificationEmail(ctx: GraphQLContext, userId: string, email:
   const url = `${ctx.env.APP_URL}/verify-email?token=${token}`;
   const t = emailTemplates.verifyEmail(url);
   const result = await sendEmail(email, t.subject, t.html, t.text);
-  return dispatchMessage(ctx, "email", result, url, email);
+  return dispatchMessage("email", result, email);
 }
 
 export const accountResolvers: Resolvers = {
@@ -67,22 +58,18 @@ export const accountResolvers: Resolvers = {
     health: () => "ok",
     me: (_p, _a, ctx) => ctx.viewer,
     appConfig: (_p, _a, ctx) => ({
-      demoMode: ctx.env.demoMode,
       authProvider: ctx.auth.name,
       storageProvider: ctx.env.storageProvider,
       aiConfigured: ctx.env.aiConfigured,
       paymentsConfigured: ctx.env.paymentsConfigured,
       emailConfigured: ctx.env.emailConfigured,
       smsConfigured: ctx.env.smsConfigured,
-      demoAccounts:
-        ctx.env.demoMode && ctx.auth.name === "local"
-          ? [
-              { label: "Member (Tolu)", email: DEMO_ACCOUNTS.member, password: DEMO_PASSWORD },
-              { label: "Moderator", email: DEMO_ACCOUNTS.moderator, password: DEMO_PASSWORD },
-              { label: "Admin", email: DEMO_ACCOUNTS.admin, password: DEMO_PASSWORD },
-            ]
-          : [],
+      googleConfigured: ctx.env.googleConfigured,
     }),
+    pendingGoogleSignup: async (_p, _a, ctx) => {
+      const pending = await openGoogleSignup(ctx.env, ctx.jar.get(GOOGLE_SIGNUP_COOKIE));
+      return pending ? { email: pending.email, name: pending.name } : null;
+    },
   },
 
   Mutation: {
@@ -96,29 +83,20 @@ export const accountResolvers: Resolvers = {
           displayName: values.displayName,
         });
         try {
-          await ctx.db.asService(async (q) => {
-            await q.query(
-              `insert into public.users (id, email, date_of_birth, email_verified_at) values ($1, $2, $3, $4)`,
-              [userId, values.email, values.dateOfBirth, emailConfirmed ? new Date().toISOString() : null],
-            );
-            await q.query(`insert into public.profiles (user_id, display_name) values ($1, $2)`, [userId, values.displayName]);
-            await q.query(`insert into public.referrals (referrer_id, code) values ($1, $2)`, [
+          await ctx.db.asService((q) =>
+            createAccountRecords(q, {
               userId,
-              `SLM${userId.replace(/-/g, "").slice(0, 8).toUpperCase()}`,
-            ]);
-            if (values.referralCode) {
-              await q.query(
-                `insert into public.referrals (referrer_id, code, referred_user_id, redeemed_at)
-                 select referrer_id, code || '-' || substr(md5($2::text), 1, 6), $2::uuid, now() from public.referrals
-                 where upper(code) = upper($1) and referrer_id <> $2::uuid and referred_user_id is null limit 1
-                 on conflict do nothing`,
-                [values.referralCode, userId],
-              );
-            }
-            await audit(q, { actorId: userId, action: "auth.register", targetType: "user", targetId: userId, ip: ctx.ip });
-          });
+              email: values.email,
+              displayName: values.displayName,
+              dateOfBirth: values.dateOfBirth,
+              referralCode: values.referralCode,
+              emailVerified: emailConfirmed,
+              ip: ctx.ip,
+              action: "auth.register",
+            }),
+          );
         } catch (error) {
-          await ctx.auth.rollbackIdentity(userId);
+          await ctx.auth.deleteIdentity(userId);
           throw error;
         }
         const requiresEmailConfirmation = ctx.auth.name === "supabase" && !emailConfirmed;
@@ -142,14 +120,31 @@ export const accountResolvers: Resolvers = {
         return { viewer, requiresEmailConfirmation: false };
       }),
 
-    demoLogin: (_p, { account }, ctx) =>
+    completeGoogleSignup: (_p, { input }, ctx) =>
       guard(async () => {
-        if (!ctx.env.demoMode || ctx.auth.name !== "local") throw forbidden("Demo sign-in is only available in demo mode.");
-        enforce("login", ctx.ip);
-        const email = account === "admin" ? DEMO_ACCOUNTS.admin : account === "moderator" ? DEMO_ACCOUNTS.moderator : DEMO_ACCOUNTS.member;
-        const row = await ctx.db.asService((q) => q.one<{ id: string }>(`select id from public.users where email = $1 and is_demo`, [email]));
-        if (!row) throw new AppError("NOT_FOUND", "The demo account isn't available. Run `npm run db:seed`.");
-        const viewer = await signInAs(ctx, row.id);
+        enforce("register", ctx.ip);
+        const pending = await openGoogleSignup(ctx.env, ctx.jar.get(GOOGLE_SIGNUP_COOKIE));
+        if (!pending || !ctx.env.googleConfigured) throw badInput("Your Google sign-up timed out. Please choose Continue with Google again.");
+        const values = parseInput(googleSignupSchema, input);
+        const userId = await ctx.db.asService(async (q) => {
+          const taken = await q.one(`select 1 from auth.users where lower(email) = lower($1)`, [pending.email]);
+          if (taken) throw new AppError("CONFLICT", "An account with this email already exists. Go to log in and choose Continue with Google.");
+          const row = await q.one<{ id: string }>(`insert into auth.users (email, email_confirmed_at) values ($1, now()) returning id`, [pending.email]);
+          await createAccountRecords(q, {
+            userId: row!.id,
+            email: pending.email,
+            displayName: values.displayName,
+            dateOfBirth: values.dateOfBirth,
+            referralCode: values.referralCode,
+            emailVerified: true,
+            ip: ctx.ip,
+            action: "auth.register_google",
+          });
+          await q.query(`insert into public.oauth_identities (provider, subject, user_id) values ('GOOGLE', $1, $2)`, [pending.subject, row!.id]);
+          return row!.id;
+        });
+        ctx.jar.delete(GOOGLE_SIGNUP_COOKIE, { path: "/" });
+        const viewer = await signInAs(ctx, userId);
         return { viewer, requiresEmailConfirmation: false };
       }),
 
@@ -171,14 +166,13 @@ export const accountResolvers: Resolvers = {
         const viewer = requireViewer(ctx, { allowRestricted: true });
         enforce("verification", viewer.id);
         if (viewer.email_verified_at) {
-          return { delivered: false, deliveryConfigured: ctx.env.emailConfigured, channel: "email", demoPreview: null, message: "Your email is already confirmed." };
+          return { delivered: false, deliveryConfigured: ctx.env.emailConfigured, channel: "email", message: "Your email is already confirmed." };
         }
         if (ctx.auth.name === "supabase") {
           return {
             delivered: false,
             deliveryConfigured: true,
             channel: "email",
-            demoPreview: null,
             message: "Supabase sends a confirmation link when you sign up. Check your inbox and spam folder.",
           };
         }
@@ -223,7 +217,7 @@ export const accountResolvers: Resolvers = {
           );
         });
         const result = await sendSms(normalised, `Your SoftLifeMatch code is ${code}. It expires in 10 minutes. Never share it with anyone.`);
-        return dispatchMessage(ctx, "sms", result, code, normalised);
+        return dispatchMessage("sms", result, normalised);
       }),
 
     verifyPhone: (_p, { code }, ctx) =>
@@ -267,14 +261,19 @@ export const accountResolvers: Resolvers = {
         enforce("passwordReset", `email:${normalised}`);
         const generic = "If an account exists for that email, we've sent a reset link.";
         const begun = await ctx.auth.beginPasswordReset(normalised);
-        if (!begun || "delegated" in begun) {
-          return { delivered: false, deliveryConfigured: ctx.env.emailConfigured || ctx.auth.name === "supabase", channel: "email", demoPreview: null, message: generic };
+        const configured = ctx.env.emailConfigured || ctx.auth.name === "supabase";
+        if (begun && !("delegated" in begun)) {
+          const url = `${ctx.env.APP_URL}/reset-password?token=${begun.token}`;
+          const t = emailTemplates.passwordReset(url);
+          await sendEmail(normalised, t.subject, t.html, t.text);
         }
-        const url = `${ctx.env.APP_URL}/reset-password?token=${begun.token}`;
-        const t = emailTemplates.passwordReset(url);
-        const result = await sendEmail(normalised, t.subject, t.html, t.text);
-        const dispatch = dispatchMessage(ctx, "email", result, url, normalised);
-        return { ...dispatch, message: dispatch.demoPreview ? dispatch.message : generic };
+        // The same answer whether or not the account exists.
+        return {
+          delivered: false,
+          deliveryConfigured: configured,
+          channel: "email",
+          message: configured ? generic : "Email delivery isn't set up yet. Please contact support.",
+        };
       }),
 
     resetPassword: (_p, { token, newPassword }, ctx) =>
@@ -291,7 +290,6 @@ export const accountResolvers: Resolvers = {
     phoneVerified: (v) => Boolean(v.phone_verified_at),
     statusReason: (v) => v.status_reason,
     suspendedUntil: (v) => v.suspended_until,
-    isDemo: (v) => v.is_demo,
     onboardingCompleted: (v) => Boolean(v.onboarding_completed_at),
     deletionRequestedAt: (v) => v.deletion_requested_at,
     createdAt: (v) => v.created_at,

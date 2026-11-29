@@ -10,7 +10,6 @@ export const accountTypeDefs = /* GraphQL */ `
     status: AccountStatus!
     statusReason: String
     suspendedUntil: DateTime
-    isDemo: Boolean!
     onboardingCompleted: Boolean!
     deletionRequestedAt: DateTime
     profile: Profile
@@ -28,21 +27,27 @@ export const accountTypeDefs = /* GraphQL */ `
   }
 
   type AppConfig {
-    demoMode: Boolean!
     authProvider: String!
     storageProvider: String!
     aiConfigured: Boolean!
     paymentsConfigured: Boolean!
     emailConfigured: Boolean!
     smsConfigured: Boolean!
-    "Demo credentials, only present in demo mode."
-    demoAccounts: [DemoAccount!]!
+    "Whether 'Continue with Google' is available."
+    googleConfigured: Boolean!
   }
 
-  type DemoAccount {
-    label: String!
+  "A Google account that still needs a date of birth before it becomes a SoftLifeMatch account."
+  type PendingGoogleSignup {
     email: String!
-    password: String!
+    name: String!
+  }
+
+  input GoogleSignupInput {
+    displayName: String!
+    dateOfBirth: Date!
+    referralCode: String
+    acceptTerms: Boolean!
   }
 
   type AuthPayload {
@@ -56,8 +61,6 @@ export const accountTypeDefs = /* GraphQL */ `
     delivered: Boolean!
     deliveryConfigured: Boolean!
     channel: String!
-    "Demo mode only: the link or code, shown on screen because no provider is configured."
-    demoPreview: String
     message: String!
   }
 
@@ -78,13 +81,13 @@ export const accountTypeDefs = /* GraphQL */ `
   extend type Query {
     me: Viewer
     appConfig: AppConfig!
+    pendingGoogleSignup: PendingGoogleSignup
   }
 
   extend type Mutation {
     register(input: RegisterInput!): AuthPayload!
     login(input: LoginInput!): AuthPayload!
-    "Demo mode only: sign in as the seeded demo member."
-    demoLogin(account: String): AuthPayload!
+    completeGoogleSignup(input: GoogleSignupInput!): AuthPayload!
     logout: Boolean!
     refreshSession: AuthPayload!
     requestEmailVerification: VerificationDispatch!

@@ -6,7 +6,6 @@ import {
   Compass,
   Crown,
   Dna,
-  FlaskConical,
   Gift,
   Heart,
   HeartHandshake,
@@ -20,7 +19,6 @@ import {
   User,
   Users,
   CalendarHeart,
-  Camera,
   X,
 } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
@@ -28,13 +26,16 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useId, useState, type ReactNode } from "react";
 import { toast } from "sonner";
-import { useMutation, useQuery, useSubscription } from "urql";
+import { useClient, useMutation, useQuery, useSubscription } from "urql";
+import { EmailBanner } from "@/components/app/email-banner";
 import { LogoutButton } from "@/components/app/logout-button";
+import { celebratedMatches, MatchCelebration, type CelebratedMatch } from "@/components/app/match-celebration";
 import { Logo } from "@/components/marketing/logo";
 import { Button } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/profile-art";
 import { ErrorNotice, Spinner } from "@/components/ui/primitives";
 import { errorMessage } from "@/graphql/client";
+import { MatchCelebrationQuery } from "@/graphql/documents/connect";
 import { AppShellQuery, NotificationReceivedSubscription, SwitchModeMutation } from "@/graphql/documents/account";
 import type { AppShellQuery as AppShellData, DiscoveryMode } from "@/graphql/generated/graphql";
 import { cn } from "@/lib/utils";
@@ -63,7 +64,6 @@ const PRIMARY = [
   { href: "/app/chemistry", label: "Chemistry", icon: Sparkles },
   { href: "/app/matches", label: "Matches", icon: Heart, badge: "likes" as const },
   { href: "/app/messages", label: "Messages", icon: MessageCircle, badge: "messages" as const },
-  { href: "/app/moments", label: "Moments", icon: Camera },
   { href: "/app/gifts", label: "Gifts", icon: Gift },
   { href: "/app/profile", label: "Profile", icon: User },
 ];
@@ -103,11 +103,11 @@ function ModeSwitcher({ mode, onChange, busy }: { mode: DiscoveryMode; onChange:
             aria-checked={active}
             disabled={busy}
             onClick={() => !active && onChange(o.value)}
-            className={cn("relative flex flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition-colors", active ? "text-white" : "text-ink-muted hover:text-ink")}
+            className={cn("relative flex flex-1 items-center justify-center gap-1.5 rounded-full px-2 py-1.5 text-xs font-bold transition-colors sm:px-3", active ? "text-white" : "text-ink-muted hover:text-ink")}
           >
             {active ? <motion.span layoutId={pillId} className="absolute inset-0 rounded-full bg-accent-strong" transition={{ type: "spring", duration: reduce ? 0 : 0.45 }} /> : null}
             <span className="relative flex items-center gap-1.5">
-              <I className="size-3.5" /> {o.label}
+              <I className="size-3.5 max-[430px]:hidden" /> {o.label}
             </span>
           </button>
         );
@@ -128,9 +128,26 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [switchState, switchMode] = useMutation(SwitchModeMutation);
   const [moreOpen, setMoreOpen] = useState(false);
 
+  const client = useClient();
+  const [celebrate, setCelebrate] = useState<CelebratedMatch | null>(null);
+
+  /** The other person sees the match animation too, as it happens. */
+  async function celebrateLive(matchId: string) {
+    // Give the screen that made the match a moment to show it first.
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+    if (celebratedMatches.has(matchId)) return;
+    const res = await client.query(MatchCelebrationQuery, { id: matchId }, { requestPolicy: "network-only" }).toPromise();
+    const m = res.data?.matchDetails;
+    if (!m?.otherProfile || celebratedMatches.has(matchId)) return;
+    setCelebrate({ id: m.id, mode: m.mode, conversationId: m.conversationId, name: m.otherProfile.displayName, seed: m.otherProfile.avatarSeed, photoUrl: m.otherProfile.photos[0]?.url });
+  }
+
   useSubscription({ query: NotificationReceivedSubscription, pause: !data?.me }, (_prev, event) => {
     const n = event.notificationReceived;
-    toast(n.title, { description: n.body ?? undefined, action: n.link ? { label: "View", onClick: () => router.push(n.link!) } : undefined });
+    const matchId = n.kind === "NEW_MATCH" ? n.link?.split("/").pop() : null;
+    if (matchId) void celebrateLive(matchId);
+    // A new match gets the animation instead of a pop-up message.
+    else toast(n.title, { description: n.body ?? undefined, action: n.link ? { label: "View", onClick: () => router.push(n.link!) } : undefined });
     refetch({ requestPolicy: "network-only" });
     return event;
   });
@@ -231,11 +248,11 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="flex min-w-0 flex-col">
           {/* Top bar */}
           <header className="theme-ivory sticky top-0 z-30 border-b border-ink/15">
-            <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
+            <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-3 sm:gap-3 sm:px-6">
               <Link href="/app" className="lg:hidden" aria-label="Home">
                 <Logo className="[&_span:last-child]:hidden sm:[&_span:last-child]:inline" />
               </Link>
-              <div className="flex-1 lg:max-w-xs">
+              <div className="min-w-0 flex-1 lg:max-w-xs">
                 <div className="lg:hidden">
                   <ModeSwitcher mode={mode} onChange={changeMode} busy={switchState.fetching} />
                 </div>
@@ -254,11 +271,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </Link>
               </div>
             </div>
-            {data.appConfig.demoMode ? (
-              <div className="flex items-center justify-center gap-2 bg-notice px-4 py-1.5 text-center text-xs font-medium text-notice-ink">
-                <FlaskConical className="size-3.5 shrink-0" /> Demo mode: fictional data. Demo personas may respond automatically so you can try features solo.
-              </div>
-            ) : null}
+            {!viewer.emailVerified ? <EmailBanner email={viewer.email} /> : null}
             {viewer.status !== "ACTIVE" ? (
               <div className="bg-danger/15 px-4 py-2 text-center text-sm font-medium text-danger">
                 {viewer.status === "PENDING_DELETION" ? (
@@ -327,6 +340,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </div>
           </div>
         ) : null}
+        <MatchCelebration match={celebrate} onClose={() => setCelebrate(null)} />
       </div>
     </ShellContext.Provider>
   );

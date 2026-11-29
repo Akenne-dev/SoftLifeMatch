@@ -15,7 +15,6 @@ export interface ViewerModel {
   status: "ACTIVE" | "SUSPENDED" | "BANNED" | "DEACTIVATED" | "PENDING_DELETION";
   status_reason: string | null;
   suspended_until: Ts | null;
-  is_demo: boolean;
   onboarding_completed_at: Ts | null;
   deletion_requested_at: Ts | null;
   created_at: Ts;
@@ -42,7 +41,6 @@ export interface ProfileModel {
   core_values: string[];
   favourite_activities: string[];
   lifestyle: Record<string, string>;
-  voice_intro_path: string | null;
   video_intro_path: string | null;
   is_photo_verified: boolean;
   photo_verified_at: Ts | null;
@@ -52,7 +50,7 @@ export interface ProfileModel {
 
 export const PROFILE_COLUMNS = `user_id, display_name, bio, gender, gender_label, pronouns, city, region, country_code,
   occupation, education, energy_levels, dating_enabled, friendship_enabled, current_mode, communication_style,
-  love_languages, core_values, favourite_activities, lifestyle, voice_intro_path, video_intro_path,
+  love_languages, core_values, favourite_activities, lifestyle, video_intro_path,
   is_photo_verified, photo_verified_at, created_at, updated_at`;
 
 export interface PhotoModel {
@@ -184,7 +182,38 @@ export interface ActivityRequestModel {
   created_at: Ts;
 }
 
+export interface AdminActivityModel {
+  id: string;
+  title: string;
+  description: string;
+  city: string;
+  status: string;
+  starts_at: Date | string;
+  host_id: string;
+  participant_count: number;
+}
+
+export interface AdminCommunityModel {
+  id: string;
+  name: string;
+  description: string;
+  city: string | null;
+  created_by: string | null;
+  created_at: Date | string;
+  member_count: number;
+}
+
+export interface AdminPhotoModel {
+  id: string;
+  user_id: string;
+  storage_path: string;
+  created_at: Date | string;
+}
+
 export interface CommunityModel {
+  created_by: string | null;
+  conversation_id: string | null;
+  created_at: Date | string;
   id: string;
   slug: string;
   name: string;
@@ -193,29 +222,6 @@ export interface CommunityModel {
   category_id: string | null;
   member_count: number;
   is_member: boolean;
-}
-
-export interface MomentModel {
-  id: string;
-  author_id: string;
-  kind: "TEXT" | "IMAGE" | "VIDEO" | "VOICE" | "POLL" | "QUESTION" | "ACTIVITY";
-  body: string | null;
-  media_path: string | null;
-  poll_options: string[] | null;
-  activity_id: string | null;
-  visibility: "PUBLIC" | "CONNECTIONS" | "PRIVATE";
-  is_story: boolean;
-  expires_at: Ts | null;
-  created_at: Ts;
-}
-
-export interface CommentModel {
-  id: string;
-  moment_id: string;
-  author_id: string;
-  parent_id: string | null;
-  body: string;
-  created_at: Ts;
 }
 
 export interface ChemistrySessionModel {
@@ -352,7 +358,7 @@ export interface AdminReportModel {
   id: string;
   reporter_id: string | null;
   target_user_id: string | null;
-  target_kind: "USER" | "MESSAGE" | "ACTIVITY" | "MOMENT" | "COMMENT" | "COMPLIMENT";
+  target_kind: "USER" | "MESSAGE" | "ACTIVITY" | "COMPLIMENT" | "COMMUNITY";
   target_id: string;
   reason: "SPAM" | "SCAM" | "HARASSMENT" | "HATE" | "NUDITY" | "UNDERAGE" | "IMPERSONATION" | "VIOLENCE" | "SELF_HARM" | "OFFLINE_SAFETY" | "OTHER";
   details: string | null;

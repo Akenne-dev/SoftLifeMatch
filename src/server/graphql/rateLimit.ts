@@ -43,7 +43,6 @@ export const LIMITS = {
   report: { limit: 20, windowMs: 60 * 60_000 },
   ai: { limit: 20, windowMs: 60 * 60_000 },
   upload: { limit: 30, windowMs: 60 * 60_000 },
-  moment: { limit: 20, windowMs: 60 * 60_000 },
   comment: { limit: 60, windowMs: 60 * 60_000 },
   compliment: { limit: 5, windowMs: 24 * 60 * 60_000 },
   activity: { limit: 10, windowMs: 24 * 60 * 60_000 },

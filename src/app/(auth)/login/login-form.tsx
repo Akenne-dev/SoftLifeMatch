@@ -1,15 +1,16 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { FlaskConical, Loader2, LogIn } from "lucide-react";
+import { Loader2, LogIn } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
-import { useMutation, useQuery } from "urql";
+import { useMutation } from "urql";
+import { GoogleButton } from "@/components/app/google-button";
 import { Button } from "@/components/ui/button";
 import { ErrorNotice, Field, Input, PasswordInput } from "@/components/ui/primitives";
 import { errorMessage } from "@/graphql/client";
-import { AppConfigQuery, DemoLoginMutation, LoginMutation } from "@/graphql/documents/account";
+import { LoginMutation } from "@/graphql/documents/account";
 import { loginSchema, type LoginValues } from "@/lib/validation";
 
 function safeNext(next: string | null): string | null {
@@ -20,9 +21,7 @@ export function LoginForm() {
   const router = useRouter();
   const params = useSearchParams();
   const next = safeNext(params.get("next"));
-  const [{ data: config }] = useQuery({ query: AppConfigQuery, requestPolicy: "cache-first" });
   const [loginState, login] = useMutation(LoginMutation);
-  const [demoState, demoLogin] = useMutation(DemoLoginMutation);
   const form = useForm<LoginValues>({ resolver: zodResolver(loginSchema), defaultValues: { email: "", password: "" } });
 
   function go(viewer: { onboardingCompleted: boolean; role: string }) {
@@ -36,20 +35,30 @@ export function LoginForm() {
     if (res.data) go(res.data.login.viewer);
   });
 
-  async function tryDemo(account: string) {
-    const res = await demoLogin({ account });
-    if (res.data) go(res.data.demoLogin.viewer);
-  }
-
-  const busy = loginState.fetching || demoState.fetching;
-  const error = loginState.error ?? demoState.error;
+  const busy = loginState.fetching;
+  const error = loginState.error;
+  const problem = params.get("error");
 
   return (
     <div>
       <h1 className="font-display text-3xl font-extrabold text-ink">Welcome back</h1>
       <p className="mt-2 text-ink-muted">Log in to catch up with your people.</p>
 
-      {params.get("error") === "link" ? <div className="mt-6"><ErrorNotice message="That link has expired. Please log in or request a new one." /></div> : null}
+      {problem ? (
+        <div className="mt-6">
+          <ErrorNotice
+            message={
+              problem === "google"
+                ? "Google sign-in didn't finish. Please try again."
+                : problem === "google-unavailable"
+                  ? "Google sign-in isn't set up yet. Please use your email and password."
+                  : "That link has expired. Please log in or request a new one."
+            }
+          />
+        </div>
+      ) : null}
+
+      <GoogleButton />
 
       <form onSubmit={onSubmit} className="mt-8 space-y-4" noValidate>
         <Field label="Email" error={form.formState.errors.email?.message}>
@@ -65,7 +74,7 @@ export function LoginForm() {
         </div>
         {error ? <ErrorNotice message={errorMessage(error)} /> : null}
         <Button type="submit" size="lg" className="w-full" disabled={busy}>
-          {loginState.fetching ? <Loader2 className="animate-spin" /> : <LogIn />} Log in
+          {busy ? <Loader2 className="animate-spin" /> : <LogIn />} Log in
         </Button>
       </form>
 
@@ -76,25 +85,6 @@ export function LoginForm() {
         </Link>
       </p>
 
-      {config?.appConfig.demoMode && config.appConfig.demoAccounts.length > 0 ? (
-        <section aria-labelledby="demo-title" className="mt-10 rounded-[var(--radius-card)] border border-notice-line bg-notice p-5">
-          <h2 id="demo-title" className="flex items-center gap-2 font-display font-bold text-notice-ink">
-            <FlaskConical className="size-4" /> Demo mode
-          </h2>
-          <p className="mt-1 text-sm text-notice-ink">
-            This is a demonstration environment with fictional, seeded data. Try it with a demo account:
-          </p>
-          <div className="mt-4 grid gap-2">
-            {config.appConfig.demoAccounts.map((a) => (
-              <Button key={a.email} variant="outline" className="justify-between" disabled={busy} onClick={() => tryDemo(a.label.startsWith("Admin") ? "admin" : a.label.startsWith("Moderator") ? "moderator" : "member")}>
-                <span>{a.label}</span>
-                <span className="truncate text-xs font-normal text-ink-muted">{a.email}</span>
-              </Button>
-            ))}
-          </div>
-          <p className="mt-3 text-xs text-notice-ink">Demo password for all accounts: {config.appConfig.demoAccounts[0]?.password}</p>
-        </section>
-      ) : null}
     </div>
   );
 }

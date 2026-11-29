@@ -6,9 +6,9 @@ const FEATURES = [
   { id: "vibe-check", title: "Vibe Check", body: "Three quick questions a day that start easy conversations. Streaks are optional.", icon: Sparkles },
   { id: "chemistry", title: "Chemistry Mode", body: "A blind introduction where profiles appear only when you both say yes.", icon: Heart },
   { id: "activities", title: "Activity Discovery", body: "Food crawls, runs, game nights and trips. Hosts approve every guest.", icon: Users },
-  { id: "moments", title: "Social Moments", body: "Photos, short videos, polls and stories, with privacy controls on every post.", icon: MessageCircle },
+  { id: "communities", title: "Communities", body: "Start a group around what you love, or join one, and chat together.", icon: MessageCircle },
   { id: "gifts", title: "Virtual Gifts", body: "Roses, coffees and bestie badges with a note. Free gifts refresh every week.", icon: Gift },
-  { id: "progress", title: "Connection Journey", body: "Watch a connection grow through moments you share and milestones you both confirm.", icon: Star },
+  { id: "progress", title: "Connection Journey", body: "Watch a connection grow through the things you share and milestones you both confirm.", icon: Star },
   { id: "cupid", title: "Cupid AI", body: "Optional help with your bio, openers and date ideas. It never messages for you.", icon: Bot },
 ];
 

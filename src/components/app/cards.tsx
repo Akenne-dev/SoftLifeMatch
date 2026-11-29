@@ -48,7 +48,7 @@ export function DiscoveryCardView({
           </p>
         </div>
         <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
-          <TrustBadges verified={p.isPhotoVerified} demo={p.isDemo} />
+          <TrustBadges verified={p.isPhotoVerified} />
         </div>
         <span className="absolute right-3 top-3 rounded-full bg-surface/90 px-2.5 py-1 text-xs font-bold text-ink">{card.strength}</span>
       </Link>

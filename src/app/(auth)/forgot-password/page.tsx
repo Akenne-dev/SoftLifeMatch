@@ -1,6 +1,6 @@
 "use client";
 
-import { FlaskConical, Loader2, Mail } from "lucide-react";
+import { Loader2, Mail } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { useMutation } from "urql";
@@ -20,19 +20,9 @@ export default function ForgotPasswordPage() {
       <p className="mt-2 text-ink-muted">Enter your email and we&apos;ll send you a reset link.</p>
       {result ? (
         <div className="mt-8 space-y-4">
-          <div role="status" className="rounded-2xl bg-mint p-4 text-sm text-mint-deep">
+          <div role="status" className={`rounded-2xl p-4 text-sm ${result.deliveryConfigured ? "bg-mint text-mint-deep" : "bg-notice text-notice-ink"}`}>
             {result.message}
           </div>
-          {result.demoPreview ? (
-            <div className="rounded-2xl border border-notice-line bg-notice p-4 text-sm text-notice-ink">
-              <p className="flex items-center gap-2 font-bold">
-                <FlaskConical className="size-4" /> Demo mode: email isn&apos;t configured
-              </p>
-              <a href={result.demoPreview} className="mt-2 block break-all font-semibold underline">
-                Open the reset link
-              </a>
-            </div>
-          ) : null}
         </div>
       ) : (
         <form

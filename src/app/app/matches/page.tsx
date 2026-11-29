@@ -6,7 +6,8 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { toast } from "sonner";
 import { useMutation, useQuery } from "urql";
-import { IntentionBadges, MatchCelebration, PageHeader, TrustBadges } from "@/components/app/common";
+import { IntentionBadges, PageHeader, TrustBadges } from "@/components/app/common";
+import { MatchCelebration } from "@/components/app/match-celebration";
 import { Button } from "@/components/ui/button";
 import { Avatar, ProfileArt } from "@/components/ui/profile-art";
 import { Badge, Card, EmptyState, ErrorNotice, Skeleton, Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/primitives";
@@ -100,7 +101,7 @@ function MatchesContent() {
                           <Badge tone={l.mode === "DATING" ? "coral" : "lavender"}>{l.mode === "DATING" ? "Interested in dating" : "Wants to be friends"}</Badge>
                         </div>
                         <div className="flex flex-wrap gap-1.5">
-                          <TrustBadges verified={l.profile.isPhotoVerified} demo={l.profile.isDemo} />
+                          <TrustBadges verified={l.profile.isPhotoVerified} />
                         </div>
                         <IntentionBadges intentions={l.profile.intentions} />
                         {l.comment ? <p className="rounded-xl bg-canvas p-3 text-sm text-ink">“{l.comment}”</p> : null}

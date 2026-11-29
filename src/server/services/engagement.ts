@@ -122,7 +122,6 @@ export async function recordMessageMilestones(q: Queryable, conversationId: stri
     [conversationId],
   );
   if (!match) return;
-  await recordVoiceIntroMilestone(q, match.id);
   const stats = await q.one<{ senders: number; total: number; days: number }>(
     `select count(distinct sender_id)::int as senders, count(*)::int as total,
             count(distinct (created_at at time zone 'UTC')::date)::int as days
@@ -133,18 +132,6 @@ export async function recordMessageMilestones(q: Queryable, conversationId: stri
   if (stats.total >= 1) await recordMilestone(q, match.id, "FIRST_MESSAGE");
   if (stats.senders >= 2) await recordMilestone(q, match.id, "BOTH_CHATTING");
   if (stats.senders >= 2 && stats.days >= 3 && stats.total >= 10) await recordMilestone(q, match.id, "CONSISTENT_CONVERSATIONS");
-}
-
-/** "Voice intros": both people in the match have shared a voice introduction. */
-export async function recordVoiceIntroMilestone(q: Queryable, matchId: string): Promise<void> {
-  const both = await q.one(
-    `select 1 from public.matches m
-     join public.profiles a on a.user_id = m.user_a and a.voice_intro_path is not null
-     join public.profiles b on b.user_id = m.user_b and b.voice_intro_path is not null
-     where m.id = $1 and m.ended_at is null`,
-    [matchId],
-  );
-  if (both) await recordMilestone(q, matchId, "VOICE_INTROS");
 }
 
 /** Helper to find the active match id between two people (any mode, dating first). */

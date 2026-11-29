@@ -10,7 +10,6 @@ export const ProfileCardFields = graphql(`
     city
     avatarSeed
     isPhotoVerified
-    isDemo
     intentions
     datingEnabled
     friendshipEnabled
@@ -39,7 +38,6 @@ export const ProfileFullFields = graphql(`
     loveLanguages
     coreValues
     favouriteActivities
-    voiceIntroUrl
     isMe
     interests {
       id
@@ -105,7 +103,6 @@ export const ViewerFields = graphql(`
     status
     statusReason
     suspendedUntil
-    isDemo
     onboardingCompleted
     deletionRequestedAt
     profile {
@@ -165,6 +162,7 @@ export const MessageFields = graphql(`
     gift {
       slug
       name
+      emoji
     }
     sender {
       id
@@ -233,49 +231,6 @@ export const GiftFields = graphql(`
   }
 `);
 
-export const MomentFields = graphql(`
-  fragment MomentFields on Moment {
-    id
-    kind
-    body
-    mediaUrl
-    visibility
-    isStory
-    expiresAt
-    createdAt
-    isMine
-    myVote
-    myReaction
-    commentCount
-    reactionCounts {
-      reaction
-      count
-    }
-    pollOptions {
-      index
-      label
-      votes
-    }
-    author {
-      id
-      displayName
-      avatarSeed
-      isPhotoVerified
-      isDemo
-      photos {
-        id
-        url
-      }
-    }
-    activity {
-      id
-      title
-      startsAt
-      areaLabel
-    }
-  }
-`);
-
 export const JourneyFields = graphql(`
   fragment JourneyFields on ConnectionJourney {
     matchId
@@ -331,7 +286,6 @@ export const ChemistryFields = graphql(`
       avatarSeed
       revealed
       sharedInterestCount
-      isDemo
       profile {
         ...ProfileCardFields
         bio

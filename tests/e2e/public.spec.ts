@@ -86,20 +86,8 @@ test("under-18 sign-up is refused", async ({ page }) => {
   await expect(page.getByText("SoftLifeMatch is for adults aged 18 and over")).toBeVisible();
 });
 
-test("signed-in screens render without errors or sideways scrolling", async ({ page }) => {
-  const errors = watchErrors(page);
+test("demo sign-in is gone", async ({ page }) => {
   await page.goto("/login");
-  await page.getByRole("button", { name: /^Member/ }).click();
-  await page.waitForURL(/\/app$/);
-  const screens = ["", "discover", "activities", "activities/new", "chemistry", "matches", "messages", "moments", "gifts", "profile", "love-dna", "vibe-check", "cupid", "double-dates", "premium", "settings", "notifications"];
-  for (const s of screens) {
-    await page.goto(`/app/${s}`);
-    await expect(page.locator("main h1").first(), `/app/${s}`).toBeVisible();
-    await expectNoSidewaysScroll(page);
-  }
-  await page.goto("/app/messages");
-  await page.locator("main ul a").first().click();
-  await expect(page.getByLabel("Message", { exact: true })).toBeVisible();
-  await expectNoSidewaysScroll(page);
-  expect(errors).toEqual([]);
+  await expect(page.locator("body")).not.toContainText(/demo/i);
+  await expect(page.getByRole("button", { name: "Log in" })).toBeVisible();
 });

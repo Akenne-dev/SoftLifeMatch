@@ -110,8 +110,6 @@ export const baseTypeDefs = /* GraphQL */ `
 
   enum UploadPurpose {
     PROFILE_PHOTO
-    MOMENT_MEDIA
-    VOICE_INTRO
     VERIFICATION
     MESSAGE_MEDIA
   }

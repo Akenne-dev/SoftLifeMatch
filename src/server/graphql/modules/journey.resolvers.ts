@@ -213,8 +213,7 @@ export const journeyResolvers: Resolvers = {
                (select count(*)::int from public.matches where (user_a = $1 or user_b = $1) and mode = 'DATING') as matches,
                (select count(*)::int from public.matches where (user_a = $1 or user_b = $1) and mode = 'FRIENDSHIP') as friendships,
                (select count(*)::int from public.gift_transactions where sender_id = $1) as gifts,
-               (select count(*)::int from public.challenge_participants where user_id = $1 and completed_at is not null) as challenges,
-               (select count(*)::int from public.moments where author_id = $1 and deleted_at is null) as moments`,
+               (select count(*)::int from public.challenge_participants where user_id = $1 and completed_at is not null) as challenges`,
             [viewer.id],
           );
           const n = (k: string) => Number(s?.[k] ?? 0);
@@ -239,7 +238,6 @@ export const journeyResolvers: Resolvers = {
             friendships: n("friendships"),
             giftsSent: n("gifts"),
             challengesCompleted: n("challenges"),
-            momentsPosted: n("moments"),
             photoVerified: Boolean(s?.verified),
           });
           for (const a of evaluated.filter((x) => x.earned)) {

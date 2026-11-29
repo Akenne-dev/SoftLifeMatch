@@ -17,16 +17,12 @@ async function boot(): Promise<Database> {
   const e = env();
   if (e.DATABASE_PROVIDER === "pglite") {
     const driver = await createPGliteDriver(path.resolve(/*turbopackIgnore: true*/ process.cwd(), e.PGLITE_DATA_DIR));
-    // Demo mode is zero-config: migrate and seed the embedded database on first use.
+    // The embedded database (local development and tests) migrates itself on first use.
     const applied = await runMigrations(driver, {
       includeLocalShim: true,
       log: (m) => console.info(`[db] ${m}`),
     });
     const db = createDatabase(driver);
-    if (e.demoMode) {
-      const { ensureDemoSeed } = await import("./seed");
-      await ensureDemoSeed(db, { log: (m) => console.info(`[seed] ${m}`) });
-    }
     if (applied.length > 0) console.info(`[db] ${applied.length} migration(s) applied to PGlite`);
     return db;
   }

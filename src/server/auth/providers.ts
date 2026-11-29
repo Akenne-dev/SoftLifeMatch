@@ -9,6 +9,8 @@ import { SESSION_COOKIE, SESSION_TTL_SECONDS, signSession, verifySession } from 
 
 export interface AuthIdentity {
   userId: string;
+  /** When the session was issued (seconds since 1970), for local sessions. */
+  issuedAt?: number;
 }
 
 export interface AuthProvider {
@@ -16,8 +18,8 @@ export interface AuthProvider {
   resolveIdentity(jar: CookieJar): Promise<AuthIdentity | null>;
   /** Creates the auth identity. The caller creates public.users in the same request. */
   createIdentity(input: { email: string; password: string; displayName: string }): Promise<{ userId: string; emailConfirmed: boolean }>;
-  /** Deletes an identity created moments ago when the rest of registration failed. */
-  rollbackIdentity(userId: string): Promise<void>;
+  /** Removes the sign-in and, through database cascades, everything belonging to it. */
+  deleteIdentity(userId: string): Promise<void>;
   startSession(userId: string, jar: CookieJar): Promise<void>;
   login(email: string, password: string, jar: CookieJar): Promise<AuthIdentity>;
   logout(jar: CookieJar): Promise<void>;
@@ -40,7 +42,7 @@ function cookieOptions(env: ServerEnv) {
 }
 
 /**
- * Local provider: demo mode and self-hosting without Supabase.
+ * Local provider: accounts stored in this app's own database (any PostgreSQL).
  * Passwords are scrypt-hashed in auth.users; sessions are signed JWT cookies.
  */
 export function createLocalAuthProvider(db: Database, env: ServerEnv): AuthProvider {
@@ -50,7 +52,7 @@ export function createLocalAuthProvider(db: Database, env: ServerEnv): AuthProvi
       const token = jar.get(SESSION_COOKIE);
       if (!token) return null;
       const session = await verifySession(token, env.sessionSecret);
-      return session ? { userId: session.userId } : null;
+      return session ? { userId: session.userId, issuedAt: session.issuedAt } : null;
     },
     async createIdentity({ email, password }) {
       const passwordHash = await hashPassword(password);
@@ -64,7 +66,7 @@ export function createLocalAuthProvider(db: Database, env: ServerEnv): AuthProvi
         return { userId: row!.id, emailConfirmed: false };
       });
     },
-    async rollbackIdentity(userId) {
+    async deleteIdentity(userId) {
       await db.asService((q) => q.query(`delete from auth.users where id = $1`, [userId]));
     },
     async startSession(userId, jar) {
@@ -117,7 +119,12 @@ export function createLocalAuthProvider(db: Database, env: ServerEnv): AuthProvi
       if (!record) throw badInput("This reset link has expired or was already used. Request a new one.");
       const passwordHash = await hashPassword(newPassword);
       await db.asService(async (q) => {
-        await q.query(`update auth.users set encrypted_password = $2, updated_at = now() where id = $1`, [record.user_id, passwordHash]);
+        await q.query(`update auth.users set encrypted_password = $2, email_confirmed_at = coalesce(email_confirmed_at, now()), updated_at = now() where id = $1`, [record.user_id, passwordHash]);
+        // The link arrived by email, so the address is theirs. Older sessions are signed out.
+        await q.query(`update public.users set email_verified_at = coalesce(email_verified_at, now()), sessions_valid_after = $2 where id = $1`, [
+          record.user_id,
+          new Date(Math.floor(Date.now() / 1000) * 1000).toISOString(),
+        ]);
         await q.query(`update public.verification_records set status = 'APPROVED', reviewed_at = now() where id = $1`, [record.id]);
       });
       await this.startSession(record.user_id, jar);
@@ -176,8 +183,9 @@ export async function createSupabaseAuthProvider(env: ServerEnv): Promise<AuthPr
       if (error || !data.user) throw badInput(error?.message ?? "We couldn't create your account. Please try again.");
       return { userId: data.user.id, emailConfirmed: Boolean(data.user.email_confirmed_at) };
     },
-    async rollbackIdentity(userId) {
-      await admin.auth.admin.deleteUser(userId);
+    async deleteIdentity(userId) {
+      const { error } = await admin.auth.admin.deleteUser(userId);
+      if (error) throw new Error(`Supabase could not delete the account: ${error.message}`);
     },
     async startSession() {
       // Supabase issues its session cookies during signInWithPassword / the email callback.

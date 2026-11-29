@@ -5,12 +5,11 @@ import { screenText } from "@/server/domain/moderation";
 import { pickDailyConnection } from "@/server/domain/ranking";
 import { toIsoDate } from "@/server/domain/streaks";
 import { publishNotificationsSince } from "@/server/services/activityLog";
-import { demoPersonaIds } from "@/server/services/demo";
 import { discoverForMode, loadCompatProfiles, mergeModes, recordImpressions, strengthLabel, toCard } from "@/server/services/discovery";
 import { requireOnboarded, requireViewer, type GraphQLContext } from "../context";
 import { AppError, badInput, guard, notFound } from "../errors";
 import type { Resolvers } from "../generated/resolvers-types";
-import type { CommunityModel, DiscoveryCardModel, LikeModel, MatchModel } from "../models";
+import type { DiscoveryCardModel, LikeModel, MatchModel } from "../models";
 import { enforce } from "../rateLimit";
 import { assertUuid, clampFirst, decodeCursor, paginate } from "../util";
 import { loadJourney } from "./journey.resolvers";
@@ -34,30 +33,6 @@ async function discover(ctx: GraphQLContext, viewerId: string, mode: "DATING" | 
 }
 
 const MATCH_COLUMNS = `id, user_a, user_b, mode, source, conversation_id, created_at, ended_at`;
-
-/**
- * DEMO MODE ONLY: fictional demo personas reciprocate likes from people they'd
- * plausibly match with, so a visitor can try matching solo. Labelled in the UI.
- */
-async function demoAutoReply(ctx: GraphQLContext, viewerId: string, targetId: string, mode: ConnectionMode): Promise<boolean> {
-  if (!ctx.env.demoMode) return false;
-  const personas = await ctx.db.asService((q) => demoPersonaIds(q, [targetId]));
-  if (personas.length === 0) return false;
-  const profiles = await ctx.db.asService((q) => loadCompatProfiles(q, [viewerId, targetId]));
-  const viewer = profiles.get(viewerId);
-  const target = profiles.get(targetId);
-  if (!viewer || !target) return false;
-  const compat = scoreCompatibility(mode, target, viewer);
-  if (!compat.compatible || compat.score < 0.3) return false;
-  try {
-    const res = await ctx.db.asUser(targetId, (q) =>
-      q.one<{ match_id: string | null }>(`select match_id from public.record_like($1, $2, null, '{"demoAutoReply":true}'::jsonb)`, [viewerId, mode]),
-    );
-    return Boolean(res?.match_id);
-  } catch {
-    return false;
-  }
-}
 
 export const discoveryResolvers: Resolvers = {
   DiscoveryCard: {
@@ -89,12 +64,6 @@ export const discoveryResolvers: Resolvers = {
     journey: (m, _a, ctx) => (ctx.viewer ? loadJourney(ctx, m.id) : null),
   },
 
-  Community: {
-    memberCount: (c) => c.member_count,
-    isMember: (c) => c.is_member,
-    category: (c, _a, ctx) => (c.category_id ? ctx.loaders.activityCategory.load(c.category_id) : null),
-  },
-
   Query: {
     discoverProfiles: (_p, { mode, limit, filters }, ctx) =>
       guard(async () => {
@@ -122,22 +91,6 @@ export const discoveryResolvers: Resolvers = {
         const { ranked } = await discoverForMode(ctx.db, viewer.id, mode, { limit: 5 });
         const pick = pickDailyConnection(ranked, viewer.id, toIsoDate(new Date()));
         return pick ? toCard(pick, [mode]) : null;
-      }),
-
-    discoverCommunities: (_p, { city }, ctx) =>
-      guard(async () => {
-        const viewer = requireViewer(ctx);
-        const myCity = city ?? (await ctx.loaders.profile.load(viewer.id))?.city ?? null;
-        return ctx.db.asUser(viewer.id, (q) =>
-          q.query<CommunityModel>(
-            `select c.id, c.slug, c.name, c.description, c.city, c.category_id,
-                    (select count(*)::int from public.community_members m where m.community_id = c.id) as member_count,
-                    exists (select 1 from public.community_members m where m.community_id = c.id and m.user_id = auth.uid()) as is_member
-             from public.communities c
-             order by (lower(c.city) = lower($1)) desc nulls last, c.name`,
-            [myCity],
-          ),
-        );
       }),
 
     compatibilityExplanation: (_p, { profileId, mode }, ctx) =>
@@ -243,21 +196,8 @@ export const discoveryResolvers: Resolvers = {
             [targetId, input.mode, comment, JSON.stringify(context)],
           ),
         );
-        let matchId = res!.match_id;
-        let isNewMatch = res!.created_match;
-        let autoReplied = false;
-        if (!matchId && (await demoAutoReply(ctx, viewer.id, targetId, input.mode))) {
-          autoReplied = true;
-          isNewMatch = true;
-          matchId = (
-            await ctx.db.asService((q) =>
-              q.one<{ id: string }>(
-                `select id from public.matches where user_a = least($1::uuid, $2::uuid) and user_b = greatest($1::uuid, $2::uuid) and mode = $3`,
-                [viewer.id, targetId, input.mode],
-              ),
-            )
-          )?.id ?? null;
-        }
+        const matchId = res!.match_id;
+        const isNewMatch = res!.created_match;
         await publishNotificationsSince(ctx.db, ctx.pubsub, [viewer.id, targetId], since);
         const like = await ctx.db.asUser(viewer.id, (q) =>
           q.one<LikeModel>(`select id, mode, comment, created_at, to_user as other_user_id from public.likes where id = $1`, [res!.like_id]),
@@ -265,7 +205,7 @@ export const discoveryResolvers: Resolvers = {
         const match = matchId
           ? await ctx.db.asUser(viewer.id, (q) => q.one<MatchModel>(`select ${MATCH_COLUMNS} from public.matches where id = $1`, [matchId]))
           : null;
-        return { like: like!, match, isNewMatch, demoAutoReply: autoReplied };
+        return { like: like!, match, isNewMatch };
       }),
 
     passProfile: (_p, { profileId, mode }, ctx) =>
@@ -304,38 +244,7 @@ export const discoveryResolvers: Resolvers = {
         return true;
       }),
 
-    joinCommunity: (_p, { communityId }, ctx) =>
-      guard(async () => {
-        const viewer = requireViewer(ctx);
-        const id = assertUuid(communityId, "community id");
-        return ctx.db.asUser(viewer.id, async (q) => {
-          await q.query(`insert into public.community_members (community_id, user_id) values ($1, $2) on conflict do nothing`, [id, viewer.id]);
-          return communityById(q, id);
-        });
-      }),
-
-    leaveCommunity: (_p, { communityId }, ctx) =>
-      guard(async () => {
-        const viewer = requireViewer(ctx);
-        const id = assertUuid(communityId, "community id");
-        return ctx.db.asUser(viewer.id, async (q) => {
-          await q.query(`delete from public.community_members where community_id = $1 and user_id = $2`, [id, viewer.id]);
-          return communityById(q, id);
-        });
-      }),
   },
 };
-
-async function communityById(q: import("@/server/db").Queryable, id: string): Promise<CommunityModel> {
-  const row = await q.one<CommunityModel>(
-    `select c.id, c.slug, c.name, c.description, c.city, c.category_id,
-            (select count(*)::int from public.community_members m where m.community_id = c.id) as member_count,
-            exists (select 1 from public.community_members m where m.community_id = c.id and m.user_id = auth.uid()) as is_member
-     from public.communities c where c.id = $1`,
-    [id],
-  );
-  if (!row) throw notFound("That community");
-  return row;
-}
 
 export type { DiscoveryCardModel };

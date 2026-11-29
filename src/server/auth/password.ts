@@ -1,7 +1,7 @@
 import { randomBytes, scrypt as scryptCb, timingSafeEqual, type ScryptOptions } from "node:crypto";
 
 /**
- * Password hashing for the local auth provider (demo / self-hosted mode).
+ * Password hashing for the local auth provider (accounts stored in our own database).
  * scrypt is memory-hard and built into Node, so no native dependency is needed.
  * Format: scrypt$N$r$p$saltB64$hashB64
  */

@@ -25,7 +25,7 @@ PostgreSQL  asUser(): role "authenticated" + RLS   ·   asService(): privileged
 | `src/server/graphql` | Schema modules, resolvers, loaders, context, security |
 | `src/server/domain` | Business rules with no database or network code |
 | `src/server/services` | Integrations and shared server logic |
-| `src/server/db` | Drivers, access modes, migration runner, demo seed |
+| `src/server/db` | Drivers, access modes, migration runner |
 | `src/lib` | Code shared by browser and server (validation, constants) |
 | `supabase/migrations` | SQL schema, functions, security policies, reference data |
 
@@ -64,7 +64,7 @@ GraphQL protection: depth 12, estimated cost 5000, 30 aliases, introspection off
 |---|---|---|
 | GraphQL Yoga, SDL-first | Runs in a route handler, built-in SSE subscriptions | — |
 | urql | Small, fully typed with codegen | Simpler document cache than Apollo |
-| PGlite for demo and tests | Real PostgreSQL with RLS, zero setup | Single connection; not for production |
+| PGlite for local work and tests | Real PostgreSQL with RLS, zero setup | Single connection; not for production |
 | SQL migrations, no ORM | RLS and transactional functions are first-class | Row types are maintained by hand |
 | Local auth fallback | App works without Supabase | Use Supabase Auth in production |
 | Sentry and Resend over HTTP | Fewer dependencies | No Sentry stack traces or tracing |
