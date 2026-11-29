@@ -1,0 +1,339 @@
+export const safetyTypeDefs = /* GraphQL */ `
+  enum ReportTargetKind {
+    USER
+    MESSAGE
+    ACTIVITY
+    MOMENT
+    COMMENT
+    COMPLIMENT
+  }
+
+  enum ReportStatus {
+    OPEN
+    IN_REVIEW
+    ACTIONED
+    DISMISSED
+  }
+
+  type Report {
+    id: ID!
+    targetKind: ReportTargetKind!
+    targetId: ID!
+    reason: ReportReason!
+    status: ReportStatus!
+    createdAt: DateTime!
+  }
+
+  type BlockedUser {
+    userId: ID!
+    displayName: String!
+    avatarSeed: String!
+    blockedAt: DateTime!
+  }
+
+  enum CheckinStatus {
+    SCHEDULED
+    SAFE
+    MISSED
+    CANCELLED
+  }
+
+  type SafetyCheckin {
+    id: ID!
+    label: String!
+    checkInAt: DateTime!
+    status: CheckinStatus!
+    trustedContactName: String
+    hasTrustedContactEmail: Boolean!
+    confirmedAt: DateTime
+    createdAt: DateTime!
+  }
+
+  type Compliment {
+    id: ID!
+    body: String!
+    createdAt: DateTime!
+  }
+
+  input ReportUserInput {
+    userId: ID!
+    reason: ReportReason!
+    details: String
+  }
+
+  input SafetyCheckinInput {
+    label: String!
+    checkInAt: DateTime!
+    trustedContactName: String
+    trustedContactEmail: String
+    matchId: ID
+    activityId: ID
+  }
+
+  extend type Query {
+    blockedUsers: [BlockedUser!]!
+    myReports: [Report!]!
+    safetyCheckins: [SafetyCheckin!]!
+    myCompliments: [Compliment!]!
+    safetyTips: [String!]!
+  }
+
+  extend type Mutation {
+    blockUser(userId: ID!): Boolean!
+    unblockUser(userId: ID!): Boolean!
+    reportUser(input: ReportUserInput!): Report!
+    reportActivity(activityId: ID!, reason: ReportReason!, details: String): Report!
+    reportMessage(messageId: ID!, reason: ReportReason!, details: String): Report!
+    updatePrivacySettings(input: PrivacySettingsInput!): PrivacySettings!
+    "Starts a 30-day deletion grace period. Type DELETE to confirm."
+    requestAccountDeletion(confirmation: String!): Viewer!
+    cancelAccountDeletion: Viewer!
+    scheduleSafetyCheckin(input: SafetyCheckinInput!): SafetyCheckin!
+    confirmSafetyCheckin(id: ID!): SafetyCheckin!
+    cancelSafetyCheckin(id: ID!): SafetyCheckin!
+    sendCompliment(profileId: ID!, body: String!): Boolean!
+    hideCompliment(id: ID!, report: Boolean = false): Boolean!
+  }
+`;
+
+export const paymentTypeDefs = /* GraphQL */ `
+  enum PlanCode {
+    FREE
+    PLUS
+    PREMIUM
+  }
+
+  type SubscriptionPlan {
+    id: ID!
+    code: PlanCode!
+    name: String!
+    description: String!
+    priceKobo: Int!
+    priceLabel: String!
+    interval: String!
+    features: [String!]!
+    purchasable: Boolean!
+  }
+
+  type SubscriptionStatus {
+    plan: SubscriptionPlan!
+    status: String!
+    currentPeriodEnd: DateTime
+    isPaid: Boolean!
+  }
+
+  type CheckoutSession {
+    authorizationUrl: String!
+    reference: String!
+  }
+
+  type Payment {
+    id: ID!
+    reference: String!
+    amountKobo: Int!
+    amountLabel: String!
+    currency: String!
+    status: String!
+    planName: String
+    createdAt: DateTime!
+  }
+
+  extend type Query {
+    subscriptionPlans: [SubscriptionPlan!]!
+    subscriptionStatus: SubscriptionStatus!
+    paymentHistory: [Payment!]!
+  }
+
+  extend type Mutation {
+    createCheckout(planCode: PlanCode!): CheckoutSession!
+  }
+`;
+
+export const doubleDateTypeDefs = /* GraphQL */ `
+  type DoubleDateMember {
+    profile: Profile
+    status: String!
+    isMe: Boolean!
+  }
+
+  type DoubleDateGroup {
+    id: ID!
+    name: String!
+    bio: String
+    city: String
+    status: String!
+    members: [DoubleDateMember!]!
+    isMine: Boolean!
+    likedByMyGroup: Boolean!
+    createdAt: DateTime!
+  }
+
+  type DoubleDateMatch {
+    id: ID!
+    groups: [DoubleDateGroup!]!
+    conversationId: ID
+    createdAt: DateTime!
+  }
+
+  type DoubleDateLikeResult {
+    matched: Boolean!
+    match: DoubleDateMatch
+  }
+
+  input CreateDoubleDateGroupInput {
+    name: String!
+    bio: String
+    friendId: ID!
+  }
+
+  extend type Query {
+    myDoubleDateGroups: [DoubleDateGroup!]!
+    discoverDoubleDateGroups: [DoubleDateGroup!]!
+    doubleDateMatches: [DoubleDateMatch!]!
+    "Friends you can invite (your friendship connections)."
+    doubleDateFriendOptions: [Profile!]!
+  }
+
+  extend type Mutation {
+    createDoubleDateGroup(input: CreateDoubleDateGroupInput!): DoubleDateGroup!
+    respondToDoubleDateInvite(groupId: ID!, accept: Boolean!): DoubleDateGroup!
+    likeDoubleDateGroup(fromGroupId: ID!, toGroupId: ID!): DoubleDateLikeResult!
+    leaveDoubleDateGroup(groupId: ID!): Boolean!
+  }
+`;
+
+export const adminTypeDefs = /* GraphQL */ `
+  type AdminStats {
+    totalUsers: Int!
+    activeUsers7d: Int!
+    newUsers7d: Int!
+    photoVerifiedUsers: Int!
+    pendingVerifications: Int!
+    openReports: Int!
+    openActivityReports: Int!
+    suspendedUsers: Int!
+    bannedUsers: Int!
+    giftsSent7d: Int!
+    activeSubscriptions: Int!
+    matches7d: Int!
+    messages7d: Int!
+    signupsByDay: [DailyCount!]!
+  }
+
+  type DailyCount {
+    date: Date!
+    count: Int!
+  }
+
+  type AdminUserSummary {
+    id: ID!
+    displayName: String!
+    "Masked for moderators; full for admins."
+    email: String!
+    role: UserRole!
+    status: AccountStatus!
+    statusReason: String
+    isDemo: Boolean!
+    photoVerified: Boolean!
+    reportsAgainst: Int!
+    createdAt: DateTime!
+    lastActiveAt: DateTime
+  }
+
+  type AdminReport {
+    id: ID!
+    targetKind: ReportTargetKind!
+    targetId: ID!
+    reason: ReportReason!
+    details: String
+    status: ReportStatus!
+    createdAt: DateTime!
+    resolutionNote: String
+    reporter: AdminUserSummary
+    targetUser: AdminUserSummary
+    "A short excerpt of the reported content."
+    contentPreview: String
+    priorReportsAgainstTarget: Int!
+  }
+
+  type AdminReportConnection {
+    nodes: [AdminReport!]!
+    pageInfo: PageInfo!
+  }
+
+  type AdminUserConnection {
+    nodes: [AdminUserSummary!]!
+    pageInfo: PageInfo!
+  }
+
+  type AuditLogEntry {
+    id: ID!
+    action: String!
+    actor: AdminUserSummary
+    targetType: String
+    targetId: String
+    metadata: String!
+    createdAt: DateTime!
+  }
+
+  type AuditLogConnection {
+    nodes: [AuditLogEntry!]!
+    pageInfo: PageInfo!
+  }
+
+  type AdminVerification {
+    id: ID!
+    user: AdminUserSummary!
+    kind: String!
+    status: String!
+    poseHint: String
+    evidenceUrl: String
+    evidenceSeed: String
+    createdAt: DateTime!
+  }
+
+  type AdminGiftOverview {
+    totalSent: Int!
+    sent7d: Int!
+    topGifts: [GiftShowcaseItem!]!
+  }
+
+  type AdminSubscriptionOverview {
+    activeByPlan: [PlanCount!]!
+    paymentsSucceeded30d: Int!
+    revenueKobo30d: Int!
+    paymentsConfigured: Boolean!
+  }
+
+  type PlanCount {
+    plan: String!
+    count: Int!
+  }
+
+  enum ReportDecision {
+    DISMISS
+    REMOVE_CONTENT
+    WARN
+    SUSPEND
+    BAN
+  }
+
+  extend type Query {
+    adminStats: AdminStats!
+    moderationQueue(status: ReportStatus = OPEN, first: Int = 20, after: String): AdminReportConnection!
+    adminUsers(search: String, status: AccountStatus, first: Int = 25, after: String): AdminUserConnection!
+    auditLogs(first: Int = 30, after: String): AuditLogConnection!
+    verificationQueue: [AdminVerification!]!
+    adminGiftOverview: AdminGiftOverview!
+    adminSubscriptionOverview: AdminSubscriptionOverview!
+  }
+
+  extend type Mutation {
+    reviewReport(reportId: ID!, decision: ReportDecision!, note: String!, suspendDays: Int): AdminReport!
+    suspendUser(userId: ID!, days: Int!, reason: String!): AdminUserSummary!
+    banUser(userId: ID!, reason: String!): AdminUserSummary!
+    restoreUser(userId: ID!, reason: String!): AdminUserSummary!
+    reviewVerification(recordId: ID!, approve: Boolean!, note: String!): AdminVerification!
+    setUserRole(userId: ID!, role: UserRole!, reason: String!): AdminUserSummary!
+  }
+`;

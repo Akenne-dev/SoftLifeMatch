@@ -1,0 +1,108 @@
+"use client";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { CheckCircle2, Loader2, MailCheck } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { useMutation } from "urql";
+import { Button } from "@/components/ui/button";
+import { ErrorNotice, Field, Input, PasswordInput } from "@/components/ui/primitives";
+import { errorMessage, fieldErrors } from "@/graphql/client";
+import { RegisterMutation } from "@/graphql/documents/account";
+import { registerSchema, signupFormSchema, type SignupFormValues } from "@/lib/validation";
+
+export default function SignupPage() {
+  const router = useRouter();
+  const [state, register] = useMutation(RegisterMutation);
+  const [confirmEmail, setConfirmEmail] = useState(false);
+  const form = useForm<SignupFormValues>({
+    resolver: zodResolver(signupFormSchema),
+    defaultValues: { email: "", password: "", confirmPassword: "", displayName: "", dateOfBirth: "", referralCode: "", acceptTerms: false as unknown as true },
+  });
+  const serverFields = fieldErrors(state.error);
+
+  const onSubmit = form.handleSubmit(async (formValues) => {
+    const values = registerSchema.parse(formValues); // drops confirmPassword
+    const res = await register({ input: { ...values, referralCode: values.referralCode || null } });
+    if (!res.data) return;
+    if (res.data.register.requiresEmailConfirmation) setConfirmEmail(true);
+    else {
+      router.replace("/onboarding");
+      router.refresh();
+    }
+  });
+
+  if (confirmEmail) {
+    return (
+      <div className="text-center">
+        <MailCheck className="mx-auto size-12 text-accent-strong" />
+        <h1 className="mt-4 font-display text-3xl font-extrabold text-plum">Check your inbox</h1>
+        <p className="mt-2 text-plum-muted">We&apos;ve sent you a confirmation link. Open it to finish creating your account.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <h1 className="font-display text-3xl font-extrabold text-plum">Find your vibe</h1>
+      <p className="mt-2 text-plum-muted">Create your account. It takes about a minute.</p>
+      <form onSubmit={onSubmit} className="mt-8 space-y-4" noValidate>
+        <Field label="What should we call you?" error={form.formState.errors.displayName?.message ?? serverFields.displayName}>
+          {(p) => <Input {...p} autoComplete="given-name" placeholder="Your first name" {...form.register("displayName")} />}
+        </Field>
+        <Field label="Email" error={form.formState.errors.email?.message ?? serverFields.email}>
+          {(p) => <Input {...p} type="email" autoComplete="email" placeholder="you@example.com" {...form.register("email")} />}
+        </Field>
+        <Field label="Password" hint="At least 10 characters, with a letter and a number." error={form.formState.errors.password?.message ?? serverFields.password}>
+          {(p) => <PasswordInput {...p} autoComplete="new-password" {...form.register("password")} />}
+        </Field>
+        <Field label="Confirm password" error={form.formState.errors.confirmPassword?.message}>
+          {(p) => <PasswordInput {...p} autoComplete="new-password" {...form.register("confirmPassword")} />}
+        </Field>
+        <Field label="Date of birth" hint="You must be 18 or older. Only your age is shown, never your birthday." error={form.formState.errors.dateOfBirth?.message ?? serverFields.dateOfBirth}>
+          {(p) => <Input {...p} type="date" {...form.register("dateOfBirth")} />}
+        </Field>
+        <Field label="Referral code (optional)" error={form.formState.errors.referralCode?.message}>
+          {(p) => <Input {...p} autoComplete="off" placeholder="e.g. SLM1A2B3C4D" {...form.register("referralCode")} />}
+        </Field>
+        <div className="space-y-1.5">
+          <label className="flex items-start gap-3 text-sm text-plum">
+            <input type="checkbox" className="mt-0.5 size-5 rounded-md accent-[var(--accent-strong)]" {...form.register("acceptTerms")} />
+            <span>
+              I&apos;m 18 or older and I agree to the{" "}
+              <Link href="/terms" className="font-semibold underline" target="_blank">
+                Terms
+              </Link>
+              ,{" "}
+              <Link href="/privacy" className="font-semibold underline" target="_blank">
+                Privacy policy
+              </Link>{" "}
+              and{" "}
+              <Link href="/community-guidelines" className="font-semibold underline" target="_blank">
+                Community guidelines
+              </Link>
+              .
+            </span>
+          </label>
+          {form.formState.errors.acceptTerms ? (
+            <p role="alert" className="text-sm font-medium text-danger">
+              {form.formState.errors.acceptTerms.message}
+            </p>
+          ) : null}
+        </div>
+        {state.error ? <ErrorNotice message={errorMessage(state.error)} /> : null}
+        <Button type="submit" size="lg" variant="coral" className="w-full" disabled={state.fetching}>
+          {state.fetching ? <Loader2 className="animate-spin" /> : <CheckCircle2 />} Create account
+        </Button>
+      </form>
+      <p className="mt-6 text-center text-sm text-plum-muted">
+        Already have an account?{" "}
+        <Link href="/login" className="font-semibold text-accent-ink hover:underline">
+          Log in
+        </Link>
+      </p>
+    </div>
+  );
+}

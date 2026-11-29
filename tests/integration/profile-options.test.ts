@@ -1,0 +1,56 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { NIGERIAN_STATES, PROFILE_PROMPTS } from "@/lib/constants";
+import { signupFormSchema } from "@/lib/validation";
+import { createTestApp, registerAndOnboard, type TestApp } from "../helpers/app";
+
+describe("profile options", () => {
+  let app: TestApp;
+  beforeAll(async () => {
+    app = await createTestApp();
+  });
+  afterAll(() => app.close());
+
+  it("lists all 36 states and the federal capital", () => {
+    expect(new Set(NIGERIAN_STATES).size).toBe(37);
+  });
+
+  it("asks for the password twice on sign-up", () => {
+    const form = { email: "ada@example.com", password: "softlife-123", confirmPassword: "softlife-124", displayName: "Ada", dateOfBirth: "1998-05-12", acceptTerms: true as const };
+    const mismatch = signupFormSchema.safeParse(form);
+    expect(mismatch.error?.issues).toMatchObject([{ path: ["confirmPassword"], message: "The passwords don't match" }]);
+    expect(signupFormSchema.safeParse({ ...form, confirmPassword: form.password }).success).toBe(true);
+  });
+
+  it("keeps every interest and every prompt a person chooses", async () => {
+    const { client } = await registerAndOnboard(app, { name: "Everything" });
+    const catalogue = await client.ok<{ interests: { id: string }[] }>(`{ interests { id } }`);
+    expect(catalogue.interests.length).toBeGreaterThan(15);
+
+    await client.ok(`mutation($ids: [ID!]!) { setInterests(interestIds: $ids) { id } }`, { ids: catalogue.interests.map((i) => i.id) });
+    await client.ok(`mutation($p: [PromptInput!]!) { upsertPrompts(prompts: $p) { id } }`, {
+      p: PROFILE_PROMPTS.map((p) => ({ key: p.key, answer: `My answer about ${p.key.replace(/_/g, " ")}.` })),
+    });
+
+    const me = await client.ok<{ me: { profile: { interests: unknown[]; prompts: unknown[] } } }>(`{ me { profile { interests { id } prompts { key } } } }`);
+    expect(me.me.profile.interests).toHaveLength(catalogue.interests.length);
+    expect(me.me.profile.prompts).toHaveLength(PROFILE_PROMPTS.length);
+  });
+
+  it("welcomes someone outside Nigeria and lets them find people", async () => {
+    const local = await registerAndOnboard(app, { name: "Local" });
+    const abroad = await registerAndOnboard(app, { name: "Abroad" });
+    await abroad.client.ok(`mutation { updateProfile(input: { countryCode: "GH", city: "Accra" }) { id } }`);
+
+    const found = await abroad.client.ok<{ discoverProfiles: { cards: { profile: { id: string } }[] } }>(
+      `{ discoverProfiles(mode: DATING, limit: 20) { cards { profile { id } } } }`,
+    );
+    expect(found.discoverProfiles.cards.map((c) => c.profile.id)).toContain(local.id);
+
+    const categoryId = (await app.db.asService((q) => q.one<{ id: string }>(`select id from public.activity_categories where slug = 'food'`)))!.id;
+    const created = await abroad.client.ok<{ createActivity: { id: string } }>(`mutation($i: ActivityInput!) { createActivity(input: $i) { id } }`, {
+      i: { categoryId, title: "Chop bar crawl", description: "Waakye first, opinions after.", startsAt: new Date(Date.now() + 86_400_000).toISOString(), areaLabel: "Osu", city: "Accra", maxParticipants: 4, intention: "FRIENDSHIP" },
+    });
+    const row = await app.db.asService((q) => q.one(`select country_code from public.activities where id = $1`, [created.createActivity.id]));
+    expect(row).toEqual({ country_code: "GH" });
+  });
+});

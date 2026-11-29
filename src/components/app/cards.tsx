@@ -1,0 +1,138 @@
+"use client";
+
+import { CalendarDays, Heart, Info, MapPin, Sparkles, Users, X } from "lucide-react";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { Icon, TONE_CLASSES } from "@/components/ui/icon";
+import { Badge } from "@/components/ui/primitives";
+import { ProfileArt } from "@/components/ui/profile-art";
+import type { ActivityCardFieldsFragment, ConnectionMode, DiscoveryCardFieldsFragment } from "@/graphql/generated/graphql";
+import { ENERGY_LEVELS } from "@/lib/constants";
+import { cn, formatDateTime } from "@/lib/utils";
+import { IntentionBadges, TrustBadges } from "./common";
+
+export function DiscoveryCardView({
+  card,
+  onLike,
+  onPass,
+  onExplain,
+  busy,
+  compact,
+}: {
+  card: DiscoveryCardFieldsFragment;
+  onLike?: (mode: ConnectionMode) => void;
+  onPass?: () => void;
+  onExplain?: () => void;
+  busy?: boolean;
+  compact?: boolean;
+}) {
+  const p = card.profile;
+  const prompt = p.prompts[0];
+  return (
+    <article className="overflow-hidden rounded-[var(--radius-panel)] border border-plum/8 bg-white shadow-soft" aria-label={`${p.displayName}'s profile`}>
+      <Link href={`/app/profile/${p.id}`} className="relative block">
+        <ProfileArt seed={p.avatarSeed} name={p.displayName} photoUrl={p.photos[0]?.url} className={cn("w-full text-5xl", compact ? "aspect-[4/3]" : "aspect-[4/5]")} rounded="rounded-none" />
+        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-plum/85 via-plum/35 to-transparent p-5 pt-20 text-white">
+          <p className="font-display text-2xl font-extrabold">
+            {p.displayName}
+            {p.age ? `, ${p.age}` : ""}
+          </p>
+          <p className="mt-0.5 flex flex-wrap items-center gap-x-3 text-sm text-white/85">
+            {p.city ? (
+              <span className="flex items-center gap-1">
+                <MapPin className="size-3.5" /> {p.city}
+              </span>
+            ) : null}
+            {p.occupation ? <span>{p.occupation}</span> : null}
+            {p.lastActiveLabel ? <span className="text-mint">● {p.lastActiveLabel}</span> : null}
+          </p>
+        </div>
+        <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
+          <TrustBadges verified={p.isPhotoVerified} demo={p.isDemo} />
+        </div>
+        <span className="absolute right-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-xs font-bold text-plum">{card.strength}</span>
+      </Link>
+      <div className="space-y-4 p-5">
+        <IntentionBadges intentions={p.intentions} />
+        {card.reasons.length ? (
+          <ul className="space-y-1.5" aria-label="Why you're seeing this profile">
+            {card.reasons.map((r) => (
+              <li key={r.label} className="flex items-start gap-2 text-sm text-plum">
+                <Sparkles className="mt-0.5 size-4 shrink-0 text-accent-strong" /> {r.label}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {!compact && p.bio ? <p className="line-clamp-3 text-sm text-plum-muted">{p.bio}</p> : null}
+        {!compact && prompt ? (
+          <div className="rounded-2xl bg-cream p-4">
+            <p className="text-xs font-bold text-plum-muted">{prompt.prompt}</p>
+            <p className="mt-1 font-display font-semibold text-plum">{prompt.answer}</p>
+          </div>
+        ) : null}
+        {!compact && p.energyLevels.length ? (
+          <p className="text-xs text-plum-muted">
+            Connection energy: <span className="font-semibold text-plum">{p.energyLevels.map((l) => ENERGY_LEVELS[l - 1]?.label).join(" · ")}</span>
+          </p>
+        ) : null}
+        {onLike || onPass ? (
+          <div className="flex flex-wrap items-center gap-2 pt-1">
+            {onPass ? (
+              <Button variant="outline" size="icon" onClick={onPass} disabled={busy} aria-label={`Pass on ${p.displayName}`}>
+                <X />
+              </Button>
+            ) : null}
+            {onExplain ? (
+              <Button variant="ghost" size="icon" onClick={onExplain} aria-label="Why we matched you">
+                <Info />
+              </Button>
+            ) : null}
+            <div className="ml-auto flex flex-wrap gap-2">
+              {card.availableModes.includes("FRIENDSHIP") && onLike ? (
+                <Button variant={card.availableModes.length > 1 ? "soft" : "accent"} onClick={() => onLike("FRIENDSHIP")} disabled={busy} data-mode="FRIENDSHIP">
+                  <Users /> Be friends
+                </Button>
+              ) : null}
+              {card.availableModes.includes("DATING") && onLike ? (
+                <Button variant="accent" onClick={() => onLike("DATING")} disabled={busy} data-mode="DATING">
+                  <Heart /> Interested
+                </Button>
+              ) : null}
+            </div>
+          </div>
+        ) : null}
+      </div>
+    </article>
+  );
+}
+
+const INTENTION_LABEL = { FRIENDSHIP: "Friendship", DATING: "Dating", OPEN: "Open to both" } as const;
+
+export function ActivityCard({ activity, className }: { activity: ActivityCardFieldsFragment; className?: string }) {
+  const a = activity;
+  const tone = TONE_CLASSES[a.category.tone] ?? TONE_CLASSES.lavender;
+  return (
+    <Link href={`/app/activities/${a.id}`} className={cn("group block overflow-hidden rounded-[var(--radius-card)] border border-plum/8 bg-white shadow-soft transition hover:-translate-y-0.5 hover:shadow-lift", className)}>
+      <div className={cn("relative flex h-28 items-center justify-center", tone)}>
+        <Icon name={a.category.icon} className="size-10 transition group-hover:scale-110" />
+        <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-0.5 text-xs font-bold text-plum">{a.category.name}</span>
+        <span className="absolute right-3 top-3 rounded-full bg-white/90 px-2.5 py-0.5 text-xs font-bold text-plum">{INTENTION_LABEL[a.intention]}</span>
+      </div>
+      <div className="p-4">
+        <h3 className="line-clamp-2 font-display font-bold text-plum">{a.title}</h3>
+        <p className="mt-1.5 flex items-center gap-1.5 text-sm text-plum-muted">
+          <CalendarDays className="size-4" /> {formatDateTime(a.startsAt)}
+        </p>
+        <p className="mt-0.5 flex items-center gap-1.5 text-sm text-plum-muted">
+          <MapPin className="size-4" /> {a.areaLabel}, {a.city}
+        </p>
+        <div className="mt-3 flex items-center justify-between">
+          <span className="text-xs font-semibold text-plum">
+            {a.participantCount} going · {a.spotsLeft > 0 ? `${a.spotsLeft} spots left` : "Full"}
+          </span>
+          {a.isHost ? <Badge tone="plum">Hosting</Badge> : a.isParticipant ? <Badge tone="mint">Going</Badge> : a.myRequestStatus === "PENDING" ? <Badge tone="warning">Requested</Badge> : a.status === "CANCELLED" ? <Badge tone="danger">Cancelled</Badge> : null}
+        </div>
+      </div>
+    </Link>
+  );
+}
