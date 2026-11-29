@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { createTestApp, registerAndOnboard, type TestApp } from "../helpers/app";
+import { createTestApp, registerAndOnboard, signInAs, type TestApp } from "../helpers/app";
 
 describe("smoke: core GraphQL flows against real PostgreSQL + RLS", () => {
   let app: TestApp;
@@ -15,15 +15,14 @@ describe("smoke: core GraphQL flows against real PostgreSQL + RLS", () => {
     );
     expect(me.me.onboardingCompleted).toBe(true);
     expect(me.me.profile.intentions).toContain("SLOW_DATING");
-    const d = await client.ok<{ discoverProfiles: { cards: { profile: { displayName: string; isDemo: boolean } }[] } }>(
-      `{ discoverProfiles(mode: COMBINED, limit: 10) { cards { profile { displayName isDemo } reasons { label } strength availableModes } } }`,
+    const d = await client.ok<{ discoverProfiles: { cards: { profile: { displayName: string; } }[] } }>(
+      `{ discoverProfiles(mode: COMBINED, limit: 10) { cards { profile { displayName } reasons { label } strength availableModes } } }`,
     );
     expect(d.discoverProfiles.cards.length).toBeGreaterThan(0);
   });
 
-  it("demo login exposes the seeded member's matches, conversations and messages", async () => {
-    const client = app.client();
-    await client.ok(`mutation { demoLogin(account: "member") { viewer { email } } }`);
+  it("a returning member sees their matches, conversations and messages", async () => {
+    const client = await signInAs(app, "member");
     const data = await client.ok<{
       myMatches: { nodes: { id: string }[] };
       conversations: { nodes: { id: string; title: string; unreadCount: number }[] };

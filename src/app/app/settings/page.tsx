@@ -1,6 +1,6 @@
 "use client";
 
-import { BadgeCheck, Camera, CheckCircle2, Clock, FlaskConical, Loader2, Phone, ShieldCheck, Trash2 } from "lucide-react";
+import { BadgeCheck, Camera, CheckCircle2, Clock, Loader2, Phone, ShieldCheck, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useClient, useMutation, useQuery } from "urql";
@@ -11,11 +11,11 @@ import { Badge, Card, CardBody, CardHeader, Chip, ConfirmDialog, ErrorNotice, Fi
 import { errorMessage } from "@/graphql/client";
 import { RequestEmailVerificationMutation, RequestPhoneVerificationMutation, VerifyPhoneMutation } from "@/graphql/documents/account";
 import { LogoutButton } from "@/components/app/logout-button";
+import { useShell } from "@/components/app/shell";
 import {
   CancelCheckinMutation,
-  CancelDeletionMutation,
   ConfirmCheckinMutation,
-  RequestDeletionMutation,
+  DeleteAccountMutation,
   RequestPhotoVerificationMutation,
   ScheduleCheckinMutation,
   SettingsQuery,
@@ -105,8 +105,8 @@ export default function SettingsPage() {
   const [{ data, fetching, error }, refetch] = useQuery({ query: SettingsQuery });
   const [, updatePrivacy] = useMutation(UpdatePrivacyMutation);
   const [, unblock] = useMutation(UnblockUserMutation);
-  const [delState, requestDeletion] = useMutation(RequestDeletionMutation);
-  const [, cancelDeletion] = useMutation(CancelDeletionMutation);
+  const [delState, deleteAccount] = useMutation(DeleteAccountMutation);
+  const { config } = useShell();
   const [checkinState, schedule] = useMutation(ScheduleCheckinMutation);
   const [, confirmCheckin] = useMutation(ConfirmCheckinMutation);
   const [, cancelCheckin] = useMutation(CancelCheckinMutation);
@@ -146,7 +146,18 @@ export default function SettingsPage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <PageHeader eyebrow="Settings" title="Settings & safety" description="Control who sees what, how you're discovered, and how you stay safe." />
+      <PageHeader
+        eyebrow="Settings"
+        title="Settings & safety"
+        description="Control who sees what, how you're discovered, and how you stay safe."
+        actions={
+          <Button asChild variant="outline">
+            <a href="#account">
+              <Trash2 /> Delete account
+            </a>
+          </Button>
+        }
+      />
 
       <Card id="verification">
         <CardHeader title="Verification" description="Verified badges appear only after verification actually succeeds." />
@@ -169,7 +180,6 @@ export default function SettingsPage() {
                   const res = await requestEmail({});
                   const r = res.data?.requestEmailVerification;
                   if (res.error) toast.error(errorMessage(res.error));
-                  else if (r?.demoPreview) toast(r.message, { action: { label: "Open link", onClick: () => window.location.assign(r.demoPreview!) } });
                   else if (r) toast(r.message);
                 }}
               >
@@ -177,6 +187,7 @@ export default function SettingsPage() {
               </Button>
             )}
           </div>
+          {config.smsConfigured || me.phoneVerified ? (
           <div className="space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -222,7 +233,8 @@ export default function SettingsPage() {
                       const res = await requestPhone({ phone });
                       const r = res.data?.requestPhoneVerification;
                       if (res.error) toast.error(errorMessage(res.error));
-                      else if (r) setPhoneSent(r.demoPreview ? `${r.message} Your code: ${r.demoPreview}` : r.message);
+                      else if (r?.delivered) setPhoneSent(r.message);
+                      else if (r) toast(r.message);
                     }}
                   >
                     Send code
@@ -231,6 +243,7 @@ export default function SettingsPage() {
               )
             ) : null}
           </div>
+          ) : null}
           <div className="rounded-2xl bg-canvas p-4">
             <p className="flex items-center gap-1.5 font-semibold text-ink">
               <BadgeCheck className="size-4 text-verified" /> Photo verification
@@ -447,39 +460,13 @@ export default function SettingsPage() {
         </Card>
       ) : null}
 
-      <Card>
-        <CardHeader title="Account" />
+      <Card id="account">
+        <CardHeader title="Account" description="Log out, or delete your account for good." />
         <CardBody className="space-y-4">
-          {me.isDemo ? (
-            <p className="flex items-center gap-2 rounded-2xl bg-notice p-3 text-sm text-notice-ink">
-              <FlaskConical className="size-4" /> This is a demo account with fictional data.
-            </p>
-          ) : null}
           <LogoutButton />
-          {me.status === "PENDING_DELETION" ? (
-            <div className="rounded-2xl bg-danger/15 p-4 text-sm text-danger">
-              <p>Your account will be permanently deleted 30 days after {me.deletionRequestedAt ? new Date(me.deletionRequestedAt).toLocaleDateString() : "your request"}.</p>
-              <Button
-                size="sm"
-                variant="outline"
-                className="mt-2"
-                onClick={async () => {
-                  const res = await cancelDeletion({});
-                  if (res.error) toast.error(errorMessage(res.error));
-                  else {
-                    toast.success("Deletion cancelled. Welcome back!");
-                    reload();
-                  }
-                }}
-              >
-                Cancel deletion
-              </Button>
-            </div>
-          ) : (
-            <Button variant="ghost" className="text-danger" onClick={() => setDeleteOpen(true)}>
-              <Trash2 /> Delete my account
-            </Button>
-          )}
+          <Button variant="danger" onClick={() => setDeleteOpen(true)}>
+            <Trash2 /> Delete my account
+          </Button>
         </CardBody>
       </Card>
 
@@ -487,17 +474,15 @@ export default function SettingsPage() {
         open={deleteOpen}
         onOpenChange={setDeleteOpen}
         title="Delete your account?"
-        description="Your profile is hidden immediately and permanently deleted after 30 days. You can cancel during that time. Type DELETE to confirm."
+        description="Your profile, photos, messages and matches are permanently deleted straight away. This cannot be undone. Type DELETE to confirm."
         confirmLabel="Delete account"
         busy={delState.fetching}
         onConfirm={async () => {
-          const res = await requestDeletion({ confirmation: confirmText });
+          const res = await deleteAccount({ confirmation: confirmText });
           if (res.error) toast.error(errorMessage(res.error));
-          else {
-            toast.success("Account scheduled for deletion");
-            setDeleteOpen(false);
-            reload();
-          }
+          // A full page load, so nothing from the deleted account stays in memory.
+          // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+          else window.location.assign("/");
         }}
       >
         <Input aria-label="Type DELETE to confirm" value={confirmText} onChange={(e) => setConfirmText(e.target.value)} placeholder="DELETE" />

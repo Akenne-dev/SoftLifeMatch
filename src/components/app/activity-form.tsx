@@ -32,7 +32,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 const localDate = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const localTime = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 
-/** Host a new activity, or edit one you host. */
+/** Post a new activity, or edit one you host. */
 export function ActivityForm({ activity }: { activity?: ActivityFormValues }) {
   const start = activity ? new Date(activity.startsAt) : null;
   const router = useRouter();
@@ -89,7 +89,7 @@ export function ActivityForm({ activity }: { activity?: ActivityFormValues }) {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <PageHeader eyebrow="Host" title={activity ? "Edit activity" : "Host an activity"} description="Bring people together around something you love. You'll approve everyone who joins." />
+      <PageHeader eyebrow="Activities" title={activity ? "Edit activity" : "Post an activity"} description="Bring people together around something you love. You'll approve everyone who joins." />
       <form onSubmit={submit} className="space-y-5" noValidate>
         <Card className="space-y-4 p-5">
           <p className="font-semibold text-ink">Category</p>

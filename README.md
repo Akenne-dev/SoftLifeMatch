@@ -12,19 +12,19 @@ npm install
 npm run dev
 ```
 
-Open <http://localhost:3000>. The first request creates and fills a local demo database (a real PostgreSQL running inside Node), so give it a few seconds.
+Open <http://localhost:3000>. The first request creates an empty database on your computer (a real PostgreSQL running inside Node), so give it a few seconds. Sign up to create accounts. To make yourself an admin locally, run `npm run admin:grant -- you@example.com ADMIN` while the server is stopped.
 
-### Demo logins
+## Built with
 
-On the login page, use the demo buttons, or sign in with password `softlife-demo-2026`:
-
-| Account | Email | What you can see |
-|---|---|---|
-| Member (Tolu) | `demo@softlifematch.example` | Matches, messages, activities, gifts and more |
-| Moderator | `moderator@softlifematch.example` | `/admin`: reports, verifications, users |
-| Admin | `admin@softlifematch.example` | Everything above plus bans, roles, audit log, finances |
-
-All demo people are fictional and labelled "Demo persona". Some reply automatically (liking back, playing Chemistry) so you can try features alone.
+| Part | Technology |
+|---|---|
+| Frontend | React 19 with Next.js 16 (App Router), TypeScript, Tailwind CSS 4, urql, Motion |
+| Backend | The same Next.js server, with a GraphQL API (GraphQL Yoga) on Node.js; live updates over Server-Sent Events |
+| Database | PostgreSQL with Row Level Security (Neon or any host in production, PGlite locally) |
+| Sign-in | Email and password (scrypt hashes, signed cookies) and Google OAuth |
+| Photos | Cloudinary |
+| Email | Brevo or Resend |
+| Hosting | Render |
 
 ## Commands
 
@@ -37,7 +37,7 @@ All demo people are fictional and labelled "Demo persona". Some reply automatica
 | `npm run test:e2e` | Browser tests (run `npm run build` first; once: `npx playwright install chromium`) |
 | `npm run codegen` | Regenerate GraphQL types after changing the schema or a query |
 | `npm run db:migrate` | Apply SQL migrations |
-| `npm run db:reset` | Wipe and re-seed the local demo database (stop the server first) |
+| `npm run db:reset` | Erase the local database (stop the server first) |
 | `npm run admin:grant -- you@example.com ADMIN` | Give an account a staff role |
 
 ## Documentation
@@ -53,4 +53,4 @@ All demo people are fictional and labelled "Demo persona". Some reply automatica
 
 ## Before a public launch
 
-This is not yet ready for real users. Read [docs/IMPLEMENTATION_REPORT.md](docs/IMPLEMENTATION_REPORT.md) and [docs/COMPLIANCE.md](docs/COMPLIANCE.md) first. In short: connect real services, set `DEMO_MODE=false`, have the legal drafts reviewed, and staff the moderation queue.
+Follow [docs/ACCOUNT_SETUP_GUIDE.md](docs/ACCOUNT_SETUP_GUIDE.md) to connect the services. Before opening it to the public, read [docs/COMPLIANCE.md](docs/COMPLIANCE.md), have the legal drafts reviewed and decide who handles reports.

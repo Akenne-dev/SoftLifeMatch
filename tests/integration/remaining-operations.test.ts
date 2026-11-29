@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { createTestApp, registerAndOnboard, type TestApp, type TestClient } from "../helpers/app";
+import { createTestApp, registerAndOnboard, type TestApp, type TestClient, signInAs } from "../helpers/app";
 
 /** Exercises the operations the scenario tests don't reach, so none ships unexecuted. */
 describe("less-travelled operations", () => {
@@ -9,8 +9,7 @@ describe("less-travelled operations", () => {
   let b: Awaited<ReturnType<typeof registerAndOnboard>>;
   beforeAll(async () => {
     app = await createTestApp({ seed: true });
-    admin = app.client();
-    await admin.ok(`mutation { demoLogin(account: "admin") { viewer { id } } }`);
+    admin = await signInAs(app, "admin");
     a = await registerAndOnboard(app, { name: "Amaka", city: "Jos" });
     b = await registerAndOnboard(app, { name: "Bimpe", city: "Jos" });
   });
@@ -98,7 +97,7 @@ describe("less-travelled operations", () => {
     expect((await a.client.ok<{ blockedUsers: unknown[] }>(`{ blockedUsers { userId } }`)).blockedUsers).toHaveLength(0);
     await a.client.ok(`mutation { reorderProfilePhotos(photoIds: []) { id } updateProfileVisibility(visibility: CONNECTIONS) { profileVisibility } }`);
     await a.client.ok(`mutation { refreshSession { viewer { id } } }`);
-    await a.client.ok(`{ giftHistory { nodes { id } } myStreaks { kind } myAchievements { key earned } stories { id } paymentHistory { id } subscriptionStatus { isPaid } }`);
+    await a.client.ok(`{ giftHistory { nodes { id } } myStreaks { kind } myAchievements { key earned } paymentHistory { id } subscriptionStatus { isPaid } }`);
   });
 
   it("lets an admin ban, restore and change roles, with every action audited", async () => {

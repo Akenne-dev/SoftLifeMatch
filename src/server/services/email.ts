@@ -3,29 +3,43 @@ import { env } from "@/server/env";
 import { reportError } from "./observability";
 
 /**
- * Transactional email via Resend's HTTP API (https://resend.com/docs/api-reference).
- * Without RESEND_API_KEY nothing is sent and the caller is told so; in demo
- * mode the caller may show the link on screen, clearly labelled.
+ * Transactional email over HTTPS: Brevo (works with a single verified sender
+ * address, no domain needed) or Resend (needs a verified domain). Free hosting
+ * often blocks ordinary SMTP, so neither uses it. Without a key nothing is sent
+ * and the caller is told so.
  */
 export interface EmailResult {
   configured: boolean;
   delivered: boolean;
 }
 
+/** "Name <address>" or a bare address. */
+export function parseSender(from: string): { name: string; email: string } {
+  const match = /^\s*(.*?)\s*<([^>]+)>\s*$/.exec(from);
+  return match ? { name: match[1] || "SoftLifeMatch", email: match[2]! } : { name: "SoftLifeMatch", email: from.trim() };
+}
+
 export async function sendEmail(to: string, subject: string, html: string, text: string): Promise<EmailResult> {
   const e = env();
-  if (!e.RESEND_API_KEY) {
+  if (!e.emailConfigured) {
     if (e.NODE_ENV !== "production") console.info(`[email:not-configured] to=${to} subject="${subject}"\n${text}`);
     return { configured: false, delivered: false };
   }
   try {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${e.RESEND_API_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: e.EMAIL_FROM, to: [to], subject, html, text }),
-    });
+    const res = e.BREVO_API_KEY
+      ? await fetch("https://api.brevo.com/v3/smtp/email", {
+          method: "POST",
+          headers: { "api-key": e.BREVO_API_KEY, "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({ sender: parseSender(e.EMAIL_FROM), to: [{ email: to }], subject, htmlContent: html, textContent: text }),
+        })
+      : await fetch("https://api.resend.com/emails", {
+          method: "POST",
+          headers: { Authorization: `Bearer ${e.RESEND_API_KEY}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ from: e.EMAIL_FROM, to: [to], subject, html, text }),
+        });
     if (!res.ok) {
-      reportError(new Error(`Resend responded ${res.status}`), { area: "email" });
+      const detail = (await res.text().catch(() => "")).slice(0, 300);
+      reportError(new Error(`Email provider responded ${res.status}: ${detail}`), { area: "email" });
       return { configured: true, delivered: false };
     }
     return { configured: true, delivered: true };

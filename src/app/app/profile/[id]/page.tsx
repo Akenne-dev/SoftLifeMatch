@@ -6,8 +6,9 @@ import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useMutation, useQuery } from "urql";
-import { IntentionBadges, MatchCelebration, ReportDialog, TrustBadges } from "@/components/app/common";
+import { IntentionBadges, ReportDialog, TrustBadges } from "@/components/app/common";
 import { GiftPicker } from "@/components/app/gift-picker";
+import { MatchCelebration } from "@/components/app/match-celebration";
 import { Button } from "@/components/ui/button";
 import { Icon, TONE_CLASSES } from "@/components/ui/icon";
 import { ProfileArt } from "@/components/ui/profile-art";
@@ -53,7 +54,7 @@ export default function ProfileViewPage() {
     const r = res.data!.sendLike;
     setLikeMode(null);
     setNote("");
-    if (r.isNewMatch && r.match) setCelebrate({ id: r.match.id, mode: r.match.mode, conversationId: r.match.conversationId, name: p.displayName, seed: p.avatarSeed, photoUrl: p.photos[0]?.url, demoAutoReply: r.demoAutoReply });
+    if (r.isNewMatch && r.match) setCelebrate({ id: r.match.id, mode: r.match.mode, conversationId: r.match.conversationId, name: p.displayName, seed: p.avatarSeed, photoUrl: p.photos[0]?.url });
     else toast.success("Sent! They'll see it in their likes.");
     refetch({ requestPolicy: "network-only" });
   }
@@ -75,7 +76,7 @@ export default function ProfileViewPage() {
         <div className="space-y-5">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <TrustBadges verified={p.isPhotoVerified} demo={p.isDemo} />
+              <TrustBadges verified={p.isPhotoVerified} />
               {p.lastActiveLabel ? <Badge tone="mint">{p.lastActiveLabel}</Badge> : null}
             </div>
             <h1 className="mt-2 font-display text-4xl font-extrabold text-ink">
@@ -158,12 +159,6 @@ export default function ProfileViewPage() {
           )}
 
           {p.bio ? <p className="leading-relaxed text-ink">{p.bio}</p> : null}
-          {p.voiceIntroUrl ? (
-            <figure>
-              <figcaption className="mb-1 text-xs font-bold text-ink-muted">Voice introduction</figcaption>
-              <audio controls src={p.voiceIntroUrl} className="max-w-full" />
-            </figure>
-          ) : null}
 
           {p.prompts.map((pr) => (
             <Card key={pr.key} className="p-4">
@@ -273,7 +268,7 @@ export default function ProfileViewPage() {
             <div className="mt-3 flex flex-wrap gap-2">
               {p.receivedGifts.map((g) => (
                 <span key={g.gift.id} className={cn("flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold", TONE_CLASSES[g.gift.tone])}>
-                  <Icon name={g.gift.icon} className="size-4" /> {g.gift.name} ×{g.count}
+                  <span aria-hidden className="text-lg leading-none">{g.gift.icon}</span> {g.gift.name} ×{g.count}
                 </span>
               ))}
             </div>

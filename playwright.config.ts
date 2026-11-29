@@ -3,7 +3,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 /**
  * End-to-end tests run against a production build (`npm run build` first) with
- * a fresh, disposable demo database.
+ * a fresh, disposable database.
  */
 const PORT = 3200;
 const DATA_DIR = ".data/e2e";
@@ -24,14 +24,17 @@ export default defineConfig({
     { name: "mobile", use: { ...devices["Pixel 7"] }, testMatch: /public\.spec\.ts/ },
   ],
   webServer: {
-    command: `npx next start --port ${PORT}`,
+    command: `npx tsx tests/e2e/prepare.ts && npx next start --port ${PORT}`,
     url: `http://localhost:${PORT}`,
     reuseExistingServer: false,
     timeout: 120_000,
     env: {
       DATABASE_PROVIDER: "pglite",
       PGLITE_DATA_DIR: DATA_DIR,
-      DEMO_MODE: "true",
+      CLOUDINARY_URL: "",
+      BREVO_API_KEY: "",
+      RESEND_API_KEY: "",
+      GOOGLE_CLIENT_ID: "",
       APP_URL: `http://localhost:${PORT}`,
       SESSION_SECRET: "e2e-only-session-secret-0123456789-abcdefghij",
       LOCAL_UPLOAD_DIR: ".data/e2e-uploads",

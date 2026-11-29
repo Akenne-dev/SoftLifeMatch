@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useMutation } from "urql";
+import { GoogleButton } from "@/components/app/google-button";
 import { Button } from "@/components/ui/button";
 import { ErrorNotice, Field, Input, PasswordInput } from "@/components/ui/primitives";
 import { errorMessage, fieldErrors } from "@/graphql/client";
@@ -48,7 +49,8 @@ export default function SignupPage() {
     <div>
       <h1 className="font-display text-3xl font-extrabold text-ink">Find your vibe</h1>
       <p className="mt-2 text-ink-muted">Create your account. It takes about a minute.</p>
-      <form onSubmit={onSubmit} className="mt-8 space-y-4" noValidate>
+      <GoogleButton />
+      <form onSubmit={onSubmit} className="mt-6 space-y-4" noValidate>
         <Field label="What should we call you?" error={form.formState.errors.displayName?.message ?? serverFields.displayName}>
           {(p) => <Input {...p} autoComplete="given-name" placeholder="Your first name" {...form.register("displayName")} />}
         </Field>

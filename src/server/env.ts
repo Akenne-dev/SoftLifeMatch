@@ -27,7 +27,6 @@ const schema = z.object({
   DATABASE_PROVIDER: z.enum(["pglite", "postgres", "supabase"]).default("pglite"),
   DATABASE_URL: optionalString,
   PGLITE_DATA_DIR: z.string().default(".data/pglite"),
-  DEMO_MODE: boolish,
 
   AUTH_PROVIDER: z.enum(["local", "supabase"]).optional(),
   SESSION_SECRET: optionalString,
@@ -37,7 +36,7 @@ const schema = z.object({
   SUPABASE_SERVICE_ROLE_KEY: optionalString,
   SUPABASE_STORAGE_BUCKET: z.string().default("media"),
 
-  STORAGE_PROVIDER: z.enum(["local", "supabase"]).optional(),
+  STORAGE_PROVIDER: z.enum(["local", "supabase", "cloudinary"]).optional(),
   LOCAL_UPLOAD_DIR: z.string().default(".data/uploads"),
 
   OPENAI_API_KEY: optionalString,
@@ -45,6 +44,15 @@ const schema = z.object({
 
   PAYSTACK_SECRET_KEY: optionalString,
 
+  CLOUDINARY_URL: optionalString,
+
+  GOOGLE_CLIENT_ID: optionalString,
+  GOOGLE_CLIENT_SECRET: optionalString,
+
+  /** Comma-separated. These accounts become admins once their email is confirmed. */
+  ADMIN_EMAILS: optionalString,
+
+  BREVO_API_KEY: optionalString,
   RESEND_API_KEY: optionalString,
   EMAIL_FROM: z.string().default("SoftLifeMatch <hello@softlifematch.example>"),
 
@@ -61,10 +69,18 @@ const schema = z.object({
   ALLOW_INTROSPECTION: boolish,
 });
 
+export interface CloudinaryConfig {
+  cloudName: string;
+  apiKey: string;
+  apiSecret: string;
+}
+
 export type ServerEnv = z.infer<typeof schema> & {
-  demoMode: boolean;
   authProvider: "local" | "supabase";
-  storageProvider: "local" | "supabase";
+  storageProvider: "local" | "supabase" | "cloudinary";
+  cloudinary: CloudinaryConfig | null;
+  googleConfigured: boolean;
+  adminEmails: string[];
   sessionSecret: string;
   supabaseConfigured: boolean;
   aiConfigured: boolean;
@@ -74,8 +90,16 @@ export type ServerEnv = z.infer<typeof schema> & {
   introspection: boolean;
 };
 
+/** "cloudinary://<api_key>:<api_secret>@<cloud_name>", as shown in the Cloudinary console. */
+export function parseCloudinaryUrl(value: string): CloudinaryConfig {
+  const match = /^(?:CLOUDINARY_URL=)?cloudinary:\/\/([^:@\/\s]+):([^:@\/\s]+)@([A-Za-z0-9_-]+)\/?$/.exec(value.trim());
+  if (!match) throw new Error("CLOUDINARY_URL should look like cloudinary://API_KEY:API_SECRET@CLOUD_NAME");
+  return { apiKey: match[1]!, apiSecret: match[2]!, cloudName: match[3]! };
+}
+
 function load(): ServerEnv {
-  const parsed = schema.safeParse(process.env);
+  // Render tells the app its public address; use it unless APP_URL says otherwise.
+  const parsed = schema.safeParse({ ...process.env, APP_URL: process.env.APP_URL || process.env.RENDER_EXTERNAL_URL || undefined });
   if (!parsed.success) {
     const issues = parsed.error.issues.map((i) => `  - ${i.path.join(".")}: ${i.message}`).join("\n");
     throw new Error(`Invalid environment configuration:\n${issues}`);
@@ -103,20 +127,27 @@ function load(): ServerEnv {
     throw new Error("SESSION_SECRET must be at least 32 characters");
   }
 
-  // Demo mode exposes one-click sign-in to demo staff accounts, so in production
-  // it is never inferred: it has to be switched on explicitly.
-  const demoMode = e.DEMO_MODE ?? (e.DATABASE_PROVIDER === "pglite" && e.NODE_ENV !== "production");
+  const cloudinary = e.CLOUDINARY_URL ? parseCloudinaryUrl(e.CLOUDINARY_URL) : null;
+  const storageProvider = e.STORAGE_PROVIDER ?? (cloudinary ? "cloudinary" : supabaseConfigured ? "supabase" : "local");
+  if (storageProvider === "cloudinary" && !cloudinary) throw new Error("STORAGE_PROVIDER=cloudinary requires CLOUDINARY_URL");
+
+  if (e.NODE_ENV === "production") {
+    if (e.DATABASE_PROVIDER === "pglite") console.warn("[config] DATABASE_PROVIDER=pglite: accounts are lost whenever the server restarts. Set a PostgreSQL DATABASE_URL.");
+    if (storageProvider === "local") console.warn("[config] Photos are stored on this server's disk and may be lost. Set CLOUDINARY_URL.");
+  }
 
   return {
     ...e,
-    demoMode,
     authProvider,
-    storageProvider: e.STORAGE_PROVIDER ?? (supabaseConfigured ? "supabase" : "local"),
+    storageProvider,
+    cloudinary,
+    googleConfigured: authProvider === "local" && Boolean(e.GOOGLE_CLIENT_ID && e.GOOGLE_CLIENT_SECRET),
+    adminEmails: (e.ADMIN_EMAILS ?? "").split(",").map((a) => a.trim().toLowerCase()).filter(Boolean),
     sessionSecret,
     supabaseConfigured,
     aiConfigured: Boolean(e.OPENAI_API_KEY),
     paymentsConfigured: Boolean(e.PAYSTACK_SECRET_KEY),
-    emailConfigured: Boolean(e.RESEND_API_KEY),
+    emailConfigured: Boolean(e.BREVO_API_KEY || e.RESEND_API_KEY),
     smsConfigured: e.SMS_PROVIDER === "termii" ? Boolean(e.TERMII_API_KEY) : false,
     introspection: e.ALLOW_INTROSPECTION ?? e.NODE_ENV !== "production",
   };

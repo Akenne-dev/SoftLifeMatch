@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "postbuild": "tsx scripts/db-seed.ts --demo-build",
+    "postbuild": "tsx scripts/db-prepare.ts",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
@@ -15,8 +15,7 @@
     "test:integration": "vitest run tests/integration",
     "test:e2e": "playwright test",
     "db:migrate": "tsx scripts/db-migrate.ts",
-    "db:seed": "tsx scripts/db-seed.ts",
-    "db:reset": "node -e \"require('fs').rmSync('.data/pglite',{recursive:true,force:true})\" && npm run db:seed",
+    "db:reset": "node -e \"require('fs').rmSync('.data/pglite',{recursive:true,force:true})\"",
     "admin:grant": "tsx scripts/grant-role.ts",
     "verify": "npm run codegen && npm run typecheck && npm run lint && npm run test && npm run build"
   },

@@ -23,8 +23,6 @@ const mappers: Record<string, string> = {
   Activity: "../models#ActivityModel",
   ActivityRequest: "../models#ActivityRequestModel",
   Community: "../models#CommunityModel",
-  Moment: "../models#MomentModel",
-  MomentComment: "../models#CommentModel",
   ChemistrySession: "../models#ChemistrySessionModel",
   Gift: "../models#GiftModel",
   GiftTransaction: "../models#GiftTransactionModel",
@@ -36,6 +34,9 @@ const mappers: Record<string, string> = {
   DoubleDateMatch: "../models#DoubleDateMatchModel",
   AdminUserSummary: "../models#AdminUserModel",
   AdminReport: "../models#AdminReportModel",
+  AdminActivity: "../models#AdminActivityModel",
+  AdminCommunity: "../models#AdminCommunityModel",
+  AdminPhoto: "../models#AdminPhotoModel",
   SubscriptionPlan: "../models#SubscriptionPlanModel",
 };
 

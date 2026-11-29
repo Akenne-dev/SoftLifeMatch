@@ -8,13 +8,13 @@ import { aiResolvers } from "./modules/ai.resolvers";
 import { baseTypeDefs } from "./modules/base.graphql";
 import { chemistryResolvers } from "./modules/chemistry.resolvers";
 import { activityTypeDefs, chemistryTypeDefs, discoveryTypeDefs, messagingTypeDefs } from "./modules/connect.graphql";
+import { communityResolvers } from "./modules/communities.resolvers";
 import { discoveryResolvers } from "./modules/discovery.resolvers";
 import { doubleDateResolvers } from "./modules/doubleDates.resolvers";
-import { aiTypeDefs, giftTypeDefs, journeyTypeDefs, momentTypeDefs, notificationTypeDefs } from "./modules/engage.graphql";
+import { aiTypeDefs, giftTypeDefs, journeyTypeDefs, notificationTypeDefs } from "./modules/engage.graphql";
 import { giftResolvers } from "./modules/gifts.resolvers";
 import { journeyResolvers } from "./modules/journey.resolvers";
 import { messagingResolvers } from "./modules/messaging.resolvers";
-import { momentResolvers } from "./modules/moments.resolvers";
 import { notificationResolvers } from "./modules/notifications.resolvers";
 import { paymentResolvers } from "./modules/payments.resolvers";
 import { loveDnaTypeDefs, profileTypeDefs, vibeTypeDefs } from "./modules/profile.graphql";
@@ -35,7 +35,6 @@ export const typeDefs = [
   chemistryTypeDefs,
   giftTypeDefs,
   journeyTypeDefs,
-  momentTypeDefs,
   aiTypeDefs,
   notificationTypeDefs,
   safetyTypeDefs,
@@ -53,7 +52,7 @@ const moduleResolvers = [
   chemistryResolvers,
   giftResolvers,
   journeyResolvers,
-  momentResolvers,
+  communityResolvers,
   aiResolvers,
   notificationResolvers,
   safetyResolvers,

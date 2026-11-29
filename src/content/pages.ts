@@ -46,7 +46,7 @@ export const PAGES: Record<string, PageDoc> = {
         heading: "Safety concerns",
         body: [
           "If you're in immediate danger, contact local emergency services first (112 in Nigeria).",
-          "To report a person, message, moment or activity, use the report option inside the app. Reports go straight to our trust & safety queue and reporters stay anonymous.",
+          "To report a person, message, community or activity, use the report option inside the app. Reports go straight to our trust & safety queue and reporters stay anonymous.",
         ],
       },
       {
@@ -70,7 +70,7 @@ export const PAGES: Record<string, PageDoc> = {
       { heading: "Activities", body: ["Browse or host activities. Hosts approve guests. Approved guests join a group chat. Use approximate areas, not exact addresses, and meet in public."] },
       { heading: "Verification", body: ["From your profile, start photo verification, copy the pose shown and upload a selfie. A moderator reviews it. The verified badge appears only after approval."] },
       { heading: "Gifts", body: ["Claim your free weekly gifts on the Gifts page and send them to your connections. Romantic gifts only work between dating matches. You can stop receiving gifts in privacy settings."] },
-      { heading: "Account deletion", body: ["Settings → Account → Delete account. Your profile is hidden immediately and permanently deleted after 30 days unless you cancel."] },
+      { heading: "Account deletion", body: ["Settings → Delete account. Your profile, photos, messages and matches are permanently deleted straight away. This cannot be undone."] },
     ],
   },
   "community-guidelines": {
@@ -97,9 +97,9 @@ export const PAGES: Record<string, PageDoc> = {
         heading: "Data we collect",
         body: [
           "Account data: email, password (stored only as a salted hash), date of birth, optional phone number.",
-          "Profile data you choose to share: name, photos, bio, gender, city, interests, intentions, prompts, Love DNA and Vibe Check answers, voice introductions.",
+          "Profile data you choose to share: name, photos, bio, gender, city, interests, intentions, prompts, Love DNA and Vibe Check answers.",
           "Approximate location: city and coordinates rounded to about 1 km, used only for distance-based recommendations. Exact location is never displayed to others.",
-          "Activity data: likes, matches, messages, activities, moments, gifts, reports and safety check-ins.",
+          "Activity data: likes, matches, messages, activities, communities, gifts, reports and safety check-ins.",
           "Technical data: hashed IP address in security logs, device and browser information for security and abuse prevention.",
         ],
       },
@@ -114,7 +114,7 @@ export const PAGES: Record<string, PageDoc> = {
       { heading: "Sensitive information", body: ["Relationship preferences and some profile details may reveal sensitive information. You choose whether to provide them and who can see them. We process them only to provide the features you use."] },
       { heading: "Sharing", body: ["We do not sell personal data. We use carefully selected processors (hosting and database, email delivery, payments, error monitoring, AI) under data processing agreements, and share data with authorities only where required by law."] },
       { heading: "AI features", body: ["Cupid AI is optional. When used, only public profile details relevant to the request are sent to the AI provider. Never your email, phone, date of birth, coordinates or private messages."] },
-      { heading: "Retention", body: ["Account data is kept while your account is active. When you delete your account it is hidden immediately and permanently deleted after a 30-day grace period, except records we must keep for legal or safety reasons (for example, moderation actions), which are retained for a limited period."] },
+      { heading: "Retention", body: ["Account data is kept while your account is active. When you delete your account it is permanently deleted straight away, except records we must keep for legal or safety reasons (for example, moderation actions), which are retained for a limited period."] },
       { heading: "Your rights", body: ["Under the NDPA you may request access, correction, deletion, restriction, portability, and object to certain processing, and you may complain to the Nigeria Data Protection Commission (NDPC). Most controls are available directly in settings."] },
       { heading: "International transfers", body: ["Our providers may process data outside Nigeria. Where they do, we rely on safeguards recognised under the NDPA."] },
       { heading: "Children", body: ["SoftLifeMatch is strictly for adults aged 18 and over. We remove accounts we believe belong to minors."] },

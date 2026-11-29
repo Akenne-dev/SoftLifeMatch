@@ -1,19 +1,18 @@
 "use client";
 
-import { ArrowRight, Bot, CalendarHeart, Dna, Gift, Heart, Mail, MessageCircle, Sparkles, Trophy, Users } from "lucide-react";
+import { ArrowRight, Bot, CalendarHeart, Dna, Gift, Heart, MessageCircle, Sparkles, Trophy, Users } from "lucide-react";
 import Link from "next/link";
-import { toast } from "sonner";
-import { useMutation, useQuery } from "urql";
+import { useQuery } from "urql";
 import { ActivityCard, DiscoveryCardView } from "@/components/app/cards";
 import { SectionTitle } from "@/components/app/common";
 import { useShell } from "@/components/app/shell";
 import { StreakPill, VibeQuestionCard } from "@/components/app/vibe-widget";
 import { Button } from "@/components/ui/button";
-import { Icon, TONE_CLASSES } from "@/components/ui/icon";
+import { TONE_CLASSES } from "@/components/ui/icon";
 import { Avatar } from "@/components/ui/profile-art";
 import { Card, EmptyState, ErrorNotice, Progress, Skeleton } from "@/components/ui/primitives";
 import { errorMessage } from "@/graphql/client";
-import { HomeQuery, RequestEmailVerificationMutation } from "@/graphql/documents/account";
+import { HomeQuery } from "@/graphql/documents/account";
 import { cn, timeAgo } from "@/lib/utils";
 
 function greeting() {
@@ -24,7 +23,6 @@ function greeting() {
 export default function HomePage() {
   const { mode } = useShell();
   const [{ data, fetching, error }, refetch] = useQuery({ query: HomeQuery });
-  const [verifyState, requestVerification] = useMutation(RequestEmailVerificationMutation);
 
   if (error && !data) return <ErrorNotice message={errorMessage(error)} onRetry={() => refetch({ requestPolicy: "network-only" })} />;
   if (!data)
@@ -40,14 +38,6 @@ export default function HomePage() {
   const vibe = data.dailyVibeCheck;
   const matches = data.myMatches.nodes;
   const newestMatches = matches.slice(0, 8);
-
-  async function resend() {
-    const res = await requestVerification({});
-    const r = res.data?.requestEmailVerification;
-    if (res.error) toast.error(errorMessage(res.error));
-    else if (r?.demoPreview) toast(r.message, { description: "Demo: opening the link shown below", action: { label: "Open link", onClick: () => window.location.assign(r.demoPreview!) } });
-    else if (r) toast(r.message);
-  }
 
   const modeCopy = mode === "DATING" ? "You're in Dating mode" : mode === "FRIENDSHIP" ? "You're in Friendship & activity mode" : "You're seeing both modes";
 
@@ -79,17 +69,6 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-
-      {!me.emailVerified ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-ink/10 theme-ivory p-4">
-          <p className="flex items-center gap-2 text-sm text-ink">
-            <Mail className="size-4 text-accent-ink" /> Confirm your email to secure your account.
-          </p>
-          <Button size="sm" variant="soft" onClick={resend} disabled={verifyState.fetching}>
-            Send link
-          </Button>
-        </div>
-      ) : null}
 
       {me.profileCompletion.percent < 100 ? (
         <Card className="p-5">
@@ -206,7 +185,7 @@ export default function HomePage() {
               {data.giftHistory.nodes.map((g) => (
                 <li key={g.id} className="flex items-center gap-3">
                   <span className={cn("grid size-10 place-items-center rounded-xl", TONE_CLASSES[g.gift.tone])}>
-                    <Icon name={g.gift.icon} className="size-5" />
+                    <span aria-hidden className="text-xl leading-none">{g.gift.icon}</span>
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-ink">

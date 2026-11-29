@@ -2,17 +2,16 @@
 
 Settings are validated at start-up (`src/server/env.ts`). Copy `.env.example` to `.env.local`.
 
-## Modes
+## Local and production
 
-| | Local demo (default) | Production |
+| | Local (default) | Production |
 |---|---|---|
-| `DATABASE_PROVIDER` | `pglite` | `supabase` |
-| Auth | local | Supabase Auth |
-| Storage | local folder | Supabase Storage |
-| `DEMO_MODE` | on | **off** |
+| `DATABASE_PROVIDER` | `pglite` | `postgres` (Neon or any PostgreSQL 15+) |
+| Sign-in | email and password | email and password, plus Google |
+| Photos | local folder | Cloudinary |
 | `SESSION_SECRET` | development default | **required**, 32+ random characters |
 
-Demo mode lets anyone sign in as a demo admin. In production it stays off unless you set `DEMO_MODE=true`. Never do that with real data.
+The app never creates sample people. Both new databases start empty.
 
 ## Variables
 
@@ -22,6 +21,10 @@ Demo mode lets anyone sign in as a demo admin. In production it stays off unless
 | `DATABASE_PROVIDER`, `DATABASE_URL` | Database |
 | `PGLITE_DATA_DIR`, `LOCAL_UPLOAD_DIR` | Local data folders |
 | `AUTH_PROVIDER`, `SESSION_SECRET` | Sign-in; signed upload and media links |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Continue with Google |
+| `ADMIN_EMAILS` | Accounts promoted to admin once their email is confirmed |
+| `CLOUDINARY_URL` | Photo storage |
+| `BREVO_API_KEY` | Email without a domain |
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` | Supabase |
 | `STORAGE_PROVIDER`, `SUPABASE_STORAGE_BUCKET` | Media storage |
 | `OPENAI_API_KEY`, `OPENAI_MODEL` | Cupid AI and AI moderation |
@@ -35,15 +38,6 @@ Demo mode lets anyone sign in as a demo admin. In production it stays off unless
 
 `SESSION_SECRET` is needed even with Supabase Auth, because it signs upload and media links.
 
-## Deploying (outline, not yet performed)
+## Deploying
 
-For a step-by-step version with every account and key, see [ACCOUNT_SETUP_GUIDE.md](ACCOUNT_SETUP_GUIDE.md).
-
-1. Create a Supabase project and a **private** storage bucket named `media`.
-2. Apply the migrations: `supabase db push`, or `DATABASE_PROVIDER=supabase DATABASE_URL=… npm run db:migrate`. The local auth shim is skipped for Supabase. **Do not run the demo seed.**
-3. In Supabase Auth, require email confirmation and add `APP_URL/api/auth/callback` to the redirect URLs.
-4. Set the variables above on your host. `npm run build`, then `npm start`.
-5. Register your own account, then `npm run admin:grant -- you@example.com ADMIN` with the same database variables.
-6. Schedule `GET /api/cron/safety-checkins` every 10 minutes with `Authorization: Bearer $CRON_SECRET`.
-7. Schedule `select public.purge_deleted_accounts();` daily (pg_cron).
-8. Run one app instance until the items in "Scaling limits" (ARCHITECTURE.md) are addressed.
+Follow [ACCOUNT_SETUP_GUIDE.md](ACCOUNT_SETUP_GUIDE.md). `npm run build` migrates the database named in `DATABASE_URL` (`scripts/db-prepare.ts`), then `npm start` serves the app. Run one instance until the items in "Scaling limits" (ARCHITECTURE.md) are addressed. For safety check-ins, schedule `GET /api/cron/safety-checkins` every 10 minutes with `Authorization: Bearer $CRON_SECRET`.

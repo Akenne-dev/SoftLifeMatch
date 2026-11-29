@@ -438,3 +438,26 @@ Results: type check, lint and build pass; 171 unit and integration tests pass; 2
 - You chose champagne ivory and gold beside the permanent oxblood. The card style is now `.theme-ivory`; app icons were redrawn.
 - The photo section is now a compact banner (400px tall on desktop) with the photo filling one side.
 - Your Render site loaded pages but its data address returned error 502. Measured locally, creating the demo database on the first visit peaks near 670 MB, above the free server's 512 MB. A demo build now creates it during the build (`postbuild`), which brings the peak to about 340 MB.
+
+## Step 27 — Real accounts and member content (29 November 2026)
+
+| Asked for | What changed |
+|---|---|
+| Sign in with Google | `/api/auth/google` (OAuth with PKCE, checked ID token). New Google users give their date of birth before the account exists |
+| Verify email | A bar on every screen until confirmed, with "Send the link again". Brevo added so no domain is needed |
+| Permanent data on every device | `DATABASE_PROVIDER=postgres` for a hosted database, migrated during the build. Photos go to Cloudinary |
+| Remove anything demo | Demo sign-in, sample people, automatic replies and labels removed. Sample accounts now exist only inside the tests |
+| Activities posted by members | "Post an activity"; your state is listed first |
+| Real communities | Members create them; each has a group chat |
+| Match animation | The two pictures slide together, merge into one circle and the names join. The other person sees it live |
+| Remove Moments and voice introductions | Screens and API removed (old tables are left unused) |
+| Gifts as emoji | Catalogue, picker, history and chat |
+| Love DNA too long | Ten questions |
+| Profile picture and preview | A clear "Upload profile picture" button, also in sign-up. Large phone photos are resized before upload |
+| Delete account | Settings → Delete account removes everything immediately |
+| Admin | Added content moderation (activities, communities, photos), announcements, account deletion, and `ADMIN_EMAILS` |
+| Intentions section on the landing page | An endless ticker that keeps moving on hover, and stays still for reduced motion |
+
+Bugs found by testing and fixed: a chat screen could request "mark as read" in an endless loop; the phone top bar was 22px too wide; database setup failed when its roles already existed; a hosted database closing an idle connection would have stopped the server.
+
+Verified with stand-ins, not real accounts: Google, Cloudinary, Brevo and Neon have not been connected.

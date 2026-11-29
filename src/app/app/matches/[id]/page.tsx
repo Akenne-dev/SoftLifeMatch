@@ -6,7 +6,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useMutation, useQuery } from "urql";
-import { IntentionBadges, SectionTitle, TrustBadges } from "@/components/app/common";
+import { IntentionBadges, SectionTitle } from "@/components/app/common";
 import { GiftPicker } from "@/components/app/gift-picker";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
@@ -119,7 +119,6 @@ export default function MatchDetailPage() {
             </h1>
             <Badge tone={m.mode === "DATING" ? "coral" : "lavender"}>{m.mode === "DATING" ? "Dating" : "Friends"}</Badge>
             {m.source === "CHEMISTRY" ? <Badge tone="accent">Met through Chemistry</Badge> : null}
-            <TrustBadges demo={other?.isDemo} />
           </div>
           <p className="mt-1 text-sm text-ink-muted">Connected {new Date(m.createdAt).toLocaleDateString("en-NG", { day: "numeric", month: "long" })}</p>
           {other ? <div className="mt-2"><IntentionBadges intentions={other.intentions} /></div> : null}

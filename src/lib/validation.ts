@@ -57,6 +57,17 @@ export const signupFormSchema = registerSchema
   .refine((v) => v.password === v.confirmPassword, { message: "The passwords don't match", path: ["confirmPassword"], when: () => true });
 export type SignupFormValues = z.infer<typeof signupFormSchema>;
 
+/** Google already confirmed the email, so only the remaining details are asked for. */
+export const googleSignupSchema = registerSchema.pick({ displayName: true, dateOfBirth: true, referralCode: true, acceptTerms: true });
+export type GoogleSignupValues = z.infer<typeof googleSignupSchema>;
+
+export const communitySchema = z.object({
+  name: z.string().trim().min(3, "Give it a name of at least 3 characters").max(60, "Keep the name under 60 characters"),
+  description: z.string().trim().min(10, "Describe it in at least 10 characters").max(500, "Keep it under 500 characters"),
+  city: z.string().trim().max(80).nullish(),
+  categoryId: z.string().nullish(),
+});
+
 export const loginSchema = z.object({
   email,
   password: z.string().min(1, "Enter your password").max(128),

@@ -9,10 +9,8 @@ import {
   type ChemistryStage,
 } from "@/server/domain/chemistry";
 import { screenText } from "@/server/domain/moderation";
-import { seededRandom } from "@/server/domain/ranking";
 import type { Queryable } from "@/server/db";
 import { notify, publishNotificationsSince } from "@/server/services/activityLog";
-import { demoPersonaIds } from "@/server/services/demo";
 import { discoverForMode } from "@/server/services/discovery";
 import { recordStreak } from "@/server/services/engagement";
 import { requireOnboarded, requireViewer, type GraphQLContext } from "../context";
@@ -98,53 +96,6 @@ async function connect(q: Queryable, s: ChemistrySessionModel): Promise<string> 
   return matchId;
 }
 
-/**
- * DEMO MODE ONLY: a fictional demo persona plays along (answers, continues,
- * reveals and accepts after the visitor does) so Chemistry Mode can be tried
- * solo. Real people are never simulated, and the UI labels demo partners.
- */
-async function demoPartnerAct(ctx: GraphQLContext, sessionId: string) {
-  if (!ctx.env.demoMode) return;
-  await ctx.db.asService(async (q) => {
-    const s = await q.one<ChemistrySessionModel>(`select ${SESSION_COLUMNS} from public.chemistry_sessions where id = $1 for update`, [sessionId]);
-    if (!s || s.stage === "ENDED" || s.stage === "CONNECTED") return;
-    const personas = await demoPersonaIds(q, [s.user_a, s.user_b]);
-    if (personas.length !== 1) return; // only act when exactly one side is a fictional persona
-    const botId = personas[0]!;
-    const botSide: "A" | "B" = s.user_a === botId ? "A" : "B";
-    const rand = seededRandom(`${sessionId}:${s.stage}`);
-    const canned: Record<string, string> = {
-      intro: "Weekend explorer who believes the best conversations happen over good food.",
-      q_happy: "A street vendor remembered my order and threw in an extra puff-puff.",
-      q_value: "Honesty, and people who make you laugh when you need it most.",
-      q_dream: "Opening a small café that doubles as a gallery for local artists.",
-      voice: "I'd say hi with a big smile and probably an awkward wave.",
-    };
-    for (const p of STAGE_PROMPTS[s.stage]) {
-      const value = p.kind === "CHOICE" && p.options ? p.options[Math.floor(rand() * p.options.length)]! : (canned[p.key] ?? "Love that question!");
-      await q.query(
-        `insert into public.chemistry_answers (session_id, user_id, stage, question_key, answer) values ($1, $2, $3, $4, $5) on conflict do nothing`,
-        [s.id, botId, s.stage, p.key, value],
-      );
-    }
-    let state = toState(s);
-    const humanAdvanced = botSide === "A" ? state.advanceB : state.advanceA;
-    if (humanAdvanced && STAGE_PROMPTS[s.stage].length > 0) {
-      const answers = await answersFor(q, s.id);
-      const keys = (u: string) => new Set(answers.filter((a) => a.user_id === u && a.stage === s.stage).map((a) => a.question_key));
-      state = applyAdvance(state, botSide, keys(s.user_a), keys(s.user_b));
-    }
-    if (state.stage === "REVEAL") {
-      const humanRevealed = botSide === "A" ? state.revealB : state.revealA;
-      if (humanRevealed) state = applyReveal(state, botSide);
-      const humanAccepted = botSide === "A" ? state.acceptB : state.acceptA;
-      if (humanAccepted && state.revealA && state.revealB) state = applyAccept(state, botSide);
-    }
-    await persistState(q, s.id, state);
-    if (state.stage === "CONNECTED") await connect(q, { ...s, ...{ stage: state.stage } });
-  });
-}
-
 export const chemistryResolvers: Resolvers = {
   ChemistrySession: {
     stageNumber: (s) => CHEMISTRY_STAGES.indexOf(s.stage) + 1,
@@ -153,10 +104,9 @@ export const chemistryResolvers: Resolvers = {
       const partnerId = s.user_a === viewerId ? s.user_b : s.user_a;
       const revealed = s.reveal_a && s.reveal_b;
       const alias = chemistryAlias(s.id, partnerId);
-      const [mine, theirs, facts] = await Promise.all([
+      const [mine, theirs] = await Promise.all([
         ctx.db.asService((q) => q.query<{ interest_id: string }>(`select interest_id from public.user_interests where user_id = $1`, [viewerId])),
         ctx.db.asService((q) => q.query<{ interest_id: string }>(`select interest_id from public.user_interests where user_id = $1`, [partnerId])),
-        ctx.loaders.publicFacts.load(partnerId),
       ]);
       const set = new Set(mine.map((r) => r.interest_id));
       return {
@@ -165,7 +115,6 @@ export const chemistryResolvers: Resolvers = {
         revealed,
         profile: revealed ? await ctx.loaders.profile.load(partnerId) : null,
         sharedInterestCount: theirs.filter((r) => set.has(r.interest_id)).length,
-        isDemo: facts?.is_demo ?? false,
       };
     },
     prompts: async (s, _a, ctx) => {
@@ -314,7 +263,6 @@ export const chemistryResolvers: Resolvers = {
             [s.id, viewerId, s.stage, questionKey, value, Boolean(partnerAnswered)],
           );
         });
-        await demoPartnerAct(ctx, s.id);
         return reload(ctx, s.id);
       }),
 
@@ -338,7 +286,6 @@ export const chemistryResolvers: Resolvers = {
           }
         });
         await recordStreak(ctx.db, viewerId, "CHEMISTRY");
-        await demoPartnerAct(ctx, seen.id);
         await publishNotificationsSince(ctx.db, ctx.pubsub, [partnerId], since);
         return reload(ctx, seen.id);
       }),
@@ -364,7 +311,6 @@ export const chemistryResolvers: Resolvers = {
             link: `/app/chemistry/${s.id}`,
           });
         });
-        await demoPartnerAct(ctx, seen.id);
         await publishNotificationsSince(ctx.db, ctx.pubsub, [partnerId], since);
         return reload(ctx, seen.id);
       }),
@@ -384,7 +330,6 @@ export const chemistryResolvers: Resolvers = {
           await persistState(q, s.id, next);
           if (next.stage === "CONNECTED") await connect(q, { ...s, stage: next.stage });
         });
-        await demoPartnerAct(ctx, seen.id);
         await publishNotificationsSince(ctx.db, ctx.pubsub, [partnerId, requireViewer(ctx).id], since);
         return reload(ctx, seen.id);
       }),

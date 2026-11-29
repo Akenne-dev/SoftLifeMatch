@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, BadgeCheck, Flag, LayoutDashboard, ScrollText, ShieldAlert, Users } from "lucide-react";
+import { ArrowLeft, BadgeCheck, Flag, Images, LayoutDashboard, ScrollText, ShieldAlert, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
@@ -16,6 +16,7 @@ const NAV = [
   { href: "/admin/reports", label: "Reports", icon: Flag },
   { href: "/admin/verifications", label: "Verifications", icon: BadgeCheck },
   { href: "/admin/users", label: "Users", icon: Users },
+  { href: "/admin/content", label: "Content", icon: Images },
   { href: "/admin/audit", label: "Audit log", icon: ScrollText, adminOnly: true },
 ];
 

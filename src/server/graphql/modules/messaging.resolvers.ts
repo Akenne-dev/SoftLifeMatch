@@ -1,4 +1,5 @@
 import { messageBodySchema } from "@/lib/validation";
+import { GIFT_EMOJI } from "@/server/domain/gifts";
 import { SAFETY_TIP, screenText } from "@/server/domain/moderation";
 import { recordMessageMilestones, recordStreak } from "@/server/services/engagement";
 import { confirmUpload, mediaUrl } from "@/server/services/storage";
@@ -90,7 +91,7 @@ export const messagingResolvers: Resolvers = {
     gift: (m) => {
       const slug = m.metadata?.giftSlug;
       const name = m.metadata?.giftName;
-      return m.kind === "GIFT" && typeof slug === "string" && typeof name === "string" ? { slug, name } : null;
+      return m.kind === "GIFT" && typeof slug === "string" && typeof name === "string" ? { slug, name, emoji: GIFT_EMOJI[slug] ?? "🎁" } : null;
     },
     safetyTip: (m, _a, ctx) => {
       if (m.sender_id === ctx.viewer?.id || !m.body || m.deleted_at) return null;

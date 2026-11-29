@@ -3,9 +3,8 @@ export const safetyTypeDefs = /* GraphQL */ `
     USER
     MESSAGE
     ACTIVITY
-    MOMENT
-    COMMENT
     COMPLIMENT
+    COMMUNITY
   }
 
   enum ReportStatus {
@@ -85,9 +84,8 @@ export const safetyTypeDefs = /* GraphQL */ `
     reportActivity(activityId: ID!, reason: ReportReason!, details: String): Report!
     reportMessage(messageId: ID!, reason: ReportReason!, details: String): Report!
     updatePrivacySettings(input: PrivacySettingsInput!): PrivacySettings!
-    "Starts a 30-day deletion grace period. Type DELETE to confirm."
-    requestAccountDeletion(confirmation: String!): Viewer!
-    cancelAccountDeletion: Viewer!
+    "Permanently deletes your account and everything in it. Type DELETE to confirm."
+    deleteAccount(confirmation: String!): Boolean!
     scheduleSafetyCheckin(input: SafetyCheckinInput!): SafetyCheckin!
     confirmSafetyCheckin(id: ID!): SafetyCheckin!
     cancelSafetyCheckin(id: ID!): SafetyCheckin!
@@ -233,7 +231,6 @@ export const adminTypeDefs = /* GraphQL */ `
     role: UserRole!
     status: AccountStatus!
     statusReason: String
-    isDemo: Boolean!
     photoVerified: Boolean!
     reportsAgainst: Int!
     createdAt: DateTime!
@@ -310,6 +307,34 @@ export const adminTypeDefs = /* GraphQL */ `
     count: Int!
   }
 
+  type AdminActivity {
+    id: ID!
+    title: String!
+    description: String!
+    city: String!
+    status: String!
+    startsAt: DateTime!
+    participantCount: Int!
+    host: AdminUserSummary
+  }
+
+  type AdminCommunity {
+    id: ID!
+    name: String!
+    description: String!
+    city: String
+    memberCount: Int!
+    createdAt: DateTime!
+    creator: AdminUserSummary
+  }
+
+  type AdminPhoto {
+    id: ID!
+    url: String
+    createdAt: DateTime!
+    user: AdminUserSummary!
+  }
+
   enum ReportDecision {
     DISMISS
     REMOVE_CONTENT
@@ -326,6 +351,10 @@ export const adminTypeDefs = /* GraphQL */ `
     verificationQueue: [AdminVerification!]!
     adminGiftOverview: AdminGiftOverview!
     adminSubscriptionOverview: AdminSubscriptionOverview!
+    "Newest first."
+    adminActivities: [AdminActivity!]!
+    adminCommunities: [AdminCommunity!]!
+    adminPhotos: [AdminPhoto!]!
   }
 
   extend type Mutation {
@@ -335,5 +364,12 @@ export const adminTypeDefs = /* GraphQL */ `
     restoreUser(userId: ID!, reason: String!): AdminUserSummary!
     reviewVerification(recordId: ID!, approve: Boolean!, note: String!): AdminVerification!
     setUserRole(userId: ID!, role: UserRole!, reason: String!): AdminUserSummary!
+    adminRemoveActivity(activityId: ID!, reason: String!): Boolean!
+    adminDeleteCommunity(communityId: ID!, reason: String!): Boolean!
+    adminRemovePhoto(photoId: ID!, reason: String!): Boolean!
+    "Admins only. Permanently deletes a member's account."
+    adminDeleteUser(userId: ID!, reason: String!): Boolean!
+    "Admins only. Sends a notification to every active member and returns how many received it."
+    adminSendAnnouncement(title: String!, body: String!): Int!
   }
 `;

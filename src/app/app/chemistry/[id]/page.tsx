@@ -82,7 +82,6 @@ export default function ChemistrySessionPage() {
           <p className="mt-4 text-center text-sm text-ink-muted">
             {s.partner.sharedInterestCount} shared interests · {s.matchingAnswers} matching answers
           </p>
-          {s.partner.isDemo ? <p className="mt-2 text-center text-xs text-[#ffe9a8]">Demo persona: their answers are simulated so you can try Chemistry solo.</p> : null}
         </div>
         <Progress value={(Math.min(s.stageNumber, 5) / 5) * 100} className="rounded-none" label="Chemistry progress" />
       </Card>
@@ -134,7 +133,7 @@ export default function ChemistrySessionPage() {
                     {s.partner.profile.age ? `, ${s.partner.profile.age}` : ""}
                   </p>
                   <div className="mt-1 flex flex-wrap gap-1">
-                    <TrustBadges verified={s.partner.profile.isPhotoVerified} demo={s.partner.profile.isDemo} />
+                    <TrustBadges verified={s.partner.profile.isPhotoVerified} />
                   </div>
                   <Link href={`/app/profile/${s.partner.profile.id}`} className="mt-1 inline-block text-sm font-semibold text-accent-ink hover:underline">
                     View full profile

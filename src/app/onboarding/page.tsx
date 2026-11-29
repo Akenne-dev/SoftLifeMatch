@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { useMutation, useQuery } from "urql";
 import { CityField, CountryField } from "@/components/app/location-fields";
+import { PhotoManager } from "@/components/app/photo-manager";
 import { LogoutButton } from "@/components/app/logout-button";
 import { Logo } from "@/components/marketing/logo";
 import { Button } from "@/components/ui/button";
@@ -18,11 +19,11 @@ import type { Gender, Intention } from "@/graphql/generated/graphql";
 import { ENERGY_LEVELS, GENDER_LABEL, GENDERS, INTENTION_INFO, INTENTIONS, countryName } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
-const STEPS = ["About you", "Intentions", "Connection energy", "Modes", "Interests", "Prompts", "Review"] as const;
+const STEPS = ["About you", "Intentions", "Connection energy", "Modes", "Interests", "Prompts", "Profile picture", "Review"] as const;
 
 export default function OnboardingPage() {
   const router = useRouter();
-  const [{ data, fetching, error }] = useQuery({ query: OnboardingQuery });
+  const [{ data, fetching, error }, refetch] = useQuery({ query: OnboardingQuery });
   const [submitState, submit] = useMutation(CompleteOnboardingMutation);
   const [step, setStep] = useState(0);
 
@@ -65,6 +66,7 @@ export default function OnboardingPage() {
     return [...map.entries()];
   }, [data]);
 
+  const photos = data?.me?.profile?.photos ?? [];
   const answeredPrompts = Object.entries(prompts).filter(([, v]) => v.trim().length > 0);
   const canContinue = [
     city.trim().length > 0 && bio.trim().length <= 500,
@@ -73,6 +75,7 @@ export default function OnboardingPage() {
     dating || friendship,
     interestIds.length >= 3,
     answeredPrompts.length >= 1,
+    true,
     true,
   ][step];
 
@@ -305,6 +308,16 @@ export default function OnboardingPage() {
 
         {step === 6 ? (
           <section className="mt-2">
+            <h1 className="font-display text-3xl font-extrabold text-ink">Add your profile picture</h1>
+            <p className="mt-2 text-ink-muted">A clear photo of your face works best. You can add more or change it later in your profile.</p>
+            <Card className="mt-6 p-5">
+              <PhotoManager photos={photos} name={data?.me?.profile?.displayName ?? "You"} seed={data?.me?.profile?.avatarSeed ?? "me"} onChanged={() => refetch({ requestPolicy: "network-only" })} />
+            </Card>
+          </section>
+        ) : null}
+
+        {step === 7 ? (
+          <section className="mt-2">
             <h1 className="font-display text-3xl font-extrabold text-ink">Looking good!</h1>
             <Card className="mt-6 space-y-3 p-6 text-sm text-ink">
               <p>
@@ -320,11 +333,11 @@ export default function OnboardingPage() {
                 <strong>Modes:</strong> {[dating && "Dating", friendship && "Friendship & activities"].filter(Boolean).join(" + ")}
               </p>
               <p>
-                <strong>Interests:</strong> {interestIds.length} selected · <strong>Prompts:</strong> {answeredPrompts.length} answered
+                <strong>Interests:</strong> {interestIds.length} selected · <strong>Prompts:</strong> {answeredPrompts.length} answered · <strong>Photos:</strong> {photos.length}
               </p>
             </Card>
             <p className="mt-4 flex items-center gap-2 text-sm text-ink-muted">
-              <Sparkles className="size-4 text-accent-ink" /> Next up: add photos and discover your Love DNA from your profile.
+              <Sparkles className="size-4 text-accent-ink" /> Next up: discover your Love DNA.
             </p>
             {submitState.error ? <div className="mt-4"><ErrorNotice message={errorMessage(submitState.error)} /></div> : null}
           </section>
@@ -336,7 +349,7 @@ export default function OnboardingPage() {
           </Button>
           {step < STEPS.length - 1 ? (
             <Button variant="accent" onClick={() => setStep((s) => s + 1)} disabled={!canContinue}>
-              Continue <ArrowRight />
+              {step === 6 && photos.length === 0 ? "Skip for now" : "Continue"} <ArrowRight />
             </Button>
           ) : (
             <Button variant="accent" size="lg" onClick={finish} disabled={submitState.fetching}>

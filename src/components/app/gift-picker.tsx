@@ -7,7 +7,7 @@ import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { useMutation, useQuery } from "urql";
 import { Button } from "@/components/ui/button";
-import { Icon, TONE_CLASSES } from "@/components/ui/icon";
+import { TONE_CLASSES } from "@/components/ui/icon";
 import { Dialog, DialogContent, EmptyState, Field, Input, Skeleton } from "@/components/ui/primitives";
 import { errorMessage } from "@/graphql/client";
 import { GiftsQuery, SendGiftMutation } from "@/graphql/documents/engage";
@@ -65,7 +65,7 @@ export function GiftPicker({
                 animate={reduce ? undefined : { rotate: [0, -8, 8, 0], y: [0, -10, 0] }}
                 transition={{ duration: 1, repeat: 1 }}
               >
-                <Icon name={sent.icon} className="size-12" />
+                <span aria-hidden className="text-6xl leading-none">{sent.icon}</span>
               </motion.span>
               <p className="mt-4 font-display text-2xl font-extrabold text-ink">{sent.name} sent!</p>
             </motion.div>
@@ -98,7 +98,7 @@ export function GiftPicker({
                     className={cn("rounded-2xl border-2 p-3 text-center transition", selected === gift.id ? "border-accent-strong bg-accent-soft" : "border-ink/8 hover:border-ink/20")}
                   >
                     <span className={cn("mx-auto grid size-11 place-items-center rounded-xl", TONE_CLASSES[gift.tone])}>
-                      <Icon name={gift.icon} className="size-6" />
+                      <span aria-hidden className="text-3xl leading-none">{gift.icon}</span>
                     </span>
                     <span className="mt-1.5 block truncate text-xs font-bold text-ink">{gift.name}</span>
                     <span className="text-[11px] text-ink-muted">×{quantity}</span>

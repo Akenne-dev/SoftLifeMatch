@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 import { env } from "@/server/env";
 import { verifyMediaToken } from "@/server/auth/session";
-import { contentTypeForPath, readLocalMedia, supabaseSignedDownload } from "@/server/services/storage";
+import { contentTypeForPath, readMedia, supabaseSignedDownload } from "@/server/services/storage";
 
 /**
  * HTTP exception #2 — signed media downloads. URLs are minted by GraphQL
@@ -17,8 +17,8 @@ export async function GET(request: Request, ctx: { params: Promise<{ path: strin
   if (!signedPath || signedPath !== objectPath) return new Response("Not found", { status: 404 });
   try {
     if (env().storageProvider === "supabase") return Response.redirect(await supabaseSignedDownload(objectPath), 302);
-    const bytes = await readLocalMedia(objectPath);
-    return new Response(new Uint8Array(bytes), {
+    const bytes = await readMedia(objectPath);
+    return new Response(bytes, {
       headers: {
         "Content-Type": contentTypeForPath(objectPath),
         "Cache-Control": "private, max-age=3600",

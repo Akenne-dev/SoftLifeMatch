@@ -1,28 +1,25 @@
 "use client";
 
-import { Bot, Eye, Flag, ImagePlus, Loader2, Mic, Save, Smile, Trash2, Trophy } from "lucide-react";
+import { Bot, Eye, Flag, Loader2, Save, Smile, Trophy } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { useClient, useMutation, useQuery } from "urql";
+import { useMutation, useQuery } from "urql";
 import { PageHeader, TrustBadges } from "@/components/app/common";
 import { CityField, CountryField } from "@/components/app/location-fields";
+import { PhotoManager } from "@/components/app/photo-manager";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
-import { ProfileArt } from "@/components/ui/profile-art";
 import { Card, CardBody, CardHeader, Chip, ErrorNotice, Field, Input, NativeSelect, Progress, Skeleton, Tabs, TabsContent, TabsList, TabsTrigger, Textarea } from "@/components/ui/primitives";
 import { errorMessage } from "@/graphql/client";
 import {
   GenerateBioMutation,
   HideComplimentMutation,
   MyProfileQuery,
-  RemoveProfilePhotoMutation,
   SetIntentionsMutation,
   SetInterestsMutation,
-  SetVoiceIntroMutation,
   UpdateProfileMutation,
-  UploadProfilePhotoMutation,
   UpsertPromptsMutation,
 } from "@/graphql/documents/engage";
 import type { CommunicationStyle, Gender, Intention, MyProfileQuery as MyProfileData } from "@/graphql/generated/graphql";
@@ -39,7 +36,6 @@ import {
   LOVE_LANGUAGE_LABEL,
   type LifestyleKey,
 } from "@/lib/constants";
-import { uploadFile } from "@/lib/upload";
 import { cn } from "@/lib/utils";
 
 export default function MyProfilePage() {
@@ -55,19 +51,12 @@ type MyProfile = NonNullable<NonNullable<MyProfileData["me"]>["profile"]>;
 
 /** Edit form; state initialises from props once per profile (keyed), so no effect is needed. */
 function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile; refetch: () => void }) {
-  const client = useClient();
   const [saveState, updateProfile] = useMutation(UpdateProfileMutation);
   const [intentState, setIntentions] = useMutation(SetIntentionsMutation);
   const [interestState, setInterests] = useMutation(SetInterestsMutation);
   const [promptState, upsertPrompts] = useMutation(UpsertPromptsMutation);
-  const [, uploadPhoto] = useMutation(UploadProfilePhotoMutation);
-  const [, removePhoto] = useMutation(RemoveProfilePhotoMutation);
-  const [, setVoiceIntro] = useMutation(SetVoiceIntroMutation);
-  const voiceRef = useRef<HTMLInputElement>(null);
   const [bioState, genBio] = useMutation(GenerateBioMutation);
   const [, hideCompliment] = useMutation(HideComplimentMutation);
-  const fileRef = useRef<HTMLInputElement>(null);
-  const [uploading, setUploading] = useState(false);
   const [bioIdeas, setBioIdeas] = useState<string[]>([]);
   // Notifications deep-link here with ?tab=compliments.
   const requestedTab = useSearchParams().get("tab");
@@ -99,20 +88,6 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
 
   const completion = data.me!.profileCompletion;
 
-  async function onVoice(file: File | null) {
-    try {
-      setUploading(true);
-      const uploadToken = file ? await uploadFile(client, file, "VOICE_INTRO") : null;
-      const res = await setVoiceIntro({ uploadToken });
-      if (res.error) throw new Error(errorMessage(res.error));
-      toast.success(file ? "Voice intro saved" : "Voice intro removed");
-      refetch();
-    } catch (e) {
-      toast.error((e as Error).message);
-    } finally {
-      setUploading(false);
-    }
-  }
   const toggle = <T,>(list: T[], item: T, max = Number.POSITIVE_INFINITY) => (list.includes(item) ? list.filter((x) => x !== item) : list.length >= max ? list : [...list, item]);
 
   async function saveBasics() {
@@ -141,21 +116,6 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
     }
   }
 
-  async function onPhoto(file: File) {
-    try {
-      setUploading(true);
-      const token = await uploadFile(client, file, "PROFILE_PHOTO");
-      const res = await uploadPhoto({ uploadToken: token });
-      if (res.error) throw new Error(errorMessage(res.error));
-      toast.success("Photo added");
-      refetch();
-    } catch (e) {
-      toast.error((e as Error).message);
-    } finally {
-      setUploading(false);
-    }
-  }
-
   return (
     <div className="space-y-6">
       <PageHeader
@@ -174,7 +134,7 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <p className="font-display font-bold text-ink">{completion.percent}% complete</p>
-            <TrustBadges verified={p.isPhotoVerified} demo={p.isDemo} />
+            <TrustBadges verified={p.isPhotoVerified} />
           </div>
           {completion.missing.length ? <p className="text-sm text-ink-muted">Next: {completion.missing.slice(0, 3).join(" · ")}</p> : null}
         </div>
@@ -190,50 +150,9 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
 
         <TabsContent value="edit" className="mt-5 space-y-6">
           <Card>
-            <CardHeader title="Photos" description="Up to 6. JPG, PNG or WebP up to 8 MB. Photos can be reported and removed by moderators." />
+            <CardHeader title="Photos" description="Your profile picture and up to 5 more. JPG, PNG or WebP. Photos can be reported and removed by moderators." />
             <CardBody>
-              <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
-                {p.photos.map((ph) => (
-                  <div key={ph.id} className="group relative">
-                    <ProfileArt seed={ph.avatarSeed} name={p.displayName} photoUrl={ph.url} className="aspect-[3/4] w-full text-lg" />
-                    <button
-                      className="absolute right-1.5 top-1.5 grid size-8 place-items-center rounded-full bg-surface/90 text-danger opacity-0 shadow transition group-hover:opacity-100 focus:opacity-100"
-                      aria-label="Remove photo"
-                      onClick={async () => {
-                        const res = await removePhoto({ photoId: ph.id });
-                        if (res.error) toast.error(errorMessage(res.error));
-                        else refetch();
-                      }}
-                    >
-                      <Trash2 className="size-4" />
-                    </button>
-                  </div>
-                ))}
-                {p.photos.length < 6 ? (
-                  <button onClick={() => fileRef.current?.click()} disabled={uploading} className="grid aspect-[3/4] place-items-center rounded-[var(--radius-card)] border-2 border-dashed border-ink/20 text-ink-muted transition hover:border-accent hover:text-accent-ink">
-                    {uploading ? <Loader2 className="size-6 animate-spin" /> : <ImagePlus className="size-6" />}
-                    <span className="sr-only">Add photo</span>
-                  </button>
-                ) : null}
-              </div>
-              <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => e.target.files?.[0] && onPhoto(e.target.files[0])} />
-              {p.photos.length === 0 ? <p className="mt-2 text-sm text-ink-muted">Without a photo, we show generated artwork instead.</p> : null}
-            </CardBody>
-          </Card>
-
-          <Card>
-            <CardHeader title="Voice introduction" description="A short hello in your own voice. MP3, M4A, OGG or WebM audio, up to 5 MB." />
-            <CardBody className="flex flex-wrap items-center gap-3">
-              {p.voiceIntroUrl ? <audio controls src={p.voiceIntroUrl} className="max-w-full" /> : null}
-              <input ref={voiceRef} type="file" accept="audio/webm,audio/mpeg,audio/mp4,audio/ogg" hidden onChange={(e) => e.target.files?.[0] && onVoice(e.target.files[0])} />
-              <Button variant="soft" disabled={uploading} onClick={() => voiceRef.current?.click()}>
-                <Mic /> {p.voiceIntroUrl ? "Replace" : "Upload voice intro"}
-              </Button>
-              {p.voiceIntroUrl ? (
-                <Button variant="ghost" disabled={uploading} onClick={() => onVoice(null)}>
-                  Remove
-                </Button>
-              ) : null}
+              <PhotoManager photos={p.photos} name={p.displayName} seed={p.avatarSeed} onChanged={refetch} />
             </CardBody>
           </Card>
 

@@ -1,4 +1,5 @@
 import { expect, type Page } from "@playwright/test";
+import { PASSWORD } from "./accounts";
 
 /** Collects uncaught exceptions and console errors so tests can assert there are none. */
 export function watchErrors(page: Page): string[] {
@@ -18,8 +19,61 @@ export async function expectNoSidewaysScroll(page: Page) {
   expect(overflow, `horizontal overflow on ${page.url()}`).toBeLessThanOrEqual(1);
 }
 
-export async function demoSignIn(page: Page, account: "Member" | "Admin") {
+export async function logIn(page: Page, email: string, password = PASSWORD) {
   await page.goto("/login");
-  await page.getByRole("button", { name: new RegExp(`^${account}`) }).click();
-  await page.waitForURL(account === "Member" ? /\/app$/ : /\/admin$/);
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Log in" }).click();
+  await page.waitForURL(/\/(app|admin|onboarding)$/);
+}
+
+/** An image that is really shown, not a broken link. */
+export async function expectLoadedImage(page: Page, name: string) {
+  const image = page.getByRole("img", { name }).filter({ visible: true }).first();
+  await expect(image).toBeVisible();
+  await expect.poll(() => image.evaluate((el) => (el as HTMLImageElement).naturalWidth ?? 0), { message: `${name} should load` }).toBeGreaterThan(0);
+}
+
+const next = (page: Page) => page.getByRole("button", { name: /^(Continue|Skip for now)/ }).click();
+
+/** Signs up through the real forms, including the profile picture step. */
+export async function signUp(page: Page, person: { name: string; email: string; gender: string; photo?: string }) {
+  await page.goto("/signup");
+  await page.getByLabel("What should we call you?").fill(person.name);
+  await page.getByLabel("Email").fill(person.email);
+  await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
+  await page.getByLabel("Confirm password").fill(PASSWORD);
+  await page.getByLabel("Date of birth").fill("1999-04-12");
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: "Create account" }).click();
+  await page.waitForURL(/\/onboarding$/);
+
+  await expect(page.getByRole("button", { name: "Continue" })).toBeDisabled(); // a state is required
+  await expect(page.getByLabel("State").getByRole("option")).toHaveCount(38); // 37 and the placeholder
+  await page.getByLabel("State").selectOption("Lagos");
+  await page.getByLabel("Gender (optional)").selectOption(person.gender);
+  await page.getByLabel("Short bio").fill("Brunch, live music and long walks. Here to meet good people.");
+  await next(page);
+  await page.getByRole("button", { name: /^Friendship Platonic/ }).click();
+  await page.getByRole("button", { name: /^Slow dating/ }).click();
+  await next(page);
+  await page.getByRole("button", { name: /Slow and steady/ }).click();
+  await next(page);
+  await next(page); // modes: defaults follow the chosen intentions
+  for (const interest of ["Afrobeats", "Brunch", "Hiking", "Photography", "Live music", "Cooking"]) await page.getByRole("button", { name: interest, exact: true }).click();
+  await next(page);
+  const prompts = page.getByRole("textbox");
+  await expect(prompts).toHaveCount(7);
+  for (let i = 0; i < 7; i++) await prompts.nth(i).fill(`Honest answer number ${i + 1}.`);
+  await next(page);
+
+  await expect(page.getByRole("heading", { name: "Add your profile picture" })).toBeVisible();
+  if (person.photo) {
+    await page.getByLabel("Choose a photo").setInputFiles(person.photo);
+    await expectLoadedImage(page, `Photo of ${person.name}`);
+  }
+  await next(page);
+  await page.getByRole("button", { name: "Finish" }).click();
+  await page.waitForURL(/\/app$/);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(person.name);
 }

@@ -1,11 +1,13 @@
 import type { Queryable } from "@/server/db";
-import { audit, notify } from "@/server/services/activityLog";
-import { mediaUrl } from "@/server/services/storage";
+import { deleteAccountPermanently } from "@/server/services/accounts";
+import { audit, notify, publishNotificationsSince } from "@/server/services/activityLog";
+import { deleteMedia, mediaUrl } from "@/server/services/storage";
 import { requireRole, type GraphQLContext } from "../context";
 import { badInput, forbidden, guard, notFound } from "../errors";
 import type { Resolvers } from "../generated/resolvers-types";
-import type { AdminReportModel, AdminUserModel } from "../models";
+import type { AdminActivityModel, AdminCommunityModel, AdminPhotoModel, AdminReportModel, AdminUserModel } from "../models";
 import { assertUuid, clampFirst, decodeCursor, paginate } from "../util";
+import { removeCommunity } from "./communities.resolvers";
 
 /**
  * Trust & safety console. Every operation enforces the role on the server
@@ -14,7 +16,7 @@ import { assertUuid, clampFirst, decodeCursor, paginate } from "../util";
  * or change roles. All actions are written to moderation_actions + audit_logs.
  */
 
-const USER_SUMMARY_SQL = `select u.id, p.display_name, u.email, u.role, u.status, u.status_reason, u.is_demo,
+const USER_SUMMARY_SQL = `select u.id, p.display_name, u.email, u.role, u.status, u.status_reason,
     p.is_photo_verified, u.created_at, u.last_active_at,
     (select count(*)::int from public.reports r where r.target_user_id = u.id) as reports_against
   from public.users u left join public.profiles p on p.user_id = u.id`;
@@ -32,8 +34,7 @@ async function userSummary(q: Queryable, id: string | null): Promise<AdminUserMo
 async function contentPreview(q: Queryable, kind: string, id: string): Promise<string | null> {
   const sql: Record<string, string> = {
     MESSAGE: `select body as t from public.messages where id = $1`,
-    MOMENT: `select body as t from public.moments where id = $1`,
-    COMMENT: `select body as t from public.moment_comments where id = $1`,
+    COMMUNITY: `select name || ' — ' || description as t from public.communities where id = $1`,
     ACTIVITY: `select title || ' — ' || description as t from public.activities where id = $1`,
     USER: `select coalesce(bio, display_name) as t from public.profiles where user_id = $1`,
     COMPLIMENT: `select body as t from public.compliments where id = $1`,
@@ -54,8 +55,7 @@ async function loadReport(ctx: GraphQLContext, id: string): Promise<AdminReportM
 }
 
 async function removeContent(q: Queryable, kind: string, id: string) {
-  if (kind === "MOMENT") await q.query(`update public.moments set moderation_status = 'REMOVED' where id = $1`, [id]);
-  if (kind === "COMMENT") await q.query(`update public.moment_comments set moderation_status = 'REMOVED' where id = $1`, [id]);
+  if (kind === "COMMUNITY") await removeCommunity(q, id);
   if (kind === "MESSAGE") await q.query(`update public.messages set deleted_at = now(), body = null where id = $1`, [id]);
   if (kind === "ACTIVITY") await q.query(`update public.activities set status = 'REMOVED' where id = $1`, [id]);
   if (kind === "COMPLIMENT") await q.query(`update public.compliments set status = 'HIDDEN' where id = $1`, [id]);
@@ -86,12 +86,17 @@ async function setStatus(ctx: GraphQLContext, userId: string, status: "ACTIVE" |
   });
 }
 
+function requireReason(reason: string): string {
+  const why = reason.trim().slice(0, 300);
+  if (why.length < 3) throw badInput("Add a reason.");
+  return why;
+}
+
 export const adminResolvers: Resolvers = {
   AdminUserSummary: {
     displayName: (u) => u.display_name ?? "Unknown",
     email: (u, _a, ctx) => (ctx.viewer?.role === "ADMIN" ? u.email : maskEmail(u.email)),
     statusReason: (u) => u.status_reason,
-    isDemo: (u) => u.is_demo,
     photoVerified: (u) => Boolean(u.is_photo_verified),
     reportsAgainst: (u) => u.reports_against,
     createdAt: (u) => u.created_at,
@@ -112,7 +117,60 @@ export const adminResolvers: Resolvers = {
         : 0,
   },
 
+  AdminActivity: {
+    startsAt: (a) => a.starts_at,
+    participantCount: (a) => a.participant_count,
+    host: (a, _x, ctx) => ctx.db.asService((q) => userSummary(q, a.host_id)),
+  },
+
+  AdminCommunity: {
+    memberCount: (c) => c.member_count,
+    createdAt: (c) => c.created_at,
+    creator: (c, _x, ctx) => ctx.db.asService((q) => userSummary(q, c.created_by)),
+  },
+
+  AdminPhoto: {
+    url: (p) => mediaUrl(p.storage_path),
+    createdAt: (p) => p.created_at,
+    user: async (p, _x, ctx) => (await ctx.db.asService((q) => userSummary(q, p.user_id)))!,
+  },
+
   Query: {
+    adminActivities: (_p, _a, ctx) =>
+      guard(async () => {
+        requireRole(ctx, "MODERATOR");
+        return ctx.db.asService((q) =>
+          q.query<AdminActivityModel>(
+            `select a.id, a.title, a.description, a.city, a.status, a.starts_at, a.host_id,
+                    (select count(*)::int from public.activity_participants p where p.activity_id = a.id and p.left_at is null) as participant_count
+             from public.activities a order by a.created_at desc limit 100`,
+          ),
+        );
+      }),
+
+    adminCommunities: (_p, _a, ctx) =>
+      guard(async () => {
+        requireRole(ctx, "MODERATOR");
+        return ctx.db.asService((q) =>
+          q.query<AdminCommunityModel>(
+            `select c.id, c.name, c.description, c.city, c.created_by, c.created_at,
+                    (select count(*)::int from public.community_members m where m.community_id = c.id) as member_count
+             from public.communities c order by c.created_at desc limit 100`,
+          ),
+        );
+      }),
+
+    adminPhotos: (_p, _a, ctx) =>
+      guard(async () => {
+        requireRole(ctx, "MODERATOR");
+        return ctx.db.asService((q) =>
+          q.query<AdminPhotoModel>(
+            `select id, user_id, storage_path, created_at from public.profile_photos
+             where deleted_at is null and moderation_status <> 'REJECTED' order by created_at desc limit 60`,
+          ),
+        );
+      }),
+
     adminStats: (_p, _a, ctx) =>
       guard(async () => {
         requireRole(ctx, "MODERATOR");
@@ -279,6 +337,91 @@ export const adminResolvers: Resolvers = {
   },
 
   Mutation: {
+    adminRemoveActivity: (_p, { activityId, reason }, ctx) =>
+      guard(async () => {
+        const actor = requireRole(ctx, "MODERATOR");
+        const id = assertUuid(activityId, "activity id");
+        const why = requireReason(reason);
+        const since = new Date(Date.now() - 1000);
+        const hostId = await ctx.db.asService(async (q) => {
+          const a = await q.one<{ host_id: string; title: string }>(`update public.activities set status = 'REMOVED' where id = $1 returning host_id, title`, [id]);
+          if (!a) throw notFound("That activity");
+          await notify(q, { userId: a.host_id, kind: "MODERATION_WARNING", title: `Your activity “${a.title}” was removed`, body: why, link: "/community-guidelines" });
+          await audit(q, { actorId: actor.id, action: "moderation.activity_removed", targetType: "activity", targetId: id, metadata: { reason: why }, ip: ctx.ip });
+          return a.host_id;
+        });
+        await publishNotificationsSince(ctx.db, ctx.pubsub, [hostId], since);
+        return true;
+      }),
+
+    adminDeleteCommunity: (_p, { communityId, reason }, ctx) =>
+      guard(async () => {
+        const actor = requireRole(ctx, "MODERATOR");
+        const id = assertUuid(communityId, "community id");
+        const why = requireReason(reason);
+        await ctx.db.asService(async (q) => {
+          if (!(await q.one(`select 1 from public.communities where id = $1`, [id]))) throw notFound("That community");
+          await removeCommunity(q, id);
+          await audit(q, { actorId: actor.id, action: "moderation.community_deleted", targetType: "community", targetId: id, metadata: { reason: why }, ip: ctx.ip });
+        });
+        return true;
+      }),
+
+    adminRemovePhoto: (_p, { photoId, reason }, ctx) =>
+      guard(async () => {
+        const actor = requireRole(ctx, "MODERATOR");
+        const id = assertUuid(photoId, "photo id");
+        const why = requireReason(reason);
+        const since = new Date(Date.now() - 1000);
+        const photo = await ctx.db.asService(async (q) => {
+          const p = await q.one<{ user_id: string; storage_path: string }>(
+            `update public.profile_photos set moderation_status = 'REJECTED', deleted_at = now() where id = $1 and deleted_at is null returning user_id, storage_path`,
+            [id],
+          );
+          if (!p) throw notFound("That photo");
+          await q.query(`insert into public.moderation_actions (moderator_id, target_user_id, action, reason) values ($1, $2, 'REMOVE_CONTENT', $3)`, [actor.id, p.user_id, why]);
+          await notify(q, { userId: p.user_id, kind: "MODERATION_WARNING", title: "One of your photos was removed", body: why, link: "/community-guidelines" });
+          await audit(q, { actorId: actor.id, action: "moderation.photo_removed", targetType: "photo", targetId: id, metadata: { reason: why }, ip: ctx.ip });
+          return p;
+        });
+        await deleteMedia([photo.storage_path]);
+        await publishNotificationsSince(ctx.db, ctx.pubsub, [photo.user_id], since);
+        return true;
+      }),
+
+    adminDeleteUser: (_p, { userId, reason }, ctx) =>
+      guard(async () => {
+        const actor = requireRole(ctx, "ADMIN");
+        const id = assertUuid(userId, "user id");
+        const why = requireReason(reason);
+        if (id === actor.id) throw badInput("Delete your own account from Settings.");
+        if (!(await ctx.db.asService((q) => q.one(`select 1 from public.users where id = $1`, [id])))) throw notFound("That user");
+        await ctx.db.asService((q) => audit(q, { actorId: actor.id, action: "admin.account_delete_requested", targetType: "user", targetId: id, metadata: { reason: why }, ip: ctx.ip }));
+        await deleteAccountPermanently(ctx.db, ctx.auth, id, { actorId: actor.id, ip: ctx.ip });
+        return true;
+      }),
+
+    adminSendAnnouncement: (_p, { title, body }, ctx) =>
+      guard(async () => {
+        const actor = requireRole(ctx, "ADMIN");
+        const heading = title.trim();
+        const text = body.trim();
+        if (heading.length < 3 || heading.length > 80) throw badInput("Give the announcement a title of 3 to 80 characters.");
+        if (text.length < 3 || text.length > 500) throw badInput("Write a message of 3 to 500 characters.");
+        const since = new Date(Date.now() - 1000);
+        const ids = await ctx.db.asService(async (q) => {
+          const rows = await q.query<{ user_id: string }>(
+            `insert into public.notifications (user_id, kind, title, body, link)
+             select id, 'ANNOUNCEMENT', $1, $2, '/app/notifications' from public.users where status = 'ACTIVE' and deleted_at is null returning user_id`,
+            [heading, text],
+          );
+          await audit(q, { actorId: actor.id, action: "admin.announcement_sent", metadata: { title: heading, recipients: rows.length }, ip: ctx.ip });
+          return rows.map((r) => r.user_id);
+        });
+        await publishNotificationsSince(ctx.db, ctx.pubsub, ids, since);
+        return ids.length;
+      }),
+
     reviewReport: (_p, { reportId, decision, note, suspendDays }, ctx) =>
       guard(async () => {
         const actor = requireRole(ctx, "MODERATOR");

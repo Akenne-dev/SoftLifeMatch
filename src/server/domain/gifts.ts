@@ -65,3 +65,11 @@ export function formatKobo(kobo: number, currency = "NGN"): string {
     maximumFractionDigits: kobo % 100 === 0 ? 0 : 2,
   }).format(kobo / 100);
 }
+
+/** The emoji for each gift, matching public.gifts.icon. */
+export const GIFT_EMOJI: Record<string, string> = {
+  rose: "🌹", heart: "❤️", coffee: "☕", chocolate: "🍫", flowers: "🌷", sticker: "🥰", hug: "🤗", star: "⭐", smiley: "😊",
+  "bestie-badge": "🏅", "friendship-bracelet": "📿", pizza: "🍕", "gaming-token": "🎮", celebration: "🎉",
+  "coffee-invite": "🫖", "movie-night": "🍿", "concert-surprise": "🎤", "activity-voucher": "🎫",
+  "luxury-bouquet": "💐", "romantic-box": "🎁", "birthday-surprise": "🎂", fireworks: "🎆", "personal-card": "💌", "harmattan-glow": "🏮",
+};

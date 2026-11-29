@@ -4,20 +4,17 @@ Date: 29 November 2026
 
 ## In short
 
-The web app is built and works end to end **on your computer with demonstration data**. It is **not ready for real users**: no external service has been connected, nothing has been deployed, and the legal documents are drafts.
+The web app works end to end on a developer computer. Sample accounts and demo mode have been removed, so it starts empty. Google sign-in, Cloudinary, Brevo and a hosted database are built but **have not been connected to real accounts**. The legal documents are still drafts.
 
-## Test results
+## Test results (after Step 27 in the build log)
 
 | Check | Result |
 |---|---|
-| Type check (strict TypeScript) | Passes |
-| Lint | Passes |
-| Production build | Passes |
-| Unit and integration tests | 171 of 171 pass on the embedded database. The first 167 also passed on a real PostgreSQL server on 28 November; the newer 4 and the newest migration haven't been run there |
-| Browser tests (desktop and mobile) | 23 of 23 pass |
-| Dependency audit | 0 known issues in production packages; 3 moderate in a development-only tool |
+| Type check, lint, production build | Pass |
+| Unit and integration tests | 191 of 191 pass on the embedded database and on a real PostgreSQL 19 server with a non-superuser owner |
+| Browser tests (desktop and mobile) | 25 of 25 pass |
 
-The browser tests cover: sign-up, onboarding, switching modes, discovery, liking and matching, messaging, gifts, creating and editing an activity, reporting, blocking, and the admin report queue. The mobile run covers public pages and a visit to each main signed-in screen.
+The sections below describe the earlier build. Where they mention demo mode, Moments or voice introductions, those have since been removed.
 
 ## Size
 

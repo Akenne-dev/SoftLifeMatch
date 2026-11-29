@@ -60,7 +60,7 @@ export default function ReportsPage() {
                     <span className="text-xs text-ink-muted">{timeAgo(r.createdAt)} ago</span>
                   </div>
                   <p className="mt-2 text-sm text-ink">
-                    <strong>Reported:</strong> {r.targetUser ? `${r.targetUser.displayName} (${r.targetUser.email})${r.targetUser.isDemo ? " · demo" : ""} · ${r.targetUser.status.toLowerCase()}` : "unknown account"}
+                    <strong>Reported:</strong> {r.targetUser ? `${r.targetUser.displayName} (${r.targetUser.email}) · ${r.targetUser.status.toLowerCase()}` : "unknown account"}
                   </p>
                   <p className="text-sm text-ink-muted">
                     <strong>By:</strong> {r.reporter ? r.reporter.displayName : "deleted account"}

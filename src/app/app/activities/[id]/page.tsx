@@ -6,7 +6,7 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useMutation, useQuery } from "urql";
-import { ReportDialog, TrustBadges } from "@/components/app/common";
+import { ReportDialog } from "@/components/app/common";
 import { Button } from "@/components/ui/button";
 import { Icon, TONE_CLASSES } from "@/components/ui/icon";
 import { Avatar } from "@/components/ui/profile-art";
@@ -211,7 +211,6 @@ export default function ActivityDetailPage() {
                   <Link href={`/app/profile/${p.id}`} className="flex items-center gap-2 text-sm text-ink hover:underline">
                     <Avatar seed={p.avatarSeed} name={p.displayName} photoUrl={p.photos[0]?.url} size={32} />
                     {p.displayName}
-                    <TrustBadges demo={p.isDemo} />
                   </Link>
                 </li>
               ))}

@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useQuery } from "urql";
 import { SignupsChart } from "@/components/admin/signups-chart";
-import { Icon, TONE_CLASSES } from "@/components/ui/icon";
+import { AnnouncementCard } from "@/components/admin/announcement-card";
+import { TONE_CLASSES } from "@/components/ui/icon";
 import { Card, ErrorNotice, Skeleton } from "@/components/ui/primitives";
 import { errorMessage } from "@/graphql/client";
 import { AdminDashboardQuery, AdminFinanceQuery } from "@/graphql/documents/trust";
@@ -51,6 +52,7 @@ export default function AdminDashboard() {
       <Card className="p-5">
         <SignupsChart data={s.signupsByDay} />
       </Card>
+      {isAdmin ? <AnnouncementCard /> : null}
       {isAdmin && finance ? (
         <div className="grid gap-4 md:grid-cols-2">
           <Card className="p-5">
@@ -62,7 +64,7 @@ export default function AdminDashboard() {
               {finance.adminGiftOverview.topGifts.map((g) => (
                 <li key={g.gift.id} className="flex items-center gap-3 text-sm text-ink">
                   <span className={cn("grid size-8 place-items-center rounded-lg", TONE_CLASSES[g.gift.tone])}>
-                    <Icon name={g.gift.icon} className="size-4" />
+                    <span aria-hidden className="text-lg leading-none">{g.gift.icon}</span>
                   </span>
                   <span className="flex-1">{g.gift.name}</span>
                   <span className="tabular-nums">{g.count}</span>

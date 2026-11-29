@@ -56,7 +56,6 @@ export default function ChemistryPage() {
                   <p className="mt-2 font-display text-2xl font-extrabold">{s.partner.revealed ? `You & ${s.partner.profile?.displayName}` : `You & ${s.partner.alias}`}</p>
                   <p className="mt-1 text-sm text-ink-muted">
                     {s.partner.sharedInterestCount} shared interests · {s.matchingAnswers} matching answers
-                    {s.partner.isDemo ? " · demo persona" : ""}
                   </p>
                   <p className="mt-4 text-sm font-semibold text-coral">Continue →</p>
                 </Link>

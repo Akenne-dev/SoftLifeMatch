@@ -3,24 +3,19 @@ import {
   BadgeCheck,
   Bot,
   CalendarHeart,
-  Coffee,
-  Compass,
   EyeOff,
   Flag,
-  Heart,
-  HeartHandshake,
   Lock,
   ShieldCheck,
-  Sparkles,
   Timer,
   UserCheck,
-  Users,
 } from "lucide-react";
 import Link from "next/link";
 import { CoupleShowcase } from "@/components/marketing/couple-showcase";
 import { FeatureGrid } from "@/components/marketing/features";
 import { Hero } from "@/components/marketing/hero";
 import { ModeDemo } from "@/components/marketing/interactive";
+import { Marquee } from "@/components/marketing/marquee";
 import { Reveal } from "@/components/marketing/motion";
 import { Button } from "@/components/ui/button";
 import { ProfileArt } from "@/components/ui/profile-art";
@@ -37,7 +32,7 @@ function SectionHeading({ eyebrow, title, body, invert, center = true }: { eyebr
   );
 }
 
-const INTENTION_ICONS = { FRIENDSHIP: Users, ACTIVITY_PARTNER: Compass, CASUAL: Sparkles, SLOW_DATING: Coffee, SERIOUS: HeartHandshake, UNCERTAIN: Heart } as const;
+const INTENTION_EMOJI = { FRIENDSHIP: "🤝", ACTIVITY_PARTNER: "🎉", CASUAL: "😉", SLOW_DATING: "☕", SERIOUS: "💍", UNCERTAIN: "🤔" } as const;
 
 const STEPS = [
   { n: "01", title: "Create your profile", body: "Share your interests, your connection energy and what you're looking for, from friendship to forever." },
@@ -56,7 +51,7 @@ const SAFETY = [
 ];
 
 const PLANS = [
-  { name: "Free", price: "₦0", note: "forever", features: ["Browse and match in your area", "See who liked you (always free)", "Messaging with your matches", "Vibe Check, Love DNA and Chemistry Mode", "Activities, Moments and weekly free gifts"], cta: "Join free", highlight: true },
+  { name: "Free", price: "₦0", note: "forever", features: ["Browse and match in your area", "See who liked you (always free)", "Messaging with your matches", "Vibe Check, Love DNA and Chemistry Mode", "Activities, communities and weekly free gifts"], cta: "Join free", highlight: true },
   { name: "SoftLife Plus", price: "₦2,500", note: "per month", features: ["Everything in Free", "Advanced discovery filters", "Travel mode for another city", "More Cupid AI suggestions", "Profile themes"], cta: "Coming soon", highlight: false },
   { name: "SoftLife Premium", price: "₦5,000", note: "per month", features: ["Everything in Plus", "Monthly premium gift credits", "Priority verification review", "Read receipt controls", "Incognito browsing"], cta: "Coming soon", highlight: false },
 ];
@@ -66,7 +61,7 @@ const FAQ = [
   ["Can I join from outside Nigeria?", "Yes. Nigeria is our main focus for now, but any adult (18+) anywhere can join. You can limit discovery to your own country in settings if you prefer."],
   ["How do you keep people safe?", "Adults-only sign-up, reporting and blocking everywhere, human moderation, scam detection, privacy controls and date check-ins. No platform can promise zero bad actors, so we give you the tools and act on reports."],
   ["Do I have to pay?", "Matching, messaging, likes and activities are free, and so are the weekly gifts. Paid extras open once secure payments launch."],
-  ["Can I delete my account?", "Yes, from settings at any time. Your profile is hidden immediately and permanently deleted after a 30-day grace period."],
+  ["Can I delete my account?", "Yes, from Settings at any time. Your profile, photos, messages and matches are permanently deleted straight away."],
 ];
 
 export default function LandingPage() {
@@ -81,22 +76,10 @@ export default function LandingPage() {
       {/* Intentions */}
       <section id="discover" aria-labelledby="intentions-title" className="mx-auto max-w-7xl px-5 py-14 sm:px-8 lg:py-20">
         <SectionHeading eyebrow="Different people, different intentions" title="However you connect, there's room for you here" body="Pick one intention or several. They're visible on your profile, so everyone knows what you're looking for before saying hi." />
-        <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
-          {INTENTIONS.map((key, i) => {
-            const info = INTENTION_INFO[key];
-            const I = INTENTION_ICONS[key];
-            return (
-              <Reveal key={key} delay={i * 0.05}>
-                <div className="theme-ivory h-full rounded-[var(--radius-card)] p-4 shadow-soft sm:p-6 transition hover:-translate-y-1 hover:shadow-lift">
-                  <span className="grid size-12 place-items-center rounded-2xl bg-panel text-cream">
-                    <I className="size-6" />
-                  </span>
-                  <h3 className="mt-4 font-display text-base font-bold text-ink sm:text-xl">{info.label}</h3>
-                  <p className="mt-1.5 text-sm text-ink-muted sm:text-base">{info.description}</p>
-                </div>
-              </Reveal>
-            );
-          })}
+        <div className="mt-10">
+          <Marquee
+            items={INTENTIONS.map((key) => ({ key, label: INTENTION_INFO[key].label, description: INTENTION_INFO[key].description, icon: INTENTION_EMOJI[key] }))}
+          />
         </div>
       </section>
 

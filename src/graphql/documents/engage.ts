@@ -73,103 +73,6 @@ export const EndChemistryMutation = graphql(`
   }
 `);
 
-export const MomentsQuery = graphql(`
-  query Moments($scope: MomentScope, $after: String) {
-    moments(scope: $scope, first: 15, after: $after) {
-      nodes {
-        ...MomentFields
-      }
-      pageInfo {
-        hasNextPage
-        endCursor
-      }
-    }
-    stories {
-      ...MomentFields
-    }
-  }
-`);
-
-export const MomentCommentsQuery = graphql(`
-  query MomentComments($id: ID!) {
-    moment(id: $id) {
-      id
-      comments(first: 50) {
-        id
-        body
-        isMine
-        createdAt
-        author {
-          id
-          displayName
-          avatarSeed
-          photos {
-            id
-            url
-          }
-        }
-      }
-    }
-  }
-`);
-
-export const CreateMomentMutation = graphql(`
-  mutation CreateMoment($input: CreateMomentInput!) {
-    createMoment(input: $input) {
-      ...MomentFields
-    }
-  }
-`);
-
-export const ReactToMomentMutation = graphql(`
-  mutation ReactToMoment($momentId: ID!, $reaction: Reaction) {
-    reactToMoment(momentId: $momentId, reaction: $reaction) {
-      id
-      myReaction
-      reactionCounts {
-        reaction
-        count
-      }
-    }
-  }
-`);
-
-export const CommentOnMomentMutation = graphql(`
-  mutation CommentOnMoment($momentId: ID!, $body: String!) {
-    commentOnMoment(momentId: $momentId, body: $body) {
-      id
-    }
-  }
-`);
-
-export const VoteInPollMutation = graphql(`
-  mutation VoteInPoll($momentId: ID!, $optionIndex: Int!) {
-    voteInPoll(momentId: $momentId, optionIndex: $optionIndex) {
-      id
-      myVote
-      pollOptions {
-        index
-        label
-        votes
-      }
-    }
-  }
-`);
-
-export const DeleteMomentMutation = graphql(`
-  mutation DeleteMoment($momentId: ID!) {
-    deleteMoment(momentId: $momentId)
-  }
-`);
-
-export const ReportMomentMutation = graphql(`
-  mutation ReportMoment($momentId: ID!, $reason: ReportReason!, $details: String) {
-    reportMoment(momentId: $momentId, reason: $reason, details: $details) {
-      id
-    }
-  }
-`);
-
 export const GiftsQuery = graphql(`
   query Gifts {
     giftCatalogue {
@@ -311,6 +214,10 @@ export const LoveDnaQuery = graphql(`
         id
         displayName
         avatarSeed
+        photos {
+          id
+          url
+        }
       }
     }
   }
@@ -702,24 +609,18 @@ export const UploadProfilePhotoMutation = graphql(`
   }
 `);
 
-export const RemoveProfilePhotoMutation = graphql(`
-  mutation RemoveProfilePhoto($photoId: ID!) {
-    removeProfilePhoto(photoId: $photoId)
-  }
-`);
-
-export const SetVoiceIntroMutation = graphql(`
-  mutation SetVoiceIntro($uploadToken: String) {
-    setVoiceIntro(uploadToken: $uploadToken) {
+export const ReorderProfilePhotosMutation = graphql(`
+  mutation ReorderProfilePhotos($photoIds: [ID!]!) {
+    reorderProfilePhotos(photoIds: $photoIds) {
       id
-      voiceIntroUrl
+      url
     }
   }
 `);
 
-export const DeleteCommentMutation = graphql(`
-  mutation DeleteComment($commentId: ID!) {
-    deleteComment(commentId: $commentId)
+export const RemoveProfilePhotoMutation = graphql(`
+  mutation RemoveProfilePhoto($photoId: ID!) {
+    removeProfilePhoto(photoId: $photoId)
   }
 `);
 

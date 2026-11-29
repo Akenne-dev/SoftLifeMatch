@@ -23,8 +23,21 @@ begin
   end;
   begin
     create role service_role nologin bypassrls;
-  exception when duplicate_object or unique_violation then null;
+  exception
+    when duplicate_object or unique_violation then null;
+    -- Hosted databases may not allow BYPASSRLS. The app never switches to this
+    -- role: server work runs as the table owner.
+    when insufficient_privilege then
+      begin
+        create role service_role nologin;
+      exception when duplicate_object or unique_violation then null;
+      end;
   end;
+  -- The app switches to `authenticated` for member requests. A database owner who
+  -- is not a superuser has to be a member of the role to do that.
+  if not (select rolsuper from pg_roles where rolname = current_user) then
+    execute format('grant anon, authenticated to %I', current_user);
+  end if;
 end
 $$;
 

@@ -1,13 +1,9 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { createTestApp, registerAndOnboard, type TestApp, type TestClient } from "../helpers/app";
+import { createTestApp, registerAndOnboard, type TestApp, type TestClient, signInAs, REGISTER } from "../helpers/app";
 
 const LIKE = `mutation($input: SendLikeInput!) { sendLike(input: $input) { match { id conversationId } } }`;
 
-async function demo(app: TestApp, account: "member" | "moderator" | "admin"): Promise<TestClient> {
-  const c = app.client();
-  await c.ok(`mutation($a: String) { demoLogin(account: $a) { viewer { id } } }`, { a: account });
-  return c;
-}
+const demo = signInAs;
 
 describe("activities", () => {
   let app: TestApp;
@@ -152,14 +148,24 @@ describe("trust & safety and admin authorisation", () => {
     expect(after.profile.isPhotoVerified).toBe(true);
   });
 
-  it("supports account deletion with a grace period", async () => {
+  it("deletes an account permanently, along with everything in it", async () => {
     const leaver = await registerAndOnboard(app, { name: "Leaver" });
-    const viewer = await registerAndOnboard(app, { name: "Watcher" });
-    expect((await leaver.client.gql(`mutation { requestAccountDeletion(confirmation: "yes") { status } }`)).errors?.[0]?.extensions?.code).toBe("BAD_USER_INPUT");
-    await leaver.client.ok(`mutation { requestAccountDeletion(confirmation: "DELETE") { status } }`);
-    expect((await viewer.client.ok<{ profile: null }>(`query($id: ID!) { profile(id: $id) { id } }`, { id: leaver.id })).profile).toBeNull();
-    const back = await leaver.client.ok<{ cancelAccountDeletion: { status: string } }>(`mutation { cancelAccountDeletion { status } }`);
-    expect(back.cancelAccountDeletion.status).toBe("ACTIVE");
+    const watcher = await registerAndOnboard(app, { name: "Watcher" });
+    await leaver.client.ok(LIKE, { input: { profileId: watcher.id, mode: "FRIENDSHIP" } });
+    await watcher.client.ok(LIKE, { input: { profileId: leaver.id, mode: "FRIENDSHIP" } });
+    expect((await leaver.client.gql(`mutation { deleteAccount(confirmation: "yes") }`)).errors?.[0]?.extensions?.code).toBe("BAD_USER_INPUT");
+    await leaver.client.ok(`mutation { deleteAccount(confirmation: "DELETE") }`);
+    expect((await leaver.client.ok<{ me: null }>(`{ me { id } }`)).me).toBeNull();
+    expect((await watcher.client.ok<{ profile: null }>(`query($id: ID!) { profile(id: $id) { id } }`, { id: leaver.id })).profile).toBeNull();
+    expect((await watcher.client.ok<{ myMatches: { nodes: unknown[] } }>(`{ myMatches { nodes { id } } }`)).myMatches.nodes).toHaveLength(0);
+    await watcher.client.ok(`{ conversations { nodes { id title } } }`);
+    const left = await app.db.asService((q) =>
+      q.one(`select (select count(*)::int from auth.users where id = $1) as identity, (select count(*)::int from public.users where id = $1) as account,
+                    (select count(*)::int from public.profiles where user_id = $1) as profile`, [leaver.id]),
+    );
+    expect(left).toEqual({ identity: 0, account: 0, profile: 0 });
+    // The address can be used again.
+    await app.client().ok(REGISTER, { input: { email: leaver.email, password: "softlife-pass-123", displayName: "Back", dateOfBirth: "1998-05-12", acceptTerms: true } });
   });
 });
 
@@ -227,38 +233,42 @@ describe("connection journey, challenges and chemistry", () => {
     expect((await outsider.client.gql(JOURNEY, { m: matchId })).errors?.[0]?.extensions?.code).toBe("NOT_FOUND");
   });
 
-  it("runs a consent-gated chemistry session to a match (demo partner)", async () => {
-    const member = await demo(app, "member");
-    const start = await member.ok<{ startChemistrySession: { session: { id: string } | null; queued: boolean } }>(`mutation { startChemistrySession { queued session { id } } }`);
-    expect(start.startChemistrySession.queued).toBe(false);
-    const id = start.startChemistrySession.session!.id;
-    const SESSION = `query($id: ID!) { chemistrySession(id: $id) { stage partner { revealed profile { id } isDemo } prompts { key kind options optional myAnswer partnerAnswer } } }`;
-    type S = { chemistrySession: { stage: string; partner: { revealed: boolean; profile: { id: string } | null; isDemo: boolean }; prompts: { key: string; kind: string; options: string[]; optional: boolean; myAnswer: string | null; partnerAnswer: string | null }[] } };
+  it("runs a consent-gated chemistry session to a match", async () => {
+    await app.db.asService((q) => q.query(`delete from public.chemistry_queue`));
+    const one = await registerAndOnboard(app, { name: "Uche", city: "Jos" });
+    const two = await registerAndOnboard(app, { name: "Ify", city: "Jos", gender: "MAN" });
+    const START = `mutation { startChemistrySession { queued session { id } } }`;
+    type Start = { startChemistrySession: { session: { id: string } | null; queued: boolean } };
+    expect((await one.client.ok<Start>(START)).startChemistrySession.queued).toBe(true);
+    const id = (await two.client.ok<Start>(START)).startChemistrySession.session!.id;
+    const SESSION = `query($id: ID!) { chemistrySession(id: $id) { stage partner { revealed profile { id } } prompts { key kind options optional myAnswer partnerAnswer } } }`;
+    type S = { chemistrySession: { stage: string; partner: { revealed: boolean; profile: { id: string } | null }; prompts: { key: string; kind: string; options: string[]; optional: boolean; myAnswer: string | null; partnerAnswer: string | null }[] } };
+    const view = async (who: typeof one) => (await who.client.ok<S>(SESSION, { id })).chemistrySession;
 
-    let s = (await member.ok<S>(SESSION, { id })).chemistrySession;
-    expect(s.partner.isDemo).toBe(true);
+    let s = await view(one);
     expect(s.partner.profile).toBeNull();
-    const handle = await member.gql(`mutation($s: ID!) { submitChemistryAnswer(sessionId: $s, questionKey: "intro", answer: "find me @mytag") { stage } }`, { s: id });
+    const handle = await one.client.gql(`mutation($s: ID!) { submitChemistryAnswer(sessionId: $s, questionKey: "intro", answer: "find me @mytag") { stage } }`, { s: id });
     expect(handle.errors?.[0]?.extensions?.code).toBe("BAD_USER_INPUT");
 
     for (let guard = 0; guard < 6 && s.stage !== "REVEAL"; guard++) {
-      for (const p of s.prompts) {
-        if (p.myAnswer) continue;
-        const answer = p.kind === "CHOICE" ? p.options[0]! : "A thoughtful anonymous answer";
-        await member.ok(`mutation($s: ID!, $k: String!, $a: String!) { submitChemistryAnswer(sessionId: $s, questionKey: $k, answer: $a) { stage } }`, { s: id, k: p.key, a: answer });
+      for (const who of [one, two]) {
+        for (const p of (await view(who)).prompts) {
+          if (p.myAnswer) continue;
+          const answer = p.kind === "CHOICE" ? p.options[0]! : "A thoughtful anonymous answer";
+          await who.client.ok(`mutation($s: ID!, $k: String!, $a: String!) { submitChemistryAnswer(sessionId: $s, questionKey: $k, answer: $a) { stage } }`, { s: id, k: p.key, a: answer });
+        }
       }
-      const answered = (await member.ok<S>(SESSION, { id })).chemistrySession;
-      expect(answered.prompts.filter((p) => !p.optional).every((p) => p.partnerAnswer)).toBe(true);
-      await member.ok(`mutation($s: ID!) { advanceChemistryStage(sessionId: $s) { stage } }`, { s: id });
-      s = (await member.ok<S>(SESSION, { id })).chemistrySession;
+      for (const who of [one, two]) await who.client.ok(`mutation($s: ID!) { advanceChemistryStage(sessionId: $s) { stage } }`, { s: id });
+      s = await view(one);
     }
     expect(s.stage).toBe("REVEAL");
-    expect((await member.gql(`mutation($s: ID!) { acceptChemistryConnection(sessionId: $s) { stage } }`, { s: id })).errors?.[0]?.extensions?.code).toBe("BAD_USER_INPUT");
-    await member.ok(`mutation($s: ID!) { revealProfile(sessionId: $s) { stage } }`, { s: id });
-    s = (await member.ok<S>(SESSION, { id })).chemistrySession;
-    expect(s.partner.revealed).toBe(true);
-    expect(s.partner.profile).not.toBeNull();
-    const done = await member.ok<{ acceptChemistryConnection: { stage: string; matchId: string } }>(`mutation($s: ID!) { acceptChemistryConnection(sessionId: $s) { stage matchId } }`, { s: id });
+    expect((await one.client.gql(`mutation($s: ID!) { acceptChemistryConnection(sessionId: $s) { stage } }`, { s: id })).errors?.[0]?.extensions?.code).toBe("BAD_USER_INPUT");
+    await one.client.ok(`mutation($s: ID!) { revealProfile(sessionId: $s) { stage } }`, { s: id });
+    expect((await view(one)).partner.profile).toBeNull();
+    await two.client.ok(`mutation($s: ID!) { revealProfile(sessionId: $s) { stage } }`, { s: id });
+    expect((await view(one)).partner.profile).not.toBeNull();
+    await one.client.ok(`mutation($s: ID!) { acceptChemistryConnection(sessionId: $s) { stage } }`, { s: id });
+    const done = await two.client.ok<{ acceptChemistryConnection: { stage: string; matchId: string } }>(`mutation($s: ID!) { acceptChemistryConnection(sessionId: $s) { stage matchId } }`, { s: id });
     expect(done.acceptChemistryConnection.stage).toBe("CONNECTED");
     expect(done.acceptChemistryConnection.matchId).toBeTruthy();
   });

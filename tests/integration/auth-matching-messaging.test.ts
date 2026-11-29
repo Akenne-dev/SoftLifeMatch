@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { createTestApp, REGISTER, registerAndOnboard, uniqueEmail, type TestApp } from "../helpers/app";
+import { createTestApp, REGISTER, registerAndOnboard, uniqueEmail, type TestApp, lastMessageTo, tokenFrom } from "../helpers/app";
 
 const LIKE = /* GraphQL */ `
   mutation Like($input: SendLikeInput!) {
@@ -98,23 +98,25 @@ describe("authentication", () => {
 
   it("confirms email and phone through verification records", async () => {
     const { client } = await registerAndOnboard(app, { name: "Verify" });
-    const email = await client.ok<{ requestEmailVerification: { demoPreview: string; deliveryConfigured: boolean } }>(`mutation { requestEmailVerification { demoPreview deliveryConfigured } }`);
-    expect(email.requestEmailVerification.deliveryConfigured).toBe(false);
-    const token = new URL(email.requestEmailVerification.demoPreview).searchParams.get("token");
+    const email = await client.ok<{ requestEmailVerification: { delivered: boolean } }>(`mutation { requestEmailVerification { delivered } }`);
+    expect(email.requestEmailVerification.delivered).toBe(true);
+    const address = (await client.ok<{ me: { email: string } }>(`{ me { email } }`)).me.email;
+    const token = tokenFrom(lastMessageTo(address));
     expect((await client.ok<{ verifyEmail: { emailVerified: boolean } }>(`mutation($t: String!) { verifyEmail(token: $t) { emailVerified } }`, { t: token })).verifyEmail.emailVerified).toBe(true);
     expect((await client.gql(`mutation($t: String!) { verifyEmail(token: $t) { id } }`, { t: token })).errors?.[0]?.extensions?.code).toBe("BAD_USER_INPUT");
 
-    const sms = await client.ok<{ requestPhoneVerification: { demoPreview: string } }>(`mutation { requestPhoneVerification(phone: "0803 555 1234") { demoPreview } }`);
+    await client.ok(`mutation { requestPhoneVerification(phone: "0803 555 1234") { delivered } }`);
+    const code = /\d{6}/.exec(lastMessageTo("+2348035551234"))![0];
     expect((await client.gql(`mutation { verifyPhone(code: "000000") { id } }`)).errors?.[0]?.extensions?.code).toBe("BAD_USER_INPUT");
-    const ok = await client.ok<{ verifyPhone: { phone: string; phoneVerified: boolean } }>(`mutation($c: String!) { verifyPhone(code: $c) { phone phoneVerified } }`, { c: sms.requestPhoneVerification.demoPreview });
+    const ok = await client.ok<{ verifyPhone: { phone: string; phoneVerified: boolean } }>(`mutation($c: String!) { verifyPhone(code: $c) { phone phoneVerified } }`, { c: code });
     expect(ok.verifyPhone).toEqual({ phone: "+2348035551234", phoneVerified: true });
   });
 
   it("resets a password with a single-use link", async () => {
     const { client, email } = await registerAndOnboard(app, { name: "Reset" });
     await client.ok(`mutation { logout }`);
-    const r = await app.client().ok<{ requestPasswordReset: { demoPreview: string } }>(`mutation($e: String!) { requestPasswordReset(email: $e) { demoPreview } }`, { e: email });
-    const token = new URL(r.requestPasswordReset.demoPreview).searchParams.get("token");
+    await app.client().ok(`mutation($e: String!) { requestPasswordReset(email: $e) { delivered } }`, { e: email });
+    const token = tokenFrom(lastMessageTo(email));
     const fresh = app.client();
     await fresh.ok(`mutation($t: String!, $p: String!) { resetPassword(token: $t, newPassword: $p) }`, { t: token, p: "brand-new-pass-456" });
     expect((await fresh.ok<{ me: { email: string } }>(`{ me { email } }`)).me.email).toBe(email);

@@ -13,7 +13,6 @@ export interface AchievementStats {
   friendships: number;
   giftsSent: number;
   challengesCompleted: number;
-  momentsPosted: number;
   photoVerified: boolean;
 }
 
@@ -38,7 +37,6 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { key: "first_spark", title: "First spark", description: "Get your first match", icon: "heart", target: 1, progress: (s) => s.matches },
   { key: "generous", title: "Generous soul", description: "Send 10 gifts", icon: "gift", target: 10, progress: (s) => s.giftsSent },
   { key: "challenger", title: "Game on", description: "Complete 3 challenges", icon: "trophy", target: 3, progress: (s) => s.challengesCompleted },
-  { key: "storyteller", title: "Storyteller", description: "Share 5 moments", icon: "camera", target: 5, progress: (s) => s.momentsPosted },
 ];
 
 export function evaluateAchievements(stats: AchievementStats) {
