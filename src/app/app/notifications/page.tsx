@@ -44,7 +44,7 @@ export default function NotificationsPage() {
       ) : items.length === 0 ? (
         <EmptyState icon={<Bell />} title="You're all caught up" body="Matches, messages, gifts and activity updates will show up here." />
       ) : (
-        <ul className="divide-y divide-ink/8 overflow-hidden rounded-[var(--radius-card)] border border-ink/8 bg-surface shadow-soft">
+        <ul className="divide-y divide-ink/8 overflow-hidden rounded-[var(--radius-card)] border border-ink/8 theme-ivory shadow-soft">
           {items.map((n) => {
             const content = (
               <div className={cn("flex gap-3 px-4 py-3.5", !n.readAt && "bg-accent-soft/40")}>

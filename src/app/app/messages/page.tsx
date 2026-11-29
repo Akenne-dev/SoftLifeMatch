@@ -29,7 +29,7 @@ export default function MessagesPage() {
       ) : conversations.length === 0 ? (
         <EmptyState icon={<MessageCircle />} title="No conversations yet" body="Match with someone or join an activity to start chatting." action={<Button asChild variant="accent"><Link href="/app/discover">Discover people</Link></Button>} />
       ) : (
-        <ul className="divide-y divide-ink/8 overflow-hidden rounded-[var(--radius-card)] border border-ink/8 bg-surface shadow-soft">
+        <ul className="divide-y divide-ink/8 overflow-hidden rounded-[var(--radius-card)] border border-ink/8 theme-ivory shadow-soft">
           {conversations.map((c) => {
             const other = c.otherProfile;
             const last = c.lastMessage;

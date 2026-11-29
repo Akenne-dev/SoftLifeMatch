@@ -14,7 +14,7 @@ const MODE_COPY = {
     tagline: "Romance, at your pace",
     points: ["Profiles filtered by relationship intentions", "Chemistry games and slow-dating prompts", "Connection Journey milestones", "Romantic gifts only between dating matches"],
     filters: ["Slow dating", "Serious", "Open to see", "Ages 24–32"],
-    swatch: ["#FF7566", "#F09AAA", "#8A2334"],
+    swatch: ["#E3B46B", "#F6E8DA", "#8A2334"],
   },
   FRIENDSHIP: {
     label: "Friendship & Activity Mode",
@@ -30,7 +30,8 @@ export function ModeDemo() {
   const reduce = useReducedMotion();
   const c = MODE_COPY[mode];
   return (
-    <div data-mode={mode} className="rounded-[2rem] border border-ink/8 bg-surface p-4 shadow-soft transition-colors sm:p-8">
+    <div data-mode={mode}>
+    <div className="theme-ivory rounded-[2rem] p-4 shadow-soft transition-colors sm:p-8">
       <div className="mx-auto flex w-fit rounded-full bg-ink/6 p-1.5" role="tablist" aria-label="Choose a mode to preview">
         {(["DATING", "FRIENDSHIP"] as const).map((m) => (
           <button
@@ -87,14 +88,15 @@ export function ModeDemo() {
           <div className="mt-4 grid grid-cols-3 gap-3">
             {[0, 1, 2].map((i) => (
               <div key={`${mode}-${i}`} className="overflow-hidden rounded-2xl bg-surface shadow-soft">
-                <ProfileArt seed={`${mode}-${i}-demo`} name={["Kemi", "Tobi", "Seun"][i]!} className="aspect-[3/4] w-full text-base" rounded="rounded-none" />
-                <p className="truncate px-2 py-1.5 text-xs font-bold text-ink">{["Kemi", "Tobi", "Seun"][i]}</p>
+                <ProfileArt seed={`${mode}-${i}-demo`} name={["Kemi", "Chidera", "Seun"][i]!} className="aspect-[3/4] w-full text-base" rounded="rounded-none" />
+                <p className="truncate px-2 py-1.5 text-xs font-bold text-ink">{["Kemi", "Chidera", "Seun"][i]}</p>
               </div>
             ))}
           </div>
           <SampleLabel className="mt-4" />
         </div>
       </div>
+    </div>
     </div>
   );
 }

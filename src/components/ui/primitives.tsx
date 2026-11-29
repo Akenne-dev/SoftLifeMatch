@@ -8,7 +8,7 @@ import { Button } from "./button";
 
 /* ---------------------------------------------------------------- Card */
 export function Card({ className, ...props }: ComponentProps<"div">) {
-  return <div className={cn("rounded-[var(--radius-card)] border border-ink/8 bg-surface shadow-soft", className)} {...props} />;
+  return <div className={cn("theme-ivory rounded-[var(--radius-card)] shadow-soft", className)} {...props} />;
 }
 
 export function CardHeader({ title, description, action, className }: { title: ReactNode; description?: ReactNode; action?: ReactNode; className?: string }) {
@@ -84,7 +84,7 @@ export function Textarea({ className, ...props }: ComponentProps<"textarea">) {
 
 export function NativeSelect({ className, children, ...props }: ComponentProps<"select">) {
   return (
-    <select className={cn(fieldBase, "h-12 appearance-none bg-[length:16px] bg-[right_14px_center] bg-no-repeat pr-10", className)} style={{ backgroundColor: "var(--color-surface)", backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e2bfc0' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")" }} {...props}>
+    <select className={cn(fieldBase, "h-12 appearance-none bg-[length:16px] bg-[right_14px_center] bg-no-repeat pr-10", className)} style={{ backgroundColor: "var(--color-surface)", backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a8505c' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")" }} {...props}>
       {children}
     </select>
   );
@@ -182,7 +182,7 @@ export function TabsTrigger({ className, ...props }: ComponentProps<typeof TabsP
   return (
     <TabsPrimitive.Trigger
       className={cn(
-        "rounded-full px-4 py-2 text-sm font-semibold text-ink-muted transition-all data-[state=active]:bg-panel data-[state=active]:text-ink data-[state=active]:shadow-soft",
+        "rounded-full px-4 py-2 text-sm font-semibold text-ink-muted transition-all data-[state=active]:bg-panel data-[state=active]:text-cream data-[state=active]:shadow-soft",
         className,
       )}
       {...props}
@@ -214,7 +214,7 @@ export function DialogContent({
       <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm data-[state=open]:animate-[pop_0.2s]" />
       <DialogPrimitive.Content
         className={cn(
-          "fixed inset-x-0 bottom-0 z-50 max-h-[92dvh] overflow-y-auto rounded-t-[var(--radius-panel)] bg-surface p-6 shadow-lift focus:outline-none sm:inset-auto sm:left-1/2 sm:top-1/2 sm:w-full sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-[var(--radius-panel)]",
+          "fixed inset-x-0 bottom-0 z-50 max-h-[92dvh] overflow-y-auto rounded-t-[var(--radius-panel)] theme-ivory p-6 shadow-lift focus:outline-none sm:inset-auto sm:left-1/2 sm:top-1/2 sm:w-full sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-[var(--radius-panel)]",
           wide ? "sm:max-w-2xl" : "sm:max-w-lg",
           className,
         )}
@@ -292,7 +292,7 @@ export function Spinner({ className, label = "Loading" }: { className?: string; 
 
 export function EmptyState({ icon, title, body, action, className }: { icon: ReactNode; title: string; body?: ReactNode; action?: ReactNode; className?: string }) {
   return (
-    <div className={cn("flex flex-col items-center rounded-[var(--radius-card)] border border-dashed border-ink/15 bg-surface/60 px-6 py-12 text-center", className)}>
+    <div className={cn("flex flex-col items-center rounded-[var(--radius-card)] theme-ivory px-6 py-12 text-center", className)}>
       <div className="mb-4 grid size-14 place-items-center rounded-2xl bg-accent-soft text-accent-ink [&_svg]:size-7">{icon}</div>
       <h3 className="font-display text-lg font-bold text-ink">{title}</h3>
       {body ? <p className="mt-2 max-w-sm text-sm text-ink-muted">{body}</p> : null}

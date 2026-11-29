@@ -29,7 +29,7 @@ export function DiscoveryCardView({
   const p = card.profile;
   const prompt = p.prompts[0];
   return (
-    <article className="overflow-hidden rounded-[var(--radius-panel)] border border-ink/8 bg-surface shadow-soft" aria-label={`${p.displayName}'s profile`}>
+    <article className="overflow-hidden rounded-[var(--radius-panel)] border border-ink/8 theme-ivory shadow-soft" aria-label={`${p.displayName}'s profile`}>
       <Link href={`/app/profile/${p.id}`} className="relative block">
         <ProfileArt seed={p.avatarSeed} name={p.displayName} photoUrl={p.photos[0]?.url} className={cn("w-full text-5xl", compact ? "aspect-[4/3]" : "aspect-[4/5]")} rounded="rounded-none" />
         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent p-5 pt-20 text-white">
@@ -44,7 +44,7 @@ export function DiscoveryCardView({
               </span>
             ) : null}
             {p.occupation ? <span>{p.occupation}</span> : null}
-            {p.lastActiveLabel ? <span className="text-mint-deep">● {p.lastActiveLabel}</span> : null}
+            {p.lastActiveLabel ? <span className="text-[#93e4c0]">● {p.lastActiveLabel}</span> : null}
           </p>
         </div>
         <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
@@ -112,7 +112,7 @@ export function ActivityCard({ activity, className }: { activity: ActivityCardFi
   const a = activity;
   const tone = TONE_CLASSES[a.category.tone] ?? TONE_CLASSES.lavender;
   return (
-    <Link href={`/app/activities/${a.id}`} className={cn("group block overflow-hidden rounded-[var(--radius-card)] border border-ink/8 bg-surface shadow-soft transition hover:-translate-y-0.5 hover:shadow-lift", className)}>
+    <Link href={`/app/activities/${a.id}`} className={cn("group block overflow-hidden rounded-[var(--radius-card)] border border-ink/8 theme-ivory shadow-soft transition hover:-translate-y-0.5 hover:shadow-lift", className)}>
       <div className={cn("relative flex h-28 items-center justify-center", tone)}>
         <Icon name={a.category.icon} className="size-10 transition group-hover:scale-110" />
         <span className="absolute left-3 top-3 rounded-full bg-surface/90 px-2.5 py-0.5 text-xs font-bold text-ink">{a.category.name}</span>

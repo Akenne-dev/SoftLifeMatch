@@ -94,7 +94,7 @@ export default function DoubleDatesPage() {
           <SectionTitle>Double-date matches</SectionTitle>
           <ul className="grid gap-3 md:grid-cols-2">
             {data.doubleDateMatches.map((m) => (
-              <li key={m.id} className="flex items-center justify-between rounded-2xl bg-surface p-4 shadow-soft">
+              <li key={m.id} className="flex items-center justify-between rounded-2xl theme-ivory p-4 shadow-soft">
                 <span className="font-semibold text-ink">{m.groups.map((g) => g.name).join(" × ")}</span>
                 {m.conversationId ? (
                   <Button asChild size="sm" variant="accent">

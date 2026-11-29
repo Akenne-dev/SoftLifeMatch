@@ -31,7 +31,7 @@ export default function PremiumPage() {
     <div className="space-y-6">
       <PageHeader eyebrow="Plans" title="Free where it matters" description="Matching, messaging, seeing who likes you and activities are always free. Paid plans add extras, never access to people." />
       {!data.appConfig.paymentsConfigured ? (
-        <p className="flex items-start gap-2 rounded-2xl border border-ink/10 bg-surface p-4 text-sm text-ink-muted">
+        <p className="flex items-start gap-2 rounded-2xl border border-ink/10 theme-ivory p-4 text-sm text-ink-muted">
           <Info className="mt-0.5 size-4 shrink-0" /> Secure payments aren&apos;t live yet, so paid plans can&apos;t be purchased. Prices are shown for transparency.
         </p>
       ) : null}
@@ -73,7 +73,7 @@ export default function PremiumPage() {
       <section>
         <SectionTitle>Payment history</SectionTitle>
         {data.paymentHistory.length ? (
-          <ul className="divide-y divide-ink/8 rounded-[var(--radius-card)] border border-ink/8 bg-surface">
+          <ul className="divide-y divide-ink/8 rounded-[var(--radius-card)] border border-ink/8 theme-ivory">
             {data.paymentHistory.map((p) => (
               <li key={p.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
                 <span className="text-ink">

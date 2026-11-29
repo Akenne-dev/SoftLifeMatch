@@ -69,7 +69,7 @@ export default function CupidPage() {
     <div className="space-y-6">
       <PageHeader eyebrow="Cupid AI" title="A little help, never a ghostwriter" description="Cupid suggests; you decide. It never sends messages for you, and it only sees public profile details, never your email, phone, birthday, location or chats." />
       {!data?.appConfig.aiConfigured ? (
-        <p className="flex items-start gap-2 rounded-2xl border border-ink/10 bg-surface p-4 text-sm text-ink-muted">
+        <p className="flex items-start gap-2 rounded-2xl border border-ink/10 theme-ivory p-4 text-sm text-ink-muted">
           <Info className="mt-0.5 size-4 shrink-0" /> The AI model isn&apos;t switched on in this environment, so Cupid uses built-in suggestions based on your profile. They&apos;re clearly labelled.
         </p>
       ) : null}

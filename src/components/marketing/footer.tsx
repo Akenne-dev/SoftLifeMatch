@@ -40,12 +40,12 @@ async function CopyrightYear() {
 
 export function MarketingFooter() {
   return (
-    <footer className="bg-panel text-cream">
+    <footer className="theme-ivory">
       <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8">
         <div className="grid gap-12 lg:grid-cols-[1.4fr_repeat(3,1fr)]">
           <div>
-            <Logo inverted />
-            <p className="mt-4 max-w-xs text-sm leading-relaxed text-cream/70">Your people. Your pace. Your story. A social app for friendship, activities, dating and something real. Adults 18+ only.</p>
+            <Logo />
+            <p className="mt-4 max-w-xs text-sm leading-relaxed text-ink-muted">Your people. Your pace. Your story. A social app for friendship, activities, dating and something real. Adults 18+ only.</p>
             <ul className="mt-6 flex gap-2" aria-label="SoftLifeMatch elsewhere">
               {[
                 { icon: AtSign, label: "Social media (accounts launching soon)", href: "/contact" },
@@ -53,7 +53,7 @@ export function MarketingFooter() {
                 { icon: Globe, label: "Press kit", href: "/press" },
               ].map(({ icon: I, label, href }) => (
                 <li key={label}>
-                  <Link href={href} aria-label={label} title={label} className="grid size-10 place-items-center rounded-full bg-white/8 text-cream transition hover:bg-white/15">
+                  <Link href={href} aria-label={label} title={label} className="grid size-10 place-items-center rounded-full bg-ink/10 text-ink transition hover:bg-ink/20">
                     <I className="size-4" />
                   </Link>
                 </li>
@@ -62,11 +62,11 @@ export function MarketingFooter() {
           </div>
           {COLUMNS.map((col) => (
             <nav key={col.title} aria-label={col.title}>
-              <h2 className="font-display text-sm font-bold uppercase tracking-wider text-cream/70">{col.title}</h2>
+              <h2 className="font-display text-sm font-bold uppercase tracking-wider text-ink-muted">{col.title}</h2>
               <ul className="mt-4 space-y-2.5">
                 {col.links.map((l) => (
                   <li key={l.href}>
-                    <Link href={l.href} className="text-sm text-cream/80 transition hover:text-cream">
+                    <Link href={l.href} className="text-sm font-medium text-ink underline-offset-4 transition hover:underline">
                       {l.label}
                     </Link>
                   </li>
@@ -75,7 +75,7 @@ export function MarketingFooter() {
             </nav>
           ))}
         </div>
-        <div className="mt-14 flex flex-col gap-3 border-t border-white/10 pt-6 text-xs text-cream/70 sm:flex-row sm:justify-between">
+        <div className="mt-14 flex flex-col gap-3 border-t border-ink/25 pt-6 text-xs text-ink-muted sm:flex-row sm:justify-between">
           <p>
             © <CopyrightYear /> SoftLifeMatch. Built in Nigeria for the world.
           </p>

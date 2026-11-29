@@ -56,7 +56,7 @@ function MatchesContent() {
             <ul className="grid gap-3 sm:grid-cols-2">
               {matches.map((m) => (
                 <li key={m.id}>
-                  <Link href={`/app/matches/${m.id}`} className="flex items-center gap-4 rounded-[var(--radius-card)] border border-ink/8 bg-surface p-4 shadow-soft transition hover:shadow-lift" data-mode={m.mode}>
+                  <Link href={`/app/matches/${m.id}`} className="flex items-center gap-4 rounded-[var(--radius-card)] border border-ink/8 theme-ivory p-4 shadow-soft transition hover:shadow-lift" data-mode={m.mode}>
                     <Avatar seed={m.otherProfile?.avatarSeed ?? m.id} name={m.otherProfile?.displayName ?? "?"} photoUrl={m.otherProfile?.photos[0]?.url} size={56} verified={m.otherProfile?.isPhotoVerified} />
                     <div className="min-w-0 flex-1">
                       <p className="flex items-center gap-2 font-display font-bold text-ink">
@@ -148,7 +148,7 @@ function MatchesContent() {
             <ul className="grid gap-3 sm:grid-cols-2">
               {sent.map((l) =>
                 l.profile ? (
-                  <li key={l.id} className="flex items-center gap-3 rounded-2xl bg-surface p-3 shadow-soft">
+                  <li key={l.id} className="flex items-center gap-3 rounded-2xl theme-ivory p-3 shadow-soft">
                     <Avatar seed={l.profile.avatarSeed} name={l.profile.displayName} photoUrl={l.profile.photos[0]?.url} size={44} />
                     <Link href={`/app/profile/${l.profile.id}`} className="min-w-0 flex-1">
                       <p className="font-semibold text-ink">{l.profile.displayName}</p>

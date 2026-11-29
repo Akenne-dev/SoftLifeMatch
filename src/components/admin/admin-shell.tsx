@@ -46,24 +46,24 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[240px_1fr]">
-      <aside className="border-b border-ink/8 bg-panel p-4 text-cream lg:sticky lg:top-0 lg:h-dvh lg:border-b-0">
+      <aside className="theme-ivory border-b border-ink/15 p-4 lg:sticky lg:top-0 lg:h-dvh lg:border-b-0">
         <div className="flex items-center justify-between lg:block">
           <Link href="/admin" aria-label="Admin home">
-            <Logo inverted />
+            <Logo />
           </Link>
-          <p className="mt-0 text-xs font-bold uppercase tracking-wider text-lavender lg:mt-3">Trust & safety · {me.role.toLowerCase()}</p>
+          <p className="mt-0 text-xs font-bold uppercase tracking-wider text-ink lg:mt-3">Trust & safety · {me.role.toLowerCase()}</p>
         </div>
         <nav className="mt-4 flex gap-1 overflow-x-auto lg:flex-col" aria-label="Admin">
           {NAV.filter((n) => !n.adminOnly || me.role === "ADMIN").map((n) => {
             const active = n.href === "/admin" ? pathname === "/admin" : pathname.startsWith(n.href);
             const I = n.icon;
             return (
-              <Link key={n.href} href={n.href} aria-current={active ? "page" : undefined} className={cn("flex shrink-0 items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold transition", active ? "bg-white/15 text-cream" : "text-cream/70 hover:bg-white/8 hover:text-cream")}>
+              <Link key={n.href} href={n.href} aria-current={active ? "page" : undefined} className={cn("flex shrink-0 items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold transition", active ? "bg-ink/15 text-ink" : "text-ink-muted hover:bg-ink/10 hover:text-ink")}>
                 <I className="size-4" /> {n.label}
               </Link>
             );
           })}
-          <Link href="/app" className="flex shrink-0 items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-cream/70 hover:text-cream lg:mt-6">
+          <Link href="/app" className="flex shrink-0 items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-ink-muted hover:text-ink lg:mt-6">
             <ArrowLeft className="size-4" /> Back to app
           </Link>
         </nav>

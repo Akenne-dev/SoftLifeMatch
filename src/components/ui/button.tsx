@@ -10,7 +10,7 @@ export const buttonVariants = cva(
       variant: {
         primary: "bg-cream text-plum shadow-soft hover:bg-cream/90",
         accent: "bg-accent-strong text-white shadow-soft hover:brightness-110",
-        coral: "bg-coral text-plum shadow-glow hover:bg-[#ff897c]",
+        coral: "bg-coral text-plum shadow-glow hover:bg-[#edc585]",
         soft: "bg-accent-soft text-accent-ink hover:brightness-[0.97]",
         outline: "border border-ink/25 bg-surface text-ink hover:border-ink/45 hover:bg-panel",
         ghost: "text-ink hover:bg-ink/10",

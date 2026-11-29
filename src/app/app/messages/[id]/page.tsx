@@ -157,7 +157,7 @@ export default function ConversationPage() {
 
   return (
     <div className="-mx-4 -mt-6 flex h-[calc(100dvh-4rem-5rem)] flex-col sm:-mx-6 lg:h-[calc(100dvh-4rem)]" data-mode={c.matchMode ?? undefined}>
-      <div className="flex items-center gap-3 border-b border-ink/8 bg-surface/80 px-4 py-3 backdrop-blur sm:px-6">
+      <div className="flex items-center gap-3 border-b border-ink/8 theme-ivory px-4 py-3 backdrop-blur sm:px-6">
         <Button asChild variant="ghost" size="icon-sm" aria-label="Back to conversations">
           <Link href="/app/messages">
             <ArrowLeft />
@@ -214,7 +214,7 @@ export default function ConversationPage() {
                     <div
                       className={cn(
                         "rounded-2xl px-4 py-2.5 text-[15px] leading-relaxed",
-                        m.deleted ? "italic text-ink-muted ring-1 ring-ink/10" : m.isMine ? "rounded-br-md bg-panel text-cream" : "rounded-bl-md bg-surface text-ink shadow-soft",
+                        m.deleted ? "italic text-ink-muted ring-1 ring-ink/10" : m.isMine ? "rounded-br-md bg-panel text-cream" : "rounded-bl-md theme-ivory text-ink shadow-soft",
                         m.kind === "GIFT" && !m.deleted && "bg-accent-soft text-accent-ink",
                       )}
                     >
@@ -257,7 +257,7 @@ export default function ConversationPage() {
           </div>
         ))}
         {typingName ? (
-          <div className="mt-2 flex w-16 gap-1 rounded-2xl rounded-bl-md bg-surface px-3 py-3 shadow-soft" aria-label={`${typingName} is typing`}>
+          <div className="mt-2 flex w-16 gap-1 rounded-2xl rounded-bl-md theme-ivory px-3 py-3 shadow-soft" aria-label={`${typingName} is typing`}>
             {[0, 1, 2].map((i) => (
               <span key={i} className="size-1.5 animate-bounce rounded-full bg-ink/40" style={{ animationDelay: `${i * 0.15}s` }} />
             ))}
@@ -266,7 +266,7 @@ export default function ConversationPage() {
         <div ref={bottomRef} />
       </div>
 
-      <div className="border-t border-ink/8 bg-surface/90 px-4 py-3 backdrop-blur sm:px-6">
+      <div className="border-t border-ink/8 theme-ivory px-4 py-3 backdrop-blur sm:px-6">
         {c.canSend ? (
           <form
             className="flex items-end gap-2"

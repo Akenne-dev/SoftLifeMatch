@@ -37,7 +37,7 @@ export async function sendEmail(to: string, subject: string, html: string, text:
 
 function layout(title: string, body: string, cta?: { label: string; url: string }): string {
   const button = cta
-    ? `<p style="margin:28px 0"><a href="${cta.url}" style="background:#FF6B5B;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:600">${cta.label}</a></p>`
+    ? `<p style="margin:28px 0"><a href="${cta.url}" style="background:#E3B46B;color:#2B050C;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:600">${cta.label}</a></p>`
     : "";
   return `<!doctype html><html><body style="margin:0;background:#F6ECEB;font-family:Arial,sans-serif;color:#241E26">
   <div style="max-width:520px;margin:0 auto;padding:32px 24px">

@@ -1,7 +1,6 @@
 "use client";
 
-import { BadgeCheck, Camera, CheckCircle2, Clock, FlaskConical, Loader2, LogOut, Phone, ShieldCheck, Trash2 } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { BadgeCheck, Camera, CheckCircle2, Clock, FlaskConical, Loader2, Phone, ShieldCheck, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useClient, useMutation, useQuery } from "urql";
@@ -10,7 +9,8 @@ import { Button } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/profile-art";
 import { Badge, Card, CardBody, CardHeader, Chip, ConfirmDialog, ErrorNotice, Field, Input, NativeSelect, Skeleton, Switch } from "@/components/ui/primitives";
 import { errorMessage } from "@/graphql/client";
-import { LogoutMutation, RequestEmailVerificationMutation, RequestPhoneVerificationMutation, VerifyPhoneMutation } from "@/graphql/documents/account";
+import { RequestEmailVerificationMutation, RequestPhoneVerificationMutation, VerifyPhoneMutation } from "@/graphql/documents/account";
+import { LogoutButton } from "@/components/app/logout-button";
 import {
   CancelCheckinMutation,
   CancelDeletionMutation,
@@ -101,7 +101,6 @@ function PreferencesEditor({ pref, onSaved }: { pref: Pref; onSaved: () => void 
 }
 
 export default function SettingsPage() {
-  const router = useRouter();
   const client = useClient();
   const [{ data, fetching, error }, refetch] = useQuery({ query: SettingsQuery });
   const [, updatePrivacy] = useMutation(UpdatePrivacyMutation);
@@ -116,7 +115,6 @@ export default function SettingsPage() {
   const [phoneVerState, verifyPhone] = useMutation(VerifyPhoneMutation);
   const [, requestPhoto] = useMutation(RequestPhotoVerificationMutation);
   const [photoState, submitPhoto] = useMutation(SubmitPhotoVerificationMutation);
-  const [, logout] = useMutation(LogoutMutation);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [confirmText, setConfirmText] = useState("");
   const [phone, setPhone] = useState("");
@@ -457,16 +455,7 @@ export default function SettingsPage() {
               <FlaskConical className="size-4" /> This is a demo account with fictional data.
             </p>
           ) : null}
-          <Button
-            variant="outline"
-            onClick={async () => {
-              await logout({});
-              router.replace("/");
-              router.refresh();
-            }}
-          >
-            <LogOut /> Log out
-          </Button>
+          <LogoutButton />
           {me.status === "PENDING_DELETION" ? (
             <div className="rounded-2xl bg-danger/15 p-4 text-sm text-danger">
               <p>Your account will be permanently deleted 30 days after {me.deletionRequestedAt ? new Date(me.deletionRequestedAt).toLocaleDateString() : "your request"}.</p>

@@ -119,7 +119,7 @@ export function MatchCelebration({
     <AnimatePresence>
       {match ? (
         <motion.div className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-6 backdrop-blur" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} role="dialog" aria-modal="true" aria-label="New match">
-          <motion.div initial={reduce ? false : { scale: 0.8, y: 30 }} animate={{ scale: 1, y: 0 }} transition={{ type: "spring", duration: 0.6 }} className="w-full max-w-sm rounded-[var(--radius-panel)] bg-surface p-8 text-center shadow-lift" data-mode={match.mode}>
+          <motion.div initial={reduce ? false : { scale: 0.8, y: 30 }} animate={{ scale: 1, y: 0 }} transition={{ type: "spring", duration: 0.6 }} className="w-full max-w-sm rounded-[var(--radius-panel)] theme-ivory p-8 text-center shadow-lift" data-mode={match.mode}>
             <div className="relative mx-auto w-fit">
               <ProfileArt seed={match.seed} name={match.name} photoUrl={match.photoUrl} className="size-28 text-2xl" rounded="rounded-full" />
               <span className="absolute -bottom-2 -right-2 grid size-11 place-items-center rounded-full bg-accent-strong text-white shadow-glow">

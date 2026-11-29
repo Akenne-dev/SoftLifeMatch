@@ -451,7 +451,7 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
           {data.myCompliments.length ? (
             <ul className="space-y-2">
               {data.myCompliments.map((c) => (
-                <li key={c.id} className="flex items-center gap-3 rounded-2xl bg-surface p-4 shadow-soft">
+                <li key={c.id} className="flex items-center gap-3 rounded-2xl theme-ivory p-4 shadow-soft">
                   <Smile className="size-5 text-accent-ink" />
                   <p className="flex-1 text-ink">“{c.body}”</p>
                   <Button size="sm" variant="ghost" onClick={async () => { await hideCompliment({ id: c.id, report: false }); refetch(); }}>
