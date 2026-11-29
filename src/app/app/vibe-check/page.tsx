@@ -33,21 +33,21 @@ export default function VibeCheckPage() {
       ) : null}
 
       <Card className="p-5">
-        <p className="font-display font-bold text-plum">Your streaks</p>
+        <p className="font-display font-bold text-ink">Your streaks</p>
         {data.myStreaks.length ? (
           <div className="mt-3 grid grid-cols-2 gap-3">
             {data.myStreaks.map((s) => (
-              <div key={s.kind} className="rounded-2xl bg-cream p-3">
-                <p className="text-xs font-bold text-plum-muted">{STREAK_LABEL[s.kind] ?? s.kind}</p>
-                <p className="mt-1 flex items-center gap-1 font-display text-xl font-extrabold text-plum">
-                  <Flame className={s.activeToday ? "size-5 text-[#d9630b]" : "size-5 text-plum/30"} /> {s.currentCount}
+              <div key={s.kind} className="rounded-2xl bg-canvas p-3">
+                <p className="text-xs font-bold text-ink-muted">{STREAK_LABEL[s.kind] ?? s.kind}</p>
+                <p className="mt-1 flex items-center gap-1 font-display text-xl font-extrabold text-ink">
+                  <Flame className={s.activeToday ? "size-5 text-notice-ink" : "size-5 text-ink/30"} /> {s.currentCount}
                 </p>
-                <p className="text-xs text-plum-muted">Best: {s.longestCount}</p>
+                <p className="text-xs text-ink-muted">Best: {s.longestCount}</p>
               </div>
             ))}
           </div>
         ) : (
-          <p className="mt-2 text-sm text-plum-muted">
+          <p className="mt-2 text-sm text-ink-muted">
             Streaks are switched off. Turn them on in{" "}
             <Link href="/app/settings" className="font-semibold text-accent-ink underline">
               settings

@@ -29,8 +29,8 @@ export function VibeQuestionCard({ q, onAnswered }: { q: Question; onAnswered?: 
   }
   const answered = Boolean(q.myChoice);
   return (
-    <div className="rounded-2xl border border-plum/8 bg-white p-4">
-      <p className="font-display font-bold text-plum">{q.prompt}</p>
+    <div className="rounded-2xl border border-ink/8 bg-surface p-4">
+      <p className="font-display font-bold text-ink">{q.prompt}</p>
       <div className="mt-3 grid grid-cols-2 gap-2">
         {(["A", "B"] as const).map((c) => {
           const label = c === "A" ? q.optionA : q.optionB;
@@ -45,7 +45,7 @@ export function VibeQuestionCard({ q, onAnswered }: { q: Question; onAnswered?: 
               onClick={() => pick(c)}
               className={cn(
                 "relative overflow-hidden rounded-xl border px-3 py-2.5 text-sm font-semibold transition",
-                mine ? "border-accent-strong text-accent-ink" : "border-plum/12 text-plum hover:border-plum/30",
+                mine ? "border-accent-strong text-accent-ink" : "border-ink/12 text-ink hover:border-ink/30",
               )}
             >
               {answered && pct !== undefined ? <span className="absolute inset-y-0 left-0 bg-accent-soft transition-all" style={{ width: `${pct}%` }} aria-hidden /> : null}
@@ -58,7 +58,7 @@ export function VibeQuestionCard({ q, onAnswered }: { q: Question; onAnswered?: 
           );
         })}
       </div>
-      {answered && q.stats ? <p className="mt-2 text-xs text-plum-muted">{q.stats.totalAnswers} {q.stats.totalAnswers === 1 ? "answer" : "answers"} so far</p> : null}
+      {answered && q.stats ? <p className="mt-2 text-xs text-ink-muted">{q.stats.totalAnswers} {q.stats.totalAnswers === 1 ? "answer" : "answers"} so far</p> : null}
     </div>
   );
 }
@@ -66,7 +66,7 @@ export function VibeQuestionCard({ q, onAnswered }: { q: Question; onAnswered?: 
 export function StreakPill({ count, active }: { count: number; active: boolean }) {
   if (!count) return null;
   return (
-    <span className={cn("inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold", active ? "bg-[#fff1e0] text-[#b45f06]" : "bg-plum/6 text-plum-muted")}>
+    <span className={cn("inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold", active ? "bg-notice text-notice-ink" : "bg-ink/6 text-ink-muted")}>
       <Flame className="size-3.5" /> {count}-day streak
     </span>
   );

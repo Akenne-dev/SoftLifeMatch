@@ -15,8 +15,8 @@ export default function AuditPage() {
   const logs = data?.auditLogs.nodes ?? [];
   return (
     <div className="space-y-5">
-      <h1 className="font-display text-3xl font-extrabold text-plum">Audit log</h1>
-      <p className="text-plum-muted">Sensitive actions across the platform. IP addresses are stored only as salted hashes.</p>
+      <h1 className="font-display text-3xl font-extrabold text-ink">Audit log</h1>
+      <p className="text-ink-muted">Sensitive actions across the platform. IP addresses are stored only as salted hashes.</p>
       {fetching && !data ? (
         <Skeleton className="h-96" />
       ) : logs.length === 0 ? (
@@ -25,7 +25,7 @@ export default function AuditPage() {
         <Card className="overflow-x-auto">
           <table className="w-full min-w-[720px] text-sm">
             <thead>
-              <tr className="border-b border-plum/8 text-left text-plum-muted">
+              <tr className="border-b border-ink/8 text-left text-ink-muted">
                 <th className="px-4 py-3 font-semibold">When</th>
                 <th className="px-4 py-3 font-semibold">Actor</th>
                 <th className="px-4 py-3 font-semibold">Action</th>
@@ -35,12 +35,12 @@ export default function AuditPage() {
             </thead>
             <tbody>
               {logs.map((l) => (
-                <tr key={l.id} className="border-b border-plum/6 align-top text-plum">
+                <tr key={l.id} className="border-b border-ink/6 align-top text-ink">
                   <td className="whitespace-nowrap px-4 py-2.5">{new Date(l.createdAt).toLocaleString()}</td>
                   <td className="px-4 py-2.5">{l.actor ? `${l.actor.displayName} (${l.actor.role.toLowerCase()})` : "system"}</td>
                   <td className="px-4 py-2.5 font-mono text-xs">{l.action}</td>
                   <td className="px-4 py-2.5 text-xs">{l.targetType ? `${l.targetType}:${l.targetId?.slice(0, 8)}` : "—"}</td>
-                  <td className="max-w-xs truncate px-4 py-2.5 font-mono text-xs text-plum-muted">{l.metadata === "{}" ? "" : l.metadata}</td>
+                  <td className="max-w-xs truncate px-4 py-2.5 font-mono text-xs text-ink-muted">{l.metadata === "{}" ? "" : l.metadata}</td>
                 </tr>
               ))}
             </tbody>

@@ -30,8 +30,8 @@ function SectionHeading({ eyebrow, title, body, invert, center = true }: { eyebr
   return (
     <Reveal className={cn("max-w-3xl", center && "mx-auto text-center")}>
       <p className={cn("text-sm font-bold uppercase tracking-[0.18em]", invert ? "text-lavender" : "text-coral-deep")}>{eyebrow}</p>
-      <h2 className={cn("mt-4 text-balance font-display text-4xl font-extrabold leading-[1.08] sm:text-5xl", invert ? "text-cream" : "text-plum")}>{title}</h2>
-      {body ? <p className={cn("mt-5 text-lg leading-relaxed", invert ? "text-cream/75" : "text-plum-muted")}>{body}</p> : null}
+      <h2 className={cn("mt-4 text-balance font-display text-4xl font-extrabold leading-[1.08] sm:text-5xl", invert ? "text-cream" : "text-ink")}>{title}</h2>
+      {body ? <p className={cn("mt-5 text-lg leading-relaxed", invert ? "text-cream/75" : "text-ink-muted")}>{body}</p> : null}
     </Reveal>
   );
 }
@@ -40,10 +40,10 @@ const INTENTION_ICONS = { FRIENDSHIP: Users, ACTIVITY_PARTNER: Compass, CASUAL: 
 const INTENTION_TONES = {
   FRIENDSHIP: "bg-mist text-lavender-deep",
   ACTIVITY_PARTNER: "bg-mint text-mint-deep",
-  CASUAL: "bg-[#ffe6e2] text-coral-deep",
-  SLOW_DATING: "bg-cream-deep text-[#8a5a12]",
-  SERIOUS: "bg-[#efe4ee] text-plum",
-  UNCERTAIN: "bg-blush text-plum",
+  CASUAL: "bg-coral/20 text-coral-deep",
+  SLOW_DATING: "bg-band text-notice-ink",
+  SERIOUS: "bg-blush text-ink",
+  UNCERTAIN: "bg-blush text-ink",
 } as const;
 
 const STEPS = [
@@ -91,12 +91,12 @@ export default function LandingPage() {
             const I = INTENTION_ICONS[key];
             return (
               <Reveal key={key} delay={i * 0.05}>
-                <div className="h-full rounded-[var(--radius-card)] border border-plum/8 bg-white p-4 shadow-soft sm:p-6 transition hover:-translate-y-1 hover:shadow-lift">
+                <div className="h-full rounded-[var(--radius-card)] border border-ink/8 bg-surface p-4 shadow-soft sm:p-6 transition hover:-translate-y-1 hover:shadow-lift">
                   <span className={cn("grid size-12 place-items-center rounded-2xl", INTENTION_TONES[key])}>
                     <I className="size-6" />
                   </span>
-                  <h3 className="mt-4 font-display text-base font-bold text-plum sm:text-xl">{info.label}</h3>
-                  <p className="mt-1.5 text-sm text-plum-muted sm:text-base">{info.description}</p>
+                  <h3 className="mt-4 font-display text-base font-bold text-ink sm:text-xl">{info.label}</h3>
+                  <p className="mt-1.5 text-sm text-ink-muted sm:text-base">{info.description}</p>
                 </div>
               </Reveal>
             );
@@ -105,7 +105,7 @@ export default function LandingPage() {
       </section>
 
       {/* Dating vs Friendship */}
-      <section aria-labelledby="modes-title" className="bg-cream-deep/60 py-14 lg:py-20">
+      <section aria-labelledby="modes-title" className="bg-band/60 py-14 lg:py-20">
         <div className="mx-auto max-w-6xl px-5 sm:px-8">
           <SectionHeading eyebrow="Two modes, one you" title="Dating and friendship, clearly apart" body="Switch modes in one tap. Colours, filters and discovery change with you, and you control where you're visible." />
           <Reveal className="mt-8">
@@ -120,7 +120,7 @@ export default function LandingPage() {
         <ol className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
           {STEPS.map((s, i) => (
             <Reveal key={s.n} delay={i * 0.08}>
-              <li className="relative h-full overflow-hidden rounded-[var(--radius-card)] bg-plum p-6 text-cream shadow-lift">
+              <li className="relative h-full overflow-hidden rounded-[var(--radius-card)] bg-panel p-6 text-cream shadow-lift">
                 <span className="font-display text-6xl font-black text-white/10">{s.n}</span>
                 <h3 className="mt-2 font-display text-xl font-bold">{s.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-cream/75">{s.body}</p>
@@ -132,7 +132,7 @@ export default function LandingPage() {
       </section>
 
       {/* Features */}
-      <section id="features" aria-labelledby="features-title" className="bg-cream-deep/60 py-14 lg:py-20">
+      <section id="features" aria-labelledby="features-title" className="bg-band/60 py-14 lg:py-20">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <SectionHeading eyebrow="Features" title="Made for fun. Built for real connection." body="Eight ways to meet people that feel more like you." />
           <div className="mt-10">
@@ -148,12 +148,12 @@ export default function LandingPage() {
           <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
             {SAFETY.map(({ icon: I, title, body }, i) => (
               <Reveal key={title} delay={i * 0.04}>
-                <div className="h-full rounded-[var(--radius-card)] bg-white p-4 shadow-soft sm:p-6">
-                  <span className="grid size-11 place-items-center rounded-xl bg-plum text-cream">
+                <div className="h-full rounded-[var(--radius-card)] bg-surface p-4 shadow-soft sm:p-6">
+                  <span className="grid size-11 place-items-center rounded-xl bg-panel text-cream">
                     <I className="size-5" />
                   </span>
-                  <h3 className="mt-4 font-display text-lg font-bold text-plum">{title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-plum-muted">{body}</p>
+                  <h3 className="mt-4 font-display text-lg font-bold text-ink">{title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-ink-muted">{body}</p>
                 </div>
               </Reveal>
             ))}
@@ -172,10 +172,10 @@ export default function LandingPage() {
         <div className="mt-10 grid gap-5 lg:grid-cols-3">
           {PLANS.map((p, i) => (
             <Reveal key={p.name} delay={i * 0.06}>
-              <div className={cn("flex h-full flex-col rounded-[var(--radius-panel)] p-7", p.highlight ? "bg-plum text-cream shadow-lift" : "border border-plum/10 bg-white text-plum shadow-soft")}>
+              <div className={cn("flex h-full flex-col rounded-[var(--radius-panel)] p-7", p.highlight ? "bg-panel text-cream shadow-lift" : "border border-ink/10 bg-surface text-ink shadow-soft")}>
                 <h3 className="font-display text-xl font-bold">{p.name}</h3>
                 <p className="mt-4">
-                  <span className="font-display text-4xl font-extrabold">{p.price}</span> <span className={p.highlight ? "text-cream/70" : "text-plum-muted"}>{p.note}</span>
+                  <span className="font-display text-4xl font-extrabold">{p.price}</span> <span className={p.highlight ? "text-cream/70" : "text-ink-muted"}>{p.note}</span>
                 </p>
                 <ul className="mt-6 flex-1 space-y-3">
                   {p.features.map((f) => (
@@ -197,23 +197,23 @@ export default function LandingPage() {
             </Reveal>
           ))}
         </div>
-        <p className="mt-6 text-center text-sm text-plum-muted">Prices in Nigerian naira, shown for transparency ahead of launch. They may change before payments go live.</p>
+        <p className="mt-6 text-center text-sm text-ink-muted">Prices in Nigerian naira, shown for transparency ahead of launch. They may change before payments go live.</p>
       </section>
 
       {/* FAQ */}
-      <section aria-labelledby="faq-title" className="bg-cream-deep/60 py-14 lg:py-20">
+      <section aria-labelledby="faq-title" className="bg-band/60 py-14 lg:py-20">
         <div className="mx-auto max-w-3xl px-5 sm:px-8">
           <SectionHeading eyebrow="FAQ" title="Questions, honestly answered" />
-          <div className="mt-8 divide-y divide-plum/10 rounded-[var(--radius-card)] border border-plum/10 bg-white">
+          <div className="mt-8 divide-y divide-ink/10 rounded-[var(--radius-card)] border border-ink/10 bg-surface">
             {FAQ.map(([q, a]) => (
               <details key={q} className="group px-6 py-5 [&_summary::-webkit-details-marker]:hidden">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-lg font-bold text-plum">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-lg font-bold text-ink">
                   {q}
-                  <span className="grid size-8 shrink-0 place-items-center rounded-full bg-cream text-plum transition group-open:rotate-45" aria-hidden>
+                  <span className="grid size-8 shrink-0 place-items-center rounded-full bg-canvas text-ink transition group-open:rotate-45" aria-hidden>
                     +
                   </span>
                 </summary>
-                <p className="mt-3 leading-relaxed text-plum-muted">{a}</p>
+                <p className="mt-3 leading-relaxed text-ink-muted">{a}</p>
               </details>
             ))}
           </div>
@@ -223,13 +223,13 @@ export default function LandingPage() {
       {/* Final call to action */}
       <section aria-labelledby="cta-title" className="px-5 py-14 sm:px-8 lg:py-20">
         <Reveal>
-          <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[2.4rem] bg-plum px-6 py-14 text-center shadow-lift sm:px-12 sm:py-16">
+          <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[2.4rem] bg-panel px-6 py-14 text-center shadow-lift sm:px-12 sm:py-16">
             <div className="absolute -left-24 -top-24 size-80 rounded-full bg-coral/35 blur-3xl" aria-hidden />
             <div className="absolute -bottom-24 -right-24 size-96 rounded-full bg-lavender/30 blur-3xl" aria-hidden />
             <div className="relative">
               <div className="mx-auto flex w-fit -space-x-3">
                 {["amara-1", "femi-1", "zainab-1", "ebuka-1", "simi-1"].map((s) => (
-                  <ProfileArt key={s} seed={s} name={s.split("-")[0]!} className="size-12 border-4 border-plum text-xs" rounded="rounded-full" />
+                  <ProfileArt key={s} seed={s} name={s.split("-")[0]!} className="size-12 border-4 border-panel text-xs" rounded="rounded-full" />
                 ))}
               </div>
               <h2 id="cta-title" className="mx-auto mt-8 max-w-3xl text-balance font-display text-4xl font-extrabold text-cream sm:text-6xl">

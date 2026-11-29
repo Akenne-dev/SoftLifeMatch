@@ -37,6 +37,8 @@ Demo mode lets anyone sign in as a demo admin. In production it stays off unless
 
 ## Deploying (outline, not yet performed)
 
+For a step-by-step version with every account and key, see [ACCOUNT_SETUP_GUIDE.md](ACCOUNT_SETUP_GUIDE.md).
+
 1. Create a Supabase project and a **private** storage bucket named `media`.
 2. Apply the migrations: `supabase db push`, or `DATABASE_PROVIDER=supabase DATABASE_URL=… npm run db:migrate`. The local auth shim is skipped for Supabase. **Do not run the demo seed.**
 3. In Supabase Auth, require email confirmation and add `APP_URL/api/auth/callback` to the redirect URLs.

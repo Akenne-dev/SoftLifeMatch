@@ -55,11 +55,11 @@ export default function HomePage() {
     <div className="space-y-8">
       <section className="relative overflow-hidden rounded-[var(--radius-panel)] bg-accent-gradient p-6 sm:p-8">
         <div className="relative max-w-xl">
-          <p className="text-sm font-bold text-plum/70">{modeCopy}</p>
-          <h1 className="mt-1 font-display text-3xl font-extrabold text-plum sm:text-4xl">
+          <p className="text-sm font-bold text-ink/70">{modeCopy}</p>
+          <h1 className="mt-1 font-display text-3xl font-extrabold text-ink sm:text-4xl">
             {greeting()}, {me.profile?.displayName}
           </h1>
-          <p className="mt-2 text-plum/80">
+          <p className="mt-2 text-ink/80">
             {data.unreadCounts.messages ? `${data.unreadCounts.messages} unread ${data.unreadCounts.messages === 1 ? "message" : "messages"}` : "No unread messages"}
             {data.unreadCounts.likes ? ` · ${data.unreadCounts.likes} ${data.unreadCounts.likes === 1 ? "person likes" : "people like"} you` : ""}
           </p>
@@ -81,9 +81,9 @@ export default function HomePage() {
       </section>
 
       {!me.emailVerified ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-plum/10 bg-white p-4">
-          <p className="flex items-center gap-2 text-sm text-plum">
-            <Mail className="size-4 text-accent-strong" /> Confirm your email to secure your account.
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-ink/10 bg-surface p-4">
+          <p className="flex items-center gap-2 text-sm text-ink">
+            <Mail className="size-4 text-accent-ink" /> Confirm your email to secure your account.
           </p>
           <Button size="sm" variant="soft" onClick={resend} disabled={verifyState.fetching}>
             Send link
@@ -95,8 +95,8 @@ export default function HomePage() {
         <Card className="p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="font-display font-bold text-plum">Your profile is {me.profileCompletion.percent}% complete</p>
-              <p className="text-sm text-plum-muted">Next: {me.profileCompletion.missing.slice(0, 2).join(" · ")}</p>
+              <p className="font-display font-bold text-ink">Your profile is {me.profileCompletion.percent}% complete</p>
+              <p className="text-sm text-ink-muted">Next: {me.profileCompletion.missing.slice(0, 2).join(" · ")}</p>
             </div>
             <Button asChild size="sm" variant="soft">
               <Link href="/app/profile">
@@ -112,7 +112,7 @@ export default function HomePage() {
         <section aria-labelledby="vibe-title">
           <SectionTitle action={vibe.streak ? <StreakPill count={vibe.streak.currentCount} active={vibe.streak.activeToday} /> : null}>
             <span id="vibe-title" className="flex items-center gap-2">
-              <Sparkles className="size-5 text-accent-strong" /> Daily Vibe Check
+              <Sparkles className="size-5 text-accent-ink" /> Daily Vibe Check
             </span>
           </SectionTitle>
           <div className="space-y-3">
@@ -150,11 +150,11 @@ export default function HomePage() {
             {newestMatches.map((m) => (
               <Link key={m.id} href={`/app/matches/${m.id}`} className="w-20 shrink-0 text-center">
                 <span className="relative inline-block">
-                  <Avatar seed={m.otherProfile?.avatarSeed ?? m.id} name={m.otherProfile?.displayName ?? "?"} photoUrl={m.otherProfile?.photos[0]?.url} size={68} verified={m.otherProfile?.isPhotoVerified} className={cn("rounded-full ring-4", m.mode === "DATING" ? "ring-[#ffd6cf]" : "ring-mist")} />
+                  <Avatar seed={m.otherProfile?.avatarSeed ?? m.id} name={m.otherProfile?.displayName ?? "?"} photoUrl={m.otherProfile?.photos[0]?.url} size={68} verified={m.otherProfile?.isPhotoVerified} className={cn("rounded-full ring-4", m.mode === "DATING" ? "ring-coral/40" : "ring-mist")} />
                   {m.unreadCount ? <span className="absolute -right-1 -top-1 grid size-5 place-items-center rounded-full bg-unread text-[10px] font-bold text-white">{m.unreadCount}</span> : null}
                 </span>
-                <span className="mt-1.5 block truncate text-xs font-semibold text-plum">{m.otherProfile?.displayName}</span>
-                <span className="block text-[11px] text-plum-muted">{m.mode === "DATING" ? "Dating" : "Friends"}</span>
+                <span className="mt-1.5 block truncate text-xs font-semibold text-ink">{m.otherProfile?.displayName}</span>
+                <span className="block text-[11px] text-ink-muted">{m.mode === "DATING" ? "Dating" : "Friends"}</span>
               </Link>
             ))}
           </div>
@@ -172,7 +172,7 @@ export default function HomePage() {
           }
         >
           <span id="activities-title" className="flex items-center gap-2">
-            <CalendarHeart className="size-5 text-accent-strong" /> Upcoming near you
+            <CalendarHeart className="size-5 text-accent-ink" /> Upcoming near you
           </span>
         </SectionTitle>
         {data.discoverActivities.length ? (
@@ -190,7 +190,7 @@ export default function HomePage() {
         <Card className="p-5">
           <SectionTitle action={<Link href="/app/gifts" className="text-sm font-semibold text-accent-ink hover:underline">Gifts</Link>}>
             <span className="flex items-center gap-2">
-              <Gift className="size-5 text-accent-strong" /> Gifts
+              <Gift className="size-5 text-accent-ink" /> Gifts
             </span>
           </SectionTitle>
           {data.myGiftInventory.canClaimWeekly ? (
@@ -209,23 +209,23 @@ export default function HomePage() {
                     <Icon name={g.gift.icon} className="size-5" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-plum">
+                    <p className="truncate text-sm font-semibold text-ink">
                       {g.counterpart?.displayName ?? "Someone"} sent {g.gift.name}
                     </p>
-                    {g.message ? <p className="truncate text-xs text-plum-muted">“{g.message}”</p> : null}
+                    {g.message ? <p className="truncate text-xs text-ink-muted">“{g.message}”</p> : null}
                   </div>
-                  <span className="text-xs text-plum-muted">{timeAgo(g.createdAt)}</span>
+                  <span className="text-xs text-ink-muted">{timeAgo(g.createdAt)}</span>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-plum-muted">No gifts received yet.</p>
+            <p className="text-sm text-ink-muted">No gifts received yet.</p>
           )}
         </Card>
         <Card className="p-5">
           <SectionTitle>
             <span className="flex items-center gap-2">
-              <Trophy className="size-5 text-accent-strong" /> Try something new this week
+              <Trophy className="size-5 text-accent-ink" /> Try something new this week
             </span>
           </SectionTitle>
           <div className="grid gap-2">
@@ -235,13 +235,13 @@ export default function HomePage() {
               { href: "/app/matches", icon: MessageCircle, title: "Start a challenge", body: "“Would You Rather?” with a connection." },
               { href: "/app/cupid", icon: Bot, title: "Ask Cupid AI", body: "Bio ideas and conversation starters." },
             ].map(({ href, icon: I, title, body }) => (
-              <Link key={href} href={href} className="flex items-center gap-3 rounded-2xl p-2.5 transition hover:bg-cream">
+              <Link key={href} href={href} className="flex items-center gap-3 rounded-2xl p-2.5 transition hover:bg-canvas">
                 <span className="grid size-10 place-items-center rounded-xl bg-accent-soft text-accent-ink">
                   <I className="size-5" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-sm font-semibold text-plum">{title}</span>
-                  <span className="block text-xs text-plum-muted">{body}</span>
+                  <span className="block text-sm font-semibold text-ink">{title}</span>
+                  <span className="block text-xs text-ink-muted">{body}</span>
                 </span>
               </Link>
             ))}

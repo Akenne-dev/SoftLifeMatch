@@ -40,7 +40,7 @@ async function CopyrightYear() {
 
 export function MarketingFooter() {
   return (
-    <footer className="bg-plum text-cream">
+    <footer className="bg-panel text-cream">
       <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8">
         <div className="grid gap-12 lg:grid-cols-[1.4fr_repeat(3,1fr)]">
           <div>
@@ -62,7 +62,7 @@ export function MarketingFooter() {
           </div>
           {COLUMNS.map((col) => (
             <nav key={col.title} aria-label={col.title}>
-              <h2 className="font-display text-sm font-bold uppercase tracking-wider text-cream/50">{col.title}</h2>
+              <h2 className="font-display text-sm font-bold uppercase tracking-wider text-cream/70">{col.title}</h2>
               <ul className="mt-4 space-y-2.5">
                 {col.links.map((l) => (
                   <li key={l.href}>
@@ -75,7 +75,7 @@ export function MarketingFooter() {
             </nav>
           ))}
         </div>
-        <div className="mt-14 flex flex-col gap-3 border-t border-white/10 pt-6 text-xs text-cream/50 sm:flex-row sm:justify-between">
+        <div className="mt-14 flex flex-col gap-3 border-t border-white/10 pt-6 text-xs text-cream/70 sm:flex-row sm:justify-between">
           <p>
             © <CopyrightYear /> SoftLifeMatch. Built in Nigeria for the world.
           </p>

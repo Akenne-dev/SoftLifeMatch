@@ -15,8 +15,8 @@ export function Providers({ children }: { children: ReactNode }) {
         position="top-center"
         toastOptions={{
           classNames: {
-            toast: "!rounded-2xl !border-plum/10 !bg-white !text-plum !shadow-lift !font-sans",
-            description: "!text-plum-muted",
+            toast: "!rounded-2xl !border-ink/10 !bg-surface !text-ink !shadow-lift !font-sans",
+            description: "!text-ink-muted",
           },
         }}
       />

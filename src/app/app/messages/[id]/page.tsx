@@ -157,7 +157,7 @@ export default function ConversationPage() {
 
   return (
     <div className="-mx-4 -mt-6 flex h-[calc(100dvh-4rem-5rem)] flex-col sm:-mx-6 lg:h-[calc(100dvh-4rem)]" data-mode={c.matchMode ?? undefined}>
-      <div className="flex items-center gap-3 border-b border-plum/8 bg-white/80 px-4 py-3 backdrop-blur sm:px-6">
+      <div className="flex items-center gap-3 border-b border-ink/8 bg-surface/80 px-4 py-3 backdrop-blur sm:px-6">
         <Button asChild variant="ghost" size="icon-sm" aria-label="Back to conversations">
           <Link href="/app/messages">
             <ArrowLeft />
@@ -166,13 +166,13 @@ export default function ConversationPage() {
         {other ? <Avatar seed={other.avatarSeed} name={other.displayName} photoUrl={other.photos[0]?.url} size={40} verified={other.isPhotoVerified} /> : null}
         <div className="min-w-0 flex-1">
           {headerLink ? (
-            <Link href={headerLink} className="block truncate font-display font-bold text-plum hover:underline">
+            <Link href={headerLink} className="block truncate font-display font-bold text-ink hover:underline">
               {c.title}
             </Link>
           ) : (
-            <p className="truncate font-display font-bold text-plum">{c.title}</p>
+            <p className="truncate font-display font-bold text-ink">{c.title}</p>
           )}
-          <p className="truncate text-xs text-plum-muted">
+          <p className="truncate text-xs text-ink-muted">
             {typingName ? <span className="font-semibold text-accent-ink">{typingName} is typing…</span> : c.kind === "MATCH" ? (other?.lastActiveLabel ?? (c.matchMode === "DATING" ? "Dating match" : "Friend")) : `${c.members.length} members`}
           </p>
         </div>
@@ -187,17 +187,17 @@ export default function ConversationPage() {
             </Button>
           </div>
         ) : (
-          <p className="mx-auto mb-6 flex max-w-sm items-center justify-center gap-1.5 text-center text-xs text-plum-muted">
+          <p className="mx-auto mb-6 flex max-w-sm items-center justify-center gap-1.5 text-center text-xs text-ink-muted">
             <Lock className="size-3.5" /> Only members of this conversation can read it. Never share financial details.
           </p>
         )}
         {grouped.map((g) => (
           <div key={g.day} className="space-y-2">
-            <p className="py-2 text-center text-xs font-semibold text-plum-muted">{g.day}</p>
+            <p className="py-2 text-center text-xs font-semibold text-ink-muted">{g.day}</p>
             {g.items.map((m) => {
               if (m.kind === "SYSTEM" || m.kind === "CHALLENGE") {
                 return (
-                  <p key={m.id} className="mx-auto max-w-md rounded-2xl bg-plum/5 px-4 py-2 text-center text-xs text-plum-muted">
+                  <p key={m.id} className="mx-auto max-w-md rounded-2xl bg-ink/5 px-4 py-2 text-center text-xs text-ink-muted">
                     {m.body}
                   </p>
                 );
@@ -207,14 +207,14 @@ export default function ConversationPage() {
                   {!m.isMine && c.kind !== "MATCH" ? <Avatar seed={m.sender?.avatarSeed ?? m.senderId} name={m.sender?.displayName ?? "?"} photoUrl={m.sender?.photos[0]?.url} size={28} /> : null}
                   <div className={cn("max-w-[78%] space-y-1", m.isMine ? "items-end" : "items-start")}>
                     {m.safetyTip ? (
-                      <p className="flex items-start gap-1.5 rounded-xl bg-[#fff4d6] px-3 py-2 text-xs text-[#6b4c00]">
+                      <p className="flex items-start gap-1.5 rounded-xl bg-notice px-3 py-2 text-xs text-notice-ink">
                         <ShieldAlert className="mt-0.5 size-3.5 shrink-0" /> {m.safetyTip}
                       </p>
                     ) : null}
                     <div
                       className={cn(
                         "rounded-2xl px-4 py-2.5 text-[15px] leading-relaxed",
-                        m.deleted ? "italic text-plum-muted ring-1 ring-plum/10" : m.isMine ? "rounded-br-md bg-plum text-cream" : "rounded-bl-md bg-white text-charcoal shadow-soft",
+                        m.deleted ? "italic text-ink-muted ring-1 ring-ink/10" : m.isMine ? "rounded-br-md bg-panel text-cream" : "rounded-bl-md bg-surface text-ink shadow-soft",
                         m.kind === "GIFT" && !m.deleted && "bg-accent-soft text-accent-ink",
                       )}
                     >
@@ -235,9 +235,9 @@ export default function ConversationPage() {
                         <span className="whitespace-pre-wrap break-words">{m.body}</span>
                       )}
                     </div>
-                    <div className={cn("flex items-center gap-1.5 px-1 text-[11px] text-plum-muted", m.isMine ? "justify-end" : "")}>
+                    <div className={cn("flex items-center gap-1.5 px-1 text-[11px] text-ink-muted", m.isMine ? "justify-end" : "")}>
                       <time dateTime={m.createdAt}>{new Date(m.createdAt).toLocaleTimeString("en-NG", { hour: "numeric", minute: "2-digit" })}</time>
-                      {m.isMine && !m.deleted ? m.readByOthers ? <CheckCheck className="size-3.5 text-accent-strong" aria-label="Read" /> : <Check className="size-3.5" aria-label="Sent" /> : null}
+                      {m.isMine && !m.deleted ? m.readByOthers ? <CheckCheck className="size-3.5 text-accent-ink" aria-label="Read" /> : <Check className="size-3.5" aria-label="Sent" /> : null}
                       {!m.deleted ? (
                         m.isMine ? (
                           <button className="opacity-0 transition group-hover:opacity-100 focus:opacity-100" onClick={() => setToDelete(m.id)} aria-label="Delete message">
@@ -257,16 +257,16 @@ export default function ConversationPage() {
           </div>
         ))}
         {typingName ? (
-          <div className="mt-2 flex w-16 gap-1 rounded-2xl rounded-bl-md bg-white px-3 py-3 shadow-soft" aria-label={`${typingName} is typing`}>
+          <div className="mt-2 flex w-16 gap-1 rounded-2xl rounded-bl-md bg-surface px-3 py-3 shadow-soft" aria-label={`${typingName} is typing`}>
             {[0, 1, 2].map((i) => (
-              <span key={i} className="size-1.5 animate-bounce rounded-full bg-plum/40" style={{ animationDelay: `${i * 0.15}s` }} />
+              <span key={i} className="size-1.5 animate-bounce rounded-full bg-ink/40" style={{ animationDelay: `${i * 0.15}s` }} />
             ))}
           </div>
         ) : null}
         <div ref={bottomRef} />
       </div>
 
-      <div className="border-t border-plum/8 bg-white/90 px-4 py-3 backdrop-blur sm:px-6">
+      <div className="border-t border-ink/8 bg-surface/90 px-4 py-3 backdrop-blur sm:px-6">
         {c.canSend ? (
           <form
             className="flex items-end gap-2"
@@ -295,7 +295,7 @@ export default function ConversationPage() {
             </Button>
           </form>
         ) : (
-          <p className="text-center text-sm text-plum-muted">{c.closed ? "This conversation has ended." : "You can't send messages here right now."}</p>
+          <p className="text-center text-sm text-ink-muted">{c.closed ? "This conversation has ended." : "You can't send messages here right now."}</p>
         )}
       </div>
 

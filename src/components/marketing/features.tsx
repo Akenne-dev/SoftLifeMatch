@@ -17,12 +17,12 @@ export function FeatureGrid() {
     <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
       {FEATURES.map(({ id, title, body, icon: I }, i) => (
         <Reveal key={id} delay={i * 0.04}>
-          <article id={id} className="h-full rounded-[var(--radius-card)] bg-white p-4 shadow-soft sm:p-5">
+          <article id={id} className="h-full rounded-[var(--radius-card)] bg-surface p-4 shadow-soft sm:p-5">
             <span className="grid size-11 place-items-center rounded-xl bg-mist text-lavender-deep">
               <I className="size-5" />
             </span>
-            <h3 className="mt-4 font-display text-lg font-bold text-plum">{title}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-plum-muted">{body}</p>
+            <h3 className="mt-4 font-display text-lg font-bold text-ink">{title}</h3>
+            <p className="mt-2 text-sm leading-relaxed text-ink-muted">{body}</p>
           </article>
         </Reveal>
       ))}

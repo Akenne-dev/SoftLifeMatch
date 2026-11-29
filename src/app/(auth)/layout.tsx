@@ -14,7 +14,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
             <Logo />
           </Link>
           <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-10">{children}</main>
-          <p className="text-center text-xs text-plum-muted">
+          <p className="text-center text-xs text-ink-muted">
             <Link href="/privacy" className="underline-offset-4 hover:underline">
               Privacy
             </Link>{" "}
@@ -28,7 +28,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
             </Link>
           </p>
         </div>
-        <aside className="relative hidden overflow-hidden bg-plum lg:block" aria-hidden>
+        <aside className="relative hidden overflow-hidden bg-panel lg:block" aria-hidden>
           <div className="absolute -left-20 top-10 size-96 rounded-full bg-coral/30 blur-3xl" />
           <div className="absolute -right-10 bottom-0 size-[28rem] rounded-full bg-lavender/25 blur-3xl" />
           <div className="relative flex h-full flex-col justify-center px-16">
@@ -52,7 +52,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
                 <Heart className="size-4 text-coral" /> Intentions shown up front, so nobody wastes time
               </li>
               <li className="flex items-center gap-2">
-                <ShieldCheck className="size-4 text-mint" /> Verification, reporting and privacy controls
+                <ShieldCheck className="size-4 text-mint-deep" /> Verification, reporting and privacy controls
               </li>
               <li className="flex items-center gap-2">
                 <Sparkles className="size-4 text-lavender" /> Illustrations are generated art, not real people

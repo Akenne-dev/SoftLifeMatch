@@ -17,8 +17,8 @@ import { cn, timeAgo } from "@/lib/utils";
 
 const REACTIONS: { value: Reaction; label: string; icon: typeof Heart; color: string }[] = [
   { value: "LOVE", label: "Love", icon: Heart, color: "text-coral-deep" },
-  { value: "FIRE", label: "Fire", icon: Flame, color: "text-[#d9630b]" },
-  { value: "LAUGH", label: "Haha", icon: Laugh, color: "text-[#b9770e]" },
+  { value: "FIRE", label: "Fire", icon: Flame, color: "text-notice-ink" },
+  { value: "LAUGH", label: "Haha", icon: Laugh, color: "text-notice-ink" },
   { value: "WOW", label: "Wow", icon: Sparkles, color: "text-lavender-deep" },
   { value: "HUG", label: "Hug", icon: HandHeart, color: "text-mint-deep" },
 ];
@@ -77,7 +77,7 @@ function Composer({ onPosted }: { onPosted: () => void }) {
         </div>
       ) : null}
       {file ? (
-        <p className="flex items-center gap-2 text-sm text-plum">
+        <p className="flex items-center gap-2 text-sm text-ink">
           <Camera className="size-4" /> {file.name}
           <button onClick={() => setFile(null)} aria-label="Remove file">
             <X className="size-4" />
@@ -100,7 +100,7 @@ function Composer({ onPosted }: { onPosted: () => void }) {
           <option value="CONNECTIONS">Connections only</option>
           <option value="PRIVATE">Only me</option>
         </NativeSelect>
-        <label className="flex items-center gap-2 text-sm text-plum">
+        <label className="flex items-center gap-2 text-sm text-ink">
           <Switch checked={isStory} onCheckedChange={setIsStory} aria-label="Share as a 24-hour story" /> Story
         </label>
         <Button size="sm" variant="accent" className="ml-auto" onClick={post} disabled={state.fetching || uploading || (!body.trim() && !file)}>
@@ -117,19 +117,19 @@ function Comments({ momentId }: { momentId: string }) {
   const [, remove] = useMutation(DeleteCommentMutation);
   const [text, setText] = useState("");
   return (
-    <div className="mt-3 space-y-2 border-t border-plum/8 pt-3">
+    <div className="mt-3 space-y-2 border-t border-ink/8 pt-3">
       {data?.moment?.comments.map((c) => (
         <div key={c.id} className="flex gap-2 text-sm">
           <Avatar seed={c.author?.avatarSeed ?? c.id} name={c.author?.displayName ?? "?"} photoUrl={c.author?.photos[0]?.url} size={28} />
-          <div className="rounded-2xl bg-cream px-3 py-2">
-            <p className="text-xs font-bold text-plum">{c.author?.displayName}</p>
-            <p className="text-plum">{c.body}</p>
+          <div className="rounded-2xl bg-canvas px-3 py-2">
+            <p className="text-xs font-bold text-ink">{c.author?.displayName}</p>
+            <p className="text-ink">{c.body}</p>
           </div>
           {c.isMine ? (
             <button
               type="button"
               aria-label="Delete your comment"
-              className="self-center text-plum-muted hover:text-danger"
+              className="self-center text-ink-muted hover:text-danger"
               onClick={async () => {
                 const res = await remove({ commentId: c.id });
                 if (res.error) toast.error(errorMessage(res.error));
@@ -180,13 +180,13 @@ function MomentCard({ m, onChanged }: { m: MomentFieldsFragment; onChanged: () =
         <div className="min-w-0 flex-1">
           <p className="flex flex-wrap items-center gap-2">
             {m.author ? (
-              <Link href={`/app/profile/${m.author.id}`} className="font-display font-bold text-plum hover:underline">
+              <Link href={`/app/profile/${m.author.id}`} className="font-display font-bold text-ink hover:underline">
                 {m.author.displayName}
               </Link>
             ) : null}
             <TrustBadges demo={m.author?.isDemo} />
           </p>
-          <p className="text-xs text-plum-muted">
+          <p className="text-xs text-ink-muted">
             {timeAgo(m.createdAt)} · {m.visibility === "PUBLIC" ? "Everyone" : m.visibility === "CONNECTIONS" ? "Connections" : "Only you"}
           </p>
         </div>
@@ -200,10 +200,10 @@ function MomentCard({ m, onChanged }: { m: MomentFieldsFragment; onChanged: () =
           </Button>
         )}
       </div>
-      {m.body ? <p className={cn("mt-3 whitespace-pre-wrap text-plum", m.kind === "QUESTION" && "font-display text-lg font-semibold")}>{m.body}</p> : null}
+      {m.body ? <p className={cn("mt-3 whitespace-pre-wrap text-ink", m.kind === "QUESTION" && "font-display text-lg font-semibold")}>{m.body}</p> : null}
       {m.mediaUrl ? (
         m.kind === "VIDEO" ? (
-          <video src={m.mediaUrl} controls className="mt-3 max-h-96 w-full rounded-2xl bg-plum" />
+          <video src={m.mediaUrl} controls className="mt-3 max-h-96 w-full rounded-2xl bg-panel" />
         ) : (
           // eslint-disable-next-line @next/next/no-img-element -- signed private media URL
           <img src={m.mediaUrl} alt={m.body ?? "Moment photo"} className="mt-3 max-h-[28rem] w-full rounded-2xl object-cover" loading="lazy" />
@@ -221,7 +221,7 @@ function MomentCard({ m, onChanged }: { m: MomentFieldsFragment; onChanged: () =
                   const res = await vote({ momentId: m.id, optionIndex: o.index });
                   if (res.error) toast.error(errorMessage(res.error));
                 }}
-                className={cn("relative w-full overflow-hidden rounded-xl border px-3 py-2.5 text-left text-sm font-semibold", mine ? "border-accent-strong text-accent-ink" : "border-plum/10 text-plum")}
+                className={cn("relative w-full overflow-hidden rounded-xl border px-3 py-2.5 text-left text-sm font-semibold", mine ? "border-accent-strong text-accent-ink" : "border-ink/10 text-ink")}
               >
                 {m.myVote !== null && m.myVote !== undefined ? <span className="absolute inset-y-0 left-0 bg-accent-soft" style={{ width: `${pct}%` }} aria-hidden /> : null}
                 <span className="relative flex justify-between">
@@ -230,7 +230,7 @@ function MomentCard({ m, onChanged }: { m: MomentFieldsFragment; onChanged: () =
               </button>
             );
           })}
-          <p className="text-xs text-plum-muted">{totalVotes} votes</p>
+          <p className="text-xs text-ink-muted">{totalVotes} votes</p>
         </div>
       ) : null}
       <div className="mt-4 flex flex-wrap items-center gap-1">
@@ -246,14 +246,14 @@ function MomentCard({ m, onChanged }: { m: MomentFieldsFragment; onChanged: () =
                 const res = await react({ momentId: m.id, reaction: mine ? null : r.value });
                 if (res.error) toast.error(errorMessage(res.error));
               }}
-              className={cn("flex items-center gap-1 rounded-full px-2.5 py-1 text-sm transition", mine ? "bg-accent-soft" : "hover:bg-plum/5")}
+              className={cn("flex items-center gap-1 rounded-full px-2.5 py-1 text-sm transition", mine ? "bg-accent-soft" : "hover:bg-ink/5")}
             >
               <r.icon className={cn("size-4", r.color)} aria-hidden />
-              {count ? <span className="text-xs font-semibold text-plum">{count}</span> : null}
+              {count ? <span className="text-xs font-semibold text-ink">{count}</span> : null}
             </button>
           );
         })}
-        <button onClick={() => setShowComments((s) => !s)} className="ml-auto flex items-center gap-1 rounded-full px-2.5 py-1 text-sm font-semibold text-plum-muted hover:bg-plum/5" aria-expanded={showComments}>
+        <button onClick={() => setShowComments((s) => !s)} className="ml-auto flex items-center gap-1 rounded-full px-2.5 py-1 text-sm font-semibold text-ink-muted hover:bg-ink/5" aria-expanded={showComments}>
           <MessageCircle className="size-4" /> {m.commentCount}
         </button>
         <span className="sr-only">{totalReactions} reactions</span>
@@ -307,10 +307,10 @@ export default function MomentsPage() {
           {data.stories.map((s) => (
             <div key={s.id} className="w-24 shrink-0 text-center">
               <div className="rounded-full bg-accent-gradient p-0.5">
-                <Avatar seed={s.author?.avatarSeed ?? s.id} name={s.author?.displayName ?? "?"} photoUrl={s.author?.photos[0]?.url} size={64} className="rounded-full border-2 border-cream" />
+                <Avatar seed={s.author?.avatarSeed ?? s.id} name={s.author?.displayName ?? "?"} photoUrl={s.author?.photos[0]?.url} size={64} className="rounded-full border-2 border-canvas" />
               </div>
-              <p className="mt-1 truncate text-xs font-semibold text-plum">{s.author?.displayName}</p>
-              <p className="line-clamp-2 text-[11px] text-plum-muted">{s.body}</p>
+              <p className="mt-1 truncate text-xs font-semibold text-ink">{s.author?.displayName}</p>
+              <p className="line-clamp-2 text-[11px] text-ink-muted">{s.body}</p>
             </div>
           ))}
         </div>

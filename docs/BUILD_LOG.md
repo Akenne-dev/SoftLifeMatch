@@ -412,3 +412,10 @@ Documents written: `README.md`, `.env.example`, `ARCHITECTURE.md`, `ENVIRONMENT.
 Also fixed while checking: dropdown menus had no background colour of their own.
 
 Tests added for the new behaviour. Results: type check, lint and build pass; 171 unit and integration tests pass; 23 browser tests pass.
+
+## Step 24 — Oxblood theme, setup guide and GitHub (29 November 2026)
+
+- The mauve background still looked too bright, so the whole app moved to a **deep, glossy oxblood** theme: layered light on the background, a soft sheen and highlight on cards, warm off-white text, coral and lavender accents. Colour roles are now named in `src/app/globals.css` (canvas, surface, panel, ink).
+- Checked text contrast on the main screens in a real browser and fixed the weak spots (unread badges, footer text, one teal label).
+- Wrote [ACCOUNT_SETUP_GUIDE.md](ACCOUNT_SETUP_GUIDE.md): how to get each account and key, with provider details checked online. Notable: Paystack eligibility for a dating app needs confirming in writing.
+- Published the code to the public GitHub repository.

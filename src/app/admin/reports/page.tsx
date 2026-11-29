@@ -35,7 +35,7 @@ export default function ReportsPage() {
 
   return (
     <div className="space-y-5">
-      <h1 className="font-display text-3xl font-extrabold text-plum">Reports</h1>
+      <h1 className="font-display text-3xl font-extrabold text-ink">Reports</h1>
       <Tabs value={status} onValueChange={(v) => setStatus(v as ReportStatus)}>
         <TabsList>
           <TabsTrigger value="OPEN">Open</TabsTrigger>
@@ -57,17 +57,17 @@ export default function ReportsPage() {
                     <Badge tone="danger">{REPORT_REASONS.find((x) => x.value === r.reason)?.label ?? r.reason}</Badge>
                     <Badge>{r.targetKind.toLowerCase()}</Badge>
                     {r.priorReportsAgainstTarget > 0 ? <Badge tone="warning">{r.priorReportsAgainstTarget} other reports on this account</Badge> : null}
-                    <span className="text-xs text-plum-muted">{timeAgo(r.createdAt)} ago</span>
+                    <span className="text-xs text-ink-muted">{timeAgo(r.createdAt)} ago</span>
                   </div>
-                  <p className="mt-2 text-sm text-plum">
+                  <p className="mt-2 text-sm text-ink">
                     <strong>Reported:</strong> {r.targetUser ? `${r.targetUser.displayName} (${r.targetUser.email})${r.targetUser.isDemo ? " · demo" : ""} · ${r.targetUser.status.toLowerCase()}` : "unknown account"}
                   </p>
-                  <p className="text-sm text-plum-muted">
+                  <p className="text-sm text-ink-muted">
                     <strong>By:</strong> {r.reporter ? r.reporter.displayName : "deleted account"}
                   </p>
-                  {r.contentPreview ? <blockquote className="mt-2 rounded-xl border-l-4 border-danger/40 bg-cream px-3 py-2 text-sm text-plum">{r.contentPreview}</blockquote> : null}
-                  {r.details ? <p className="mt-2 text-sm text-plum">“{r.details}”</p> : null}
-                  {r.resolutionNote ? <p className="mt-2 text-xs text-plum-muted">Resolution: {r.resolutionNote}</p> : null}
+                  {r.contentPreview ? <blockquote className="mt-2 rounded-xl border-l-4 border-danger/40 bg-canvas px-3 py-2 text-sm text-ink">{r.contentPreview}</blockquote> : null}
+                  {r.details ? <p className="mt-2 text-sm text-ink">“{r.details}”</p> : null}
+                  {r.resolutionNote ? <p className="mt-2 text-xs text-ink-muted">Resolution: {r.resolutionNote}</p> : null}
                 </div>
                 {r.status === "OPEN" || r.status === "IN_REVIEW" ? (
                   <Button
@@ -86,7 +86,7 @@ export default function ReportsPage() {
           ))}
         </ul>
       )}
-      {data?.moderationQueue.pageInfo.hasNextPage ? <p className="text-center text-sm text-plum-muted">More reports available. Resolve these first.</p> : null}
+      {data?.moderationQueue.pageInfo.hasNextPage ? <p className="text-center text-sm text-ink-muted">More reports available. Resolve these first.</p> : null}
 
       <Dialog open={Boolean(current)} onOpenChange={(o) => !o && setSelected(null)}>
         <DialogContent title="Review report" description="Every decision is recorded with your note in the audit log.">
@@ -102,7 +102,7 @@ export default function ReportsPage() {
                 </NativeSelect>
               )}
             </Field>
-            <p className="text-sm text-plum-muted">{DECISIONS.find((d) => d.value === decision)?.help}</p>
+            <p className="text-sm text-ink-muted">{DECISIONS.find((d) => d.value === decision)?.help}</p>
             {decision === "SUSPEND" ? <Field label="Suspend for (days)">{(p) => <Input {...p} type="number" min={1} max={365} value={days} onChange={(e) => setDays(e.target.value)} />}</Field> : null}
             <Field label="Note (required)">{(p) => <Textarea {...p} value={note} onChange={(e) => setNote(e.target.value)} placeholder="What you found and why you chose this action" />}</Field>
             <Button

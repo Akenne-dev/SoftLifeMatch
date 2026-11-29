@@ -8,14 +8,14 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: "bg-plum text-cream shadow-soft hover:bg-plum-soft",
+        primary: "bg-cream text-plum shadow-soft hover:bg-cream/90",
         accent: "bg-accent-strong text-white shadow-soft hover:brightness-110",
-        coral: "bg-coral text-plum shadow-glow hover:bg-[#ff7d6f]",
+        coral: "bg-coral text-plum shadow-glow hover:bg-[#ff897c]",
         soft: "bg-accent-soft text-accent-ink hover:brightness-[0.97]",
-        outline: "border border-plum/15 bg-white text-plum hover:border-plum/30 hover:bg-cream",
-        ghost: "text-plum hover:bg-plum/5",
-        light: "bg-white/90 text-plum backdrop-blur hover:bg-white",
-        danger: "bg-danger text-white hover:brightness-110",
+        outline: "border border-ink/25 bg-surface text-ink hover:border-ink/45 hover:bg-panel",
+        ghost: "text-ink hover:bg-ink/10",
+        light: "bg-cream text-plum hover:bg-cream/90",
+        danger: "bg-danger-fill text-white hover:brightness-110",
         link: "h-auto rounded-none p-0 text-accent-ink underline-offset-4 hover:underline",
       },
       size: {

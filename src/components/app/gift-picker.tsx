@@ -67,7 +67,7 @@ export function GiftPicker({
               >
                 <Icon name={sent.icon} className="size-12" />
               </motion.span>
-              <p className="mt-4 font-display text-2xl font-extrabold text-plum">{sent.name} sent!</p>
+              <p className="mt-4 font-display text-2xl font-extrabold text-ink">{sent.name} sent!</p>
             </motion.div>
           ) : fetching && !data ? (
             <div className="grid grid-cols-3 gap-2">
@@ -95,13 +95,13 @@ export function GiftPicker({
                     role="radio"
                     aria-checked={selected === gift.id}
                     onClick={() => setSelected(gift.id)}
-                    className={cn("rounded-2xl border-2 p-3 text-center transition", selected === gift.id ? "border-accent-strong bg-accent-soft" : "border-plum/8 hover:border-plum/20")}
+                    className={cn("rounded-2xl border-2 p-3 text-center transition", selected === gift.id ? "border-accent-strong bg-accent-soft" : "border-ink/8 hover:border-ink/20")}
                   >
                     <span className={cn("mx-auto grid size-11 place-items-center rounded-xl", TONE_CLASSES[gift.tone])}>
                       <Icon name={gift.icon} className="size-6" />
                     </span>
-                    <span className="mt-1.5 block truncate text-xs font-bold text-plum">{gift.name}</span>
-                    <span className="text-[11px] text-plum-muted">×{quantity}</span>
+                    <span className="mt-1.5 block truncate text-xs font-bold text-ink">{gift.name}</span>
+                    <span className="text-[11px] text-ink-muted">×{quantity}</span>
                   </button>
                 ))}
               </div>

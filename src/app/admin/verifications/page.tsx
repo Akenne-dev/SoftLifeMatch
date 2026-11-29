@@ -30,8 +30,8 @@ export default function VerificationsPage() {
 
   return (
     <div className="space-y-5">
-      <h1 className="font-display text-3xl font-extrabold text-plum">Photo verification</h1>
-      <p className="text-plum-muted">Compare the selfie with the requested pose and the member&apos;s profile photos. Approve only if you&apos;re confident it&apos;s the same person.</p>
+      <h1 className="font-display text-3xl font-extrabold text-ink">Photo verification</h1>
+      <p className="text-ink-muted">Compare the selfie with the requested pose and the member&apos;s profile photos. Approve only if you&apos;re confident it&apos;s the same person.</p>
       {fetching && !data ? (
         <Skeleton className="h-64" />
       ) : items.length === 0 ? (
@@ -48,12 +48,12 @@ export default function VerificationsPage() {
                   <ProfileArt seed={v.evidenceSeed ?? v.id} name={v.user.displayName} className="size-32 text-xl" />
                 )}
                 <div className="min-w-0 text-sm">
-                  <p className="font-display text-lg font-bold text-plum">{v.user.displayName}</p>
-                  <p className="text-plum-muted">{v.user.email}</p>
-                  <p className="mt-2 text-plum">
+                  <p className="font-display text-lg font-bold text-ink">{v.user.displayName}</p>
+                  <p className="text-ink-muted">{v.user.email}</p>
+                  <p className="mt-2 text-ink">
                     Requested pose: <strong>{v.poseHint}</strong>
                   </p>
-                  <p className="text-xs text-plum-muted">Submitted {timeAgo(v.createdAt)} ago</p>
+                  <p className="text-xs text-ink-muted">Submitted {timeAgo(v.createdAt)} ago</p>
                   {!v.evidenceUrl ? <p className="mt-1 text-xs text-warning">Demo seed record: generated placeholder, not a real selfie.</p> : null}
                 </div>
               </div>

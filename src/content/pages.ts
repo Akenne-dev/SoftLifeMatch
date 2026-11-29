@@ -177,7 +177,7 @@ export const PAGES: Record<string, PageDoc> = {
     updated: UPDATED,
     sections: [
       { heading: "In one line", body: ["SoftLifeMatch is a social app for friendship, activities, dating and something real. Your people. Your pace. Your story."] },
-      { heading: "Brand colours", body: ["Dusty mauve #E7DBE6 · Deep plum #2D142C · Vibrant coral #FF6B5B · Soft lavender #C8B6FF"] },
+      { heading: "Brand colours", body: ["Deep oxblood #2B050C · Wine #6A1626 · Vibrant coral #FF7566 · Soft lavender #CDBDFF · Warm white #FDF0EE"] },
       { heading: "Typography", body: ["Headings: Plus Jakarta Sans. Body: DM Sans."] },
       { heading: "Facts", body: ["Currently in beta, focused on Nigeria and open to adults everywhere. We don't publish user numbers until they're independently verifiable."] },
     ],

@@ -77,7 +77,7 @@ export function Avatar({ seed, name, photoUrl, size = 44, verified, className }:
     <span className={cn("relative inline-block shrink-0", className)} style={{ width: size, height: size }}>
       <ProfileArt seed={seed} name={name} photoUrl={photoUrl} rounded="rounded-full" className="size-full text-sm" />
       {verified ? (
-        <span className="absolute -bottom-0.5 -right-0.5 grid place-items-center rounded-full bg-white p-0.5" title="Photo verified">
+        <span className="absolute -bottom-0.5 -right-0.5 grid place-items-center rounded-full bg-surface p-0.5" title="Photo verified">
           <BadgeCheck className="size-3.5 text-verified" aria-label="Photo verified" />
         </span>
       ) : null}

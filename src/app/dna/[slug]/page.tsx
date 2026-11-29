@@ -21,19 +21,19 @@ function Card() {
   if (!card) {
     return (
       <div className="text-center">
-        <p className="font-display text-2xl font-bold text-plum">This Love DNA card isn&apos;t shared</p>
-        <p className="mt-2 text-plum-muted">The owner may have turned off public sharing.</p>
+        <p className="font-display text-2xl font-bold text-ink">This Love DNA card isn&apos;t shared</p>
+        <p className="mt-2 text-ink-muted">The owner may have turned off public sharing.</p>
       </div>
     );
   }
   const r = card.result;
   return (
-    <article className="w-full max-w-md overflow-hidden rounded-[var(--radius-panel)] bg-white shadow-lift" data-mode="DATING">
+    <article className="w-full max-w-md overflow-hidden rounded-[var(--radius-panel)] bg-surface shadow-lift" data-mode="DATING">
       <div className="bg-accent-gradient p-8 text-center">
         <ProfileArt seed={card.avatarSeed} name={card.displayName} className="mx-auto size-20 text-xl" rounded="rounded-full" />
-        <p className="mt-4 text-sm font-bold uppercase tracking-wider text-plum/70">{card.displayName}&apos;s Love DNA</p>
-        <h1 className="mt-1 font-display text-4xl font-extrabold text-plum">{r.title}</h1>
-        <p className="mt-2 italic text-plum/80">“{r.tagline}”</p>
+        <p className="mt-4 text-sm font-bold uppercase tracking-wider text-ink/70">{card.displayName}&apos;s Love DNA</p>
+        <h1 className="mt-1 font-display text-4xl font-extrabold text-ink">{r.title}</h1>
+        <p className="mt-2 italic text-ink/80">“{r.tagline}”</p>
       </div>
       <div className="space-y-4 p-6">
         {[...r.dimensions]
@@ -41,7 +41,7 @@ function Card() {
           .slice(0, 5)
           .map((d) => (
             <div key={d.key}>
-              <div className="flex justify-between text-sm font-semibold text-plum">
+              <div className="flex justify-between text-sm font-semibold text-ink">
                 <span>{d.label}</span>
                 <span>{d.score}</span>
               </div>
@@ -55,7 +55,7 @@ function Card() {
             </Badge>
           ))}
         </div>
-        <p className="text-xs text-plum-muted">A playful self-description from SoftLifeMatch&apos;s Love DNA quiz, not a psychological assessment.</p>
+        <p className="text-xs text-ink-muted">A playful self-description from SoftLifeMatch&apos;s Love DNA quiz, not a psychological assessment.</p>
       </div>
     </article>
   );
@@ -64,7 +64,7 @@ function Card() {
 export default function PublicDnaPage() {
   return (
     <Providers>
-      <div className="flex min-h-dvh flex-col items-center gap-8 bg-cream px-5 py-10">
+      <div className="flex min-h-dvh flex-col items-center gap-8 bg-canvas px-5 py-10">
         <Link href="/" aria-label="SoftLifeMatch home">
           <Logo />
         </Link>

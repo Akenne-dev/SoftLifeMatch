@@ -124,22 +124,22 @@ export default function OnboardingPage() {
   if (error) return <div className="mx-auto max-w-2xl p-8"><ErrorNotice message={errorMessage(error)} /></div>;
 
   return (
-    <div className="min-h-dvh bg-cream" data-mode={dating && friendship ? "COMBINED" : dating ? "DATING" : "FRIENDSHIP"}>
+    <div className="min-h-dvh bg-canvas" data-mode={dating && friendship ? "COMBINED" : dating ? "DATING" : "FRIENDSHIP"}>
       <header className="mx-auto flex max-w-3xl items-center justify-between px-5 py-6">
         <Link href="/" aria-label="Home">
           <Logo />
         </Link>
-        <span className="text-sm font-semibold text-plum-muted">
+        <span className="text-sm font-semibold text-ink-muted">
           Step {step + 1} of {STEPS.length}
         </span>
       </header>
       <main className="mx-auto max-w-3xl px-5 pb-16">
         <Progress value={((step + 1) / STEPS.length) * 100} label="Onboarding progress" />
-        <p className="mt-6 text-sm font-bold uppercase tracking-wider text-accent-strong">{STEPS[step]}</p>
+        <p className="mt-6 text-sm font-bold uppercase tracking-wider text-accent-ink">{STEPS[step]}</p>
 
         {step === 0 ? (
           <section className="mt-2 space-y-5">
-            <h1 className="font-display text-3xl font-extrabold text-plum">Hi {data?.me?.profile?.displayName ?? "there"}! Tell us a little about you.</h1>
+            <h1 className="font-display text-3xl font-extrabold text-ink">Hi {data?.me?.profile?.displayName ?? "there"}! Tell us a little about you.</h1>
             <div className="grid gap-4 sm:grid-cols-2">
               <CountryField
                 value={countryCode}
@@ -172,8 +172,8 @@ export default function OnboardingPage() {
 
         {step === 1 ? (
           <section className="mt-2">
-            <h1 className="font-display text-3xl font-extrabold text-plum">What are you looking for?</h1>
-            <p className="mt-2 text-plum-muted">Pick as many as feel true. They&apos;re shown on your profile so people know what you want, and you can change them anytime.</p>
+            <h1 className="font-display text-3xl font-extrabold text-ink">What are you looking for?</h1>
+            <p className="mt-2 text-ink-muted">Pick as many as feel true. They&apos;re shown on your profile so people know what you want, and you can change them anytime.</p>
             <div className="mt-6 grid gap-3 sm:grid-cols-2">
               {INTENTIONS.map((i) => {
                 const info = INTENTION_INFO[i];
@@ -184,13 +184,13 @@ export default function OnboardingPage() {
                     type="button"
                     aria-pressed={on}
                     onClick={() => changeIntentions(on ? intentions.filter((x) => x !== i) : [...intentions, i])}
-                    className={cn("rounded-[var(--radius-card)] border-2 bg-white p-5 text-left transition", on ? "border-accent-strong shadow-soft" : "border-transparent shadow-soft hover:border-plum/15")}
+                    className={cn("rounded-[var(--radius-card)] border-2 bg-surface p-5 text-left transition", on ? "border-accent-strong shadow-soft" : "border-transparent shadow-soft hover:border-ink/15")}
                   >
                     <span className="flex items-center justify-between">
-                      <span className="font-display text-lg font-bold text-plum">{info.label}</span>
-                      <span className={cn("grid size-6 place-items-center rounded-full border-2", on ? "border-accent-strong bg-accent-strong text-white" : "border-plum/20")}>{on ? <Check className="size-3.5" /> : null}</span>
+                      <span className="font-display text-lg font-bold text-ink">{info.label}</span>
+                      <span className={cn("grid size-6 place-items-center rounded-full border-2", on ? "border-accent-strong bg-accent-strong text-white" : "border-ink/20")}>{on ? <Check className="size-3.5" /> : null}</span>
                     </span>
-                    <span className="mt-1 block text-sm text-plum-muted">{info.description}</span>
+                    <span className="mt-1 block text-sm text-ink-muted">{info.description}</span>
                   </button>
                 );
               })}
@@ -200,8 +200,8 @@ export default function OnboardingPage() {
 
         {step === 2 ? (
           <section className="mt-2">
-            <h1 className="font-display text-3xl font-extrabold text-plum">What&apos;s your connection energy?</h1>
-            <p className="mt-2 text-plum-muted">How are you approaching connections right now? Pick up to four. This is about pace and approach, never a ranking of anyone&apos;s worth.</p>
+            <h1 className="font-display text-3xl font-extrabold text-ink">What&apos;s your connection energy?</h1>
+            <p className="mt-2 text-ink-muted">How are you approaching connections right now? Pick up to four. This is about pace and approach, never a ranking of anyone&apos;s worth.</p>
             <div className="mt-6 grid gap-2 sm:grid-cols-2">
               {ENERGY_LEVELS.map((e) => {
                 const on = energy.includes(e.level);
@@ -212,12 +212,12 @@ export default function OnboardingPage() {
                     aria-pressed={on}
                     disabled={!on && energy.length >= 4}
                     onClick={() => setEnergy((list) => (on ? list.filter((x) => x !== e.level) : [...list, e.level]))}
-                    className={cn("flex items-start gap-3 rounded-2xl border-2 bg-white p-4 text-left transition disabled:opacity-40", on ? "border-accent-strong" : "border-transparent hover:border-plum/15")}
+                    className={cn("flex items-start gap-3 rounded-2xl border-2 bg-surface p-4 text-left transition disabled:opacity-40", on ? "border-accent-strong" : "border-transparent hover:border-ink/15")}
                   >
                     <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl font-display font-extrabold", on ? "bg-accent-strong text-white" : "bg-accent-soft text-accent-ink")}>{e.level}</span>
                     <span>
-                      <span className="block font-semibold text-plum">{e.label}</span>
-                      <span className="block text-sm text-plum-muted">{e.description}</span>
+                      <span className="block font-semibold text-ink">{e.label}</span>
+                      <span className="block text-sm text-ink-muted">{e.description}</span>
                     </span>
                   </button>
                 );
@@ -228,14 +228,14 @@ export default function OnboardingPage() {
 
         {step === 3 ? (
           <section className="mt-2 space-y-5">
-            <h1 className="font-display text-3xl font-extrabold text-plum">Where do you want to be discovered?</h1>
-            <Card className="divide-y divide-plum/8 px-5">
+            <h1 className="font-display text-3xl font-extrabold text-ink">Where do you want to be discovered?</h1>
+            <Card className="divide-y divide-ink/8 px-5">
               <Switch checked={dating} onCheckedChange={setDating} label={<span className="flex items-center gap-2"><Heart className="size-4 text-coral-deep" /> Dating mode</span>} description="Appear to people looking for romance, at any pace." />
               <Switch checked={friendship} onCheckedChange={setFriendship} label={<span className="flex items-center gap-2"><Users className="size-4 text-lavender-deep" /> Friendship & activity mode</span>} description="Appear to people looking for friends and activity partners. No romantic advances here." />
             </Card>
             {dating ? (
               <Card className="p-5">
-                <p className="font-semibold text-plum">In dating mode, show me</p>
+                <p className="font-semibold text-ink">In dating mode, show me</p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {GENDERS.map((g) => (
                     <Chip key={g} selected={datingGenders.includes(g)} onClick={() => setDatingGenders((l) => (l.includes(g) ? l.filter((x) => x !== g) : [...l, g]))}>
@@ -243,14 +243,14 @@ export default function OnboardingPage() {
                     </Chip>
                   ))}
                 </div>
-                <p className="mt-2 text-sm text-plum-muted">{datingGenders.length === 0 ? "Everyone. Pick one or more to narrow it down." : "You'll only see people you've chosen, who are also open to meeting you."}</p>
+                <p className="mt-2 text-sm text-ink-muted">{datingGenders.length === 0 ? "Everyone. Pick one or more to narrow it down." : "You'll only see people you've chosen, who are also open to meeting you."}</p>
               </Card>
             ) : null}
             <Card className="p-5">
-              <p className="font-semibold text-plum">Age range</p>
+              <p className="font-semibold text-ink">Age range</p>
               <div className="mt-3 flex items-center gap-3">
                 <Input type="number" min={18} max={100} aria-label="Minimum age" value={ageRange[0]} onChange={(e) => setAgeRange([Math.max(18, Number(e.target.value)), ageRange[1]])} className="w-24" />
-                <span className="text-plum-muted">to</span>
+                <span className="text-ink-muted">to</span>
                 <Input type="number" min={18} max={100} aria-label="Maximum age" value={ageRange[1]} onChange={(e) => setAgeRange([ageRange[0], Math.min(100, Number(e.target.value))])} className="w-24" />
               </div>
             </Card>
@@ -260,13 +260,13 @@ export default function OnboardingPage() {
 
         {step === 4 ? (
           <section className="mt-2">
-            <h1 className="font-display text-3xl font-extrabold text-plum">What are you into?</h1>
-            <p className="mt-2 text-plum-muted">Pick at least 3, and as many more as you like. We&apos;ll use them to explain why people and activities are recommended.</p>
+            <h1 className="font-display text-3xl font-extrabold text-ink">What are you into?</h1>
+            <p className="mt-2 text-ink-muted">Pick at least 3, and as many more as you like. We&apos;ll use them to explain why people and activities are recommended.</p>
             <p className="mt-2 text-sm font-semibold text-accent-ink">{interestIds.length} selected</p>
             <div className="mt-4 space-y-5">
               {grouped.map(([category, list]) => (
                 <div key={category}>
-                  <p className="text-sm font-bold text-plum-muted">{category}</p>
+                  <p className="text-sm font-bold text-ink-muted">{category}</p>
                   <div className="mt-2 flex flex-wrap gap-2">
                     {list.map((i) => {
                       const on = interestIds.includes(i.id);
@@ -285,8 +285,8 @@ export default function OnboardingPage() {
 
         {step === 5 ? (
           <section className="mt-2">
-            <h1 className="font-display text-3xl font-extrabold text-plum">Give people something to talk about</h1>
-            <p className="mt-2 text-plum-muted">Answer as many as you like, even all of them (at least one). Good answers make great conversation starters.</p>
+            <h1 className="font-display text-3xl font-extrabold text-ink">Give people something to talk about</h1>
+            <p className="mt-2 text-ink-muted">Answer as many as you like, even all of them (at least one). Good answers make great conversation starters.</p>
             <div className="mt-6 space-y-3">
               {(data?.profilePromptCatalogue ?? []).map((p) => {
                 return (
@@ -301,8 +301,8 @@ export default function OnboardingPage() {
 
         {step === 6 ? (
           <section className="mt-2">
-            <h1 className="font-display text-3xl font-extrabold text-plum">Looking good!</h1>
-            <Card className="mt-6 space-y-3 p-6 text-sm text-plum">
+            <h1 className="font-display text-3xl font-extrabold text-ink">Looking good!</h1>
+            <Card className="mt-6 space-y-3 p-6 text-sm text-ink">
               <p>
                 <strong>Location:</strong> {city}, {countryName(countryCode)}
               </p>
@@ -319,8 +319,8 @@ export default function OnboardingPage() {
                 <strong>Interests:</strong> {interestIds.length} selected · <strong>Prompts:</strong> {answeredPrompts.length} answered
               </p>
             </Card>
-            <p className="mt-4 flex items-center gap-2 text-sm text-plum-muted">
-              <Sparkles className="size-4 text-accent-strong" /> Next up: add photos and discover your Love DNA from your profile.
+            <p className="mt-4 flex items-center gap-2 text-sm text-ink-muted">
+              <Sparkles className="size-4 text-accent-ink" /> Next up: add photos and discover your Love DNA from your profile.
             </p>
             {submitState.error ? <div className="mt-4"><ErrorNotice message={errorMessage(submitState.error)} /></div> : null}
           </section>

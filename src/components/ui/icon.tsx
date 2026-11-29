@@ -138,9 +138,9 @@ export function Icon({ name, className, "aria-label": ariaLabel }: { name: strin
 }
 
 export const TONE_CLASSES: Record<string, string> = {
-  coral: "bg-[#ffe6e2] text-[#b8382a]",
-  plum: "bg-[#efe4ee] text-plum",
+  coral: "bg-coral/20 text-coral-deep",
+  plum: "bg-blush text-ink",
   lavender: "bg-mist text-lavender-deep",
   mint: "bg-mint text-mint-deep",
-  cream: "bg-cream-deep text-[#8a5a12]",
+  cream: "bg-band text-notice-ink",
 };

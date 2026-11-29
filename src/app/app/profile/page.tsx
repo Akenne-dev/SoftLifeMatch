@@ -173,10 +173,10 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
       <Card className="p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <p className="font-display font-bold text-plum">{completion.percent}% complete</p>
+            <p className="font-display font-bold text-ink">{completion.percent}% complete</p>
             <TrustBadges verified={p.isPhotoVerified} demo={p.isDemo} />
           </div>
-          {completion.missing.length ? <p className="text-sm text-plum-muted">Next: {completion.missing.slice(0, 3).join(" · ")}</p> : null}
+          {completion.missing.length ? <p className="text-sm text-ink-muted">Next: {completion.missing.slice(0, 3).join(" · ")}</p> : null}
         </div>
         <Progress value={completion.percent} className="mt-3" label="Profile completion" />
       </Card>
@@ -197,7 +197,7 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
                   <div key={ph.id} className="group relative">
                     <ProfileArt seed={ph.avatarSeed} name={p.displayName} photoUrl={ph.url} className="aspect-[3/4] w-full text-lg" />
                     <button
-                      className="absolute right-1.5 top-1.5 grid size-8 place-items-center rounded-full bg-white/90 text-danger opacity-0 shadow transition group-hover:opacity-100 focus:opacity-100"
+                      className="absolute right-1.5 top-1.5 grid size-8 place-items-center rounded-full bg-surface/90 text-danger opacity-0 shadow transition group-hover:opacity-100 focus:opacity-100"
                       aria-label="Remove photo"
                       onClick={async () => {
                         const res = await removePhoto({ photoId: ph.id });
@@ -210,14 +210,14 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
                   </div>
                 ))}
                 {p.photos.length < 6 ? (
-                  <button onClick={() => fileRef.current?.click()} disabled={uploading} className="grid aspect-[3/4] place-items-center rounded-[var(--radius-card)] border-2 border-dashed border-plum/20 text-plum-muted transition hover:border-accent hover:text-accent-ink">
+                  <button onClick={() => fileRef.current?.click()} disabled={uploading} className="grid aspect-[3/4] place-items-center rounded-[var(--radius-card)] border-2 border-dashed border-ink/20 text-ink-muted transition hover:border-accent hover:text-accent-ink">
                     {uploading ? <Loader2 className="size-6 animate-spin" /> : <ImagePlus className="size-6" />}
                     <span className="sr-only">Add photo</span>
                   </button>
                 ) : null}
               </div>
               <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => e.target.files?.[0] && onPhoto(e.target.files[0])} />
-              {p.photos.length === 0 ? <p className="mt-2 text-sm text-plum-muted">Without a photo, we show generated artwork instead.</p> : null}
+              {p.photos.length === 0 ? <p className="mt-2 text-sm text-ink-muted">Without a photo, we show generated artwork instead.</p> : null}
             </CardBody>
           </Card>
 
@@ -279,7 +279,7 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
                 {bioIdeas.length ? (
                   <div className="mt-2 space-y-2">
                     {bioIdeas.map((b) => (
-                      <button key={b} onClick={() => setForm({ ...form, bio: b.slice(0, 500) })} className="block w-full rounded-xl bg-cream p-3 text-left text-sm text-plum hover:bg-accent-soft">
+                      <button key={b} onClick={() => setForm({ ...form, bio: b.slice(0, 500) })} className="block w-full rounded-xl bg-canvas p-3 text-left text-sm text-ink hover:bg-accent-soft">
                         {b}
                       </button>
                     ))}
@@ -299,7 +299,7 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
                 )}
               </Field>
               <div>
-                <p className="text-sm font-semibold text-plum">Love languages (up to 3)</p>
+                <p className="text-sm font-semibold text-ink">Love languages (up to 3)</p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {Object.entries(LOVE_LANGUAGE_LABEL).map(([k, v]) => (
                     <Chip key={k} selected={form.loveLanguages.includes(k)} onClick={() => setForm({ ...form, loveLanguages: toggle(form.loveLanguages, k, 3) })}>
@@ -309,7 +309,7 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
                 </div>
               </div>
               <div>
-                <p className="text-sm font-semibold text-plum">Values (up to 5)</p>
+                <p className="text-sm font-semibold text-ink">Values (up to 5)</p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {Object.entries(CORE_VALUE_LABEL).map(([k, v]) => (
                     <Chip key={k} selected={form.coreValues.includes(k)} onClick={() => setForm({ ...form, coreValues: toggle(form.coreValues, k, 5) })}>
@@ -348,7 +348,7 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
                   </Chip>
                 ))}
               </div>
-              <p className="text-sm font-semibold text-plum">Connection energy (up to 4)</p>
+              <p className="text-sm font-semibold text-ink">Connection energy (up to 4)</p>
               <div className="flex flex-wrap gap-2">
                 {ENERGY_LEVELS.map((e) => (
                   <Chip key={e.level} selected={energy.includes(e.level)} onClick={() => setEnergy(toggle(energy, e.level, 4))} title={e.description}>
@@ -375,7 +375,7 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
             <CardBody className="space-y-4">
               {grouped.map(([cat, list]) => (
                 <div key={cat}>
-                  <p className="text-xs font-bold text-plum-muted">{cat}</p>
+                  <p className="text-xs font-bold text-ink-muted">{cat}</p>
                   <div className="mt-2 flex flex-wrap gap-2">
                     {list.map((i) => (
                       <Chip key={i.id} selected={interestIds.includes(i.id)} onClick={() => setInterestIds(toggle(interestIds, i.id))}>
@@ -429,20 +429,20 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
             {data.myAchievements.map((a) => (
               <Card key={a.key} className={cn("p-4", !a.earned && "opacity-80")}>
                 <div className="flex items-center gap-3">
-                  <span className={cn("grid size-11 place-items-center rounded-xl", a.earned ? "bg-accent-strong text-white" : "bg-plum/6 text-plum-muted")}>
+                  <span className={cn("grid size-11 place-items-center rounded-xl", a.earned ? "bg-accent-strong text-white" : "bg-ink/6 text-ink-muted")}>
                     <Icon name={a.icon} className="size-5" />
                   </span>
                   <div>
-                    <p className="font-display font-bold text-plum">{a.title}</p>
-                    <p className="text-xs text-plum-muted">{a.description}</p>
+                    <p className="font-display font-bold text-ink">{a.title}</p>
+                    <p className="text-xs text-ink-muted">{a.description}</p>
                   </div>
                 </div>
                 <Progress value={(a.progress / a.target) * 100} className="mt-3" label={a.title} />
-                <p className="mt-1 text-right text-xs text-plum-muted">{a.earned ? "Earned" : `${a.progress}/${a.target}`}</p>
+                <p className="mt-1 text-right text-xs text-ink-muted">{a.earned ? "Earned" : `${a.progress}/${a.target}`}</p>
               </Card>
             ))}
           </div>
-          <p className="mt-4 flex items-center gap-2 text-sm text-plum-muted">
+          <p className="mt-4 flex items-center gap-2 text-sm text-ink-muted">
             <Trophy className="size-4" /> Achievements are just for fun. They never unlock access to people.
           </p>
         </TabsContent>
@@ -451,9 +451,9 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
           {data.myCompliments.length ? (
             <ul className="space-y-2">
               {data.myCompliments.map((c) => (
-                <li key={c.id} className="flex items-center gap-3 rounded-2xl bg-white p-4 shadow-soft">
-                  <Smile className="size-5 text-accent-strong" />
-                  <p className="flex-1 text-plum">“{c.body}”</p>
+                <li key={c.id} className="flex items-center gap-3 rounded-2xl bg-surface p-4 shadow-soft">
+                  <Smile className="size-5 text-accent-ink" />
+                  <p className="flex-1 text-ink">“{c.body}”</p>
                   <Button size="sm" variant="ghost" onClick={async () => { await hideCompliment({ id: c.id, report: false }); refetch(); }}>
                     Hide
                   </Button>
@@ -464,7 +464,7 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-plum-muted">No compliments yet. They&apos;re anonymous to you, but not to our safety team.</p>
+            <p className="text-sm text-ink-muted">No compliments yet. They&apos;re anonymous to you, but not to our safety team.</p>
           )}
         </TabsContent>
       </Tabs>

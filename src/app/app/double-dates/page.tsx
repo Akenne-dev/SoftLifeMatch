@@ -51,16 +51,16 @@ export default function DoubleDatesPage() {
               return (
                 <Card key={g.id} className="p-5">
                   <div className="flex items-center justify-between">
-                    <p className="font-display text-lg font-bold text-plum">{g.name}</p>
+                    <p className="font-display text-lg font-bold text-ink">{g.name}</p>
                     <Badge tone={g.status === "ACTIVE" ? "mint" : "warning"}>{g.status === "ACTIVE" ? "Active" : "Waiting for your friend"}</Badge>
                   </div>
-                  {g.bio ? <p className="mt-1 text-sm text-plum-muted">{g.bio}</p> : null}
+                  {g.bio ? <p className="mt-1 text-sm text-ink-muted">{g.bio}</p> : null}
                   <div className="mt-3 flex gap-3">
                     {g.members.map((m) => (
-                      <span key={m.profile?.id ?? m.status} className="flex items-center gap-2 text-sm text-plum">
+                      <span key={m.profile?.id ?? m.status} className="flex items-center gap-2 text-sm text-ink">
                         <Avatar seed={m.profile?.avatarSeed ?? "x"} name={m.profile?.displayName ?? "?"} photoUrl={m.profile?.photos[0]?.url} size={32} />
                         {m.isMe ? "You" : m.profile?.displayName}
-                        {m.status === "INVITED" ? <span className="text-xs text-plum-muted">(invited)</span> : null}
+                        {m.status === "INVITED" ? <span className="text-xs text-ink-muted">(invited)</span> : null}
                       </span>
                     ))}
                   </div>
@@ -94,8 +94,8 @@ export default function DoubleDatesPage() {
           <SectionTitle>Double-date matches</SectionTitle>
           <ul className="grid gap-3 md:grid-cols-2">
             {data.doubleDateMatches.map((m) => (
-              <li key={m.id} className="flex items-center justify-between rounded-2xl bg-white p-4 shadow-soft">
-                <span className="font-semibold text-plum">{m.groups.map((g) => g.name).join(" × ")}</span>
+              <li key={m.id} className="flex items-center justify-between rounded-2xl bg-surface p-4 shadow-soft">
+                <span className="font-semibold text-ink">{m.groups.map((g) => g.name).join(" × ")}</span>
                 {m.conversationId ? (
                   <Button asChild size="sm" variant="accent">
                     <Link href={`/app/messages/${m.conversationId}`}>
@@ -111,21 +111,21 @@ export default function DoubleDatesPage() {
 
       <section>
         <SectionTitle>Discover pairs</SectionTitle>
-        {!activeGroup ? <p className="mb-3 text-sm text-plum-muted">You&apos;ll be able to like pairs once you have an active group.</p> : null}
+        {!activeGroup ? <p className="mb-3 text-sm text-ink-muted">You&apos;ll be able to like pairs once you have an active group.</p> : null}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {data.discoverDoubleDateGroups.map((g) => (
             <Card key={g.id} className="p-5">
               <div className="flex -space-x-3">
                 {g.members.map((m) => (
-                  <Avatar key={m.profile?.id ?? m.status} seed={m.profile?.avatarSeed ?? "x"} name={m.profile?.displayName ?? "?"} photoUrl={m.profile?.photos[0]?.url} size={52} className="rounded-full ring-4 ring-white" />
+                  <Avatar key={m.profile?.id ?? m.status} seed={m.profile?.avatarSeed ?? "x"} name={m.profile?.displayName ?? "?"} photoUrl={m.profile?.photos[0]?.url} size={52} className="rounded-full ring-4 ring-surface" />
                 ))}
               </div>
-              <p className="mt-3 font-display text-lg font-bold text-plum">{g.name}</p>
-              <p className="text-sm text-plum-muted">
+              <p className="mt-3 font-display text-lg font-bold text-ink">{g.name}</p>
+              <p className="text-sm text-ink-muted">
                 {g.members.map((m) => `${m.profile?.displayName}${m.profile?.age ? `, ${m.profile.age}` : ""}`).join(" & ")}
                 {g.city ? ` · ${g.city}` : ""}
               </p>
-              {g.bio ? <p className="mt-2 text-sm text-plum">{g.bio}</p> : null}
+              {g.bio ? <p className="mt-2 text-sm text-ink">{g.bio}</p> : null}
               <Button
                 className="mt-4 w-full"
                 variant={g.likedByMyGroup ? "outline" : "accent"}

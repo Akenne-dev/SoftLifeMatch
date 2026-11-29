@@ -10,9 +10,9 @@ export default function ErrorPage({ error, retry }: { error: Error & { digest?: 
   return (
     <div role="alert" className="grid min-h-[60dvh] place-items-center px-5 text-center">
       <div>
-        <h1 className="font-display text-3xl font-extrabold text-plum">Something went wrong</h1>
-        <p className="mt-2 text-plum-muted">It&apos;s on our side. Please try again.</p>
-        {error.digest ? <p className="mt-1 text-xs text-plum-muted">Reference: {error.digest}</p> : null}
+        <h1 className="font-display text-3xl font-extrabold text-ink">Something went wrong</h1>
+        <p className="mt-2 text-ink-muted">It&apos;s on our side. Please try again.</p>
+        {error.digest ? <p className="mt-1 text-xs text-ink-muted">Reference: {error.digest}</p> : null}
         <Button className="mt-6" onClick={() => retry()}>
           Try again
         </Button>

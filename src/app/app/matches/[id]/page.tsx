@@ -114,14 +114,14 @@ export default function MatchDetailPage() {
         <Avatar seed={other?.avatarSeed ?? m.id} name={other?.displayName ?? "?"} photoUrl={other?.photos[0]?.url} size={72} verified={other?.isPhotoVerified} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="font-display text-2xl font-extrabold text-plum">
+            <h1 className="font-display text-2xl font-extrabold text-ink">
               You & {other?.displayName}
             </h1>
             <Badge tone={m.mode === "DATING" ? "coral" : "lavender"}>{m.mode === "DATING" ? "Dating" : "Friends"}</Badge>
             {m.source === "CHEMISTRY" ? <Badge tone="accent">Met through Chemistry</Badge> : null}
             <TrustBadges demo={other?.isDemo} />
           </div>
-          <p className="mt-1 text-sm text-plum-muted">Connected {new Date(m.createdAt).toLocaleDateString("en-NG", { day: "numeric", month: "long" })}</p>
+          <p className="mt-1 text-sm text-ink-muted">Connected {new Date(m.createdAt).toLocaleDateString("en-NG", { day: "numeric", month: "long" })}</p>
           {other ? <div className="mt-2"><IntentionBadges intentions={other.intentions} /></div> : null}
         </div>
         <div className="flex flex-wrap gap-2">
@@ -160,14 +160,14 @@ export default function MatchDetailPage() {
             <span id="journey-title">Our Connection Journey</span>
           </SectionTitle>
           {j.hiddenByMe ? (
-            <Card className="p-5 text-sm text-plum-muted">You&apos;ve hidden this journey. It&apos;s still here whenever you want to see it.</Card>
+            <Card className="p-5 text-sm text-ink-muted">You&apos;ve hidden this journey. It&apos;s still here whenever you want to see it.</Card>
           ) : (
             <Card className="space-y-6 p-5">
               <ol className="grid grid-cols-3 gap-2 sm:grid-cols-6">
                 {j.stages.map((s) => (
                   <li key={s.key} className="text-center">
-                    <span className={cn("mx-auto grid size-10 place-items-center rounded-full text-sm font-extrabold", s.reached ? "bg-accent-strong text-white" : "bg-plum/6 text-plum-muted")}>{s.stage}</span>
-                    <span className={cn("mt-1.5 block text-xs font-semibold", s.reached ? "text-plum" : "text-plum-muted")}>{s.title}</span>
+                    <span className={cn("mx-auto grid size-10 place-items-center rounded-full text-sm font-extrabold", s.reached ? "bg-accent-strong text-white" : "bg-ink/6 text-ink-muted")}>{s.stage}</span>
+                    <span className={cn("mt-1.5 block text-xs font-semibold", s.reached ? "text-ink" : "text-ink-muted")}>{s.title}</span>
                   </li>
                 ))}
               </ol>
@@ -178,20 +178,20 @@ export default function MatchDetailPage() {
 
               <div className="grid gap-5 md:grid-cols-2">
                 <div>
-                  <p className="text-sm font-bold text-plum">Milestones</p>
+                  <p className="text-sm font-bold text-ink">Milestones</p>
                   <ul className="mt-2 space-y-2">
                     {j.milestones.map((ms) => (
                       <li key={ms.key} className="flex items-start gap-3 text-sm">
-                        <span className={cn("mt-0.5 grid size-5 shrink-0 place-items-center rounded-full", ms.achieved ? "bg-mint text-mint-deep" : "border border-plum/20")}>{ms.achieved ? <Check className="size-3" /> : null}</span>
+                        <span className={cn("mt-0.5 grid size-5 shrink-0 place-items-center rounded-full", ms.achieved ? "bg-mint text-mint-deep" : "border border-ink/20")}>{ms.achieved ? <Check className="size-3" /> : null}</span>
                         <span className="min-w-0 flex-1">
-                          <span className="font-semibold text-plum">{ms.title}</span>
-                          <span className="block text-xs text-plum-muted">{ms.description}</span>
+                          <span className="font-semibold text-ink">{ms.title}</span>
+                          <span className="block text-xs text-ink-muted">{ms.description}</span>
                           {ms.kind === "MUTUAL" && !ms.achieved ? (
                             <span className="mt-1 flex flex-wrap items-center gap-2">
                               <Button size="sm" variant={ms.confirmedByMe ? "outline" : "soft"} onClick={() => act(confirmMilestone({ matchId: m.id, key: ms.key as MutualMilestoneKey, confirmed: !ms.confirmedByMe }))}>
                                 {ms.confirmedByMe ? "Undo my confirmation" : "Confirm"}
                               </Button>
-                              <span className="text-xs text-plum-muted">{ms.confirmedByThem ? "They confirmed" : ms.confirmedByMe ? "Waiting for them" : "Needs you both"}</span>
+                              <span className="text-xs text-ink-muted">{ms.confirmedByThem ? "They confirmed" : ms.confirmedByMe ? "Waiting for them" : "Needs you both"}</span>
                             </span>
                           ) : null}
                         </span>
@@ -200,14 +200,14 @@ export default function MatchDetailPage() {
                   </ul>
                 </div>
                 <div className="space-y-4">
-                  <div className="rounded-2xl border border-plum/8 p-4">
-                    <p className="text-sm font-bold text-plum">Relationship label</p>
-                    <p className="mt-1 text-sm text-plum-muted">
-                      Current: <strong className="text-plum">{RELATIONSHIP_STATUS_LABEL[j.relationshipStatus]}</strong>. Labels only change when you both agree.
+                  <div className="rounded-2xl border border-ink/8 p-4">
+                    <p className="text-sm font-bold text-ink">Relationship label</p>
+                    <p className="mt-1 text-sm text-ink-muted">
+                      Current: <strong className="text-ink">{RELATIONSHIP_STATUS_LABEL[j.relationshipStatus]}</strong>. Labels only change when you both agree.
                     </p>
                     {j.proposedStatus ? (
                       j.proposedByMe ? (
-                        <div className="mt-3 flex items-center justify-between gap-2 rounded-xl bg-cream p-3 text-sm">
+                        <div className="mt-3 flex items-center justify-between gap-2 rounded-xl bg-canvas p-3 text-sm">
                           <span>You suggested “{RELATIONSHIP_STATUS_LABEL[j.proposedStatus]}”. Waiting for them.</span>
                           <Button size="sm" variant="ghost" onClick={() => act(respondStatus({ matchId: m.id, accept: false }), "Suggestion withdrawn")}>
                             Withdraw
@@ -253,17 +253,17 @@ export default function MatchDetailPage() {
                       </Button>
                     </div>
                   </div>
-                  <div className="rounded-2xl border border-plum/8 p-4">
+                  <div className="rounded-2xl border border-ink/8 p-4">
                     <Field label="Anniversary (optional)" hint="A date you both want to remember. Either of you can change it.">
                       {(p) => <Input {...p} type="date" value={j.anniversaryOn ?? ""} onChange={(e) => act(setAnniversary({ matchId: m.id, date: e.target.value || null }), "Anniversary saved")} />}
                     </Field>
                   </div>
                   {j.suggestions.length ? (
-                    <div className="rounded-2xl border border-plum/8 p-4">
-                      <p className="flex items-center gap-2 text-sm font-bold text-plum">
-                        <Sparkles className="size-4 text-accent-strong" /> Ideas, no pressure
+                    <div className="rounded-2xl border border-ink/8 p-4">
+                      <p className="flex items-center gap-2 text-sm font-bold text-ink">
+                        <Sparkles className="size-4 text-accent-ink" /> Ideas, no pressure
                       </p>
-                      <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-plum-muted">
+                      <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-ink-muted">
                         {j.suggestions.map((s) => (
                           <li key={s}>{s}</li>
                         ))}
@@ -280,7 +280,7 @@ export default function MatchDetailPage() {
       <section aria-labelledby="challenges-title">
         <SectionTitle>
           <span id="challenges-title" className="flex items-center gap-2">
-            <Trophy className="size-5 text-accent-strong" /> Challenges
+            <Trophy className="size-5 text-accent-ink" /> Challenges
           </span>
         </SectionTitle>
         <div className="grid gap-4 lg:grid-cols-2">
@@ -291,8 +291,8 @@ export default function MatchDetailPage() {
                   <Icon name={r.challenge.icon} className="size-5" />
                 </span>
                 <div>
-                  <p className="font-display font-bold text-plum">{r.challenge.title}</p>
-                  <p className="text-xs text-plum-muted">{r.completedAt ? "Completed by you both" : r.iCompleted ? `Waiting for ${other?.displayName}` : r.partnerCompleted ? `${other?.displayName} answered. Your turn!` : "Not answered yet"}</p>
+                  <p className="font-display font-bold text-ink">{r.challenge.title}</p>
+                  <p className="text-xs text-ink-muted">{r.completedAt ? "Completed by you both" : r.iCompleted ? `Waiting for ${other?.displayName}` : r.partnerCompleted ? `${other?.displayName} answered. Your turn!` : "Not answered yet"}</p>
                 </div>
               </div>
               <div className="mt-4">
@@ -301,13 +301,13 @@ export default function MatchDetailPage() {
                 ) : (
                   <ul className="space-y-2 text-sm">
                     {r.challenge.questions.map((q) => (
-                      <li key={q.key} className="rounded-xl bg-cream p-3">
-                        <p className="text-xs font-bold text-plum-muted">{q.prompt}</p>
-                        <p className="mt-1 text-plum">
+                      <li key={q.key} className="rounded-xl bg-canvas p-3">
+                        <p className="text-xs font-bold text-ink-muted">{q.prompt}</p>
+                        <p className="mt-1 text-ink">
                           <strong>You:</strong> {r.myAnswers.find((a) => a.key === q.key)?.answer}
                         </p>
-                        <p className="text-plum">
-                          <strong>{other?.displayName}:</strong> {r.partnerAnswers.find((a) => a.key === q.key)?.answer ?? <em className="text-plum-muted">waiting…</em>}
+                        <p className="text-ink">
+                          <strong>{other?.displayName}:</strong> {r.partnerAnswers.find((a) => a.key === q.key)?.answer ?? <em className="text-ink-muted">waiting…</em>}
                         </p>
                       </li>
                     ))}
@@ -317,8 +317,8 @@ export default function MatchDetailPage() {
             </Card>
           ))}
           <Card className="p-5">
-            <p className="font-display font-bold text-plum">Start a challenge</p>
-            <p className="text-sm text-plum-muted">You&apos;ll each answer privately, then see each other&apos;s answers.</p>
+            <p className="font-display font-bold text-ink">Start a challenge</p>
+            <p className="text-sm text-ink-muted">You&apos;ll each answer privately, then see each other&apos;s answers.</p>
             <div className="mt-3 grid gap-2">
               {availableChallenges.map((c) => (
                 <button
@@ -326,12 +326,12 @@ export default function MatchDetailPage() {
                   type="button"
                   disabled={startState.fetching || startedIds.has(c.id)}
                   onClick={() => act(startChallenge({ challengeId: c.id, matchId: m.id }), `“${c.title}” started`)}
-                  className="flex items-center gap-3 rounded-2xl border border-plum/8 p-3 text-left transition hover:border-plum/20 disabled:opacity-50"
+                  className="flex items-center gap-3 rounded-2xl border border-ink/8 p-3 text-left transition hover:border-ink/20 disabled:opacity-50"
                 >
-                  <Icon name={c.icon} className="size-5 text-accent-strong" />
+                  <Icon name={c.icon} className="size-5 text-accent-ink" />
                   <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-semibold text-plum">{c.title}</span>
-                    <span className="block truncate text-xs text-plum-muted">{c.description}</span>
+                    <span className="block text-sm font-semibold text-ink">{c.title}</span>
+                    <span className="block truncate text-xs text-ink-muted">{c.description}</span>
                   </span>
                   {startedIds.has(c.id) ? <Badge tone="warning">In progress</Badge> : null}
                 </button>
@@ -343,10 +343,10 @@ export default function MatchDetailPage() {
 
       <section aria-labelledby="cupid-title" className="grid gap-4 md:grid-cols-3">
         <Card className="p-5 md:col-span-2">
-          <p id="cupid-title" className="flex items-center gap-2 font-display font-bold text-plum">
-            <Bot className="size-5 text-accent-strong" /> Cupid AI
+          <p id="cupid-title" className="flex items-center gap-2 font-display font-bold text-ink">
+            <Bot className="size-5 text-accent-ink" /> Cupid AI
           </p>
-          <p className="mt-1 text-sm text-plum-muted">Suggestions only. You choose what to say, and nothing is sent for you.</p>
+          <p className="mt-1 text-sm text-ink-muted">Suggestions only. You choose what to say, and nothing is sent for you.</p>
           <div className="mt-3 flex flex-wrap gap-2">
             <Button
               variant="soft"
@@ -373,10 +373,10 @@ export default function MatchDetailPage() {
           </div>
         </Card>
         <Card className="p-5">
-          <p className="flex items-center gap-2 font-display font-bold text-plum">
+          <p className="flex items-center gap-2 font-display font-bold text-ink">
             <ShieldCheck className="size-5 text-success" /> Meeting up?
           </p>
-          <p className="mt-1 text-sm text-plum-muted">Schedule a safety check-in and meet somewhere public.</p>
+          <p className="mt-1 text-sm text-ink-muted">Schedule a safety check-in and meet somewhere public.</p>
           <Button asChild variant="outline" size="sm" className="mt-3">
             <Link href="/app/settings#safety">Set up a check-in</Link>
           </Button>
@@ -393,7 +393,7 @@ export default function MatchDetailPage() {
         <DialogContent title={cupid?.title ?? ""} description={cupid?.notice ?? undefined}>
           <ul className="space-y-2">
             {cupid?.suggestions.map((s) => (
-              <li key={s} className="flex items-start gap-2 rounded-2xl bg-cream p-3 text-sm text-plum">
+              <li key={s} className="flex items-start gap-2 rounded-2xl bg-canvas p-3 text-sm text-ink">
                 <span className="flex-1">{s}</span>
                 <Button
                   size="icon-sm"

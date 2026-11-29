@@ -29,10 +29,10 @@ export function DiscoveryCardView({
   const p = card.profile;
   const prompt = p.prompts[0];
   return (
-    <article className="overflow-hidden rounded-[var(--radius-panel)] border border-plum/8 bg-white shadow-soft" aria-label={`${p.displayName}'s profile`}>
+    <article className="overflow-hidden rounded-[var(--radius-panel)] border border-ink/8 bg-surface shadow-soft" aria-label={`${p.displayName}'s profile`}>
       <Link href={`/app/profile/${p.id}`} className="relative block">
         <ProfileArt seed={p.avatarSeed} name={p.displayName} photoUrl={p.photos[0]?.url} className={cn("w-full text-5xl", compact ? "aspect-[4/3]" : "aspect-[4/5]")} rounded="rounded-none" />
-        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-plum/85 via-plum/35 to-transparent p-5 pt-20 text-white">
+        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent p-5 pt-20 text-white">
           <p className="font-display text-2xl font-extrabold">
             {p.displayName}
             {p.age ? `, ${p.age}` : ""}
@@ -44,35 +44,35 @@ export function DiscoveryCardView({
               </span>
             ) : null}
             {p.occupation ? <span>{p.occupation}</span> : null}
-            {p.lastActiveLabel ? <span className="text-mint">● {p.lastActiveLabel}</span> : null}
+            {p.lastActiveLabel ? <span className="text-mint-deep">● {p.lastActiveLabel}</span> : null}
           </p>
         </div>
         <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
           <TrustBadges verified={p.isPhotoVerified} demo={p.isDemo} />
         </div>
-        <span className="absolute right-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-xs font-bold text-plum">{card.strength}</span>
+        <span className="absolute right-3 top-3 rounded-full bg-surface/90 px-2.5 py-1 text-xs font-bold text-ink">{card.strength}</span>
       </Link>
       <div className="space-y-4 p-5">
         <IntentionBadges intentions={p.intentions} />
         {card.reasons.length ? (
           <ul className="space-y-1.5" aria-label="Why you're seeing this profile">
             {card.reasons.map((r) => (
-              <li key={r.label} className="flex items-start gap-2 text-sm text-plum">
-                <Sparkles className="mt-0.5 size-4 shrink-0 text-accent-strong" /> {r.label}
+              <li key={r.label} className="flex items-start gap-2 text-sm text-ink">
+                <Sparkles className="mt-0.5 size-4 shrink-0 text-accent-ink" /> {r.label}
               </li>
             ))}
           </ul>
         ) : null}
-        {!compact && p.bio ? <p className="line-clamp-3 text-sm text-plum-muted">{p.bio}</p> : null}
+        {!compact && p.bio ? <p className="line-clamp-3 text-sm text-ink-muted">{p.bio}</p> : null}
         {!compact && prompt ? (
-          <div className="rounded-2xl bg-cream p-4">
-            <p className="text-xs font-bold text-plum-muted">{prompt.prompt}</p>
-            <p className="mt-1 font-display font-semibold text-plum">{prompt.answer}</p>
+          <div className="rounded-2xl bg-canvas p-4">
+            <p className="text-xs font-bold text-ink-muted">{prompt.prompt}</p>
+            <p className="mt-1 font-display font-semibold text-ink">{prompt.answer}</p>
           </div>
         ) : null}
         {!compact && p.energyLevels.length ? (
-          <p className="text-xs text-plum-muted">
-            Connection energy: <span className="font-semibold text-plum">{p.energyLevels.map((l) => ENERGY_LEVELS[l - 1]?.label).join(" · ")}</span>
+          <p className="text-xs text-ink-muted">
+            Connection energy: <span className="font-semibold text-ink">{p.energyLevels.map((l) => ENERGY_LEVELS[l - 1]?.label).join(" · ")}</span>
           </p>
         ) : null}
         {onLike || onPass ? (
@@ -112,22 +112,22 @@ export function ActivityCard({ activity, className }: { activity: ActivityCardFi
   const a = activity;
   const tone = TONE_CLASSES[a.category.tone] ?? TONE_CLASSES.lavender;
   return (
-    <Link href={`/app/activities/${a.id}`} className={cn("group block overflow-hidden rounded-[var(--radius-card)] border border-plum/8 bg-white shadow-soft transition hover:-translate-y-0.5 hover:shadow-lift", className)}>
+    <Link href={`/app/activities/${a.id}`} className={cn("group block overflow-hidden rounded-[var(--radius-card)] border border-ink/8 bg-surface shadow-soft transition hover:-translate-y-0.5 hover:shadow-lift", className)}>
       <div className={cn("relative flex h-28 items-center justify-center", tone)}>
         <Icon name={a.category.icon} className="size-10 transition group-hover:scale-110" />
-        <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-0.5 text-xs font-bold text-plum">{a.category.name}</span>
-        <span className="absolute right-3 top-3 rounded-full bg-white/90 px-2.5 py-0.5 text-xs font-bold text-plum">{INTENTION_LABEL[a.intention]}</span>
+        <span className="absolute left-3 top-3 rounded-full bg-surface/90 px-2.5 py-0.5 text-xs font-bold text-ink">{a.category.name}</span>
+        <span className="absolute right-3 top-3 rounded-full bg-surface/90 px-2.5 py-0.5 text-xs font-bold text-ink">{INTENTION_LABEL[a.intention]}</span>
       </div>
       <div className="p-4">
-        <h3 className="line-clamp-2 font-display font-bold text-plum">{a.title}</h3>
-        <p className="mt-1.5 flex items-center gap-1.5 text-sm text-plum-muted">
+        <h3 className="line-clamp-2 font-display font-bold text-ink">{a.title}</h3>
+        <p className="mt-1.5 flex items-center gap-1.5 text-sm text-ink-muted">
           <CalendarDays className="size-4" /> {formatDateTime(a.startsAt)}
         </p>
-        <p className="mt-0.5 flex items-center gap-1.5 text-sm text-plum-muted">
+        <p className="mt-0.5 flex items-center gap-1.5 text-sm text-ink-muted">
           <MapPin className="size-4" /> {a.areaLabel}, {a.city}
         </p>
         <div className="mt-3 flex items-center justify-between">
-          <span className="text-xs font-semibold text-plum">
+          <span className="text-xs font-semibold text-ink">
             {a.participantCount} going · {a.spotsLeft > 0 ? `${a.spotsLeft} spots left` : "Full"}
           </span>
           {a.isHost ? <Badge tone="plum">Hosting</Badge> : a.isParticipant ? <Badge tone="mint">Going</Badge> : a.myRequestStatus === "PENDING" ? <Badge tone="warning">Requested</Badge> : a.status === "CANCELLED" ? <Badge tone="danger">Cancelled</Badge> : null}

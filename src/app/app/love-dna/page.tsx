@@ -65,16 +65,16 @@ export default function LoveDnaPage() {
         <Card className="overflow-hidden">
           <div className="bg-accent-gradient p-8 text-center" data-mode="DATING">
             <ProfileArt seed={data.me?.profile?.avatarSeed ?? "me"} name={data.me?.profile?.displayName ?? "You"} className="mx-auto size-20 text-xl" rounded="rounded-full" />
-            <p className="mt-4 text-sm font-bold uppercase tracking-wider text-plum/70">{data.me?.profile?.displayName}&apos;s Love DNA</p>
-            <h2 className="mt-1 font-display text-4xl font-extrabold text-plum">{result.title}</h2>
-            <p className="mt-2 text-lg italic text-plum/80">“{result.tagline}”</p>
+            <p className="mt-4 text-sm font-bold uppercase tracking-wider text-ink/70">{data.me?.profile?.displayName}&apos;s Love DNA</p>
+            <h2 className="mt-1 font-display text-4xl font-extrabold text-ink">{result.title}</h2>
+            <p className="mt-2 text-lg italic text-ink/80">“{result.tagline}”</p>
           </div>
           <div className="space-y-6 p-6">
-            <p className="leading-relaxed text-plum">{result.summary}</p>
+            <p className="leading-relaxed text-ink">{result.summary}</p>
             <div className="space-y-3">
               {dims.map((d) => (
                 <div key={d.key}>
-                  <div className="flex justify-between text-sm font-semibold text-plum">
+                  <div className="flex justify-between text-sm font-semibold text-ink">
                     <span>{d.label}</span>
                     <span>{d.score}</span>
                   </div>
@@ -94,7 +94,7 @@ export default function LoveDnaPage() {
         </Card>
 
         <Card className="space-y-4 p-6">
-          <p className="font-display text-lg font-bold text-plum">Who can see it</p>
+          <p className="font-display text-lg font-bold text-ink">Who can see it</p>
           <NativeSelect
             aria-label="Love DNA visibility"
             value={privacy?.loveDnaVisibility ?? "EVERYONE"}
@@ -153,24 +153,24 @@ export default function LoveDnaPage() {
     <div className="mx-auto max-w-2xl">
       <PageHeader eyebrow="Love DNA" title="Discover your Love DNA" description={`${questions.length} quick questions about how you connect. Answer at least 8 to see your result.`} />
       <Progress value={((index + 1) / questions.length) * 100} label="Quiz progress" />
-      <p className="mt-2 text-sm text-plum-muted">
+      <p className="mt-2 text-sm text-ink-muted">
         Question {index + 1} of {questions.length} · {q.section}
       </p>
       <Card className="mt-4 p-6">
-        <p className="flex items-start gap-2 font-display text-2xl font-extrabold text-plum">
-          <Dna className="mt-1 size-6 shrink-0 text-accent-strong" /> {q.prompt}
+        <p className="flex items-start gap-2 font-display text-2xl font-extrabold text-ink">
+          <Dna className="mt-1 size-6 shrink-0 text-accent-ink" /> {q.prompt}
         </p>
         <div className="mt-6">
           {q.kind === "SCALE" ? (
             <div>
               <div className="flex justify-between gap-2" role="radiogroup" aria-label={q.prompt}>
                 {[1, 2, 3, 4, 5].map((n) => (
-                  <button key={n} role="radio" aria-checked={a.scale === n} onClick={() => set({ scale: n })} className={cn("grid size-12 place-items-center rounded-full border-2 font-display text-lg font-bold transition sm:size-14", a.scale === n ? "border-accent-strong bg-accent-strong text-white" : "border-plum/15 text-plum hover:border-plum/35")}>
+                  <button key={n} role="radio" aria-checked={a.scale === n} onClick={() => set({ scale: n })} className={cn("grid size-12 place-items-center rounded-full border-2 font-display text-lg font-bold transition sm:size-14", a.scale === n ? "border-accent-strong bg-accent-strong text-white" : "border-ink/15 text-ink hover:border-ink/35")}>
                     {n}
                   </button>
                 ))}
               </div>
-              <div className="mt-2 flex justify-between text-xs text-plum-muted">
+              <div className="mt-2 flex justify-between text-xs text-ink-muted">
                 <span>{q.minLabel}</span>
                 <span>{q.maxLabel}</span>
               </div>
@@ -185,12 +185,12 @@ export default function LoveDnaPage() {
                   </Chip>
                 );
               })}
-              <p className="w-full text-xs text-plum-muted">Pick up to {q.max ?? 3}.</p>
+              <p className="w-full text-xs text-ink-muted">Pick up to {q.max ?? 3}.</p>
             </div>
           ) : (
             <div className="grid gap-2" role="radiogroup" aria-label={q.prompt}>
               {q.choices.map((c) => (
-                <button key={c.value} role="radio" aria-checked={a.value === c.value} onClick={() => set({ value: c.value })} className={cn("rounded-2xl border-2 px-4 py-3 text-left font-semibold transition", a.value === c.value ? "border-accent-strong bg-accent-soft text-accent-ink" : "border-plum/10 text-plum hover:border-plum/25")}>
+                <button key={c.value} role="radio" aria-checked={a.value === c.value} onClick={() => set({ value: c.value })} className={cn("rounded-2xl border-2 px-4 py-3 text-left font-semibold transition", a.value === c.value ? "border-accent-strong bg-accent-soft text-accent-ink" : "border-ink/10 text-ink hover:border-ink/25")}>
                   {c.label}
                 </button>
               ))}
@@ -212,7 +212,7 @@ export default function LoveDnaPage() {
           </Button>
         )}
       </div>
-      <p className="mt-3 text-center text-sm text-plum-muted">{answeredCount} answered</p>
+      <p className="mt-3 text-center text-sm text-ink-muted">{answeredCount} answered</p>
     </div>
   );
 }

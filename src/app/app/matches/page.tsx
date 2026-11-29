@@ -56,14 +56,14 @@ function MatchesContent() {
             <ul className="grid gap-3 sm:grid-cols-2">
               {matches.map((m) => (
                 <li key={m.id}>
-                  <Link href={`/app/matches/${m.id}`} className="flex items-center gap-4 rounded-[var(--radius-card)] border border-plum/8 bg-white p-4 shadow-soft transition hover:shadow-lift" data-mode={m.mode}>
+                  <Link href={`/app/matches/${m.id}`} className="flex items-center gap-4 rounded-[var(--radius-card)] border border-ink/8 bg-surface p-4 shadow-soft transition hover:shadow-lift" data-mode={m.mode}>
                     <Avatar seed={m.otherProfile?.avatarSeed ?? m.id} name={m.otherProfile?.displayName ?? "?"} photoUrl={m.otherProfile?.photos[0]?.url} size={56} verified={m.otherProfile?.isPhotoVerified} />
                     <div className="min-w-0 flex-1">
-                      <p className="flex items-center gap-2 font-display font-bold text-plum">
+                      <p className="flex items-center gap-2 font-display font-bold text-ink">
                         {m.otherProfile?.displayName}
                         <Badge tone={m.mode === "DATING" ? "coral" : "lavender"}>{m.mode === "DATING" ? "Dating" : "Friends"}</Badge>
                       </p>
-                      <p className="truncate text-sm text-plum-muted">{m.lastMessage ? `${m.lastMessage.isMine ? "You: " : ""}${m.lastMessage.body ?? (m.lastMessage.kind === "GIFT" ? "Sent a gift" : "…")}` : "Say hi!"}</p>
+                      <p className="truncate text-sm text-ink-muted">{m.lastMessage ? `${m.lastMessage.isMine ? "You: " : ""}${m.lastMessage.body ?? (m.lastMessage.kind === "GIFT" ? "Sent a gift" : "…")}` : "Say hi!"}</p>
                       {m.journey && !m.journey.hiddenByMe ? (
                         <p className="mt-0.5 text-xs font-semibold text-accent-ink">
                           Stage {m.journey.stage}
@@ -71,7 +71,7 @@ function MatchesContent() {
                         </p>
                       ) : null}
                     </div>
-                    {m.unreadCount ? <span className="grid min-w-6 place-items-center rounded-full bg-unread px-1.5 text-xs font-bold text-white">{m.unreadCount}</span> : <MessageCircle className="size-5 text-plum-muted" />}
+                    {m.unreadCount ? <span className="grid min-w-6 place-items-center rounded-full bg-unread px-1.5 text-xs font-bold text-white">{m.unreadCount}</span> : <MessageCircle className="size-5 text-ink-muted" />}
                   </Link>
                 </li>
               ))}
@@ -93,7 +93,7 @@ function MatchesContent() {
                       </Link>
                       <div className="space-y-2 p-4">
                         <div className="flex flex-wrap items-center gap-2">
-                          <p className="font-display text-lg font-bold text-plum">
+                          <p className="font-display text-lg font-bold text-ink">
                             {l.profile.displayName}
                             {l.profile.age ? `, ${l.profile.age}` : ""}
                           </p>
@@ -103,8 +103,8 @@ function MatchesContent() {
                           <TrustBadges verified={l.profile.isPhotoVerified} demo={l.profile.isDemo} />
                         </div>
                         <IntentionBadges intentions={l.profile.intentions} />
-                        {l.comment ? <p className="rounded-xl bg-cream p-3 text-sm text-plum">“{l.comment}”</p> : null}
-                        <p className="text-xs text-plum-muted">{timeAgo(l.createdAt)} ago</p>
+                        {l.comment ? <p className="rounded-xl bg-canvas p-3 text-sm text-ink">“{l.comment}”</p> : null}
+                        <p className="text-xs text-ink-muted">{timeAgo(l.createdAt)} ago</p>
                         <div className="flex gap-2 pt-1">
                           <Button
                             variant="outline"
@@ -148,11 +148,11 @@ function MatchesContent() {
             <ul className="grid gap-3 sm:grid-cols-2">
               {sent.map((l) =>
                 l.profile ? (
-                  <li key={l.id} className="flex items-center gap-3 rounded-2xl bg-white p-3 shadow-soft">
+                  <li key={l.id} className="flex items-center gap-3 rounded-2xl bg-surface p-3 shadow-soft">
                     <Avatar seed={l.profile.avatarSeed} name={l.profile.displayName} photoUrl={l.profile.photos[0]?.url} size={44} />
                     <Link href={`/app/profile/${l.profile.id}`} className="min-w-0 flex-1">
-                      <p className="font-semibold text-plum">{l.profile.displayName}</p>
-                      <p className="text-xs text-plum-muted">
+                      <p className="font-semibold text-ink">{l.profile.displayName}</p>
+                      <p className="text-xs text-ink-muted">
                         {l.mode === "DATING" ? "Interest" : "Friend request"} sent {timeAgo(l.createdAt)} ago
                       </p>
                     </Link>

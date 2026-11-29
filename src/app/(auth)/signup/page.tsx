@@ -37,17 +37,17 @@ export default function SignupPage() {
   if (confirmEmail) {
     return (
       <div className="text-center">
-        <MailCheck className="mx-auto size-12 text-accent-strong" />
-        <h1 className="mt-4 font-display text-3xl font-extrabold text-plum">Check your inbox</h1>
-        <p className="mt-2 text-plum-muted">We&apos;ve sent you a confirmation link. Open it to finish creating your account.</p>
+        <MailCheck className="mx-auto size-12 text-accent-ink" />
+        <h1 className="mt-4 font-display text-3xl font-extrabold text-ink">Check your inbox</h1>
+        <p className="mt-2 text-ink-muted">We&apos;ve sent you a confirmation link. Open it to finish creating your account.</p>
       </div>
     );
   }
 
   return (
     <div>
-      <h1 className="font-display text-3xl font-extrabold text-plum">Find your vibe</h1>
-      <p className="mt-2 text-plum-muted">Create your account. It takes about a minute.</p>
+      <h1 className="font-display text-3xl font-extrabold text-ink">Find your vibe</h1>
+      <p className="mt-2 text-ink-muted">Create your account. It takes about a minute.</p>
       <form onSubmit={onSubmit} className="mt-8 space-y-4" noValidate>
         <Field label="What should we call you?" error={form.formState.errors.displayName?.message ?? serverFields.displayName}>
           {(p) => <Input {...p} autoComplete="given-name" placeholder="Your first name" {...form.register("displayName")} />}
@@ -68,7 +68,7 @@ export default function SignupPage() {
           {(p) => <Input {...p} autoComplete="off" placeholder="e.g. SLM1A2B3C4D" {...form.register("referralCode")} />}
         </Field>
         <div className="space-y-1.5">
-          <label className="flex items-start gap-3 text-sm text-plum">
+          <label className="flex items-start gap-3 text-sm text-ink">
             <input type="checkbox" className="mt-0.5 size-5 rounded-md accent-[var(--accent-strong)]" {...form.register("acceptTerms")} />
             <span>
               I&apos;m 18 or older and I agree to the{" "}
@@ -97,7 +97,7 @@ export default function SignupPage() {
           {state.fetching ? <Loader2 className="animate-spin" /> : <CheckCircle2 />} Create account
         </Button>
       </form>
-      <p className="mt-6 text-center text-sm text-plum-muted">
+      <p className="mt-6 text-center text-sm text-ink-muted">
         Already have an account?{" "}
         <Link href="/login" className="font-semibold text-accent-ink hover:underline">
           Log in

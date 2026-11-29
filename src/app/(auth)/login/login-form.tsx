@@ -46,8 +46,8 @@ export function LoginForm() {
 
   return (
     <div>
-      <h1 className="font-display text-3xl font-extrabold text-plum">Welcome back</h1>
-      <p className="mt-2 text-plum-muted">Log in to catch up with your people.</p>
+      <h1 className="font-display text-3xl font-extrabold text-ink">Welcome back</h1>
+      <p className="mt-2 text-ink-muted">Log in to catch up with your people.</p>
 
       {params.get("error") === "link" ? <div className="mt-6"><ErrorNotice message="That link has expired. Please log in or request a new one." /></div> : null}
 
@@ -69,7 +69,7 @@ export function LoginForm() {
         </Button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-plum-muted">
+      <p className="mt-6 text-center text-sm text-ink-muted">
         New here?{" "}
         <Link href="/signup" className="font-semibold text-accent-ink hover:underline">
           Create an account
@@ -77,22 +77,22 @@ export function LoginForm() {
       </p>
 
       {config?.appConfig.demoMode && config.appConfig.demoAccounts.length > 0 ? (
-        <section aria-labelledby="demo-title" className="mt-10 rounded-[var(--radius-card)] border border-[#f0d58c] bg-[#fff8e6] p-5">
-          <h2 id="demo-title" className="flex items-center gap-2 font-display font-bold text-[#6b4c00]">
+        <section aria-labelledby="demo-title" className="mt-10 rounded-[var(--radius-card)] border border-notice-line bg-notice p-5">
+          <h2 id="demo-title" className="flex items-center gap-2 font-display font-bold text-notice-ink">
             <FlaskConical className="size-4" /> Demo mode
           </h2>
-          <p className="mt-1 text-sm text-[#6b4c00]">
+          <p className="mt-1 text-sm text-notice-ink">
             This is a demonstration environment with fictional, seeded data. Try it with a demo account:
           </p>
           <div className="mt-4 grid gap-2">
             {config.appConfig.demoAccounts.map((a) => (
               <Button key={a.email} variant="outline" className="justify-between" disabled={busy} onClick={() => tryDemo(a.label.startsWith("Admin") ? "admin" : a.label.startsWith("Moderator") ? "moderator" : "member")}>
                 <span>{a.label}</span>
-                <span className="truncate text-xs font-normal text-plum-muted">{a.email}</span>
+                <span className="truncate text-xs font-normal text-ink-muted">{a.email}</span>
               </Button>
             ))}
           </div>
-          <p className="mt-3 text-xs text-[#6b4c00]">Demo password for all accounts: {config.appConfig.demoAccounts[0]?.password}</p>
+          <p className="mt-3 text-xs text-notice-ink">Demo password for all accounts: {config.appConfig.demoAccounts[0]?.password}</p>
         </section>
       ) : null}
     </div>

@@ -100,10 +100,10 @@ export default function ActivitiesPage() {
               <span className={cn("grid size-10 place-items-center rounded-xl", TONE_CLASSES[c.category?.tone ?? "lavender"])}>
                 <Icon name={c.category?.icon ?? "users"} className="size-5" />
               </span>
-              <p className="mt-3 font-display font-bold text-plum">{c.name}</p>
-              <p className="mt-1 line-clamp-2 flex-1 text-sm text-plum-muted">{c.description}</p>
+              <p className="mt-3 font-display font-bold text-ink">{c.name}</p>
+              <p className="mt-1 line-clamp-2 flex-1 text-sm text-ink-muted">{c.description}</p>
               <div className="mt-3 flex items-center justify-between">
-                <span className="flex items-center gap-1 text-xs font-semibold text-plum-muted">
+                <span className="flex items-center gap-1 text-xs font-semibold text-ink-muted">
                   <Users className="size-3.5" /> {c.memberCount} {c.city ? `· ${c.city}` : ""}
                 </span>
                 <Button

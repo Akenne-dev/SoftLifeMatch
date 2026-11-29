@@ -46,7 +46,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[240px_1fr]">
-      <aside className="border-b border-plum/8 bg-plum p-4 text-cream lg:sticky lg:top-0 lg:h-dvh lg:border-b-0">
+      <aside className="border-b border-ink/8 bg-panel p-4 text-cream lg:sticky lg:top-0 lg:h-dvh lg:border-b-0">
         <div className="flex items-center justify-between lg:block">
           <Link href="/admin" aria-label="Admin home">
             <Logo inverted />
