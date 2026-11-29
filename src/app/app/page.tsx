@@ -53,7 +53,7 @@ export default function HomePage() {
 
   return (
     <div className="space-y-8">
-      <section className="relative overflow-hidden rounded-[var(--radius-panel)] bg-accent-gradient p-6 sm:p-8">
+      <section className="relative overflow-hidden theme-ivory rounded-[var(--radius-panel)] p-6 sm:p-8">
         <div className="relative max-w-xl">
           <p className="text-sm font-bold text-ink/70">{modeCopy}</p>
           <h1 className="mt-1 font-display text-3xl font-extrabold text-ink sm:text-4xl">
@@ -81,7 +81,7 @@ export default function HomePage() {
       </section>
 
       {!me.emailVerified ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-ink/10 bg-surface p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-ink/10 theme-ivory p-4">
           <p className="flex items-center gap-2 text-sm text-ink">
             <Mail className="size-4 text-accent-ink" /> Confirm your email to secure your account.
           </p>

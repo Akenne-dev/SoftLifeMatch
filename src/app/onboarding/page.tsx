@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { useMutation, useQuery } from "urql";
 import { CityField, CountryField } from "@/components/app/location-fields";
+import { LogoutButton } from "@/components/app/logout-button";
 import { Logo } from "@/components/marketing/logo";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
@@ -129,9 +130,12 @@ export default function OnboardingPage() {
         <Link href="/" aria-label="Home">
           <Logo />
         </Link>
-        <span className="text-sm font-semibold text-ink-muted">
+        <div className="flex items-center gap-3">
+          <span className="text-sm font-semibold text-ink-muted">
           Step {step + 1} of {STEPS.length}
         </span>
+          <LogoutButton compact />
+        </div>
       </header>
       <main className="mx-auto max-w-3xl px-5 pb-16">
         <Progress value={((step + 1) / STEPS.length) * 100} label="Onboarding progress" />
@@ -184,7 +188,7 @@ export default function OnboardingPage() {
                     type="button"
                     aria-pressed={on}
                     onClick={() => changeIntentions(on ? intentions.filter((x) => x !== i) : [...intentions, i])}
-                    className={cn("rounded-[var(--radius-card)] border-2 bg-surface p-5 text-left transition", on ? "border-accent-strong shadow-soft" : "border-transparent shadow-soft hover:border-ink/15")}
+                    className={cn("rounded-[var(--radius-card)] border-2 theme-ivory p-5 text-left transition", on ? "border-accent-strong shadow-soft" : "border-transparent shadow-soft hover:border-ink/15")}
                   >
                     <span className="flex items-center justify-between">
                       <span className="font-display text-lg font-bold text-ink">{info.label}</span>
@@ -212,7 +216,7 @@ export default function OnboardingPage() {
                     aria-pressed={on}
                     disabled={!on && energy.length >= 4}
                     onClick={() => setEnergy((list) => (on ? list.filter((x) => x !== e.level) : [...list, e.level]))}
-                    className={cn("flex items-start gap-3 rounded-2xl border-2 bg-surface p-4 text-left transition disabled:opacity-40", on ? "border-accent-strong" : "border-transparent hover:border-ink/15")}
+                    className={cn("flex items-start gap-3 rounded-2xl border-2 theme-ivory p-4 text-left transition disabled:opacity-40", on ? "border-accent-strong" : "border-transparent hover:border-ink/15")}
                   >
                     <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl font-display font-extrabold", on ? "bg-accent-strong text-white" : "bg-accent-soft text-accent-ink")}>{e.level}</span>
                     <span>

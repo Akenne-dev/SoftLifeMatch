@@ -51,10 +51,10 @@ export default function ChemistryPage() {
               <Skeleton className="h-48" />
             ) : active.length ? (
               active.map((s) => (
-                <Link key={s.id} href={`/app/chemistry/${s.id}`} className="block rounded-[var(--radius-card)] bg-panel p-6 text-cream shadow-lift transition hover:brightness-110">
+                <Link key={s.id} href={`/app/chemistry/${s.id}`} className="block theme-ivory rounded-[var(--radius-card)] p-6 shadow-lift transition hover:brightness-110">
                   <p className="text-xs font-bold uppercase tracking-wider text-lavender">Stage {s.stageNumber} of 5</p>
                   <p className="mt-2 font-display text-2xl font-extrabold">{s.partner.revealed ? `You & ${s.partner.profile?.displayName}` : `You & ${s.partner.alias}`}</p>
-                  <p className="mt-1 text-sm text-cream/70">
+                  <p className="mt-1 text-sm text-ink-muted">
                     {s.partner.sharedInterestCount} shared interests · {s.matchingAnswers} matching answers
                     {s.partner.isDemo ? " · demo persona" : ""}
                   </p>
@@ -82,7 +82,7 @@ export default function ChemistryPage() {
                 </div>
               </Card>
             ) : (
-              <Card className="bg-accent-gradient p-8 text-center">
+              <Card className="p-8 text-center">
                 <Sparkles className="mx-auto size-10 text-ink" />
                 <p className="mt-3 font-display text-2xl font-extrabold text-ink">Ready for a little chemistry?</p>
                 <p className="mx-auto mt-2 max-w-sm text-ink/80">We&apos;ll pair you with someone whose intentions are compatible with yours.</p>

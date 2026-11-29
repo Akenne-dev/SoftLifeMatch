@@ -28,8 +28,8 @@ function Card() {
   }
   const r = card.result;
   return (
-    <article className="w-full max-w-md overflow-hidden rounded-[var(--radius-panel)] bg-surface shadow-lift" data-mode="DATING">
-      <div className="bg-accent-gradient p-8 text-center">
+    <article className="w-full max-w-md overflow-hidden rounded-[var(--radius-panel)] theme-ivory shadow-lift" data-mode="DATING">
+      <div className="p-8 text-center">
         <ProfileArt seed={card.avatarSeed} name={card.displayName} className="mx-auto size-20 text-xl" rounded="rounded-full" />
         <p className="mt-4 text-sm font-bold uppercase tracking-wider text-ink/70">{card.displayName}&apos;s Love DNA</p>
         <h1 className="mt-1 font-display text-4xl font-extrabold text-ink">{r.title}</h1>

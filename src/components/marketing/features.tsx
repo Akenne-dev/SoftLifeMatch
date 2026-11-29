@@ -17,8 +17,8 @@ export function FeatureGrid() {
     <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
       {FEATURES.map(({ id, title, body, icon: I }, i) => (
         <Reveal key={id} delay={i * 0.04}>
-          <article id={id} className="h-full rounded-[var(--radius-card)] bg-surface p-4 shadow-soft sm:p-5">
-            <span className="grid size-11 place-items-center rounded-xl bg-mist text-lavender-deep">
+          <article id={id} className="theme-ivory h-full rounded-[var(--radius-card)] p-4 shadow-soft sm:p-5">
+            <span className="grid size-11 place-items-center rounded-xl bg-panel text-cream">
               <I className="size-5" />
             </span>
             <h3 className="mt-4 font-display text-lg font-bold text-ink">{title}</h3>

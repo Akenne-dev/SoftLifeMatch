@@ -38,7 +38,7 @@ export default function GiftsPage() {
       <PageHeader eyebrow="Gifts" title="Little gestures, big smiles" description="Free gifts refresh every week. Nobody ever needs to buy anything to get noticed or to message someone." />
 
       <div className="grid gap-4 lg:grid-cols-[1fr_1.2fr]">
-        <Card className="bg-accent-gradient p-6">
+        <Card className="p-6">
           <Sparkles className="size-8 text-ink" />
           <p className="mt-3 font-display text-2xl font-extrabold text-ink">Weekly free gifts</p>
           <p className="mt-1 text-ink/80">{inv.weeklyAllowanceTotal} gifts every week: roses, hugs, coffees, bestie badges and more.</p>
@@ -104,7 +104,7 @@ export default function GiftsPage() {
               </p>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
                 {gifts.map((g) => (
-                  <div key={g.id} className={cn("rounded-[var(--radius-card)] border border-ink/8 bg-surface p-4 shadow-soft", !g.available && "opacity-75")}>
+                  <div key={g.id} className={cn("rounded-[var(--radius-card)] border border-ink/8 theme-ivory p-4 shadow-soft", !g.available && "opacity-75")}>
                     <span className={cn("grid size-12 place-items-center rounded-2xl", TONE_CLASSES[g.tone])}>
                       <Icon name={g.icon} className="size-6" />
                     </span>
@@ -143,7 +143,7 @@ export default function GiftsPage() {
               ) : (
                 <ul className="space-y-2">
                   {(tab === "received" ? received : sent).map((g) => (
-                    <li key={g.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-surface p-3 shadow-soft">
+                    <li key={g.id} className="flex flex-wrap items-center gap-3 rounded-2xl theme-ivory p-3 shadow-soft">
                       <span className={cn("grid size-11 place-items-center rounded-xl", TONE_CLASSES[g.gift.tone])}>
                         <Icon name={g.gift.icon} className="size-5" />
                       </span>

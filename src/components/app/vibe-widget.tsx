@@ -29,7 +29,7 @@ export function VibeQuestionCard({ q, onAnswered }: { q: Question; onAnswered?: 
   }
   const answered = Boolean(q.myChoice);
   return (
-    <div className="rounded-2xl border border-ink/8 bg-surface p-4">
+    <div className="rounded-2xl border border-ink/8 theme-ivory p-4">
       <p className="font-display font-bold text-ink">{q.prompt}</p>
       <div className="mt-3 grid grid-cols-2 gap-2">
         {(["A", "B"] as const).map((c) => {

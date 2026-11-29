@@ -419,3 +419,22 @@ Tests added for the new behaviour. Results: type check, lint and build pass; 171
 - Checked text contrast on the main screens in a real browser and fixed the weak spots (unread badges, footer text, one teal label).
 - Wrote [ACCOUNT_SETUP_GUIDE.md](ACCOUNT_SETUP_GUIDE.md): how to get each account and key, with provider details checked online. Notable: Paystack eligibility for a dating app needs confirming in writing.
 - Published the code to the public GitHub repository.
+
+## Step 25 — Photo section, names, log out and card colours (29 November 2026)
+
+| Asked for | What changed |
+|---|---|
+| A large photo of a smiling man and woman after the first section | Added, then made smaller on request. Free stock photo by Eric Froehling (Unsplash licence), labelled as not showing members |
+| Headline on two lines | "Real smiles." and "Real spark." each stay on one line (checked from 360px to 1366px wide) |
+| Rename Tobi to Chidera and Ngozi to Aisha | Changed on the landing page and in the demo data. An existing demo database keeps old names until `npm run db:reset` |
+| A log out button | In the sidebar, the top bar on phones, settings and the sign-up steps |
+| Coral (#FF7566) on cards, footer, phone frame and navigation bars | Applied through one `.theme-coral` style in `src/app/globals.css`. You then said you weren't happy with the look |
+| Oxblood stays; suggest a better partner colour | Previewed champagne ivory with gold (recommended), blush pink with rose gold, and warm peach. **Waiting for your choice**; the code still shows coral |
+
+Results: type check, lint and build pass; 171 unit and integration tests pass; 23 browser tests passed (before a last comment-only change); log out checked on desktop and phone widths.
+
+## Step 26 — Champagne ivory and gold, and a fix for the live demo (29 November 2026)
+
+- You chose champagne ivory and gold beside the permanent oxblood. The card style is now `.theme-ivory`; app icons were redrawn.
+- The photo section is now a compact banner (400px tall on desktop) with the photo filling one side.
+- Your Render site loaded pages but its data address returned error 502. Measured locally, creating the demo database on the first visit peaks near 670 MB, above the free server's 512 MB. A demo build now creates it during the build (`postbuild`), which brings the peak to about 340 MB.

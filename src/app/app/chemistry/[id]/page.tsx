@@ -53,13 +53,13 @@ export default function ChemistrySessionPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-6" data-mode="DATING">
       <Card className="overflow-hidden">
-        <div className="bg-panel p-6 text-cream">
+        <div className="p-6">
           <div className="flex items-center justify-between gap-3">
             <Badge tone="lavender">
               Stage {Math.min(s.stageNumber, 5)} of 5 · {STAGE_TITLE[s.stage]}
             </Badge>
             {s.stage !== "ENDED" && s.stage !== "CONNECTED" ? (
-              <Button size="sm" variant="ghost" className="text-cream hover:bg-white/10" onClick={() => setConfirmEnd(true)}>
+              <Button size="sm" variant="ghost" className="text-ink hover:bg-ink/10" onClick={() => setConfirmEnd(true)}>
                 <X /> End
               </Button>
             ) : null}
@@ -69,17 +69,17 @@ export default function ChemistrySessionPage() {
               {s.partner.revealed && s.partner.profile ? (
                 <Avatar seed={s.partner.profile.avatarSeed} name={s.partner.profile.displayName} photoUrl={s.partner.profile.photos[0]?.url} size={72} />
               ) : (
-                <span className="grid size-[72px] place-items-center rounded-full bg-gradient-to-br from-coral to-rose text-3xl font-black text-plum">?</span>
+                <span className="grid size-[72px] place-items-center rounded-full bg-gradient-to-br from-[#e3b46b] to-[#f09aaa] text-3xl font-black text-plum">?</span>
               )}
               <p className="mt-2 font-display font-bold">{partnerName}</p>
             </div>
             <Heart className="size-6 text-coral" />
             <div className="text-center">
-              <span className="grid size-[72px] place-items-center rounded-full bg-gradient-to-br from-lavender to-mint-deep text-lg font-black text-plum">You</span>
+              <span className="grid size-[72px] place-items-center rounded-full bg-gradient-to-br from-[#cdbdff] to-[#93e4c0] text-lg font-black text-plum">You</span>
               <p className="mt-2 font-display font-bold">You</p>
             </div>
           </div>
-          <p className="mt-4 text-center text-sm text-cream/70">
+          <p className="mt-4 text-center text-sm text-ink-muted">
             {s.partner.sharedInterestCount} shared interests · {s.matchingAnswers} matching answers
           </p>
           {s.partner.isDemo ? <p className="mt-2 text-center text-xs text-[#ffe9a8]">Demo persona: their answers are simulated so you can try Chemistry solo.</p> : null}

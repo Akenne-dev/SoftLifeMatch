@@ -12,7 +12,7 @@ import { MockChatBubble, MockMatchToast, MockProfileCard, PhoneFrame, SampleLabe
 const CARDS = [
   { name: "Amara", age: 25, city: "Lekki, Lagos", seed: "amara-1", intention: "Slow dating", mode: "DATING" as const, reasons: ["You both love Afrobeats and brunch", "You both prefer to take things slow"] },
   { name: "Femi", age: 26, city: "Bodija, Ibadan", seed: "femi-1", intention: "Activity partners", mode: "FRIENDSHIP" as const, reasons: ["You both love board games", "You're both looking for a game-night crew"] },
-  { name: "Ngozi", age: 30, city: "Ikoyi, Lagos", seed: "ngozi-1", intention: "Open to possibilities", mode: "DATING" as const, reasons: ["You both love travel", "You enjoy the same activities"] },
+  { name: "Aisha", age: 30, city: "Ikoyi, Lagos", seed: "aisha-1", intention: "Open to possibilities", mode: "DATING" as const, reasons: ["You both love travel", "You enjoy the same activities"] },
 ];
 
 function TypingDots() {
@@ -80,7 +80,7 @@ function HeroMockup() {
       </Floating>
 
       <Floating className="absolute -right-3 top-6 hidden w-56 sm:block" delay={1.2} distance={8}>
-        <div className="rounded-2xl bg-surface p-3.5 shadow-lift">
+        <div className="theme-ivory rounded-2xl p-3.5 shadow-lift">
           <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-lavender-deep">
             <Sparkles className="size-3.5" /> Daily Vibe Check
           </p>
@@ -95,7 +95,7 @@ function HeroMockup() {
       <Floating className="absolute -right-6 bottom-20 hidden w-60 space-y-2 sm:block" delay={2} distance={6}>
         <MockChatBubble side="them">Okay, important question: party jollof or home jollof?</MockChatBubble>
         <MockChatBubble side="me">Party jollof. Smoky bottom, no debate.</MockChatBubble>
-        <div className="w-16 rounded-2xl rounded-bl-md bg-surface px-3 py-2.5 shadow-soft">
+        <div className="theme-ivory w-16 rounded-2xl rounded-bl-md px-3 py-2.5 shadow-soft">
           <TypingDots />
         </div>
       </Floating>

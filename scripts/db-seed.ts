@@ -7,7 +7,11 @@ import { DEMO_ACCOUNTS, DEMO_PASSWORD, ensureDemoSeed } from "../src/server/db/s
 
 async function main() {
   const provider = process.env.DATABASE_PROVIDER ?? "pglite";
-  if (process.env.NODE_ENV === "production" && process.env.ALLOW_DEMO_SEED !== "true") {
+  // "--demo-build" runs after every build and only acts for a demo deployment. Creating the
+  // embedded database there, not on the first visit, keeps a small server within its memory.
+  const demoBuild = process.argv.includes("--demo-build");
+  if (demoBuild && !(provider === "pglite" && process.env.DEMO_MODE === "true")) return;
+  if (!demoBuild && process.env.NODE_ENV === "production" && process.env.ALLOW_DEMO_SEED !== "true") {
     throw new Error("Refusing to seed demo data in production. Set ALLOW_DEMO_SEED=true for a staging demo.");
   }
   const driver =

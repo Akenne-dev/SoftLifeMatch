@@ -137,7 +137,7 @@ export default function ProfileViewPage() {
                   <MoreHorizontal />
                 </Button>
                 {menu ? (
-                  <div className="absolute right-0 z-20 mt-1 w-56 rounded-2xl border border-ink/10 bg-surface p-1.5 shadow-lift" role="menu">
+                  <div className="absolute right-0 z-20 mt-1 w-56 rounded-2xl border border-ink/10 theme-ivory p-1.5 shadow-lift" role="menu">
                     <button role="menuitem" className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm text-ink hover:bg-canvas" onClick={() => { setMenu(false); setComplimenting(true); }}>
                       <Smile className="size-4" /> Send anonymous compliment
                     </button>

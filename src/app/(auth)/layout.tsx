@@ -28,34 +28,32 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
             </Link>
           </p>
         </div>
-        <aside className="relative hidden overflow-hidden bg-panel lg:block" aria-hidden>
-          <div className="absolute -left-20 top-10 size-96 rounded-full bg-coral/30 blur-3xl" />
-          <div className="absolute -right-10 bottom-0 size-[28rem] rounded-full bg-lavender/25 blur-3xl" />
+        <aside className="theme-ivory relative hidden overflow-hidden lg:block" aria-hidden>
           <div className="relative flex h-full flex-col justify-center px-16">
-            <p className="font-display text-5xl font-extrabold leading-tight text-cream">
+            <p className="font-display text-5xl font-extrabold leading-tight text-ink">
               Your people.
               <br />
               Your pace.
               <br />
-              <span className="text-coral">Your story.</span>
+              <span className="text-cream [text-shadow:0_2px_10px_rgb(43_5_12/0.55)]">Your story.</span>
             </p>
             <div className="mt-12 grid max-w-md grid-cols-3 gap-3">
               {["amara-1", "femi-1", "zainab-1", "ebuka-1", "ope-1", "simi-1"].map((s, i) => (
                 <ProfileArt key={s} seed={s} name={s.split("-")[0]!} className={`aspect-[3/4] w-full text-xl ${i % 2 ? "translate-y-6" : ""}`} />
               ))}
             </div>
-            <ul className="mt-16 space-y-3 text-sm text-cream/80">
+            <ul className="mt-16 space-y-3 text-sm font-semibold text-ink">
               <li className="flex items-center gap-2">
-                <Users className="size-4 text-lavender" /> Friends, activity partners and dates in one place
+                <Users className="size-4" /> Friends, activity partners and dates in one place
               </li>
               <li className="flex items-center gap-2">
-                <Heart className="size-4 text-coral" /> Intentions shown up front, so nobody wastes time
+                <Heart className="size-4" /> Intentions shown up front, so nobody wastes time
               </li>
               <li className="flex items-center gap-2">
-                <ShieldCheck className="size-4 text-mint-deep" /> Verification, reporting and privacy controls
+                <ShieldCheck className="size-4" /> Verification, reporting and privacy controls
               </li>
               <li className="flex items-center gap-2">
-                <Sparkles className="size-4 text-lavender" /> Illustrations are generated art, not real people
+                <Sparkles className="size-4" /> Illustrations are generated art, not real people
               </li>
             </ul>
           </div>

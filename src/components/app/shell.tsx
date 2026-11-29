@@ -13,7 +13,6 @@ import {
   Home,
   LayoutDashboard,
   Loader2,
-  LogOut,
   MessageCircle,
   MoreHorizontal,
   Settings,
@@ -30,12 +29,13 @@ import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useId, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { useMutation, useQuery, useSubscription } from "urql";
+import { LogoutButton } from "@/components/app/logout-button";
 import { Logo } from "@/components/marketing/logo";
 import { Button } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/profile-art";
 import { ErrorNotice, Spinner } from "@/components/ui/primitives";
 import { errorMessage } from "@/graphql/client";
-import { AppShellQuery, LogoutMutation, NotificationReceivedSubscription, SwitchModeMutation } from "@/graphql/documents/account";
+import { AppShellQuery, NotificationReceivedSubscription, SwitchModeMutation } from "@/graphql/documents/account";
 import type { AppShellQuery as AppShellData, DiscoveryMode } from "@/graphql/generated/graphql";
 import { cn } from "@/lib/utils";
 
@@ -126,7 +126,6 @@ export function AppShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [{ data, error }, refetch] = useQuery({ query: AppShellQuery });
   const [switchState, switchMode] = useMutation(SwitchModeMutation);
-  const [, logout] = useMutation(LogoutMutation);
   const [moreOpen, setMoreOpen] = useState(false);
 
   useSubscription({ query: NotificationReceivedSubscription, pause: !data?.me }, (_prev, event) => {
@@ -173,12 +172,6 @@ export function AppShell({ children }: { children: ReactNode }) {
     }
   }
 
-  async function signOut() {
-    await logout({});
-    router.replace("/");
-    router.refresh();
-  }
-
   const unread = data.unreadCounts;
   const value: ShellValue = { viewer, config: data.appConfig, unread, mode, refresh: () => refetch({ requestPolicy: "network-only" }) };
   const isStaff = viewer.role !== "USER";
@@ -210,7 +203,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </a>
 
         {/* Desktop sidebar */}
-        <aside className="sticky top-0 hidden h-dvh flex-col gap-4 overflow-y-auto border-r border-ink/8 bg-surface/70 px-4 py-5 backdrop-blur lg:flex" aria-label="App navigation">
+        <aside className="sticky top-0 hidden h-dvh flex-col gap-4 theme-ivory overflow-y-auto px-4 py-5 lg:flex" aria-label="App navigation">
           <Link href="/app" className="px-2" aria-label="SoftLifeMatch home">
             <Logo />
           </Link>
@@ -223,21 +216,21 @@ export function AppShell({ children }: { children: ReactNode }) {
             {SECONDARY.map(navLink)}
             {isStaff ? navLink({ href: "/admin", label: "Trust & safety", icon: LayoutDashboard }) : null}
           </nav>
-          <div className="mt-auto flex items-center gap-3 rounded-2xl bg-canvas p-3">
+          <div className="mt-auto shrink-0 space-y-3 rounded-2xl bg-ink/10 p-3">
+            <div className="flex items-center gap-3">
             <Avatar seed={p?.avatarSeed ?? viewer.id} name={p?.displayName ?? "You"} photoUrl={p?.photos[0]?.url} verified={p?.isPhotoVerified} size={40} />
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-bold text-ink">{p?.displayName}</p>
               <p className="truncate text-xs text-ink-muted">{viewer.email}</p>
             </div>
-            <Button variant="ghost" size="icon-sm" onClick={signOut} aria-label="Log out">
-              <LogOut />
-            </Button>
+            </div>
+            <LogoutButton className="w-full bg-plum text-cream hover:bg-panel" />
           </div>
         </aside>
 
         <div className="flex min-w-0 flex-col">
           {/* Top bar */}
-          <header className="sticky top-0 z-30 border-b border-ink/8 bg-canvas/85 backdrop-blur-lg">
+          <header className="theme-ivory sticky top-0 z-30 border-b border-ink/15">
             <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
               <Link href="/app" className="lg:hidden" aria-label="Home">
                 <Logo className="[&_span:last-child]:hidden sm:[&_span:last-child]:inline" />
@@ -255,6 +248,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                     {unread.notifications ? <span className="absolute right-1.5 top-1.5 size-2.5 rounded-full bg-unread ring-2 ring-canvas" /> : null}
                   </Link>
                 </Button>
+                <LogoutButton compact className="lg:hidden" />
                 <Link href="/app/profile" className="hidden sm:block lg:hidden" aria-label="Your profile">
                   <Avatar seed={p?.avatarSeed ?? viewer.id} name={p?.displayName ?? "You"} photoUrl={p?.photos[0]?.url} size={36} />
                 </Link>
@@ -289,7 +283,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
 
         {/* Mobile bottom navigation */}
-        <nav className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-ink/8 bg-surface/95 backdrop-blur-lg lg:hidden" aria-label="Main">
+        <nav className="safe-bottom fixed inset-x-0 bottom-0 z-30 theme-ivory border-t border-ink/15 lg:hidden" aria-label="Main">
           <ul className="grid grid-cols-5">
             {MOBILE.map((item) => {
               const active = isActive(pathname, item.href);
@@ -318,7 +312,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         {moreOpen ? (
           <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="More navigation">
             <button className="absolute inset-0 bg-black/40" aria-label="Close menu" onClick={() => setMoreOpen(false)} />
-            <div className="safe-bottom absolute inset-x-0 bottom-0 max-h-[80dvh] overflow-y-auto rounded-t-[var(--radius-panel)] bg-surface p-5">
+            <div className="safe-bottom absolute inset-x-0 bottom-0 max-h-[80dvh] overflow-y-auto theme-ivory rounded-t-[var(--radius-panel)] p-5">
               <div className="mb-3 flex items-center justify-between">
                 <p className="font-display text-lg font-bold text-ink">More</p>
                 <Button variant="ghost" size="icon-sm" onClick={() => setMoreOpen(false)} aria-label="Close">
@@ -329,9 +323,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 {[...PRIMARY.filter((i) => !MOBILE.includes(i)), ...SECONDARY].map(navLink)}
                 {isStaff ? navLink({ href: "/admin", label: "Trust & safety", icon: LayoutDashboard }) : null}
               </div>
-              <Button variant="outline" className="mt-4 w-full" onClick={signOut}>
-                <LogOut /> Log out
-              </Button>
+              <LogoutButton className="mt-4 w-full" />
             </div>
           </div>
         ) : null}

@@ -3,8 +3,8 @@
 import { useState } from "react";
 
 /**
- * Single-series bar chart (daily sign-ups). One validated hue (#A990F7 passes
- * lightness, chroma and ≥3:1 contrast on the card surface), thin bars with 4px
+ * Single-series bar chart (daily sign-ups). One dark oxblood hue with
+ * well over 3:1 contrast on the ivory card, thin bars with 4px
  * rounded data-ends on the baseline, 2px gaps, recessive axis, per-bar hover/focus
  * tooltip, and a table view so the data is never visual-only. No legend: the
  * title names the single series.
@@ -59,7 +59,7 @@ export function SignupsChart({ data }: { data: { date: string; count: number }[]
               >
                 <div
                   className="w-full max-w-6 rounded-t-[4px] transition-opacity"
-                  style={{ height: `${Math.max(d.count ? 3 : 0, (d.count / max) * 100)}%`, background: "#A990F7", opacity: active === null || active === i ? 1 : 0.45 }}
+                  style={{ height: `${Math.max(d.count ? 3 : 0, (d.count / max) * 100)}%`, background: "#43101a", opacity: active === null || active === i ? 1 : 0.45 }}
                 />
                 {active === i ? (
                   <div className="pointer-events-none absolute bottom-full z-10 mb-2 whitespace-nowrap rounded-xl bg-panel px-2.5 py-1.5 text-xs text-cream shadow-lift">

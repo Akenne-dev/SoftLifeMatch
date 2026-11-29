@@ -17,6 +17,7 @@ import {
   Users,
 } from "lucide-react";
 import Link from "next/link";
+import { CoupleShowcase } from "@/components/marketing/couple-showcase";
 import { FeatureGrid } from "@/components/marketing/features";
 import { Hero } from "@/components/marketing/hero";
 import { ModeDemo } from "@/components/marketing/interactive";
@@ -37,14 +38,6 @@ function SectionHeading({ eyebrow, title, body, invert, center = true }: { eyebr
 }
 
 const INTENTION_ICONS = { FRIENDSHIP: Users, ACTIVITY_PARTNER: Compass, CASUAL: Sparkles, SLOW_DATING: Coffee, SERIOUS: HeartHandshake, UNCERTAIN: Heart } as const;
-const INTENTION_TONES = {
-  FRIENDSHIP: "bg-mist text-lavender-deep",
-  ACTIVITY_PARTNER: "bg-mint text-mint-deep",
-  CASUAL: "bg-coral/20 text-coral-deep",
-  SLOW_DATING: "bg-band text-notice-ink",
-  SERIOUS: "bg-blush text-ink",
-  UNCERTAIN: "bg-blush text-ink",
-} as const;
 
 const STEPS = [
   { n: "01", title: "Create your profile", body: "Share your interests, your connection energy and what you're looking for, from friendship to forever." },
@@ -82,6 +75,9 @@ export default function LandingPage() {
       {/* Hero */}
       <Hero />
 
+      {/* Big photograph */}
+      <CoupleShowcase />
+
       {/* Intentions */}
       <section id="discover" aria-labelledby="intentions-title" className="mx-auto max-w-7xl px-5 py-14 sm:px-8 lg:py-20">
         <SectionHeading eyebrow="Different people, different intentions" title="However you connect, there's room for you here" body="Pick one intention or several. They're visible on your profile, so everyone knows what you're looking for before saying hi." />
@@ -91,8 +87,8 @@ export default function LandingPage() {
             const I = INTENTION_ICONS[key];
             return (
               <Reveal key={key} delay={i * 0.05}>
-                <div className="h-full rounded-[var(--radius-card)] border border-ink/8 bg-surface p-4 shadow-soft sm:p-6 transition hover:-translate-y-1 hover:shadow-lift">
-                  <span className={cn("grid size-12 place-items-center rounded-2xl", INTENTION_TONES[key])}>
+                <div className="theme-ivory h-full rounded-[var(--radius-card)] p-4 shadow-soft sm:p-6 transition hover:-translate-y-1 hover:shadow-lift">
+                  <span className="grid size-12 place-items-center rounded-2xl bg-panel text-cream">
                     <I className="size-6" />
                   </span>
                   <h3 className="mt-4 font-display text-base font-bold text-ink sm:text-xl">{info.label}</h3>
@@ -120,11 +116,10 @@ export default function LandingPage() {
         <ol className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
           {STEPS.map((s, i) => (
             <Reveal key={s.n} delay={i * 0.08}>
-              <li className="relative h-full overflow-hidden rounded-[var(--radius-card)] bg-panel p-6 text-cream shadow-lift">
-                <span className="font-display text-6xl font-black text-white/10">{s.n}</span>
+              <li className="theme-ivory relative h-full overflow-hidden rounded-[var(--radius-card)] p-6 shadow-lift">
+                <span className="font-display text-6xl font-black text-ink/25">{s.n}</span>
                 <h3 className="mt-2 font-display text-xl font-bold">{s.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-cream/75">{s.body}</p>
-                <span className="absolute -bottom-8 -right-8 size-28 rounded-full bg-coral/30 blur-2xl" aria-hidden />
+                <p className="mt-2 text-sm leading-relaxed text-ink-muted">{s.body}</p>
               </li>
             </Reveal>
           ))}
@@ -148,7 +143,7 @@ export default function LandingPage() {
           <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
             {SAFETY.map(({ icon: I, title, body }, i) => (
               <Reveal key={title} delay={i * 0.04}>
-                <div className="h-full rounded-[var(--radius-card)] bg-surface p-4 shadow-soft sm:p-6">
+                <div className="theme-ivory h-full rounded-[var(--radius-card)] p-4 shadow-soft sm:p-6">
                   <span className="grid size-11 place-items-center rounded-xl bg-panel text-cream">
                     <I className="size-5" />
                   </span>
@@ -172,20 +167,20 @@ export default function LandingPage() {
         <div className="mt-10 grid gap-5 lg:grid-cols-3">
           {PLANS.map((p, i) => (
             <Reveal key={p.name} delay={i * 0.06}>
-              <div className={cn("flex h-full flex-col rounded-[var(--radius-panel)] p-7", p.highlight ? "bg-panel text-cream shadow-lift" : "border border-ink/10 bg-surface text-ink shadow-soft")}>
+              <div className={cn("theme-ivory flex h-full flex-col rounded-[var(--radius-panel)] p-7 shadow-soft", p.highlight && "shadow-lift ring-4 ring-cream")}>
                 <h3 className="font-display text-xl font-bold">{p.name}</h3>
                 <p className="mt-4">
-                  <span className="font-display text-4xl font-extrabold">{p.price}</span> <span className={p.highlight ? "text-cream/70" : "text-ink-muted"}>{p.note}</span>
+                  <span className="font-display text-4xl font-extrabold">{p.price}</span> <span className="text-ink-muted">{p.note}</span>
                 </p>
                 <ul className="mt-6 flex-1 space-y-3">
                   {p.features.map((f) => (
                     <li key={f} className="flex items-start gap-2.5 text-sm">
-                      <BadgeCheck className={cn("mt-0.5 size-4 shrink-0", p.highlight ? "text-lavender" : "text-lavender-deep")} /> {f}
+                      <BadgeCheck className="mt-0.5 size-4 shrink-0" /> {f}
                     </li>
                   ))}
                 </ul>
                 {p.highlight ? (
-                  <Button asChild variant="coral" className="mt-8">
+                  <Button asChild className="mt-8 bg-plum text-cream hover:bg-panel">
                     <Link href="/signup">{p.cta}</Link>
                   </Button>
                 ) : (
@@ -204,12 +199,12 @@ export default function LandingPage() {
       <section aria-labelledby="faq-title" className="bg-band/60 py-14 lg:py-20">
         <div className="mx-auto max-w-3xl px-5 sm:px-8">
           <SectionHeading eyebrow="FAQ" title="Questions, honestly answered" />
-          <div className="mt-8 divide-y divide-ink/10 rounded-[var(--radius-card)] border border-ink/10 bg-surface">
+          <div className="theme-ivory mt-8 divide-y divide-ink/20 rounded-[var(--radius-card)]">
             {FAQ.map(([q, a]) => (
               <details key={q} className="group px-6 py-5 [&_summary::-webkit-details-marker]:hidden">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-lg font-bold text-ink">
                   {q}
-                  <span className="grid size-8 shrink-0 place-items-center rounded-full bg-canvas text-ink transition group-open:rotate-45" aria-hidden>
+                  <span className="grid size-8 shrink-0 place-items-center rounded-full bg-ink/10 text-ink transition group-open:rotate-45" aria-hidden>
                     +
                   </span>
                 </summary>
@@ -223,21 +218,19 @@ export default function LandingPage() {
       {/* Final call to action */}
       <section aria-labelledby="cta-title" className="px-5 py-14 sm:px-8 lg:py-20">
         <Reveal>
-          <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[2.4rem] bg-panel px-6 py-14 text-center shadow-lift sm:px-12 sm:py-16">
-            <div className="absolute -left-24 -top-24 size-80 rounded-full bg-coral/35 blur-3xl" aria-hidden />
-            <div className="absolute -bottom-24 -right-24 size-96 rounded-full bg-lavender/30 blur-3xl" aria-hidden />
+          <div className="theme-ivory relative mx-auto max-w-6xl overflow-hidden rounded-[2.4rem] px-6 py-14 text-center shadow-lift sm:px-12 sm:py-16">
             <div className="relative">
               <div className="mx-auto flex w-fit -space-x-3">
                 {["amara-1", "femi-1", "zainab-1", "ebuka-1", "simi-1"].map((s) => (
-                  <ProfileArt key={s} seed={s} name={s.split("-")[0]!} className="size-12 border-4 border-panel text-xs" rounded="rounded-full" />
+                  <ProfileArt key={s} seed={s} name={s.split("-")[0]!} className="size-12 border-4 border-cream text-xs" rounded="rounded-full" />
                 ))}
               </div>
-              <h2 id="cta-title" className="mx-auto mt-8 max-w-3xl text-balance font-display text-4xl font-extrabold text-cream sm:text-6xl">
+              <h2 id="cta-title" className="mx-auto mt-8 max-w-3xl text-balance font-display text-4xl font-extrabold text-ink sm:text-6xl">
                 Your next favourite person is out there.
               </h2>
-              <p className="mx-auto mt-5 max-w-xl text-lg text-cream/75">A friend, an adventure buddy, a little chemistry, or your person. Start with good vibes.</p>
+              <p className="mx-auto mt-5 max-w-xl text-lg text-ink-muted">A friend, an adventure buddy, a little chemistry, or your person. Start with good vibes.</p>
               <div className="mt-10 flex flex-col justify-center gap-3 sm:flex-row">
-                <Button asChild size="lg" variant="coral">
+                <Button asChild size="lg" className="bg-plum text-cream hover:bg-panel">
                   <Link href="/signup">
                     Join SoftLifeMatch <ArrowRight />
                   </Link>
@@ -246,7 +239,7 @@ export default function LandingPage() {
                   <Link href="/login">I already have an account</Link>
                 </Button>
               </div>
-              <p className="mt-6 flex items-center justify-center gap-4 text-sm text-cream/60">
+              <p className="mt-6 flex flex-wrap items-center justify-center gap-4 text-sm font-medium text-ink-muted">
                 <span className="flex items-center gap-1.5">
                   <UserCheck className="size-4" /> 18+ only
                 </span>

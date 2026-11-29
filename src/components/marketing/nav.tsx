@@ -27,7 +27,7 @@ export function MarketingNav() {
   }, []);
 
   return (
-    <header className={cn("sticky top-0 z-40 transition-all duration-300", scrolled ? "bg-canvas/85 shadow-[0_1px_0_rgb(45_20_44/0.08)] backdrop-blur-lg" : "bg-transparent")}>
+    <header className={cn("theme-ivory sticky top-0 z-40 border-b border-ink/15 transition-shadow duration-300", scrolled && "shadow-lift")}>
       <nav aria-label="Main" className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-6 px-5 sm:px-8">
         <Link href="/" className="shrink-0" aria-label="SoftLifeMatch home">
           <Logo />
@@ -35,7 +35,7 @@ export function MarketingNav() {
         <ul className="hidden items-center gap-1 lg:flex">
           {LINKS.map((l) => (
             <li key={l.href}>
-              <Link href={l.href} className="rounded-full px-4 py-2 text-sm font-medium text-ink/80 transition hover:bg-ink/5 hover:text-ink">
+              <Link href={l.href} className="rounded-full px-4 py-2 text-sm font-semibold text-ink transition hover:bg-ink/5 hover:text-ink">
                 {l.label}
               </Link>
             </li>
@@ -54,7 +54,7 @@ export function MarketingNav() {
         </Button>
       </nav>
       {open ? (
-        <div id="mobile-menu" className="border-t border-ink/8 bg-canvas px-5 pb-6 pt-2 lg:hidden">
+        <div id="mobile-menu" className="border-t border-ink/15 px-5 pb-6 pt-2 lg:hidden">
           <ul className="space-y-1">
             {LINKS.map((l) => (
               <li key={l.href}>
