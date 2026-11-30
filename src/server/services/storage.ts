@@ -5,7 +5,7 @@ import path from "node:path";
 import { SignJWT } from "jose";
 import { env } from "@/server/env";
 import { signUploadToken, verifyUploadToken } from "@/server/auth/session";
-import { badInput } from "@/server/graphql/errors";
+import { AppError, badInput } from "@/server/graphql/errors";
 import { cloudinaryExists, deleteFromCloudinary, deliveryUrl, uploadToCloudinary } from "./cloudinary";
 import { reportError } from "./observability";
 
@@ -77,6 +77,9 @@ export async function createUploadTarget(input: { userId: string; purpose: Uploa
   }
   const objectPath = `${input.purpose.toLowerCase()}/${input.userId}/${randomUUID()}.${ext}`;
   const e = env();
+  if (e.storageProvider === "cloudinary" && !e.cloudinary) {
+    throw new AppError("NOT_CONFIGURED", "Photo uploads aren't set up correctly yet. Please try again later.");
+  }
   const token = await signUploadToken(
     { userId: input.userId, path: objectPath, contentType: input.contentType, maxBytes: rule.maxBytes, purpose: input.purpose },
     e.sessionSecret,
@@ -135,7 +138,8 @@ export async function storeUpload(token: string, contentType: string, bytes: Uin
   if (bytes.byteLength === 0 || bytes.byteLength > claims.maxBytes) throw badInput("The file is too large.");
   if (!sniffMatches(contentType, bytes)) throw badInput("The file contents don't match its type.");
   const { storageProvider, cloudinary } = env();
-  if (storageProvider === "cloudinary" && cloudinary) {
+  if (storageProvider === "cloudinary") {
+    if (!cloudinary) throw new AppError("NOT_CONFIGURED", "Photo uploads aren't set up correctly yet. Please try again later.");
     await uploadToCloudinary(cloudinary, claims.path, contentType, bytes);
     return { path: claims.path };
   }

@@ -127,9 +127,18 @@ function load(): ServerEnv {
     throw new Error("SESSION_SECRET must be at least 32 characters");
   }
 
-  const cloudinary = e.CLOUDINARY_URL ? parseCloudinaryUrl(e.CLOUDINARY_URL) : null;
-  const storageProvider = e.STORAGE_PROVIDER ?? (cloudinary ? "cloudinary" : supabaseConfigured ? "supabase" : "local");
-  if (storageProvider === "cloudinary" && !cloudinary) throw new Error("STORAGE_PROVIDER=cloudinary requires CLOUDINARY_URL");
+  // A wrong photo setting must not take the whole site down. Uploads are refused
+  // until it is fixed, rather than saved somewhere they would be lost.
+  let cloudinary: CloudinaryConfig | null = null;
+  if (e.CLOUDINARY_URL) {
+    try {
+      cloudinary = parseCloudinaryUrl(e.CLOUDINARY_URL);
+    } catch (error) {
+      console.warn(`[config] ${(error as Error).message}. Photo uploads are off until this is fixed.`);
+    }
+  }
+  const storageProvider = e.STORAGE_PROVIDER ?? (e.CLOUDINARY_URL ? "cloudinary" : supabaseConfigured ? "supabase" : "local");
+  if (storageProvider === "cloudinary" && !e.CLOUDINARY_URL) console.warn("[config] STORAGE_PROVIDER=cloudinary needs CLOUDINARY_URL. Photo uploads are off.");
 
   if (e.NODE_ENV === "production") {
     if (e.GOOGLE_CLIENT_ID && !/^\d+-[a-z0-9]+\.apps\.googleusercontent\.com$/.test(e.GOOGLE_CLIENT_ID)) {
