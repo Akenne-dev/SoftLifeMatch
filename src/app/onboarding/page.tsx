@@ -16,7 +16,7 @@ import { Card, Chip, ErrorNotice, Field, Input, NativeSelect, Progress, Skeleton
 import { errorMessage } from "@/graphql/client";
 import { CompleteOnboardingMutation, OnboardingQuery } from "@/graphql/documents/account";
 import type { Gender, Intention } from "@/graphql/generated/graphql";
-import { ENERGY_LEVELS, GENDER_LABEL, GENDERS, INTENTION_INFO, INTENTIONS, countryName } from "@/lib/constants";
+import { ENERGY_LEVELS, GENDER_LABEL, GENDERS, INTENTION_INFO, INTENTIONS, MAX_ENERGY_LEVELS, MAX_INTERESTS, MIN_INTERESTS, countryName } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 const STEPS = ["About you", "Intentions", "Connection energy", "Modes", "Interests", "Prompts", "Profile picture", "Review"] as const;
@@ -69,7 +69,7 @@ export default function OnboardingPage() {
     intentions.length > 0,
     energy.length > 0 || !dating,
     dating || friendship,
-    interestIds.length >= 3,
+    interestIds.length >= MIN_INTERESTS,
     answeredPrompts.length >= 1,
     true,
     true,
@@ -205,7 +205,7 @@ export default function OnboardingPage() {
         {step === 2 ? (
           <section className="mt-2">
             <h1 className="font-display text-3xl font-extrabold text-ink">What&apos;s your connection energy?</h1>
-            <p className="mt-2 text-ink-muted">How are you approaching connections right now? Pick up to four. This is about pace and approach, never a ranking of anyone&apos;s worth.</p>
+            <p className="mt-2 text-ink-muted">How are you approaching connections right now? Pick one or two. This is about pace and approach, never a ranking of anyone&apos;s worth.</p>
             <div className="mt-6 grid gap-2 sm:grid-cols-2">
               {ENERGY_LEVELS.map((e) => {
                 const on = energy.includes(e.level);
@@ -214,7 +214,7 @@ export default function OnboardingPage() {
                     key={e.level}
                     type="button"
                     aria-pressed={on}
-                    disabled={!on && energy.length >= 4}
+                    disabled={!on && energy.length >= MAX_ENERGY_LEVELS}
                     onClick={() => setEnergy((list) => (on ? list.filter((x) => x !== e.level) : [...list, e.level]))}
                     className={cn("flex items-start gap-3 rounded-2xl border-2 theme-ivory p-4 text-left transition disabled:opacity-40", on ? "border-accent-strong" : "border-transparent hover:border-ink/15")}
                   >
@@ -257,8 +257,8 @@ export default function OnboardingPage() {
         {step === 4 ? (
           <section className="mt-2">
             <h1 className="font-display text-3xl font-extrabold text-ink">What are you into?</h1>
-            <p className="mt-2 text-ink-muted">Pick at least 3, and as many more as you like. We&apos;ll use them to explain why people and activities are recommended.</p>
-            <p className="mt-2 text-sm font-semibold text-accent-ink">{interestIds.length} selected</p>
+            <p className="mt-2 text-ink-muted">Pick {MIN_INTERESTS} to {MAX_INTERESTS} that matter most. We&apos;ll use them to explain why people and activities are recommended.</p>
+            <p className="mt-2 text-sm font-semibold text-accent-ink">{interestIds.length} of {MAX_INTERESTS} selected</p>
             <div className="mt-4 space-y-5">
               {grouped.map(([category, list]) => (
                 <div key={category}>
@@ -267,7 +267,7 @@ export default function OnboardingPage() {
                     {list.map((i) => {
                       const on = interestIds.includes(i.id);
                       return (
-                        <Chip key={i.id} selected={on} onClick={() => setInterestIds((l) => (on ? l.filter((x) => x !== i.id) : [...l, i.id]))}>
+                        <Chip key={i.id} selected={on} disabled={!on && interestIds.length >= MAX_INTERESTS} onClick={() => setInterestIds((l) => (on ? l.filter((x) => x !== i.id) : [...l, i.id]))}>
                           <Icon name={i.icon} /> {i.name}
                         </Chip>
                       );

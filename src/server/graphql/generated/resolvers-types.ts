@@ -959,6 +959,8 @@ export type Message = {
   conversationId: Scalars['ID']['output'];
   createdAt: Scalars['DateTime']['output'];
   deleted: Scalars['Boolean']['output'];
+  edited: Scalars['Boolean']['output'];
+  editedAt?: Maybe<Scalars['DateTime']['output']>;
   gift?: Maybe<GiftMessageInfo>;
   id: Scalars['ID']['output'];
   isMine: Scalars['Boolean']['output'];
@@ -1037,6 +1039,8 @@ export type Mutation = {
   deleteAccount: Scalars['Boolean']['output'];
   deleteCommunity: Scalars['Boolean']['output'];
   deleteMessage: Scalars['Boolean']['output'];
+  /** Change the text of a message you sent. It is then marked as edited. */
+  editMessage: Message;
   endChemistrySession: Scalars['Boolean']['output'];
   explainCompatibility: AiSuggestions;
   generateBioSuggestions: AiSuggestions;
@@ -1084,6 +1088,7 @@ export type Mutation = {
   setAnniversary: ConnectionJourney;
   setIntentions: Profile;
   setInterests: Profile;
+  setProfileLike: Profile;
   setTyping: Scalars['Boolean']['output'];
   setUserRole: AdminUserSummary;
   startChallenge: ChallengeRun;
@@ -1256,6 +1261,12 @@ export type MutationDeleteCommunityArgs = {
 
 
 export type MutationDeleteMessageArgs = {
+  messageId: Scalars['ID']['input'];
+};
+
+
+export type MutationEditMessageArgs = {
+  body: Scalars['String']['input'];
   messageId: Scalars['ID']['input'];
 };
 
@@ -1480,6 +1491,12 @@ export type MutationSetIntentionsArgs = {
 
 export type MutationSetInterestsArgs = {
   interestIds: Array<Scalars['ID']['input']>;
+};
+
+
+export type MutationSetProfileLikeArgs = {
+  liked: Scalars['Boolean']['input'];
+  profileId: Scalars['ID']['input'];
 };
 
 
@@ -1752,6 +1769,8 @@ export type Profile = {
   friendshipEnabled: Scalars['Boolean']['output'];
   gender?: Maybe<Gender>;
   genderLabel?: Maybe<Scalars['String']['output']>;
+  /** Total gifts received. Which gifts they were is not shown. */
+  giftsReceivedCount: Scalars['Int']['output'];
   id: Scalars['ID']['output'];
   intentions: Array<Intention>;
   interests: Array<Interest>;
@@ -1759,13 +1778,15 @@ export type Profile = {
   isPhotoVerified: Scalars['Boolean']['output'];
   lastActiveLabel?: Maybe<Scalars['String']['output']>;
   lifestyle: Array<LifestyleEntry>;
+  /** How many members have liked this profile. */
+  likeCount: Scalars['Int']['output'];
+  likedByViewer: Scalars['Boolean']['output'];
   loveDna?: Maybe<LoveDnaResult>;
   loveLanguages: Array<Scalars['String']['output']>;
   occupation?: Maybe<Scalars['String']['output']>;
   photos: Array<Photo>;
   prompts: Array<ProfilePrompt>;
   pronouns?: Maybe<Scalars['String']['output']>;
-  receivedGifts: Array<GiftShowcaseItem>;
   relationship?: Maybe<ProfileRelationship>;
   vibeAnswers: Array<VibeAnswer>;
 };
@@ -3384,6 +3405,8 @@ export type MessageResolvers<ContextType = GraphQLContext, ParentType extends Re
   conversationId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
   deleted?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  edited?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  editedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
   gift?: Resolver<Maybe<ResolversTypes['GiftMessageInfo']>, ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   isMine?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
@@ -3442,6 +3465,7 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   deleteAccount?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationDeleteAccountArgs, 'confirmation'>>;
   deleteCommunity?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationDeleteCommunityArgs, 'communityId'>>;
   deleteMessage?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationDeleteMessageArgs, 'messageId'>>;
+  editMessage?: Resolver<ResolversTypes['Message'], ParentType, ContextType, RequireFields<MutationEditMessageArgs, 'body' | 'messageId'>>;
   endChemistrySession?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationEndChemistrySessionArgs, 'sessionId'>>;
   explainCompatibility?: Resolver<ResolversTypes['AiSuggestions'], ParentType, ContextType, RequireFields<MutationExplainCompatibilityArgs, 'profileId'>>;
   generateBioSuggestions?: Resolver<ResolversTypes['AiSuggestions'], ParentType, ContextType, RequireFields<MutationGenerateBioSuggestionsArgs, 'input'>>;
@@ -3487,6 +3511,7 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   setAnniversary?: Resolver<ResolversTypes['ConnectionJourney'], ParentType, ContextType, RequireFields<MutationSetAnniversaryArgs, 'matchId'>>;
   setIntentions?: Resolver<ResolversTypes['Profile'], ParentType, ContextType, RequireFields<MutationSetIntentionsArgs, 'energyLevels' | 'intentions'>>;
   setInterests?: Resolver<ResolversTypes['Profile'], ParentType, ContextType, RequireFields<MutationSetInterestsArgs, 'interestIds'>>;
+  setProfileLike?: Resolver<ResolversTypes['Profile'], ParentType, ContextType, RequireFields<MutationSetProfileLikeArgs, 'liked' | 'profileId'>>;
   setTyping?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationSetTypingArgs, 'conversationId' | 'typing'>>;
   setUserRole?: Resolver<ResolversTypes['AdminUserSummary'], ParentType, ContextType, RequireFields<MutationSetUserRoleArgs, 'reason' | 'role' | 'userId'>>;
   startChallenge?: Resolver<ResolversTypes['ChallengeRun'], ParentType, ContextType, RequireFields<MutationStartChallengeArgs, 'challengeId' | 'matchId'>>;
@@ -3598,6 +3623,7 @@ export type ProfileResolvers<ContextType = GraphQLContext, ParentType extends Re
   friendshipEnabled?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   gender?: Resolver<Maybe<ResolversTypes['Gender']>, ParentType, ContextType>;
   genderLabel?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  giftsReceivedCount?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   intentions?: Resolver<Array<ResolversTypes['Intention']>, ParentType, ContextType>;
   interests?: Resolver<Array<ResolversTypes['Interest']>, ParentType, ContextType>;
@@ -3605,13 +3631,14 @@ export type ProfileResolvers<ContextType = GraphQLContext, ParentType extends Re
   isPhotoVerified?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   lastActiveLabel?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   lifestyle?: Resolver<Array<ResolversTypes['LifestyleEntry']>, ParentType, ContextType>;
+  likeCount?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  likedByViewer?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   loveDna?: Resolver<Maybe<ResolversTypes['LoveDnaResult']>, ParentType, ContextType>;
   loveLanguages?: Resolver<Array<ResolversTypes['String']>, ParentType, ContextType>;
   occupation?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   photos?: Resolver<Array<ResolversTypes['Photo']>, ParentType, ContextType>;
   prompts?: Resolver<Array<ResolversTypes['ProfilePrompt']>, ParentType, ContextType>;
   pronouns?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  receivedGifts?: Resolver<Array<ResolversTypes['GiftShowcaseItem']>, ParentType, ContextType>;
   relationship?: Resolver<Maybe<ResolversTypes['ProfileRelationship']>, ParentType, ContextType>;
   vibeAnswers?: Resolver<Array<ResolversTypes['VibeAnswer']>, ParentType, ContextType, RequireFields<ProfileVibeAnswersArgs, 'limit'>>;
 };

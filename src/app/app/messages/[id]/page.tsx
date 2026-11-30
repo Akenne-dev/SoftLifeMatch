@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Check, CheckCheck, Flag, Loader2, Lock, Send, ShieldAlert, Trash2 } from "lucide-react";
+import { ArrowLeft, Check, CheckCheck, Flag, Loader2, Lock, Pencil, Send, ShieldAlert, Trash2, X } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -11,7 +11,10 @@ import { useShell } from "@/components/app/shell";
 import { Button } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/profile-art";
 import { ConfirmDialog, ErrorNotice, Skeleton, Textarea } from "@/components/ui/primitives";
+import { GiftBurst, type Burst } from "@/components/app/gift-burst";
+import { GiftPicker } from "@/components/app/gift-picker";
 import { errorMessage } from "@/graphql/client";
+import { EditMessageMutation } from "@/graphql/documents/connect";
 import {
   ConversationQuery,
   DeleteMessageMutation,
@@ -33,6 +36,8 @@ function dayLabel(iso: string) {
   if (d.toDateString() === yesterday.toDateString()) return "Yesterday";
   return d.toLocaleDateString("en-NG", { weekday: "long", day: "numeric", month: "short" });
 }
+
+const ACTION = "grid size-7 place-items-center rounded-full transition hover:bg-ink/10 focus:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100";
 
 export default function ConversationPage() {
   const { id } = useParams<{ id: string }>();
@@ -59,14 +64,12 @@ export default function ConversationPage() {
 
   // Older pages + the latest page + live (subscription/sent) messages, de-duplicated during render.
   const messages = useMemo(() => {
-    const seen = new Set<string>();
-    const out: MessageFieldsFragment[] = [];
+    const byId = new Map<string, MessageFieldsFragment>();
     for (const m of [...older, ...[...(data?.messages.nodes ?? [])].reverse(), ...live]) {
-      if (seen.has(m.id)) continue;
-      seen.add(m.id);
-      out.push(deletedIds.includes(m.id) ? { ...m, deleted: true, body: null } : m);
+      const seen = byId.get(m.id);
+      if (!seen || (m.editedAt ?? "") > (seen.editedAt ?? "")) byId.set(m.id, m);
     }
-    return out;
+    return [...byId.values()].map((m) => (deletedIds.includes(m.id) ? { ...m, deleted: true, body: null } : m));
   }, [older, data, live, deletedIds]);
   const olderCursor = olderCursorChoice !== undefined ? olderCursorChoice : data?.messages.pageInfo.hasNextPage ? (data.messages.pageInfo.endCursor ?? null) : null;
 
@@ -91,7 +94,8 @@ export default function ConversationPage() {
 
   useSubscription({ query: MessageReceivedSubscription, variables: { conversationId: id }, pause: !data?.conversation }, (_p, event) => {
     const msg = event.messageReceived;
-    setLive((list) => (list.some((m) => m.id === msg.id) ? list : [...list, msg]));
+    // Replaces an earlier copy, so edits show straight away.
+    setLive((list) => [...list.filter((m) => m.id !== msg.id), msg]);
     if (!msg.isMine) {
       setTypingName(null);
       read();
@@ -139,9 +143,56 @@ export default function ConversationPage() {
     }
   }
 
+  const [editing, setEditing] = useState<string | null>(null);
+  const [, editMessage] = useMutation(EditMessageMutation);
+  const [gifting, setGifting] = useState(false);
+
+  function startEditing(m: MessageFieldsFragment) {
+    setEditing(m.id);
+    setDraft(m.body ?? "");
+    document.getElementById("message-box")?.focus();
+  }
+
+  function stopEditing() {
+    setEditing(null);
+    setDraft("");
+  }
+
+  // A gift pops up for two seconds: as it arrives, or the first time you open a chat holding a recent one.
+  const [burst, setBurst] = useState<Burst | null>(null);
+  const endBurst = useCallback(() => setBurst(null), []);
+  const latestGift = [...messages].reverse().find((m) => m.kind === "GIFT" && !m.deleted);
+  useEffect(() => {
+    if (!latestGift) return;
+    const timer = setTimeout(() => {
+      const key = `slm-gift-seen:${latestGift.id}`;
+      const recent = Date.now() - new Date(latestGift.createdAt).getTime() < 24 * 60 * 60_000;
+      try {
+        if (window.localStorage.getItem(key)) return;
+        window.localStorage.setItem(key, "1");
+      } catch {
+        return; // Private browsing can refuse storage; then the animation is skipped.
+      }
+      if (!recent) return;
+      const name = latestGift.gift?.name ?? "a gift";
+      setBurst({ id: latestGift.id, emoji: latestGift.gift?.emoji ?? "🎁", title: latestGift.isMine ? `You sent ${name}` : `${latestGift.sender?.displayName ?? "Someone"} sent you ${name}` });
+    }, 0);
+    return () => clearTimeout(timer);
+    // Only a different gift should start a new celebration.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [latestGift?.id]);
+
   async function submit() {
     const body = draft.trim();
     if (!body) return;
+    if (editing) {
+      const res = await editMessage({ messageId: editing, body });
+      if (res.error) return void toast.error(errorMessage(res.error));
+      const changed = res.data!.editMessage;
+      setLive((list) => [...list.filter((m) => m.id !== changed.id), changed]);
+      stopEditing();
+      return;
+    }
     const clientId = randomId("m");
     setDraft("");
     const res = await send({ input: { conversationId: id, body, kind: "TEXT", clientId } });
@@ -163,7 +214,7 @@ export default function ConversationPage() {
   const headerLink = c.matchId ? `/app/matches/${c.matchId}` : c.activityId ? `/app/activities/${c.activityId}` : null;
 
   return (
-    <div className="-mx-4 -mt-6 flex h-[calc(100dvh-4rem-5rem)] flex-col sm:-mx-6 lg:h-[calc(100dvh-4rem)]" data-mode={c.matchMode ?? undefined}>
+    <div className="-mx-4 -mb-20 -mt-6 flex h-[calc(100dvh-var(--header-h,3.5rem)-var(--nav-h,3rem))] flex-col sm:-mx-6 lg:-mb-12" data-mode={c.matchMode ?? undefined}>
       <div className="flex items-center gap-3 border-b border-ink/8 theme-ivory px-4 py-3 backdrop-blur sm:px-6">
         <Button asChild variant="ghost" size="icon-sm" aria-label="Back to conversations">
           <Link href="/app/messages">
@@ -243,14 +294,23 @@ export default function ConversationPage() {
                     </div>
                     <div className={cn("flex items-center gap-1.5 px-1 text-[11px] text-ink-muted", m.isMine ? "justify-end" : "")}>
                       <time dateTime={m.createdAt}>{new Date(m.createdAt).toLocaleTimeString("en-NG", { hour: "numeric", minute: "2-digit" })}</time>
+                      {m.edited && !m.deleted ? <span className="font-semibold italic">edited</span> : null}
                       {m.isMine && !m.deleted ? m.readByOthers ? <CheckCheck className="size-3.5 text-accent-ink" aria-label="Read" /> : <Check className="size-3.5" aria-label="Sent" /> : null}
                       {!m.deleted ? (
+                        // Always visible on touch screens; on a computer they appear on hover.
                         m.isMine ? (
-                          <button className="opacity-0 transition group-hover:opacity-100 focus:opacity-100" onClick={() => setToDelete(m.id)} aria-label="Delete message">
-                            <Trash2 className="size-3.5" />
-                          </button>
+                          <span className="flex items-center gap-0.5">
+                            {m.kind === "TEXT" && c.canSend ? (
+                              <button className={ACTION} onClick={() => startEditing(m)} aria-label="Edit message">
+                                <Pencil className="size-3.5" />
+                              </button>
+                            ) : null}
+                            <button className={ACTION} onClick={() => setToDelete(m.id)} aria-label="Delete message">
+                              <Trash2 className="size-3.5" />
+                            </button>
+                          </span>
                         ) : (
-                          <button className="opacity-0 transition group-hover:opacity-100 focus:opacity-100" onClick={() => setToReport(m.id)} aria-label="Report message">
+                          <button className={ACTION} onClick={() => setToReport(m.id)} aria-label="Report message">
                             <Flag className="size-3.5" />
                           </button>
                         )
@@ -273,6 +333,16 @@ export default function ConversationPage() {
       </div>
 
       <div className="border-t border-ink/8 theme-ivory px-4 py-3 backdrop-blur sm:px-6">
+        {editing ? (
+          <p className="mb-2 flex items-center justify-between gap-2 text-sm font-semibold text-ink">
+            <span className="flex items-center gap-1.5">
+              <Pencil className="size-4" /> Editing your message
+            </span>
+            <Button size="sm" variant="ghost" onClick={stopEditing}>
+              <X /> Cancel
+            </Button>
+          </p>
+        ) : null}
         {c.canSend ? (
           <form
             className="flex items-end gap-2"
@@ -281,7 +351,13 @@ export default function ConversationPage() {
               void submit();
             }}
           >
+            {c.kind === "MATCH" && other ? (
+              <Button type="button" variant="soft" size="icon" className="size-12 text-2xl" onClick={() => setGifting(true)} aria-label="Send a gift">
+                <span aria-hidden>🎁</span>
+              </Button>
+            ) : null}
             <Textarea
+              id="message-box"
               aria-label="Message"
               rows={1}
               maxLength={2000}
@@ -296,7 +372,7 @@ export default function ConversationPage() {
               placeholder="Write a message…"
               className="min-h-12 resize-none"
             />
-            <Button type="submit" variant="accent" size="icon" className="size-12" disabled={!draft.trim() || sendState.fetching} aria-label="Send">
+            <Button type="submit" variant="accent" size="icon" className="size-12" disabled={!draft.trim() || sendState.fetching} aria-label={editing ? "Save changes" : "Send"}>
               {sendState.fetching ? <Loader2 className="animate-spin" /> : <Send />}
             </Button>
           </form>
@@ -304,6 +380,9 @@ export default function ConversationPage() {
           <p className="text-center text-sm text-ink-muted">{c.closed ? "This conversation has ended." : "You can't send messages here right now."}</p>
         )}
       </div>
+
+      {c.kind === "MATCH" && other ? <GiftPicker open={gifting} onOpenChange={setGifting} recipient={{ id: other.id, name: other.displayName }} mode={c.matchMode ?? null} celebrate={false} /> : null}
+      <GiftBurst burst={burst} onDone={endBurst} />
 
       <ConfirmDialog
         open={Boolean(toDelete)}

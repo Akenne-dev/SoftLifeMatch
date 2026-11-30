@@ -76,6 +76,22 @@ export function createLoaders(db: Database, viewerId: string | null) {
       return ids.map((id) => map.get(id) ?? null);
     }),
 
+    /** The public totals on a profile: likes and gifts received. */
+    profileTallies: new DataLoader<string, { likes: number; gifts: number; likedByViewer: boolean }>(async (ids) => {
+      const rows = await db.asService((q) =>
+        q.query<{ id: string; likes: number; gifts: number; liked: boolean }>(
+          `select u.id,
+                  (select count(*)::int from public.profile_likes l where l.profile_id = u.id) as likes,
+                  (select count(*)::int from public.gift_transactions g where g.recipient_id = u.id) as gifts,
+                  exists (select 1 from public.profile_likes l where l.profile_id = u.id and l.liker_id = $2::uuid) as liked
+           from public.users u where u.id = any($1::uuid[])`,
+          [ids, viewerId],
+        ),
+      );
+      const map = new Map(rows.map((r) => [r.id, { likes: r.likes, gifts: r.gifts, likedByViewer: r.liked }]));
+      return ids.map((id) => map.get(id) ?? { likes: 0, gifts: 0, likedByViewer: false });
+    }),
+
     photos: many<PhotoModel>(
       `select id, user_id, storage_path, position, moderation_status from public.profile_photos
        where user_id = any($1::uuid[]) and deleted_at is null order by position, created_at`,

@@ -131,6 +131,7 @@ export interface ConversationModel {
 }
 
 export interface MessageModel {
+  edited_at: Date | string | null;
   id: string;
   conversation_id: string;
   sender_id: string;

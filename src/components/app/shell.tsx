@@ -79,6 +79,23 @@ const SECONDARY = [
 
 const MOBILE = [PRIMARY[0]!, PRIMARY[1]!, PRIMARY[2]!, PRIMARY[5]!];
 
+/**
+ * Publishes a bar's real height as a CSS variable, so the chat screen can fill
+ * exactly the space between the top and bottom bars, whatever notices they show.
+ */
+function reportHeight(variable: string) {
+  return (element: HTMLElement | null) => {
+    if (!element) return;
+    const update = () => document.documentElement.style.setProperty(variable, `${element.offsetHeight}px`);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(element);
+    return () => observer.disconnect();
+  };
+}
+const headerHeight = reportHeight("--header-h");
+const bottomNavHeight = reportHeight("--nav-h");
+
 function isActive(pathname: string, href: string) {
   return href === "/app" ? pathname === "/app" : pathname === href || pathname.startsWith(`${href}/`);
 }
@@ -247,8 +264,8 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         <div className="flex min-w-0 flex-col">
           {/* Top bar */}
-          <header className="theme-ivory sticky top-0 z-30 border-b border-ink/15">
-            <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-3 sm:gap-3 sm:px-6">
+          <header ref={headerHeight} className="theme-ivory sticky top-0 z-30 border-b border-ink/15">
+            <div className="mx-auto flex h-14 max-w-6xl lg:h-16 items-center gap-2 px-3 sm:gap-3 sm:px-6">
               <Link href="/app" className="lg:hidden" aria-label="Home">
                 <Logo className="[&_span:last-child]:hidden sm:[&_span:last-child]:inline" />
               </Link>
@@ -290,13 +307,13 @@ export function AppShell({ children }: { children: ReactNode }) {
             ) : null}
           </header>
 
-          <main id="app-main" className="mx-auto w-full max-w-6xl flex-1 px-4 pb-28 pt-6 sm:px-6 lg:pb-12">
+          <main id="app-main" className="mx-auto w-full max-w-6xl flex-1 px-4 pb-20 pt-6 sm:px-6 lg:pb-12">
             {children}
           </main>
         </div>
 
         {/* Mobile bottom navigation */}
-        <nav className="safe-bottom fixed inset-x-0 bottom-0 z-30 theme-ivory border-t border-ink/15 lg:hidden" aria-label="Main">
+        <nav ref={bottomNavHeight} className="fixed inset-x-0 bottom-0 z-30 theme-ivory border-t border-ink/15 pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label="Main">
           <ul className="grid grid-cols-5">
             {MOBILE.map((item) => {
               const active = isActive(pathname, item.href);
@@ -304,8 +321,8 @@ export function AppShell({ children }: { children: ReactNode }) {
               const badge = "badge" in item && item.badge ? unread[item.badge] : 0;
               return (
                 <li key={item.href}>
-                  <Link href={item.href} aria-current={active ? "page" : undefined} className={cn("relative flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-semibold", active ? "text-accent-ink" : "text-ink-muted")}>
-                    <I className="size-6" />
+                  <Link href={item.href} aria-current={active ? "page" : undefined} className={cn("relative flex flex-col items-center py-1 text-[10px] font-semibold leading-tight", active ? "text-accent-ink" : "text-ink-muted")}>
+                    <I className="size-5" />
                     {item.label}
                     {badge ? <span className="absolute right-[28%] top-1.5 size-2.5 rounded-full bg-unread" /> : null}
                   </Link>
@@ -313,8 +330,8 @@ export function AppShell({ children }: { children: ReactNode }) {
               );
             })}
             <li>
-              <button type="button" onClick={() => setMoreOpen(true)} aria-expanded={moreOpen} className="flex w-full flex-col items-center gap-0.5 py-2.5 text-[11px] font-semibold text-ink-muted">
-                <MoreHorizontal className="size-6" />
+              <button type="button" onClick={() => setMoreOpen(true)} aria-expanded={moreOpen} className="flex w-full flex-col items-center py-1 text-[10px] font-semibold leading-tight text-ink-muted">
+                <MoreHorizontal className="size-5" />
                 More
                 {unread.likes ? <span className="absolute size-2.5 translate-x-3 rounded-full bg-unread" /> : null}
               </button>

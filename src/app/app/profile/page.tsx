@@ -9,6 +9,7 @@ import { useMutation, useQuery } from "urql";
 import { PageHeader, TrustBadges } from "@/components/app/common";
 import { CityField, CountryField } from "@/components/app/location-fields";
 import { PhotoManager } from "@/components/app/photo-manager";
+import { ProfileTotals } from "@/components/app/profile-totals";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Card, CardBody, CardHeader, Chip, ErrorNotice, Field, Input, NativeSelect, Progress, Skeleton, Tabs, TabsContent, TabsList, TabsTrigger, Textarea } from "@/components/ui/primitives";
@@ -34,6 +35,9 @@ import {
   INTENTIONS,
   LIFESTYLE_FIELDS,
   LOVE_LANGUAGE_LABEL,
+  MAX_ENERGY_LEVELS,
+  MAX_INTERESTS,
+  MIN_INTERESTS,
   type LifestyleKey,
 } from "@/lib/constants";
 import { cn } from "@/lib/utils";
@@ -76,7 +80,7 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
     lifestyle: Object.fromEntries(p.lifestyle.map((l) => [l.key, l.value])) as Record<string, string>,
   }));
   const [intentions, setIntentionList] = useState<Intention[]>(p.intentions.slice(0, 1));
-  const [energy, setEnergy] = useState<number[]>(p.energyLevels);
+  const [energy, setEnergy] = useState<number[]>(p.energyLevels.slice(0, MAX_ENERGY_LEVELS));
   const [interestIds, setInterestIds] = useState<string[]>(p.interests.map((i) => i.id));
   const [prompts, setPrompts] = useState<Record<string, string>>(() => Object.fromEntries(p.prompts.map((pr) => [pr.key, pr.answer])));
 
@@ -140,6 +144,8 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
         </div>
         <Progress value={completion.percent} className="mt-3" label="Profile completion" />
       </Card>
+
+      <ProfileTotals likes={p.likeCount} gifts={p.giftsReceivedCount} />
 
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList>
@@ -267,10 +273,10 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
                   </Chip>
                 ))}
               </div>
-              <p className="text-sm font-semibold text-ink">Connection energy (up to 4)</p>
+              <p className="text-sm font-semibold text-ink">Connection energy (up to {MAX_ENERGY_LEVELS})</p>
               <div className="flex flex-wrap gap-2">
                 {ENERGY_LEVELS.map((e) => (
-                  <Chip key={e.level} selected={energy.includes(e.level)} onClick={() => setEnergy(toggle(energy, e.level, 4))} title={e.description}>
+                  <Chip key={e.level} selected={energy.includes(e.level)} onClick={() => setEnergy(toggle(energy, e.level, MAX_ENERGY_LEVELS))} title={e.description}>
                     {e.level}. {e.label}
                   </Chip>
                 ))}
@@ -290,14 +296,14 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
           </Card>
 
           <Card>
-            <CardHeader title="Interests" description={`${interestIds.length} selected. Pick at least 3.`} />
+            <CardHeader title="Interests" description={`${interestIds.length} selected. Pick ${MIN_INTERESTS} to ${MAX_INTERESTS}.`} />
             <CardBody className="space-y-4">
               {grouped.map(([cat, list]) => (
                 <div key={cat}>
                   <p className="text-xs font-bold text-ink-muted">{cat}</p>
                   <div className="mt-2 flex flex-wrap gap-2">
                     {list.map((i) => (
-                      <Chip key={i.id} selected={interestIds.includes(i.id)} onClick={() => setInterestIds(toggle(interestIds, i.id))}>
+                      <Chip key={i.id} selected={interestIds.includes(i.id)} onClick={() => setInterestIds(toggle(interestIds, i.id, MAX_INTERESTS))}>
                         <Icon name={i.icon} /> {i.name}
                       </Chip>
                     ))}
@@ -306,7 +312,7 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
               ))}
               <Button
                 variant="accent"
-                disabled={interestState.fetching || interestIds.length < 3}
+                disabled={interestState.fetching || interestIds.length < MIN_INTERESTS || interestIds.length > MAX_INTERESTS}
                 onClick={async () => {
                   const res = await setInterests({ interestIds });
                   if (res.error) toast.error(errorMessage(res.error));

@@ -8,13 +8,14 @@ import { toast } from "sonner";
 import { useMutation, useQuery } from "urql";
 import { IntentionBadges, ReportDialog, TrustBadges } from "@/components/app/common";
 import { GiftPicker } from "@/components/app/gift-picker";
+import { ProfileTotals } from "@/components/app/profile-totals";
 import { MatchCelebration } from "@/components/app/match-celebration";
 import { Button } from "@/components/ui/button";
-import { Icon, TONE_CLASSES } from "@/components/ui/icon";
+import { Icon } from "@/components/ui/icon";
 import { ProfileArt } from "@/components/ui/profile-art";
 import { Badge, Card, ConfirmDialog, Dialog, DialogContent, EmptyState, ErrorNotice, Field, Input, Skeleton } from "@/components/ui/primitives";
 import { errorMessage } from "@/graphql/client";
-import { ProfileQuery, SendLikeMutation } from "@/graphql/documents/connect";
+import { ProfileQuery, SendLikeMutation, SetProfileLikeMutation } from "@/graphql/documents/connect";
 import { SendComplimentMutation } from "@/graphql/documents/engage";
 import { BlockUserMutation, ReportUserMutation } from "@/graphql/documents/trust";
 import type { ConnectionMode } from "@/graphql/generated/graphql";
@@ -26,6 +27,7 @@ export default function ProfileViewPage() {
   const router = useRouter();
   const [{ data, fetching, error }, refetch] = useQuery({ query: ProfileQuery, variables: { id } });
   const [likeState, like] = useMutation(SendLikeMutation);
+  const [profileLikeState, setProfileLike] = useMutation(SetProfileLikeMutation);
   const [blockState, block] = useMutation(BlockUserMutation);
   const [reportState, report] = useMutation(ReportUserMutation);
   const [complimentState, compliment] = useMutation(SendComplimentMutation);
@@ -94,6 +96,24 @@ export default function ProfileViewPage() {
               {p.occupation ? <span>{p.occupation}</span> : null}
             </p>
           </div>
+
+          <ProfileTotals
+            likes={p.likeCount}
+            gifts={p.giftsReceivedCount}
+            like={
+              p.isMe
+                ? undefined
+                : {
+                    liked: p.likedByViewer,
+                    busy: profileLikeState.fetching,
+                    onToggle: async () => {
+                      const res = await setProfileLike({ profileId: p.id, liked: !p.likedByViewer });
+                      if (res.error) toast.error(errorMessage(res.error));
+                      else refetch({ requestPolicy: "network-only" });
+                    },
+                  }
+            }
+          />
 
           <IntentionBadges intentions={p.intentions} max={6} />
           {p.energyLevels.length ? (
@@ -262,18 +282,6 @@ export default function ProfileViewPage() {
           </Card>
         ) : null}
 
-        {p.receivedGifts.length ? (
-          <Card className="p-5">
-            <h2 className="font-display font-bold text-ink">Gifts received</h2>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {p.receivedGifts.map((g) => (
-                <span key={g.gift.id} className={cn("flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold", TONE_CLASSES[g.gift.tone])}>
-                  <span aria-hidden className="text-lg leading-none">{g.gift.icon}</span> {g.gift.name} ×{g.count}
-                </span>
-              ))}
-            </div>
-          </Card>
-        ) : null}
       </div>
 
       <Dialog open={Boolean(likeMode)} onOpenChange={(o) => !o && setLikeMode(null)}>

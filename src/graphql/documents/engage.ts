@@ -94,7 +94,6 @@ export const GiftsQuery = graphql(`
         id
         message
         direction
-        showOnProfile
         createdAt
         gift {
           ...GiftFields
@@ -154,15 +153,6 @@ export const SendGiftMutation = graphql(`
         tone
         animation
       }
-    }
-  }
-`);
-
-export const ReceiveGiftMutation = graphql(`
-  mutation ReceiveGift($transactionId: ID!, $showOnProfile: Boolean!) {
-    receiveGift(transactionId: $transactionId, showOnProfile: $showOnProfile) {
-      id
-      showOnProfile
     }
   }
 `);

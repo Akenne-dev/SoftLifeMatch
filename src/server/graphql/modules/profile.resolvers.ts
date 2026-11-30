@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CORE_VALUE_LABEL, LIFESTYLE_FIELDS, PROFILE_PROMPTS, type Intention } from "@/lib/constants";
+import { CORE_VALUE_LABEL, LIFESTYLE_FIELDS, MAX_INTERESTS, PROFILE_PROMPTS, type Intention } from "@/lib/constants";
 import {
   discoveryPreferencesSchema,
   energyLevelsSchema,
@@ -21,10 +21,10 @@ import {
 import { screenText } from "@/server/domain/moderation";
 import { toIsoDate } from "@/server/domain/streaks";
 import { selectDailyQuestions, VIBE_COOLDOWN_DAYS } from "@/server/domain/vibeCheck";
-import { audit } from "@/server/services/activityLog";
+import { audit, notify, publishNotificationsSince } from "@/server/services/activityLog";
 import { mapStreak, recordStreak } from "@/server/services/engagement";
 import { avatarSeedFor, confirmUpload, createUploadTarget, deleteMedia, mediaUrl } from "@/server/services/storage";
-import { requireViewer, type GraphQLContext } from "../context";
+import { requireOnboarded, requireViewer, type GraphQLContext } from "../context";
 import { badInput, guard, notFound } from "../errors";
 import type { LoveDnaResult, Resolvers, UpdateProfileInput } from "../generated/resolvers-types";
 import type { LoveDnaResultModel, ProfileModel } from "../models";
@@ -116,8 +116,7 @@ async function replaceIntentions(q: Queryable, userId: string, intentions: Inten
 
 async function replaceInterests(q: Queryable, userId: string, interestIds: string[]) {
   const ids = [...new Set(interestIds.map((id) => assertUuid(id, "interest")))];
-  // No product limit; this only rejects absurdly large requests.
-  if (ids.length > 500) throw badInput("That's too many interests in one request.");
+  if (ids.length > MAX_INTERESTS) throw badInput(`Pick up to ${MAX_INTERESTS} interests.`);
   await q.query(`delete from public.user_interests where user_id = $1`, [userId]);
   if (ids.length) {
     await q.query(
@@ -234,24 +233,9 @@ export const profileResolvers: Resolvers = {
         title: ACHIEVEMENTS.find((a) => a.key === b.badge_key)?.title ?? b.badge_key,
         awardedAt: b.awarded_at,
       })),
-    receivedGifts: async (p, _a, ctx) => {
-      const isMe = ctx.viewer?.id === p.user_id;
-      const facts = await ctx.loaders.publicFacts.load(p.user_id);
-      if (!isMe && !facts?.show_received_gifts) return [];
-      const rows = await ctx.db.asService((q) =>
-        q.query<{ gift_id: string; n: number }>(
-          `select gift_id, count(*)::int as n from public.gift_transactions
-           where recipient_id = $1 and show_on_profile and status = 'DELIVERED' group by gift_id order by n desc limit 8`,
-          [p.user_id],
-        ),
-      );
-      const out = [];
-      for (const r of rows) {
-        const gift = await ctx.loaders.gift.load(r.gift_id);
-        if (gift) out.push({ gift, count: r.n });
-      }
-      return out;
-    },
+    likeCount: async (p, _a, ctx) => (await ctx.loaders.profileTallies.load(p.user_id)).likes,
+    likedByViewer: async (p, _a, ctx) => (await ctx.loaders.profileTallies.load(p.user_id)).likedByViewer,
+    giftsReceivedCount: async (p, _a, ctx) => (await ctx.loaders.profileTallies.load(p.user_id)).gifts,
     lastActiveLabel: async (p, _a, ctx) => {
       const facts = await ctx.loaders.publicFacts.load(p.user_id);
       if (!facts || !facts.show_online_status) return null;
@@ -494,6 +478,36 @@ export const profileResolvers: Resolvers = {
         await ctx.db.asUser(viewer.id, (q) => replaceIntentions(q, viewer.id, list, energy));
         ctx.loaders.intentions.clear(viewer.id);
         return myProfile(ctx, viewer.id);
+      }),
+
+    setProfileLike: (_p, { profileId, liked }, ctx) =>
+      guard(async () => {
+        const viewer = requireOnboarded(ctx);
+        enforce("like", viewer.id);
+        const target = assertUuid(profileId, "profile id");
+        if (target === viewer.id) throw badInput("You can't like your own profile.");
+        const profile = await ctx.loaders.profile.load(target);
+        if (!profile) throw notFound("That profile");
+        const since = new Date(Date.now() - 1000);
+        const added = await ctx.db.asUser(viewer.id, async (q) => {
+          if (!liked) {
+            await q.query(`delete from public.profile_likes where liker_id = $1 and profile_id = $2`, [viewer.id, target]);
+            return false;
+          }
+          return (await q.query(`insert into public.profile_likes (liker_id, profile_id) values ($1, $2) on conflict do nothing returning 1`, [viewer.id, target])).length > 0;
+        });
+        if (added) {
+          await ctx.db.asService(async (q) => {
+            // Liking, unliking and liking again doesn't send a second notification.
+            const told = await q.one(`select 1 from public.notifications where user_id = $1 and kind = 'PROFILE_LIKE' and data->>'from' = $2 and created_at > now() - interval '7 days'`, [target, viewer.id]);
+            if (told) return;
+            const me = await q.one<{ display_name: string }>(`select display_name from public.profiles where user_id = $1`, [viewer.id]);
+            await notify(q, { userId: target, kind: "PROFILE_LIKE", title: `${me?.display_name ?? "Someone"} liked your profile`, link: `/app/profile/${viewer.id}`, data: { from: viewer.id } });
+          });
+          await publishNotificationsSince(ctx.db, ctx.pubsub, [target], since);
+        }
+        ctx.loaders.profileTallies.clear(target);
+        return profile;
       }),
 
     setInterests: (_p, { interestIds }, ctx) =>

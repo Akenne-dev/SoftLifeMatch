@@ -9,9 +9,10 @@ import { GiftPicker } from "@/components/app/gift-picker";
 import { Button } from "@/components/ui/button";
 import { TONE_CLASSES } from "@/components/ui/icon";
 import { Avatar } from "@/components/ui/profile-art";
-import { Badge, Card, EmptyState, ErrorNotice, NativeSelect, Skeleton, Switch, Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/primitives";
+import { Badge, Card, EmptyState, ErrorNotice, NativeSelect, Skeleton, Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/primitives";
 import { errorMessage } from "@/graphql/client";
-import { ClaimWeeklyGiftsMutation, GiftsQuery, ReceiveGiftMutation } from "@/graphql/documents/engage";
+import { ClaimWeeklyGiftsMutation, GiftsQuery } from "@/graphql/documents/engage";
+import { giftStock, leftLabel } from "@/lib/gifts";
 import type { GiftCategory } from "@/graphql/generated/graphql";
 import { cn, timeAgo } from "@/lib/utils";
 
@@ -20,7 +21,6 @@ const CATEGORY_LABEL: Record<GiftCategory, string> = { FREE: "Free gifts", FRIEN
 export default function GiftsPage() {
   const [{ data, fetching, error }, refetch] = useQuery({ query: GiftsQuery });
   const [claimState, claim] = useMutation(ClaimWeeklyGiftsMutation);
-  const [, receive] = useMutation(ReceiveGiftMutation);
   const [recipientId, setRecipientId] = useState("");
   const [picker, setPicker] = useState(false);
 
@@ -80,17 +80,21 @@ export default function GiftsPage() {
             </Button>
           </div>
           <p className="mt-4 text-sm font-semibold text-ink">Your collection</p>
-          {inv.items.length ? (
-            <div className="mt-2 flex flex-wrap gap-2">
-              {inv.items.map((i) => (
-                <span key={i.gift.id} className={cn("flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold", TONE_CLASSES[i.gift.tone])}>
-                  <span aria-hidden className="text-lg leading-none">{i.gift.icon}</span> {i.gift.name} ×{i.quantity}
-                </span>
-              ))}
-            </div>
-          ) : (
-            <p className="mt-1 text-sm text-ink-muted">Empty for now. Claim your weekly gifts.</p>
-          )}
+          <div className="mt-2 flex flex-wrap gap-2">
+            {giftStock(data.giftCatalogue, inv.items).map(({ gift, quantity }) => (
+              <span key={gift.id} className={cn("flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold", quantity ? TONE_CLASSES[gift.tone] : "bg-ink/8 text-ink-muted")}>
+                <span aria-hidden className={cn("text-lg leading-none", !quantity && "opacity-50 grayscale")}>
+                  {gift.icon}
+                </span>{" "}
+                {gift.name} · {leftLabel(quantity)}
+              </span>
+            ))}
+          </div>
+          {!inv.canClaimWeekly && giftStock(data.giftCatalogue, inv.items).some((i) => !i.quantity) ? (
+            <p className="mt-2 text-sm text-ink-muted">
+              Used-up gifts come back on {new Date(inv.nextClaimAt).toLocaleDateString("en-NG", { weekday: "long", day: "numeric", month: "short" })}, when you can claim again.
+            </p>
+          ) : null}
         </Card>
       </div>
 
@@ -155,19 +159,6 @@ export default function GiftsPage() {
                         {g.message ? <p className="truncate text-xs text-ink-muted">“{g.message}”</p> : null}
                       </div>
                       <span className="text-xs text-ink-muted">{timeAgo(g.createdAt)}</span>
-                      {tab === "received" ? (
-                        <label className="flex items-center gap-2 text-xs text-ink">
-                          <Switch
-                            checked={g.showOnProfile}
-                            onCheckedChange={async (v) => {
-                              const res = await receive({ transactionId: g.id, showOnProfile: v });
-                              if (res.error) toast.error(errorMessage(res.error));
-                            }}
-                            aria-label="Show on my profile"
-                          />
-                          On profile
-                        </label>
-                      ) : null}
                     </li>
                   ))}
                 </ul>

@@ -8,7 +8,6 @@ export const SettingsQuery = graphql(`
         profileVisibility
         showAge
         showCity
-        showReceivedGifts
         vibeAnswersVisibility
         loveDnaVisibility
         allowGiftsFrom
@@ -75,7 +74,6 @@ export const UpdatePrivacyMutation = graphql(`
       profileVisibility
       showAge
       showCity
-      showReceivedGifts
       vibeAnswersVisibility
       loveDnaVisibility
       allowGiftsFrom

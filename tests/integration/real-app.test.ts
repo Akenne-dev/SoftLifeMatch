@@ -189,6 +189,96 @@ describe("what members create", () => {
   });
 });
 
+describe("connections, profile likes, edits and gifts", () => {
+  let app: TestApp;
+  beforeAll(async () => {
+    app = await createTestApp();
+  });
+  afterAll(() => app.close());
+
+  const REL = `query($id: ID!) { profile(id: $id) { likeCount likedByViewer giftsReceivedCount relationship { likedByMe matchMode } } }`;
+  type Rel = { profile: { likeCount: number; likedByViewer: boolean; giftsReceivedCount: number; relationship: { likedByMe: string[]; matchMode: string | null } | null } };
+
+  async function friends() {
+    const a = await registerAndOnboard(app, { name: "Ada" });
+    const b = await registerAndOnboard(app, { name: "Bola" });
+    await a.client.ok(LIKE, { p: b.id, m: "FRIENDSHIP" });
+    const match = (await b.client.ok<{ sendLike: { match: { id: string; conversationId: string } } }>(LIKE, { p: a.id, m: "FRIENDSHIP" })).sendLike.match;
+    return { a, b, match };
+  }
+
+  it("connects two people in one way only", async () => {
+    const a = await registerAndOnboard(app, { name: "Chi" });
+    const b = await registerAndOnboard(app, { name: "Dee" });
+    await a.client.ok(LIKE, { p: b.id, m: "DATING" });
+    await a.client.ok(LIKE, { p: b.id, m: "FRIENDSHIP" }); // changes their mind
+    expect((await a.client.ok<Rel>(REL, { id: b.id })).profile.relationship!.likedByMe).toEqual(["FRIENDSHIP"]);
+    await b.client.ok(LIKE, { p: a.id, m: "DATING" });
+    await b.client.ok(LIKE, { p: a.id, m: "FRIENDSHIP" });
+    expect((await a.client.ok<Rel>(REL, { id: b.id })).profile.relationship).toEqual({ likedByMe: ["FRIENDSHIP"], matchMode: "FRIENDSHIP" });
+    for (const [who, other] of [[a, b], [b, a]] as const) {
+      expect(code(await who.client.gql(LIKE, { p: other.id, m: "DATING" }))).toBe("FORBIDDEN");
+    }
+    const count = await app.db.asService((q) => q.one(`select count(*)::int as n from public.matches where ended_at is null and (user_a = $1 or user_b = $1)`, [a.id]));
+    expect(count).toEqual({ n: 1 });
+  });
+
+  it("never creates two connections when different likes arrive together", async () => {
+    const a = await registerAndOnboard(app, { name: "Efe" });
+    const b = await registerAndOnboard(app, { name: "Femi" });
+    await a.client.ok(LIKE, { p: b.id, m: "DATING" });
+    await Promise.all([b.client.gql(LIKE, { p: a.id, m: "DATING" }), b.client.gql(LIKE, { p: a.id, m: "FRIENDSHIP" }), a.client.gql(LIKE, { p: b.id, m: "FRIENDSHIP" })]);
+    const row = await app.db.asService((q) => q.one<{ n: number }>(`select count(*)::int as n from public.matches where ended_at is null and (user_a = $1 or user_b = $1)`, [a.id]));
+    expect(row!.n).toBeLessThanOrEqual(1);
+  });
+
+  it("counts profile likes for everyone and notifies once", async () => {
+    const { b, a } = await friends();
+    const viewer = await registerAndOnboard(app, { name: "Viewer" });
+    const SET = `mutation($p: ID!, $l: Boolean!) { setProfileLike(profileId: $p, liked: $l) { likeCount likedByViewer } }`;
+    await a.client.ok(SET, { p: b.id, l: true });
+    await a.client.ok(SET, { p: b.id, l: true });
+    expect((await viewer.client.ok<Rel>(REL, { id: b.id })).profile).toMatchObject({ likeCount: 1, likedByViewer: false });
+    await a.client.ok(SET, { p: b.id, l: false });
+    expect((await a.client.ok<Rel>(REL, { id: b.id })).profile).toMatchObject({ likeCount: 0, likedByViewer: false });
+    await a.client.ok(SET, { p: b.id, l: true });
+    const notices = await app.db.asService((q) => q.one(`select count(*)::int as n from public.notifications where user_id = $1 and kind = 'PROFILE_LIKE'`, [b.id]));
+    expect(notices).toEqual({ n: 1 });
+    expect(code(await b.client.gql(SET, { p: b.id, l: true }))).toBe("BAD_USER_INPUT");
+  });
+
+  it("shows only the number of gifts received", async () => {
+    const { a, b } = await friends();
+    await a.client.ok(`mutation { claimWeeklyGifts { canClaimWeekly } }`);
+    const items = (await a.client.ok<{ myGiftInventory: { items: { gift: { id: string; slug: string } }[] } }>(`{ myGiftInventory { items { gift { id slug } } } }`)).myGiftInventory.items;
+    const hug = items.find((i) => i.gift.slug === "hug")!.gift.id;
+    for (const n of [1, 2]) {
+      await a.client.ok(`mutation($r: ID!, $g: ID!, $k: String!) { sendGift(input: { recipientId: $r, giftId: $g, idempotencyKey: $k }) { id } }`, { r: b.id, g: hug, k: `count-gift-000${n}` });
+    }
+    const stranger = await registerAndOnboard(app, { name: "Stranger" });
+    expect((await stranger.client.ok<Rel>(REL, { id: b.id })).profile.giftsReceivedCount).toBe(2);
+    expect(code(await stranger.client.gql(`query($id: ID!) { profile(id: $id) { receivedGifts { count } } }`, { id: b.id }))).toBe("GRAPHQL_VALIDATION_FAILED");
+  });
+
+  it("lets only the sender edit a text message, and marks it as edited", async () => {
+    const { a, b, match } = await friends();
+    const sent = await a.client.ok<{ sendMessage: { id: string } }>(`mutation($c: ID!) { sendMessage(input: { conversationId: $c, body: "See you at 5", clientId: "edit-me-0001" }) { id } }`, { c: match.conversationId });
+    const EDIT = `mutation($m: ID!, $b: String!) { editMessage(messageId: $m, body: $b) { body edited editedAt } }`;
+    const id = sent.sendMessage.id;
+    expect(code(await b.client.gql(EDIT, { m: id, b: "hijacked" }))).toBe("NOT_FOUND");
+    expect(code(await a.client.gql(EDIT, { m: id, b: "   " }))).toBe("BAD_USER_INPUT");
+    const changed = await a.client.ok<{ editMessage: { body: string; edited: boolean; editedAt: string | null } }>(EDIT, { m: id, b: "See you at 6" });
+    expect(changed.editMessage).toMatchObject({ body: "See you at 6", edited: true });
+    expect(changed.editMessage.editedAt).toBeTruthy();
+    const seen = await b.client.ok<{ messages: { nodes: { body: string; edited: boolean }[] } }>(`query($c: ID!) { messages(conversationId: $c) { nodes { body edited } } }`, { c: match.conversationId });
+    expect(seen.messages.nodes.find((m) => m.body === "See you at 6")!.edited).toBe(true);
+    const kept = await app.db.asService((q) => q.one(`select metadata->>'originalBody' as first from public.messages where id = $1`, [id]));
+    expect(kept).toEqual({ first: "See you at 5" });
+    await b.client.ok(`mutation($u: ID!) { blockUser(userId: $u) }`, { u: a.id });
+    expect(code(await a.client.gql(EDIT, { m: id, b: "after the block" }))).toBeTruthy();
+  });
+});
+
 describe("admin controls", () => {
   let app: TestApp;
   let admin: Member;
