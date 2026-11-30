@@ -71,8 +71,13 @@ async function reload(ctx: GraphQLContext, id: string): Promise<ChemistrySession
 async function connect(q: Queryable, s: ChemistrySessionModel): Promise<string> {
   const a = s.user_a < s.user_b ? s.user_a : s.user_b;
   const b = s.user_a < s.user_b ? s.user_b : s.user_a;
-  const existing = await q.one<{ id: string; ended_at: Date | null }>(`select id, ended_at from public.matches where user_a = $1 and user_b = $2 and mode = 'DATING'`, [a, b]);
-  if (existing && !existing.ended_at) return existing.id;
+  // Two people hold one connection at a time: if they already have one, the session joins it.
+  const active = await q.one<{ id: string }>(`select id from public.matches where user_a = $1 and user_b = $2 and ended_at is null`, [a, b]);
+  if (active) {
+    await q.query(`update public.chemistry_sessions set match_id = $2 where id = $1`, [s.id, active.id]);
+    return active.id;
+  }
+  const existing = await q.one<{ id: string }>(`select id from public.matches where user_a = $1 and user_b = $2 and mode = 'DATING'`, [a, b]);
   const conv = await q.one<{ id: string }>(`insert into public.conversations (kind) values ('MATCH') returning id`);
   let matchId: string;
   if (existing) {

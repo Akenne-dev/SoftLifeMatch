@@ -10,7 +10,7 @@ import type { ConversationModel, MessageModel, NotificationModel } from "../mode
 import { enforce } from "../rateLimit";
 import { assertUuid, clampFirst, decodeCursor, encodeCursor, parseInput } from "../util";
 
-const MESSAGE_COLUMNS = `id, conversation_id, sender_id, kind, body, media_path, gift_transaction_id, metadata, created_at, deleted_at`;
+const MESSAGE_COLUMNS = `id, conversation_id, sender_id, kind, body, media_path, gift_transaction_id, metadata, created_at, deleted_at, edited_at`;
 
 const CONVERSATION_SELECT = `select c.id, c.kind, c.title, c.created_at, c.last_message_at, c.closed_at, c.activity_id,
     m.id as match_id, m.mode as match_mode, m.ended_at as match_ended_at, cm.last_read_at
@@ -98,6 +98,8 @@ export const messagingResolvers: Resolvers = {
       return screenText(m.body).verdict === "FLAG" ? SAFETY_TIP : null;
     },
     createdAt: (m) => m.created_at,
+    edited: (m) => Boolean(m.edited_at) && !m.deleted_at,
+    editedAt: (m) => (m.deleted_at ? null : m.edited_at),
     deleted: (m) => Boolean(m.deleted_at),
     readByOthers: async (m, _a, ctx) => {
       if (m.sender_id !== ctx.viewer?.id) return false;
@@ -222,6 +224,36 @@ export const messagingResolvers: Resolvers = {
           await q.query(`update public.conversation_members set last_read_at = now() where conversation_id = $1 and user_id = auth.uid()`, [conversationId]);
         });
         return true;
+      }),
+
+    editMessage: (_p, { messageId, body }, ctx) =>
+      guard(async () => {
+        const viewer = requireViewer(ctx);
+        enforce("message", viewer.id);
+        const id = assertUuid(messageId, "message id");
+        const text = parseInput(messageBodySchema, body);
+        const current = await fetchMessage(ctx, viewer.id, id);
+        if (!current || current.sender_id !== viewer.id || current.deleted_at) throw notFound("That message");
+        if (current.kind !== "TEXT") throw badInput("Only text messages can be edited.");
+        if (current.body === text) return current;
+        const screen = screenText(text);
+        if (screen.verdict === "BLOCK") throw badInput("That message looks like spam, so it wasn't saved.");
+        const allowed = await ctx.db.asUser(viewer.id, (q) => q.one<{ ok: boolean }>(`select public.can_send_message($1, auth.uid()) as ok`, [current.conversation_id]));
+        if (!allowed?.ok) throw forbidden("You can't edit messages in this conversation.");
+        const members = await ctx.db.asService(async (q) => {
+          // The first wording is kept for moderators, so a reported message can't be quietly rewritten.
+          await q.query(
+            `update public.messages set
+               metadata = (case when metadata ? 'originalBody' then metadata else metadata || jsonb_build_object('originalBody', body) end) - 'flags' || $3::jsonb,
+               body = $2, edited_at = now()
+             where id = $1`,
+            [id, text, JSON.stringify(screen.reasons.length ? { flags: screen.reasons } : {})],
+          );
+          return q.query<{ user_id: string }>(`select user_id from public.conversation_members where conversation_id = $1 and left_at is null`, [current.conversation_id]);
+        });
+        for (const m of members) ctx.pubsub.publish("MESSAGE", m.user_id, { messageId: id, conversationId: current.conversation_id });
+        ctx.loaders.lastMessage.clear(current.conversation_id);
+        return (await fetchMessage(ctx, viewer.id, id))!;
       }),
 
     deleteMessage: (_p, { messageId }, ctx) =>

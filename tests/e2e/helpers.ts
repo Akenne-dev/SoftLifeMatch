@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import { PASSWORD } from "./accounts";
 
 /** Collects uncaught exceptions and console errors so tests can assert there are none. */
@@ -17,6 +17,37 @@ export function watchErrors(page: Page): string[] {
 export async function expectNoSidewaysScroll(page: Page) {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow, `horizontal overflow on ${page.url()}`).toBeLessThanOrEqual(1);
+}
+
+/** Text that can actually be read: contrast against the nearest solid background. */
+export async function expectReadable(locator: Locator) {
+  const ratio = await locator.evaluate((el) => {
+    const rgba = (value: string) => {
+      const canvas = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
+      canvas.clearRect(0, 0, 1, 1);
+      canvas.fillStyle = value;
+      canvas.fillRect(0, 0, 1, 1);
+      const [r, g, b, a] = canvas.getImageData(0, 0, 1, 1).data;
+      return [r!, g!, b!, a! / 255] as const;
+    };
+    // Layer every background from the page down to the element.
+    const chain: Element[] = [];
+    for (let node: Element | null = el; node; node = node.parentElement) chain.unshift(node);
+    let bg = [255, 255, 255];
+    for (const node of chain) {
+      const [r, g, b, a] = rgba(getComputedStyle(node).backgroundColor);
+      bg = [r, g, b].map((c, i) => c * a + bg[i]! * (1 - a));
+    }
+    const [r, g, b, a] = rgba(getComputedStyle(el).color);
+    const fg = [r, g, b].map((c, i) => c * a + bg[i]! * (1 - a));
+    const light = (c: number[]) => {
+      const [x, y, z] = c.map((v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * x! + 0.7152 * y! + 0.0722 * z!;
+    };
+    const [hi, lo] = [light(fg), light(bg)].sort((p, q) => q - p);
+    return (hi! + 0.05) / (lo! + 0.05);
+  });
+  expect(ratio, `contrast of "${await locator.textContent()}"`).toBeGreaterThanOrEqual(4.5);
 }
 
 export async function logIn(page: Page, email: string, password = PASSWORD) {

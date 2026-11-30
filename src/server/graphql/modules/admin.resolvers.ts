@@ -33,7 +33,7 @@ async function userSummary(q: Queryable, id: string | null): Promise<AdminUserMo
 
 async function contentPreview(q: Queryable, kind: string, id: string): Promise<string | null> {
   const sql: Record<string, string> = {
-    MESSAGE: `select body as t from public.messages where id = $1`,
+    MESSAGE: `select body || coalesce(' (edited; first written as: ' || (metadata->>'originalBody') || ')', '') as t from public.messages where id = $1`,
     COMMUNITY: `select name || ' — ' || description as t from public.communities where id = $1`,
     ACTIVITY: `select title || ' — ' || description as t from public.activities where id = $1`,
     USER: `select coalesce(bio, display_name) as t from public.profiles where user_id = $1`,

@@ -472,3 +472,15 @@ Verified with stand-ins, not real accounts: Google, Cloudinary, Brevo and Neon h
 - Wine colour previews were made; the colour has not been changed.
 
 Results: type check and lint pass; 194 code tests and 26 browser tests pass.
+
+## Step 29 - Connections, gifts, editing and phone layout (30 November 2026)
+
+- A mistyped photo setting now only turns uploads off (pushed separately).
+- Sign-up: up to 2 connection energies and 3 to 10 interests (recommended, replacing the earlier unlimited choice).
+- Two people hold one connection only: dating or friends. Existing doubles keep the one used most recently.
+- Profile likes, and totals of likes and gifts received on every profile (gift names are no longer shown).
+- Gifts show how many are left; used-up gifts stay visible but can't be chosen.
+- A gift pops up for two seconds in the chat, and can be sent from the chat.
+- Messages can be edited and are marked "edited"; moderators can still see the first wording.
+- Fixed unreadable "Be friends" and "Stage" text on ivory cards.
+- Shorter bottom bar and one-line email notice on phones; the chat fits the screen.

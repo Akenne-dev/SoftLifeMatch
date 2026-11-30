@@ -30,7 +30,11 @@ export const profileTypeDefs = /* GraphQL */ `
     vibeAnswers(limit: Int = 6): [VibeAnswer!]!
     isPhotoVerified: Boolean!
     badges: [Badge!]!
-    receivedGifts: [GiftShowcaseItem!]!
+    "How many members have liked this profile."
+    likeCount: Int!
+    likedByViewer: Boolean!
+    "Total gifts received. Which gifts they were is not shown."
+    giftsReceivedCount: Int!
     lastActiveLabel: String
     isMe: Boolean!
     relationship: ProfileRelationship
@@ -216,6 +220,7 @@ export const profileTypeDefs = /* GraphQL */ `
     completeOnboarding(input: OnboardingInput!): Viewer!
     updateProfile(input: UpdateProfileInput!): Profile!
     setIntentions(intentions: [Intention!]!, energyLevels: [Int!]!): Profile!
+    setProfileLike(profileId: ID!, liked: Boolean!): Profile!
     setInterests(interestIds: [ID!]!): Profile!
     upsertPrompts(prompts: [PromptInput!]!): Profile!
     switchMode(mode: DiscoveryMode!): Viewer!

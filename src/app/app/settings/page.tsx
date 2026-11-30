@@ -336,7 +336,6 @@ export default function SettingsPage() {
           <Switch checked={privacy.showCity} onCheckedChange={(v) => setPrivacy({ showCity: v })} label="Show my city" />
           <Switch checked={privacy.showOnlineStatus} onCheckedChange={(v) => setPrivacy({ showOnlineStatus: v })} label="Show when I'm active" />
           <Switch checked={privacy.readReceipts} onCheckedChange={(v) => setPrivacy({ readReceipts: v })} label="Read receipts" description="If off, others won't see when you've read their messages." />
-          <Switch checked={privacy.showReceivedGifts} onCheckedChange={(v) => setPrivacy({ showReceivedGifts: v })} label="Show gifts I choose on my profile" />
           <Switch checked={privacy.allowCompliments} onCheckedChange={(v) => setPrivacy({ allowCompliments: v })} label="Receive anonymous compliments" />
           <Switch checked={privacy.streaksEnabled} onCheckedChange={(v) => setPrivacy({ streaksEnabled: v })} label="Streaks" description="Optional and guilt-free. Missing a day never affects your matches." />
           <Switch checked={privacy.analyticsConsent} onCheckedChange={(v) => setPrivacy({ analyticsConsent: v })} label="Help improve SoftLifeMatch" description="Share anonymous usage analytics. Off by default." />

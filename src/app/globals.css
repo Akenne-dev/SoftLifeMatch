@@ -116,6 +116,31 @@
   --accent-gradient: linear-gradient(135deg, #8a2334 0%, #6a4bd4 100%);
 }
 
+/*
+ * A data-mode inside (or on) an ivory card would bring back the pale accent
+ * colours meant for the dark page, so ivory sets darker ones for each mode.
+ */
+.theme-ivory[data-mode="DATING"],
+.theme-ivory [data-mode="DATING"] {
+  --accent: #8a2334;
+  --accent-strong: #8a2334;
+  --accent-soft: rgb(138 35 52 / 0.14);
+  --accent-ink: #7a1f35;
+}
+.theme-ivory[data-mode="FRIENDSHIP"],
+.theme-ivory [data-mode="FRIENDSHIP"] {
+  --accent: #4b32a8;
+  --accent-strong: #5a3fbb;
+  --accent-soft: rgb(90 63 187 / 0.16);
+  --accent-ink: #3b2590;
+}
+.theme-ivory[data-mode="COMBINED"],
+.theme-ivory [data-mode="COMBINED"] {
+  --accent: #8f2f68;
+  --accent-strong: #8f2f68;
+  --accent-soft: rgb(143 47 104 / 0.14);
+  --accent-ink: #7c2459;
+}
 @theme inline {
   --color-accent: var(--accent);
   --color-accent-strong: var(--accent-strong);

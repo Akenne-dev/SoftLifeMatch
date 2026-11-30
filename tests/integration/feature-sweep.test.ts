@@ -178,8 +178,7 @@ describe("remaining member actions", () => {
     const inv = await c.client.ok<{ claimWeeklyGifts: { items: { gift: { id: string } }[] } }>(op("ClaimWeeklyGifts"));
     const hug = (await app.db.asService((q) => q.one<{ id: string }>(`select id from public.gifts where slug = 'hug'`)))!.id;
     expect(inv.claimWeeklyGifts.items.length).toBeGreaterThan(0);
-    const g = await c.client.ok<{ sendGift: { id: string } }>(op("SendGift"), { input: { recipientId: b.id, giftId: hug, idempotencyKey: "sweep-gift-0001" } });
-    await b.client.ok(op("ReceiveGift"), { transactionId: g.sendGift.id, showOnProfile: true });
+    await c.client.ok<{ sendGift: { id: string } }>(op("SendGift"), { input: { recipientId: b.id, giftId: hug, idempotencyKey: "sweep-gift-0001" } });
 
     const community = await c.client.ok<{ createCommunity: { id: string } }>(op("CreateCommunity"), { input: { name: "Sweep Club", description: "Used by the tests only." } });
     await b.client.ok(op("JoinCommunity"), { communityId: community.createCommunity.id });

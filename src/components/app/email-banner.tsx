@@ -11,9 +11,11 @@ import { RequestEmailVerificationMutation } from "@/graphql/documents/account";
 export function EmailBanner({ email }: { email: string }) {
   const [state, request] = useMutation(RequestEmailVerificationMutation);
   return (
-    <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-notice px-4 py-2 text-center text-sm font-medium text-notice-ink">
-      <span className="flex items-center gap-2">
-        <Mail className="size-4 shrink-0" /> Confirm your email: we use {email}. Check your inbox and spam folder.
+    <div className="flex items-center justify-center gap-3 bg-notice px-3 py-1.5 text-xs font-medium text-notice-ink sm:text-sm">
+      <span className="flex min-w-0 items-center gap-2">
+        <Mail className="size-4 shrink-0" />
+        <span className="sm:hidden">Confirm your email</span>
+        <span className="hidden sm:inline">Confirm your email: we use {email}. Check your inbox and spam folder.</span>
       </span>
       <Button
         size="sm"
@@ -27,7 +29,7 @@ export function EmailBanner({ email }: { email: string }) {
           else if (r) toast(r.message);
         }}
       >
-        {state.fetching ? <Loader2 className="animate-spin" /> : null} Send the link again
+        {state.fetching ? <Loader2 className="animate-spin" /> : null} Send link<span className="hidden sm:inline"> again</span>
       </Button>
     </div>
   );

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { ADMIN } from "./accounts";
-import { expectLoadedImage, expectNoSidewaysScroll, logIn, signUp, watchErrors } from "./helpers";
+import { expectLoadedImage, expectNoSidewaysScroll, expectReadable, logIn, signUp, watchErrors } from "./helpers";
 
 /** Two real members, created through the sign-up form, then the admin. */
 test.describe.serial("two members meet", () => {
@@ -23,7 +23,7 @@ test.describe.serial("two members meet", () => {
   test("both sign up and add a profile picture", async () => {
     await signUp(zuri, { name: "Zuri", email: "zuri.e2e@example.com", gender: "WOMAN", photo: "public/images/couple.jpg" });
     await signUp(kofi, { name: "Kofi", email: "kofi.e2e@example.com", gender: "MAN", photo: "public/icons/icon-512.png" });
-    await expect(zuri.getByText("Confirm your email")).toBeVisible();
+    await expect(zuri.getByText("Confirm your email").filter({ visible: true })).toBeVisible();
   });
 
   test("the picture shows in the profile preview, and on a second device", async ({ browser }) => {
@@ -45,12 +45,15 @@ test.describe.serial("two members meet", () => {
   test("they like each other and both see the pictures and names merge", async () => {
     await kofi.goto("/app");
     await zuri.goto("/app/discover");
-    await zuri.getByRole("article", { name: "Kofi's profile" }).getByRole("button", { name: "Be friends" }).click();
+    const beFriends = zuri.getByRole("article", { name: "Kofi's profile" }).getByRole("button", { name: "Be friends" });
+    await expectReadable(beFriends);
+    await beFriends.click();
     await expect(zuri.getByRole("article", { name: "Kofi's profile" })).toHaveCount(0);
 
     await kofi.goto("/app/discover");
     // Kofi swipes Zuri's card to the right, like on a phone (in Friends, to match her request).
     await kofi.getByRole("tab", { name: "Friends" }).click();
+    await kofi.waitForTimeout(1500); // the deck reloads for the new tab
     await expect(kofi.getByRole("article", { name: "Zuri's profile" })).toBeVisible();
     const box = (await kofi.getByTestId("swipe-card").boundingBox())!;
     const start = { x: box.x + box.width / 2, y: box.y + 80 };
@@ -81,6 +84,13 @@ test.describe.serial("two members meet", () => {
     await results.getByRole("link", { name: /Kofi/ }).click();
     await zuri.waitForURL(/\/app\/profile\/[0-9a-f-]{36}$/);
     await expectLoadedImage(zuri, "Photo of Kofi");
+    // Like the profile; the owner sees the total.
+    await zuri.getByRole("button", { name: "Like profile" }).click();
+    await expect(zuri.getByRole("button", { name: "Profile liked" })).toBeVisible();
+    await expect(zuri.getByTestId("like-count")).toContainText("1");
+    await kofi.context().pages()[0]!.waitForTimeout(200);
+    await zuri.goto("/app/matches");
+    await expectReadable(zuri.getByText(/^Stage \d/).first());
     await zuri.goto("/app/activities");
     await expect(zuri.getByText("Never send money")).toHaveCount(0);
     await kofi.reload();
@@ -100,13 +110,89 @@ test.describe.serial("two members meet", () => {
     await kofi.getByRole("button", { name: "Choose gift" }).click();
     const dialog = kofi.getByRole("dialog");
     await expect(dialog.getByRole("radio", { name: /Rose/ })).toHaveCount(0); // romantic gifts are dating-only
+    await expect(dialog.getByRole("radio", { name: /Virtual hug/ })).toContainText("5 left");
     await dialog.getByRole("radio", { name: /Virtual hug/ }).click();
     await dialog.getByRole("button", { name: "Send gift" }).click();
     await expect(dialog.getByText("Virtual hug sent!")).toBeVisible();
 
+    await expect(kofi.getByRole("main")).toContainText("Virtual hug · 4 left");
+
+    // It pops up for about two seconds when the chat is opened.
     await zuri.goto("/app/messages");
     await zuri.getByRole("link", { name: /Kofi/ }).click();
-    await expect(zuri.getByText("🤗")).toBeVisible();
+    const burst = zuri.getByTestId("gift-burst");
+    await expect(burst).toContainText("Kofi sent you Virtual hug");
+    await expect(burst).toHaveCount(0, { timeout: 6000 });
+    await expect(zuri.getByRole("main")).toContainText("🤗");
+  });
+
+  test("a gift sent from the chat pops up for both people at once", async () => {
+    await kofi.goto("/app/messages");
+    await kofi.getByRole("link", { name: /Zuri/ }).click();
+    // Opening the chat shows the earlier gift once; let it finish.
+    await expect(kofi.getByTestId("gift-burst")).toContainText("You sent Virtual hug");
+    await expect(kofi.getByTestId("gift-burst")).toHaveCount(0, { timeout: 8000 });
+    await kofi.getByRole("button", { name: "Send a gift" }).click();
+    const dialog = kofi.getByRole("dialog");
+    await dialog.getByRole("radio", { name: /Coffee/ }).first().click();
+    await dialog.getByRole("button", { name: "Send gift" }).click();
+    await expect(zuri.getByTestId("gift-burst")).toContainText("Kofi sent you");
+    await expect(kofi.getByTestId("gift-burst")).toContainText("You sent");
+    await expect(zuri.getByTestId("gift-burst")).toHaveCount(0, { timeout: 6000 });
+  });
+
+  test("a used-up gift stays visible but can't be chosen", async () => {
+    const hugs = async () => {
+      await kofi.getByRole("button", { name: "Send a gift" }).click();
+      return kofi.getByRole("dialog").getByRole("radio", { name: /Virtual hug/ });
+    };
+    for (let left = 4; left > 0; left--) {
+      const hug = await hugs();
+      await expect(hug).toContainText(`${left} left`);
+      await hug.click();
+      await kofi.getByRole("dialog").getByRole("button", { name: "Send gift" }).click();
+      await expect(kofi.getByRole("dialog")).toHaveCount(0);
+    }
+    const hug = await hugs();
+    await expect(hug).toBeDisabled();
+    await expect(hug).toContainText("None left");
+    await kofi.keyboard.press("Escape");
+    await kofi.goto("/app/profile");
+    await expect(kofi.getByTestId("like-count")).toContainText("1");
+    await zuri.goto("/app/profile");
+    await expect(zuri.getByTestId("gift-count")).toContainText("6");
+  });
+
+  test("a message can be edited, and both see that it was", async () => {
+    await kofi.goto("/app/messages");
+    await kofi.getByRole("link", { name: /Zuri/ }).click();
+    await zuri.goto("/app/messages");
+    await zuri.getByRole("link", { name: /Kofi/ }).click();
+    const original = "Hi! Which brunch spot should we try?";
+    await expect(zuri.getByText(original)).toBeVisible();
+    await kofi.getByText(original).hover();
+    await kofi.getByRole("button", { name: "Edit message" }).first().click();
+    await kofi.getByLabel("Message", { exact: true }).fill("Hi! Which brunch spot on Saturday?");
+    await kofi.getByRole("button", { name: "Save changes" }).click();
+    for (const page of [kofi, zuri]) {
+      await expect(page.getByText("Which brunch spot on Saturday?")).toBeVisible();
+      await expect(page.getByText("edited", { exact: true })).toBeVisible();
+      await expect(page.getByText(original)).toHaveCount(0);
+    }
+  });
+
+  test("on a phone the bottom bar is short and the message box sits just above it", async () => {
+    await zuri.setViewportSize({ width: 390, height: 740 });
+    await zuri.goto("/app/messages");
+    await zuri.getByRole("link", { name: /Kofi/ }).click();
+    const box = zuri.getByLabel("Message", { exact: true });
+    await expect(box).toBeInViewport({ ratio: 1 });
+    const nav = (await zuri.getByRole("navigation", { name: "Main" }).filter({ visible: true }).boundingBox())!;
+    expect(nav.height).toBeLessThanOrEqual(54);
+    await expect.poll(async () => nav.y - ((await box.boundingBox())!.y + (await box.boundingBox())!.height)).toBeLessThanOrEqual(20);
+    expect((await box.boundingBox())!.y + (await box.boundingBox())!.height).toBeLessThanOrEqual(nav.y);
+    expect(await zuri.evaluate(() => document.documentElement.scrollHeight - window.innerHeight)).toBeLessThanOrEqual(2);
+    await zuri.setViewportSize({ width: 1280, height: 720 });
   });
 
   test("an activity one posts is seen by the other", async () => {

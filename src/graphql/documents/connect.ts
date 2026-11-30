@@ -585,3 +585,21 @@ export const SearchMembersQuery = graphql(`
     }
   }
 `);
+
+export const EditMessageMutation = graphql(`
+  mutation EditMessage($messageId: ID!, $body: String!) {
+    editMessage(messageId: $messageId, body: $body) {
+      ...MessageFields
+    }
+  }
+`);
+
+export const SetProfileLikeMutation = graphql(`
+  mutation SetProfileLike($profileId: ID!, $liked: Boolean!) {
+    setProfileLike(profileId: $profileId, liked: $liked) {
+      id
+      likeCount
+      likedByViewer
+    }
+  }
+`);

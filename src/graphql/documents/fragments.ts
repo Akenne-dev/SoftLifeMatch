@@ -72,15 +72,9 @@ export const ProfileFullFields = graphql(`
         score
       }
     }
-    receivedGifts {
-      count
-      gift {
-        id
-        name
-        icon
-        tone
-      }
-    }
+    likeCount
+    likedByViewer
+    giftsReceivedCount
     relationship {
       likedByMe
       likesMe
@@ -157,6 +151,8 @@ export const MessageFields = graphql(`
     mediaUrl
     safetyTip
     createdAt
+    edited
+    editedAt
     deleted
     readByOthers
     gift {

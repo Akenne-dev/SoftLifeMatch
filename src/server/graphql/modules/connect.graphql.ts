@@ -221,6 +221,8 @@ export const messagingTypeDefs = /* GraphQL */ `
     gift: GiftMessageInfo
     "Recipient-side safety tip when the message matched a scam pattern."
     safetyTip: String
+    edited: Boolean!
+    editedAt: DateTime
     createdAt: DateTime!
     deleted: Boolean!
     readByOthers: Boolean!
@@ -257,6 +259,8 @@ export const messagingTypeDefs = /* GraphQL */ `
     sendMessage(input: SendMessageInput!): Message!
     markMessageRead(conversationId: ID!): Boolean!
     deleteMessage(messageId: ID!): Boolean!
+    "Change the text of a message you sent. It is then marked as edited."
+    editMessage(messageId: ID!, body: String!): Message!
     setTyping(conversationId: ID!, typing: Boolean!): Boolean!
   }
 

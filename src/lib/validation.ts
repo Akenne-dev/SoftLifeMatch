@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { COMMUNICATION_STYLES, GENDERS, INTENTIONS, REPORT_REASONS } from "./constants";
+import { COMMUNICATION_STYLES, GENDERS, INTENTIONS, MAX_ENERGY_LEVELS, REPORT_REASONS } from "./constants";
 
 /**
  * Input validation shared by the forms (React Hook Form + zodResolver) and the
@@ -99,7 +99,7 @@ export const phoneSchema = z
   });
 
 export const intentionSchema = z.enum(INTENTIONS);
-export const energyLevelsSchema = z.array(z.number().int().min(1).max(10)).max(4, "Pick up to 4");
+export const energyLevelsSchema = z.array(z.number().int().min(1).max(10)).max(MAX_ENERGY_LEVELS, `Pick up to ${MAX_ENERGY_LEVELS}`);
 
 export const profileUpdateSchema = z.object({
   displayName: displayNameSchema.optional(),

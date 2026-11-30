@@ -1,6 +1,6 @@
 "use client";
 
-import { Gift, Loader2, Send } from "lucide-react";
+import { Loader2, Send } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -8,9 +8,10 @@ import { toast } from "sonner";
 import { useMutation, useQuery } from "urql";
 import { Button } from "@/components/ui/button";
 import { TONE_CLASSES } from "@/components/ui/icon";
-import { Dialog, DialogContent, EmptyState, Field, Input, Skeleton } from "@/components/ui/primitives";
+import { Dialog, DialogContent, Field, Input, Skeleton } from "@/components/ui/primitives";
 import { errorMessage } from "@/graphql/client";
 import { GiftsQuery, SendGiftMutation } from "@/graphql/documents/engage";
+import { giftStock, leftLabel } from "@/lib/gifts";
 import { cn, randomId } from "@/lib/utils";
 
 /** Gift sending dialog: pick an owned gift, add a note, confirm, animate. */
@@ -19,11 +20,14 @@ export function GiftPicker({
   onOpenChange,
   recipient,
   mode,
+  celebrate = true,
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
   recipient: { id: string; name: string };
   mode: "DATING" | "FRIENDSHIP" | null;
+  /** False where the screen behind plays its own animation, as the chat does. */
+  celebrate?: boolean;
 }) {
   const reduce = useReducedMotion();
   const [{ data, fetching }, refetch] = useQuery({ query: GiftsQuery, pause: !open });
@@ -33,7 +37,12 @@ export function GiftPicker({
   const [sent, setSent] = useState<{ name: string; icon: string; tone: string } | null>(null);
   const [idempotencyKey, setKey] = useState(() => randomId("gift_"));
 
-  const items = useMemo(() => (data?.myGiftInventory.items ?? []).filter((i) => mode === "DATING" || !i.gift.romantic), [data, mode]);
+  const items = useMemo(
+    () => giftStock(data?.giftCatalogue ?? [], data?.myGiftInventory.items ?? []).filter((i) => mode === "DATING" || !i.gift.romantic),
+    [data, mode],
+  );
+  const nothingLeft = items.every((i) => !i.quantity);
+  const nextClaim = data ? new Date(data.myGiftInventory.nextClaimAt).toLocaleDateString("en-NG", { weekday: "long", day: "numeric", month: "short" }) : "";
 
   async function submit() {
     if (!selected) return;
@@ -43,6 +52,14 @@ export function GiftPicker({
       return;
     }
     const g = res.data!.sendGift.gift;
+    if (!celebrate) {
+      setKey(randomId("gift_"));
+      setMessage("");
+      setSelected(null);
+      refetch({ requestPolicy: "network-only" });
+      onOpenChange(false);
+      return;
+    }
     setSent({ name: g.name, icon: g.icon, tone: g.tone });
     setKey(randomId("gift_"));
     setMessage("");
@@ -75,33 +92,33 @@ export function GiftPicker({
                 <Skeleton key={i} className="h-24" />
               ))}
             </div>
-          ) : items.length === 0 ? (
-            <EmptyState
-              icon={<Gift />}
-              title="No gifts to send right now"
-              body={data?.myGiftInventory.canClaimWeekly ? "Claim your free weekly gifts first." : "Your free gifts refresh every week."}
-              action={
-                <Button asChild variant="accent">
-                  <Link href="/app/gifts">Go to gifts</Link>
-                </Button>
-              }
-            />
           ) : (
             <motion.div key="pick" className="space-y-4">
-              <div className="grid grid-cols-3 gap-2 sm:grid-cols-4" role="radiogroup" aria-label="Choose a gift">
+              {data && nothingLeft ? (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-notice p-3 text-sm font-medium text-notice-ink">
+                  <span>{data.myGiftInventory.canClaimWeekly ? "Claim your free weekly gifts to start sending." : `You've used all your gifts. More arrive on ${nextClaim}.`}</span>
+                  {data.myGiftInventory.canClaimWeekly ? (
+                    <Button asChild size="sm" variant="accent">
+                      <Link href="/app/gifts">Claim gifts</Link>
+                    </Button>
+                  ) : null}
+                </div>
+              ) : null}
+              <div className="grid max-h-[45dvh] grid-cols-3 gap-2 overflow-y-auto sm:grid-cols-4" role="radiogroup" aria-label="Choose a gift">
                 {items.map(({ gift, quantity }) => (
                   <button
                     key={gift.id}
                     role="radio"
                     aria-checked={selected === gift.id}
+                    disabled={!quantity}
                     onClick={() => setSelected(gift.id)}
-                    className={cn("rounded-2xl border-2 p-3 text-center transition", selected === gift.id ? "border-accent-strong bg-accent-soft" : "border-ink/8 hover:border-ink/20")}
+                    className={cn("rounded-2xl border-2 p-3 text-center transition disabled:cursor-not-allowed disabled:opacity-50", selected === gift.id ? "border-accent-strong bg-accent-soft" : "border-ink/8 enabled:hover:border-ink/20")}
                   >
                     <span className={cn("mx-auto grid size-11 place-items-center rounded-xl", TONE_CLASSES[gift.tone])}>
                       <span aria-hidden className="text-3xl leading-none">{gift.icon}</span>
                     </span>
                     <span className="mt-1.5 block truncate text-xs font-bold text-ink">{gift.name}</span>
-                    <span className="text-[11px] text-ink-muted">×{quantity}</span>
+                    <span className="text-[11px] font-semibold text-ink-muted">{leftLabel(quantity)}</span>
                   </button>
                 ))}
               </div>

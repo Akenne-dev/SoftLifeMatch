@@ -21,18 +21,22 @@ describe("profile options", () => {
     expect(signupFormSchema.safeParse({ ...form, confirmPassword: form.password }).success).toBe(true);
   });
 
-  it("keeps every interest and every prompt a person chooses", async () => {
+  it("allows up to ten interests, two energy levels and every prompt", async () => {
     const { client } = await registerAndOnboard(app, { name: "Everything" });
     const catalogue = await client.ok<{ interests: { id: string }[] }>(`{ interests { id } }`);
     expect(catalogue.interests.length).toBeGreaterThan(15);
 
-    await client.ok(`mutation($ids: [ID!]!) { setInterests(interestIds: $ids) { id } }`, { ids: catalogue.interests.map((i) => i.id) });
+    const SET = `mutation($ids: [ID!]!) { setInterests(interestIds: $ids) { id } }`;
+    expect((await client.gql(SET, { ids: catalogue.interests.slice(0, 11).map((i) => i.id) })).errors?.[0]?.extensions?.code).toBe("BAD_USER_INPUT");
+    await client.ok(SET, { ids: catalogue.interests.slice(0, 10).map((i) => i.id) });
+    const tooMuchEnergy = await client.gql(`mutation { setIntentions(intentions: [SERIOUS], energyLevels: [1, 2, 3]) { id } }`);
+    expect(tooMuchEnergy.errors?.[0]?.extensions?.code).toBe("BAD_USER_INPUT");
     await client.ok(`mutation($p: [PromptInput!]!) { upsertPrompts(prompts: $p) { id } }`, {
       p: PROFILE_PROMPTS.map((p) => ({ key: p.key, answer: `My answer about ${p.key.replace(/_/g, " ")}.` })),
     });
 
     const me = await client.ok<{ me: { profile: { interests: unknown[]; prompts: unknown[] } } }>(`{ me { profile { interests { id } prompts { key } } } }`);
-    expect(me.me.profile.interests).toHaveLength(catalogue.interests.length);
+    expect(me.me.profile.interests).toHaveLength(10);
     expect(me.me.profile.prompts).toHaveLength(PROFILE_PROMPTS.length);
   });
 

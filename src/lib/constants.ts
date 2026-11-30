@@ -86,6 +86,11 @@ export const GENDER_LABEL: Record<Gender, string> = {
   OTHER: "Self-described",
 };
 
+/** A few clear choices describe someone better than a long list. */
+export const MAX_ENERGY_LEVELS = 2;
+export const MIN_INTERESTS = 3;
+export const MAX_INTERESTS = 10;
+
 export const COMMUNICATION_STYLES = ["TEXTER", "CALLER", "VOICE_NOTES", "IN_PERSON", "MIX"] as const;
 export type CommunicationStyle = (typeof COMMUNICATION_STYLES)[number];
 export const COMMUNICATION_LABEL: Record<CommunicationStyle, string> = {
