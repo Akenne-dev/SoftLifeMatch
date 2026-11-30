@@ -1,8 +1,9 @@
 import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { parseCloudinaryUrl, resetEnvForTests } from "@/server/env";
+import { env, parseCloudinaryUrl, resetEnvForTests } from "@/server/env";
 import { deliveryUrl, signParams, uploadToCloudinary } from "@/server/services/cloudinary";
 import { parseSender, sendEmail } from "@/server/services/email";
+import { createUploadTarget } from "@/server/services/storage";
 
 const config = parseCloudinaryUrl("cloudinary://123456:s3cret@demo-cloud");
 
@@ -39,6 +40,26 @@ describe("Cloudinary", () => {
 
   it("builds signed delivery addresses", () => {
     expect(deliveryUrl(config, "profile_photo/u/p.jpg")).toMatch(/^https:\/\/res\.cloudinary\.com\/demo-cloud\/image\/authenticated\/s--[\w-]{8}--\/softlifematch\/profile_photo\/u\/p\.jpg$/);
+  });
+});
+
+describe("a mistyped photo setting", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    process.env.CLOUDINARY_URL = "";
+    process.env.STORAGE_PROVIDER = "local";
+    resetEnvForTests();
+  });
+
+  it("keeps the site running and refuses uploads without revealing the secret", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    process.env.CLOUDINARY_URL = "cloudinary://123456:s3cret-value"; // the cloud name is missing
+    delete process.env.STORAGE_PROVIDER;
+    resetEnvForTests();
+    expect(env()).toMatchObject({ storageProvider: "cloudinary", cloudinary: null });
+    await expect(createUploadTarget({ userId: "u", purpose: "PROFILE_PHOTO", contentType: "image/png", sizeBytes: 10 })).rejects.toThrow(/aren't set up correctly/);
+    expect(warn.mock.calls.flat().join(" ")).toMatch(/CLOUDINARY_URL/);
+    expect(warn.mock.calls.flat().join(" ")).not.toContain("s3cret-value");
   });
 });
 
