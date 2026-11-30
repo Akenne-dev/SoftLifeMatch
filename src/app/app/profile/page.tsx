@@ -75,7 +75,7 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
     coreValues: p.coreValues,
     lifestyle: Object.fromEntries(p.lifestyle.map((l) => [l.key, l.value])) as Record<string, string>,
   }));
-  const [intentions, setIntentionList] = useState<Intention[]>(p.intentions);
+  const [intentions, setIntentionList] = useState<Intention[]>(p.intentions.slice(0, 1));
   const [energy, setEnergy] = useState<number[]>(p.energyLevels);
   const [interestIds, setInterestIds] = useState<string[]>(p.interests.map((i) => i.id));
   const [prompts, setPrompts] = useState<Record<string, string>>(() => Object.fromEntries(p.prompts.map((pr) => [pr.key, pr.answer])));
@@ -258,11 +258,11 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
           </Card>
 
           <Card>
-            <CardHeader title="What you're looking for" description="Shown on your profile so people know your intentions up front." />
+            <CardHeader title="What you're looking for" description="Choose one. It's shown on your profile so people know your intention up front." />
             <CardBody className="space-y-4">
               <div className="flex flex-wrap gap-2">
                 {INTENTIONS.map((i) => (
-                  <Chip key={i} selected={intentions.includes(i)} onClick={() => setIntentionList(toggle(intentions, i))}>
+                  <Chip key={i} selected={intentions.includes(i)} onClick={() => setIntentionList([i])}>
                     {INTENTION_INFO[i].label}
                   </Chip>
                 ))}
@@ -281,10 +281,10 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
                 onClick={async () => {
                   const res = await setIntentions({ intentions, energyLevels: energy });
                   if (res.error) toast.error(errorMessage(res.error));
-                  else toast.success("Intentions updated");
+                  else toast.success("Intention updated");
                 }}
               >
-                <Save /> Save intentions
+                <Save /> Save intention
               </Button>
             </CardBody>
           </Card>

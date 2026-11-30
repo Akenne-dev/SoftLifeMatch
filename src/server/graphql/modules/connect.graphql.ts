@@ -127,7 +127,14 @@ export const discoveryTypeDefs = /* GraphQL */ `
     categoryId: ID
   }
 
+  type MemberSearchResult {
+    nodes: [Profile!]!
+    hasMore: Boolean!
+  }
+
   extend type Query {
+    "Every member you can see, whatever your preferences, most recently active first."
+    searchMembers(search: String, city: String, first: Int = 24): MemberSearchResult!
     discoverProfiles(mode: DiscoveryMode, limit: Int = 10, filters: DiscoveryFilters): DiscoveryResult!
     recommendedProfiles(limit: Int = 6): [DiscoveryCard!]!
     dailyConnection: DiscoveryCard

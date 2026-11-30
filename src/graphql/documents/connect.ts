@@ -566,3 +566,22 @@ export const MatchCelebrationQuery = graphql(`
     }
   }
 `);
+
+export const SearchMembersQuery = graphql(`
+  query SearchMembers($search: String, $city: String, $first: Int) {
+    searchMembers(search: $search, city: $city, first: $first) {
+      hasMore
+      nodes {
+        id
+        displayName
+        age
+        city
+        avatarSeed
+        photos {
+          id
+          url
+        }
+      }
+    }
+  }
+`);

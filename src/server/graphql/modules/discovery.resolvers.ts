@@ -65,6 +65,31 @@ export const discoveryResolvers: Resolvers = {
   },
 
   Query: {
+    searchMembers: (_p, { search, city, first }, ctx) =>
+      guard(async () => {
+        const viewer = requireOnboarded(ctx);
+        const n = clampFirst(first, 24, 500);
+        const term = search?.trim().slice(0, 60).toLowerCase().replace(/[\\%_]/g, "\\$&");
+        const rows = await ctx.db.asService((q) =>
+          q.query<{ user_id: string }>(
+            `select p.user_id from public.profiles p
+             join public.users u on u.id = p.user_id
+             left join public.privacy_settings ps on ps.user_id = p.user_id
+             where p.user_id <> $1 and u.status = 'ACTIVE' and u.deleted_at is null and u.onboarding_completed_at is not null
+               and coalesce(ps.profile_visibility, 'EVERYONE') = 'EVERYONE'
+               and exists (select 1 from public.user_preferences up where up.user_id = p.user_id and up.discoverable
+                           and ((up.mode = 'DATING' and p.dating_enabled) or (up.mode = 'FRIENDSHIP' and p.friendship_enabled)))
+               and not exists (select 1 from public.blocks b where (b.blocker_id = $1 and b.blocked_id = p.user_id) or (b.blocker_id = p.user_id and b.blocked_id = $1))
+               and ($2::text is null or lower(p.display_name) like '%' || $2 || '%')
+               and ($3::text is null or lower(p.city) = lower($3))
+             order by u.last_active_at desc nulls last, p.user_id limit $4`,
+            [viewer.id, term || null, city?.trim() || null, n + 1],
+          ),
+        );
+        const profiles = await Promise.all(rows.slice(0, n).map((r) => ctx.loaders.profile.load(r.user_id)));
+        return { nodes: profiles.filter((p): p is NonNullable<typeof p> => Boolean(p)), hasMore: rows.length > n };
+      }),
+
     discoverProfiles: (_p, { mode, limit, filters }, ctx) =>
       guard(async () => {
         const viewer = requireOnboarded(ctx);

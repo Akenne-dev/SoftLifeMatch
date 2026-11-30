@@ -57,7 +57,7 @@ const PLANS = [
 ];
 
 const FAQ = [
-  ["Is SoftLifeMatch for dating or friendship?", "Both, clearly separated. You choose your intentions and switch between Dating and Friendship & Activity modes. Switch dating off and romantic gifts, Chemistry Mode and dating activities can't reach you."],
+  ["Is SoftLifeMatch for dating or friendship?", "Both, clearly separated. You choose your intention and switch between Dating and Friendship & Activity modes. Switch dating off and romantic gifts, Chemistry Mode and dating activities can't reach you."],
   ["Can I join from outside Nigeria?", "Yes. Nigeria is our main focus for now, but any adult (18+) anywhere can join. You can limit discovery to your own country in settings if you prefer."],
   ["How do you keep people safe?", "Adults-only sign-up, reporting and blocking everywhere, human moderation, scam detection, privacy controls and date check-ins. No platform can promise zero bad actors, so we give you the tools and act on reports."],
   ["Do I have to pay?", "Matching, messaging, likes and activities are free, and so are the weekly gifts. Paid extras open once secure payments launch."],
@@ -75,7 +75,7 @@ export default function LandingPage() {
 
       {/* Intentions */}
       <section id="discover" aria-labelledby="intentions-title" className="mx-auto max-w-7xl px-5 py-14 sm:px-8 lg:py-20">
-        <SectionHeading eyebrow="Different people, different intentions" title="However you connect, there's room for you here" body="Pick one intention or several. They're visible on your profile, so everyone knows what you're looking for before saying hi." />
+        <SectionHeading eyebrow="Different people, different intentions" title="However you connect, there's room for you here" body="Choose the intention that fits you best. It's visible on your profile, so everyone knows what you're looking for before saying hi." />
         <div className="mt-10">
           <Marquee
             items={INTENTIONS.map((key) => ({ key, label: INTENTION_INFO[key].label, description: INTENTION_INFO[key].description, icon: INTENTION_EMOJI[key] }))}

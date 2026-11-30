@@ -461,3 +461,14 @@ Results: type check, lint and build pass; 171 unit and integration tests pass; 2
 Bugs found by testing and fixed: a chat screen could request "mark as read" in an endless loop; the phone top bar was 22px too wide; database setup failed when its roles already existed; a hosted database closing an idle connection would have stopped the server.
 
 Verified with stand-ins, not real accounts: Google, Cloudinary, Brevo and Neon have not been connected.
+
+## Step 28 - Sign-up, discovery and fixes (30 November 2026)
+
+- Sign-up steps: ivory fields and log out button, gold progress bar and Continue button. The age range box is gone.
+- One intention per person. Friendship is open for everyone (a migration switches it on for existing members).
+- Discover shows everyone: preferences and intentions now order people instead of hiding them. Added Search (name and place) and swiping. Swiping over a photo was fixed after a browser test caught it.
+- Removed two money-safety lines (activity tips and the chat header).
+- Clearer server warnings for a mistyped Google client ID or a Cloudinary address with hidden characters.
+- Wine colour previews were made; the colour has not been changed.
+
+Results: type check and lint pass; 194 code tests and 26 browser tests pass.

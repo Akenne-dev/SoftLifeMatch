@@ -194,7 +194,7 @@ export default function ConversationPage() {
           </div>
         ) : (
           <p className="mx-auto mb-6 flex max-w-sm items-center justify-center gap-1.5 text-center text-xs text-ink-muted">
-            <Lock className="size-3.5" /> Only members of this conversation can read it. Never share financial details.
+            <Lock className="size-3.5" /> Only members of this conversation can read it.
           </p>
         )}
         {grouped.map((g) => (
