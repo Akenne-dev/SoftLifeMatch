@@ -1,6 +1,6 @@
 "use client";
 
-import { Compass, Loader2, RefreshCw, SlidersHorizontal, Sparkles } from "lucide-react";
+import { Compass, Loader2, RefreshCw, Search, SlidersHorizontal, Sparkles, X } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -10,6 +10,8 @@ import { PageHeader } from "@/components/app/common";
 import { useShell } from "@/components/app/shell";
 import { CityField } from "@/components/app/location-fields";
 import { MatchCelebration } from "@/components/app/match-celebration";
+import { MemberSearch } from "@/components/app/member-search";
+import { SwipeCard } from "@/components/app/swipe-card";
 import { Button } from "@/components/ui/button";
 import { Badge, Card, Dialog, DialogContent, EmptyState, ErrorNotice, Field, Input, Skeleton, Tabs, TabsList, TabsTrigger } from "@/components/ui/primitives";
 import { errorMessage } from "@/graphql/client";
@@ -69,6 +71,7 @@ export default function DiscoverPage() {
   const mode = modeChoice && modeChoice.base === shellMode ? modeChoice.mode : shellMode;
   const setMode = (m: DiscoveryMode) => setModeChoice({ base: shellMode, mode: m });
   const [showFilters, setShowFilters] = useState(false);
+  const [searching, setSearching] = useState(false);
   const [city, setCity] = useState("");
   const [minAge, setMinAge] = useState("");
   const [maxAge, setMaxAge] = useState("");
@@ -84,6 +87,8 @@ export default function DiscoverPage() {
   const dismiss = (c: DiscoveryCardFieldsFragment) => setDismissed((d) => [...d, c.profile.id + c.mode]);
 
   const current = deck[0];
+  // What a swipe to the right means for this card.
+  const swipeMode = current ? (current.availableModes.includes(current.mode) ? current.mode : current.availableModes[0]) : undefined;
   const busy = likeState.fetching || passState.fetching;
 
   async function onLike(m: ConnectionMode) {
@@ -119,6 +124,9 @@ export default function DiscoverPage() {
         description="Every suggestion explains why it appears. Your choices stay private: people only find out if you both say yes."
         actions={
           <>
+            <Button variant={searching ? "accent" : "outline"} onClick={() => setSearching((s) => !s)} aria-pressed={searching}>
+              {searching ? <X /> : <Search />} {searching ? "Close search" : "Search"}
+            </Button>
             <Button variant="outline" onClick={() => setShowFilters((s) => !s)} aria-expanded={showFilters}>
               <SlidersHorizontal /> Filters
             </Button>
@@ -129,6 +137,9 @@ export default function DiscoverPage() {
         }
       />
 
+      {searching ? <MemberSearch countryCode={viewer.profile?.countryCode ?? "NG"} /> : null}
+
+      <div hidden={searching}>
       <Tabs value={mode} onValueChange={(v) => setMode(v as DiscoveryMode)}>
         <TabsList aria-label="Discovery mode">
           {viewer.profile?.datingEnabled ? <TabsTrigger value="DATING">Dating</TabsTrigger> : null}
@@ -155,16 +166,26 @@ export default function DiscoverPage() {
           ) : fetching && deck.length === 0 ? (
             <Skeleton className="aspect-[4/5] w-full rounded-[var(--radius-panel)]" />
           ) : current ? (
-            <DiscoveryCardView key={current.profile.id + current.mode} card={current} onLike={onLike} onPass={onPass} onExplain={() => setExplain({ id: current.profile.id, mode: current.mode })} busy={busy} />
+            <>
+              <SwipeCard key={current.profile.id + current.mode} disabled={busy} onPass={onPass} onLike={swipeMode ? () => void onLike(swipeMode) : undefined}>
+                <DiscoveryCardView card={current} onLike={onLike} onPass={onPass} onExplain={() => setExplain({ id: current.profile.id, mode: current.mode })} busy={busy} />
+              </SwipeCard>
+              <p className="mt-3 text-center text-sm text-ink-muted">Swipe right to like, left to pass, or use the buttons.</p>
+            </>
           ) : (
             <EmptyState
               icon={<Compass />}
               title="You've seen everyone for now"
               body={data?.discoverProfiles.notice ?? "Check back later, widen your filters, or join an activity to meet people in person."}
               action={
-                <Button variant="accent" onClick={() => { setDismissed([]); refetch(); }}>
-                  {fetching ? <Loader2 className="animate-spin" /> : <RefreshCw />} Refresh
-                </Button>
+                <div className="flex flex-wrap justify-center gap-2">
+                  <Button variant="accent" onClick={() => { setDismissed([]); refetch(); }}>
+                    {fetching ? <Loader2 className="animate-spin" /> : <RefreshCw />} Refresh
+                  </Button>
+                  <Button variant="outline" onClick={() => setSearching(true)}>
+                    <Search /> See all members
+                  </Button>
+                </div>
               }
             />
           )}
@@ -193,13 +214,13 @@ export default function DiscoverPage() {
           <Card className="p-5 text-sm text-ink-muted">
             <p className="font-display font-bold text-ink">How recommendations work</p>
             <p className="mt-2">
-              {mode === "FRIENDSHIP"
-                ? "Friendship suggestions prioritise shared interests and activities, then location."
-                : "Dating suggestions prioritise compatible relationship intentions, values and lifestyle, then shared interests and location."}{" "}
-              We never pair fundamentally incompatible intentions, and we limit how often the same people are shown.
+              Everyone can be discovered. People who fit your preferences and share your intention, interests and location are shown first. Use Search to find
+              anyone.
             </p>
           </Card>
         </aside>
+      </div>
+
       </div>
 
       <CompatibilityDialog profileId={explain?.id ?? null} mode={explain?.mode ?? null} onClose={() => setExplain(null)} />

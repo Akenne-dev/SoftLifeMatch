@@ -49,7 +49,15 @@ test.describe.serial("two members meet", () => {
     await expect(zuri.getByRole("article", { name: "Kofi's profile" })).toHaveCount(0);
 
     await kofi.goto("/app/discover");
-    await kofi.getByRole("article", { name: "Zuri's profile" }).getByRole("button", { name: "Be friends" }).click();
+    // Kofi swipes Zuri's card to the right, like on a phone (in Friends, to match her request).
+    await kofi.getByRole("tab", { name: "Friends" }).click();
+    await expect(kofi.getByRole("article", { name: "Zuri's profile" })).toBeVisible();
+    const box = (await kofi.getByTestId("swipe-card").boundingBox())!;
+    const start = { x: box.x + box.width / 2, y: box.y + 80 };
+    await kofi.mouse.move(start.x, start.y);
+    await kofi.mouse.down();
+    await kofi.mouse.move(start.x + 260, start.y, { steps: 12 });
+    await kofi.mouse.up();
     for (const [page, names] of [[kofi, "Kofi and Zuri"], [zuri, "Zuri and Kofi"]] as const) {
       const celebration = page.getByRole("dialog", { name: "New match" });
       await expect(celebration).toBeVisible();
@@ -60,6 +68,23 @@ test.describe.serial("two members meet", () => {
     await zuri.getByRole("dialog", { name: "New match" }).getByRole("button", { name: "Keep exploring" }).click();
     await kofi.getByRole("dialog", { name: "New match" }).getByRole("link", { name: "Send a message" }).click();
     await kofi.waitForURL(/\/app\/messages\//);
+  });
+
+  test("anyone can be found with search, even after liking them", async () => {
+    await zuri.goto("/app/discover");
+    await zuri.getByRole("button", { name: "Search", exact: true }).click();
+    const results = zuri.getByRole("region", { name: "All members" });
+    await expect(results.getByRole("link", { name: /Kofi/ })).toBeVisible();
+    await zuri.getByLabel("Search by name").fill("nobody-by-this-name");
+    await expect(results.getByText("Nobody matches that search")).toBeVisible();
+    await zuri.getByLabel("Search by name").fill("kof");
+    await results.getByRole("link", { name: /Kofi/ }).click();
+    await zuri.waitForURL(/\/app\/profile\/[0-9a-f-]{36}$/);
+    await expectLoadedImage(zuri, "Photo of Kofi");
+    await zuri.goto("/app/activities");
+    await expect(zuri.getByText("Never send money")).toHaveCount(0);
+    await kofi.reload();
+    await expect(kofi.getByText("Never share financial details")).toHaveCount(0);
   });
 
   test("they chat and send an emoji gift", async () => {

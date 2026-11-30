@@ -158,13 +158,36 @@ describe("matching, discovery and messaging permissions", () => {
     expect(likes.unreadCounts.notifications).toBeGreaterThan(0);
   });
 
-  it("never shows people with fundamentally incompatible dating intentions", async () => {
-    const casual = await registerAndOnboard(app, { name: "Casual", intentions: ["CASUAL"], energy: [1] });
-    const serious = await registerAndOnboard(app, { name: "Serious", intentions: ["SERIOUS"], energy: [9] });
-    const seen = (await serious.client.ok<{ discoverProfiles: { cards: { profile: { id: string } }[] } }>(DISCOVER, { mode: "DATING" })).discoverProfiles.cards.map((c) => c.profile.id);
-    expect(seen).not.toContain(casual.id);
-    const asFriends = (await serious.client.ok<{ discoverProfiles: { cards: { profile: { id: string } }[] } }>(DISCOVER, { mode: "FRIENDSHIP" })).discoverProfiles.cards.map((c) => c.profile.id);
-    expect(asFriends).toContain(casual.id);
+  it("shows everyone, with compatible dating intentions first", async () => {
+    const casual = await registerAndOnboard(app, { name: "Casual", intentions: ["CASUAL"], energy: [1], city: "Ekiti" });
+    const serious = await registerAndOnboard(app, { name: "Serious", intentions: ["SERIOUS"], energy: [9], city: "Ekiti" });
+    const partner = await registerAndOnboard(app, { name: "Partner", intentions: ["SERIOUS"], energy: [9], city: "Ekiti" });
+    const filter = `query { discoverProfiles(mode: DATING, limit: 30, filters: { city: "Ekiti" }) { cards { profile { id } } } }`;
+    const seen = (await serious.client.ok<{ discoverProfiles: { cards: { profile: { id: string } }[] } }>(filter)).discoverProfiles.cards.map((c) => c.profile.id);
+    expect(seen).toEqual([partner.id, casual.id]);
+  });
+
+  it("shows people outside your age and gender preferences, and finds anyone by searching", async () => {
+    const me = await registerAndOnboard(app, { name: "Picky", gender: "MAN" });
+    const other = await registerAndOnboard(app, { name: "Zanele", gender: "MAN", city: "Sokoto" });
+    await me.client.ok(`mutation { updateDatingPreferences(input: { mode: FRIENDSHIP, discoverable: true, minAge: 60, maxAge: 70, genders: [WOMAN], maxDistanceKm: null, sameCountryOnly: false, acceptableIntentions: [] }) { mode } }`);
+    const cards = (await me.client.ok<{ discoverProfiles: { cards: { profile: { id: string } }[] } }>(`{ discoverProfiles(mode: FRIENDSHIP, limit: 30) { cards { profile { id } } } }`)).discoverProfiles.cards;
+    expect(cards.length).toBeGreaterThan(0);
+    const SEARCH = `query($s: String, $c: String) { searchMembers(search: $s, city: $c) { hasMore nodes { id displayName } } }`;
+    type Found = { searchMembers: { nodes: { id: string; displayName: string }[] } };
+    expect((await me.client.ok<Found>(SEARCH, { s: "zane" })).searchMembers.nodes.map((n) => n.id)).toEqual([other.id]);
+    expect((await me.client.ok<Found>(SEARCH, { c: "sokoto" })).searchMembers.nodes.map((n) => n.id)).toEqual([other.id]);
+    expect((await me.client.ok<Found>(SEARCH, { s: "%" })).searchMembers.nodes).toEqual([]);
+    expect((await me.client.ok<Found>(SEARCH)).searchMembers.nodes.map((n) => n.id)).not.toContain(me.id);
+    // Blocking and hiding still apply.
+    await other.client.ok(`mutation($u: ID!) { blockUser(userId: $u) }`, { u: me.id });
+    expect((await me.client.ok<Found>(SEARCH, { s: "zane" })).searchMembers.nodes).toEqual([]);
+  });
+
+  it("accepts only one intention", async () => {
+    const one = await registerAndOnboard(app, { name: "Single" });
+    const res = await one.client.gql(`mutation { setIntentions(intentions: [SERIOUS, CASUAL], energyLevels: [5]) { id } }`);
+    expect(res.errors?.[0]?.extensions?.code).toBe("BAD_USER_INPUT");
   });
 
   it("keeps friendship-only members out of romantic likes", async () => {

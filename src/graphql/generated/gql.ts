@@ -76,6 +76,7 @@ type Documents = {
     "\n  mutation JoinCommunity($communityId: ID!) {\n    joinCommunity(communityId: $communityId) {\n      id\n      isMember\n      memberCount\n      conversationId\n    }\n  }\n": typeof types.JoinCommunityDocument,
     "\n  mutation LeaveCommunity($communityId: ID!) {\n    leaveCommunity(communityId: $communityId) {\n      id\n      isMember\n      memberCount\n      conversationId\n    }\n  }\n": typeof types.LeaveCommunityDocument,
     "\n  query MatchCelebration($id: ID!) {\n    matchDetails(id: $id) {\n      id\n      mode\n      conversationId\n      otherProfile {\n        id\n        displayName\n        avatarSeed\n        photos {\n          id\n          url\n        }\n      }\n    }\n  }\n": typeof types.MatchCelebrationDocument,
+    "\n  query SearchMembers($search: String, $city: String, $first: Int) {\n    searchMembers(search: $search, city: $city, first: $first) {\n      hasMore\n      nodes {\n        id\n        displayName\n        age\n        city\n        avatarSeed\n        photos {\n          id\n          url\n        }\n      }\n    }\n  }\n": typeof types.SearchMembersDocument,
     "\n  query Chemistry {\n    chemistryQueued\n    chemistrySessions {\n      ...ChemistryFields\n    }\n  }\n": typeof types.ChemistryDocument,
     "\n  query ChemistrySession($id: ID!) {\n    chemistrySession(id: $id) {\n      ...ChemistryFields\n    }\n  }\n": typeof types.ChemistrySessionDocument,
     "\n  mutation StartChemistry {\n    startChemistrySession {\n      queued\n      message\n      session {\n        id\n      }\n    }\n  }\n": typeof types.StartChemistryDocument,
@@ -227,6 +228,7 @@ const documents: Documents = {
     "\n  mutation JoinCommunity($communityId: ID!) {\n    joinCommunity(communityId: $communityId) {\n      id\n      isMember\n      memberCount\n      conversationId\n    }\n  }\n": types.JoinCommunityDocument,
     "\n  mutation LeaveCommunity($communityId: ID!) {\n    leaveCommunity(communityId: $communityId) {\n      id\n      isMember\n      memberCount\n      conversationId\n    }\n  }\n": types.LeaveCommunityDocument,
     "\n  query MatchCelebration($id: ID!) {\n    matchDetails(id: $id) {\n      id\n      mode\n      conversationId\n      otherProfile {\n        id\n        displayName\n        avatarSeed\n        photos {\n          id\n          url\n        }\n      }\n    }\n  }\n": types.MatchCelebrationDocument,
+    "\n  query SearchMembers($search: String, $city: String, $first: Int) {\n    searchMembers(search: $search, city: $city, first: $first) {\n      hasMore\n      nodes {\n        id\n        displayName\n        age\n        city\n        avatarSeed\n        photos {\n          id\n          url\n        }\n      }\n    }\n  }\n": types.SearchMembersDocument,
     "\n  query Chemistry {\n    chemistryQueued\n    chemistrySessions {\n      ...ChemistryFields\n    }\n  }\n": types.ChemistryDocument,
     "\n  query ChemistrySession($id: ID!) {\n    chemistrySession(id: $id) {\n      ...ChemistryFields\n    }\n  }\n": types.ChemistrySessionDocument,
     "\n  mutation StartChemistry {\n    startChemistrySession {\n      queued\n      message\n      session {\n        id\n      }\n    }\n  }\n": types.StartChemistryDocument,
@@ -578,6 +580,10 @@ export function graphql(source: "\n  mutation LeaveCommunity($communityId: ID!) 
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  query MatchCelebration($id: ID!) {\n    matchDetails(id: $id) {\n      id\n      mode\n      conversationId\n      otherProfile {\n        id\n        displayName\n        avatarSeed\n        photos {\n          id\n          url\n        }\n      }\n    }\n  }\n"): (typeof documents)["\n  query MatchCelebration($id: ID!) {\n    matchDetails(id: $id) {\n      id\n      mode\n      conversationId\n      otherProfile {\n        id\n        displayName\n        avatarSeed\n        photos {\n          id\n          url\n        }\n      }\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query SearchMembers($search: String, $city: String, $first: Int) {\n    searchMembers(search: $search, city: $city, first: $first) {\n      hasMore\n      nodes {\n        id\n        displayName\n        age\n        city\n        avatarSeed\n        photos {\n          id\n          url\n        }\n      }\n    }\n  }\n"): (typeof documents)["\n  query SearchMembers($search: String, $city: String, $first: Int) {\n    searchMembers(search: $search, city: $city, first: $first) {\n      hasMore\n      nodes {\n        id\n        displayName\n        age\n        city\n        avatarSeed\n        photos {\n          id\n          url\n        }\n      }\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

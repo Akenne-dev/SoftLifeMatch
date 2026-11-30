@@ -291,6 +291,35 @@
   }
 }
 
+/* Sign-up steps: champagne ivory fields and log out, gold progress and Continue. */
+.onboarding input:not([type="checkbox"]),
+.onboarding select,
+.onboarding textarea {
+  --color-surface: #f7eadd;
+  --color-ink: #2b050c;
+  --color-ink-muted: #6b3a42;
+  color-scheme: light;
+  background-color: #f7eadd;
+  color: #2b050c;
+}
+.onboarding [role="progressbar"] > div {
+  background-color: #e3b46b;
+}
+.onboarding .onboarding-logout,
+.onboarding .onboarding-logout:hover {
+  border-color: transparent;
+  background-color: #f7eadd;
+  background-image: none;
+  color: #2b050c;
+}
+.onboarding .onboarding-next {
+  background-color: #e3b46b;
+  color: #2b050c;
+}
+.onboarding .onboarding-next:hover {
+  background-color: #edc585;
+}
+
 /* Marquee: two identical lists; sliding by half the track lands exactly where it began. */
 .marquee {
   display: grid;

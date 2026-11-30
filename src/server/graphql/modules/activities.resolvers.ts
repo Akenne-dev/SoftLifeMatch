@@ -15,7 +15,6 @@ export const ACTIVITY_SAFETY_TIPS = [
   "Meet in a public place and keep the first meet-up in a group setting.",
   "Tell a friend where you're going, or schedule a safety check-in in SoftLifeMatch.",
   "Arrange your own transport so you can leave whenever you like.",
-  "Never send money or share financial details with people you've met here.",
   "Trust your instincts. You can leave an activity and report anything that feels wrong.",
 ];
 

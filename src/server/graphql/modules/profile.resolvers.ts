@@ -435,7 +435,7 @@ export const profileResolvers: Resolvers = {
       guard(async () => {
         const viewer = requireViewer(ctx);
         const profile = normaliseProfileInput(input.profile);
-        const intentions = parseInput(z.array(intentionSchema).min(1, "Choose at least one thing you're looking for").max(6), input.intentions);
+        const intentions = parseInput(z.array(intentionSchema).min(1, "Choose what you're looking for").max(1, "Choose just one"), input.intentions);
         const energy = parseInput(energyLevelsSchema, input.energyLevels);
         if (profile.datingEnabled === false && profile.friendshipEnabled === false) {
           throw badInput("Switch on at least one mode: dating, or friendship & activities.");
@@ -489,7 +489,7 @@ export const profileResolvers: Resolvers = {
     setIntentions: (_p, { intentions, energyLevels }, ctx) =>
       guard(async () => {
         const viewer = requireViewer(ctx);
-        const list = parseInput(z.array(intentionSchema).min(1, "Choose at least one").max(6), intentions);
+        const list = parseInput(z.array(intentionSchema).min(1, "Choose one").max(1, "Choose just one"), intentions);
         const energy = parseInput(energyLevelsSchema, energyLevels);
         await ctx.db.asUser(viewer.id, (q) => replaceIntentions(q, viewer.id, list, energy));
         ctx.loaders.intentions.clear(viewer.id);

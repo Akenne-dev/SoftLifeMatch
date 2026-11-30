@@ -38,7 +38,6 @@ export default function OnboardingPage() {
   const [dating, setDating] = useState(true);
   const [friendship, setFriendship] = useState(true);
   const [datingGenders, setDatingGenders] = useState<Gender[]>([]);
-  const [ageRange, setAgeRange] = useState<[number, number]>([21, 35]);
   const [interestIds, setInterestIds] = useState<string[]>([]);
   const [prompts, setPrompts] = useState<Record<string, string>>({});
 
@@ -46,14 +45,11 @@ export default function OnboardingPage() {
     if (data?.me?.onboardingCompleted) router.replace("/app");
   }, [data, router]);
 
-  // Sensible defaults when intentions change: romantic intentions switch dating on; platonic ones switch friendship on.
-  function changeIntentions(next: Intention[]) {
-    setIntentions(next);
-    if (next.length === 0) return;
-    const romantic = next.some((i) => ["CASUAL", "SLOW_DATING", "SERIOUS"].includes(i));
-    const platonic = next.some((i) => ["FRIENDSHIP", "ACTIVITY_PARTNER"].includes(i));
-    setDating(romantic || next.includes("UNCERTAIN"));
-    setFriendship(platonic || !romantic);
+  // One intention. Romantic ones switch dating on; friendship stays open so everyone can be found.
+  function chooseIntention(choice: Intention) {
+    setIntentions([choice]);
+    setDating(["CASUAL", "SLOW_DATING", "SERIOUS", "UNCERTAIN"].includes(choice));
+    setFriendship(true);
   }
 
   const grouped = useMemo(() => {
@@ -83,8 +79,8 @@ export default function OnboardingPage() {
     const pref = (mode: "DATING" | "FRIENDSHIP") => ({
       mode,
       discoverable: mode === "DATING" ? dating : friendship,
-      minAge: ageRange[0],
-      maxAge: ageRange[1],
+      minAge: 18,
+      maxAge: 100,
       genders: mode === "DATING" ? datingGenders : [],
       maxDistanceKm: null,
       // Open to everyone by default; people can narrow it to their own country in settings.
@@ -128,7 +124,7 @@ export default function OnboardingPage() {
   if (error) return <div className="mx-auto max-w-2xl p-8"><ErrorNotice message={errorMessage(error)} /></div>;
 
   return (
-    <div className="min-h-dvh bg-canvas" data-mode={dating && friendship ? "COMBINED" : dating ? "DATING" : "FRIENDSHIP"}>
+    <div className="onboarding min-h-dvh bg-canvas" data-mode={dating && friendship ? "COMBINED" : dating ? "DATING" : "FRIENDSHIP"}>
       <header className="mx-auto flex max-w-3xl items-center justify-between px-5 py-6">
         <Link href="/" aria-label="Home">
           <Logo />
@@ -137,7 +133,7 @@ export default function OnboardingPage() {
           <span className="text-sm font-semibold text-ink-muted">
           Step {step + 1} of {STEPS.length}
         </span>
-          <LogoutButton compact />
+          <LogoutButton compact className="onboarding-logout" />
         </div>
       </header>
       <main className="mx-auto max-w-3xl px-5 pb-16">
@@ -180,8 +176,8 @@ export default function OnboardingPage() {
         {step === 1 ? (
           <section className="mt-2">
             <h1 className="font-display text-3xl font-extrabold text-ink">What are you looking for?</h1>
-            <p className="mt-2 text-ink-muted">Pick as many as feel true. They&apos;re shown on your profile so people know what you want, and you can change them anytime.</p>
-            <div className="mt-6 grid gap-3 sm:grid-cols-2">
+            <p className="mt-2 text-ink-muted">Pick the one that fits you best. It&apos;s shown on your profile so people know what you want, and you can change it anytime.</p>
+            <div className="mt-6 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="What are you looking for?">
               {INTENTIONS.map((i) => {
                 const info = INTENTION_INFO[i];
                 const on = intentions.includes(i);
@@ -189,8 +185,9 @@ export default function OnboardingPage() {
                   <button
                     key={i}
                     type="button"
-                    aria-pressed={on}
-                    onClick={() => changeIntentions(on ? intentions.filter((x) => x !== i) : [...intentions, i])}
+                    role="radio"
+                    aria-checked={on}
+                    onClick={() => chooseIntention(i)}
                     className={cn("rounded-[var(--radius-card)] border-2 theme-ivory p-5 text-left transition", on ? "border-accent-strong shadow-soft" : "border-transparent shadow-soft hover:border-ink/15")}
                   >
                     <span className="flex items-center justify-between">
@@ -250,17 +247,9 @@ export default function OnboardingPage() {
                     </Chip>
                   ))}
                 </div>
-                <p className="mt-2 text-sm text-ink-muted">{datingGenders.length === 0 ? "Everyone. Pick one or more to narrow it down." : "You'll only see people you've chosen, who are also open to meeting you."}</p>
+                <p className="mt-2 text-sm text-ink-muted">{datingGenders.length === 0 ? "Everyone. Pick one or more to see them first." : "The people you've chosen are shown first."}</p>
               </Card>
             ) : null}
-            <Card className="p-5">
-              <p className="font-semibold text-ink">Age range</p>
-              <div className="mt-3 flex items-center gap-3">
-                <Input type="number" min={18} max={100} aria-label="Minimum age" value={ageRange[0]} onChange={(e) => setAgeRange([Math.max(18, Number(e.target.value)), ageRange[1]])} className="w-24" />
-                <span className="text-ink-muted">to</span>
-                <Input type="number" min={18} max={100} aria-label="Maximum age" value={ageRange[1]} onChange={(e) => setAgeRange([ageRange[0], Math.min(100, Number(e.target.value))])} className="w-24" />
-              </div>
-            </Card>
             {!dating && !friendship ? <ErrorNotice message="Switch on at least one mode to continue." /> : null}
           </section>
         ) : null}
@@ -348,11 +337,11 @@ export default function OnboardingPage() {
             <ArrowLeft /> Back
           </Button>
           {step < STEPS.length - 1 ? (
-            <Button variant="accent" onClick={() => setStep((s) => s + 1)} disabled={!canContinue}>
+            <Button variant="accent" className="onboarding-next" onClick={() => setStep((s) => s + 1)} disabled={!canContinue}>
               {step === 6 && photos.length === 0 ? "Skip for now" : "Continue"} <ArrowRight />
             </Button>
           ) : (
-            <Button variant="accent" size="lg" onClick={finish} disabled={submitState.fetching}>
+            <Button variant="accent" size="lg" className="onboarding-next" onClick={finish} disabled={submitState.fetching}>
               {submitState.fetching ? <Loader2 className="animate-spin" /> : <Check />} Finish
             </Button>
           )}

@@ -132,6 +132,12 @@ function load(): ServerEnv {
   if (storageProvider === "cloudinary" && !cloudinary) throw new Error("STORAGE_PROVIDER=cloudinary requires CLOUDINARY_URL");
 
   if (e.NODE_ENV === "production") {
+    if (e.GOOGLE_CLIENT_ID && !/^\d+-[a-z0-9]+\.apps\.googleusercontent\.com$/.test(e.GOOGLE_CLIENT_ID)) {
+      console.warn("[config] GOOGLE_CLIENT_ID doesn't look right. It is digits, a dash, letters, then .apps.googleusercontent.com");
+    }
+    if (cloudinary && /[<>*]/.test(`${cloudinary.apiKey}${cloudinary.apiSecret}${cloudinary.cloudName}`)) {
+      console.warn("[config] CLOUDINARY_URL still contains a placeholder or hidden characters. Reveal the API secret before copying it.");
+    }
     if (e.DATABASE_PROVIDER === "pglite") console.warn("[config] DATABASE_PROVIDER=pglite: accounts are lost whenever the server restarts. Set a PostgreSQL DATABASE_URL.");
     if (storageProvider === "local") console.warn("[config] Photos are stored on this server's disk and may be lost. Set CLOUDINARY_URL.");
   }

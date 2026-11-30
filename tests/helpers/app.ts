@@ -143,7 +143,7 @@ export async function registerAndOnboard(
         friendshipEnabled: opts.friendship ?? true,
         communicationStyle: "TEXTER",
       },
-      intentions: opts.intentions ?? ["SLOW_DATING", "FRIENDSHIP"],
+      intentions: opts.intentions ?? ["SLOW_DATING"],
       energyLevels: opts.energy ?? [5, 6],
       interestIds: interests.interests.slice(0, opts.interests ?? 5).map((i) => i.id),
       prompts: [{ key: "ideal_weekend", answer: "Brunch and a long walk." }],

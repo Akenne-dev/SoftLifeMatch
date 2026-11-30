@@ -54,12 +54,16 @@ export async function signUp(page: Page, person: { name: string; email: string; 
   await page.getByLabel("Gender (optional)").selectOption(person.gender);
   await page.getByLabel("Short bio").fill("Brunch, live music and long walks. Here to meet good people.");
   await next(page);
-  await page.getByRole("button", { name: /^Friendship Platonic/ }).click();
-  await page.getByRole("button", { name: /^Slow dating/ }).click();
+  const intention = page.getByRole("radio", { name: /^Slow dating/ });
+  await page.getByRole("radio", { name: /^Friendship Platonic/ }).click();
+  await intention.click();
+  await expect(page.getByRole("radio", { checked: true })).toHaveCount(1); // only one intention
+  await expect(page.locator(".onboarding [role=progressbar] > div")).toHaveCSS("background-color", "rgb(227, 180, 107)");
   await next(page);
   await page.getByRole("button", { name: /Slow and steady/ }).click();
   await next(page);
-  await next(page); // modes: defaults follow the chosen intentions
+  await expect(page.getByText("Age range")).toHaveCount(0);
+  await next(page); // modes: defaults follow the chosen intention
   for (const interest of ["Afrobeats", "Brunch", "Hiking", "Photography", "Live music", "Cooking"]) await page.getByRole("button", { name: interest, exact: true }).click();
   await next(page);
   const prompts = page.getByRole("textbox");

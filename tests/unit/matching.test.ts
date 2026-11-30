@@ -115,12 +115,21 @@ describe("compatibility scoring", () => {
 describe("ranking and exposure control", () => {
   const viewer = profile({ userId: "viewer", intentions: ["SERIOUS"], energyLevels: [8], interests: interests("hiking") });
 
-  it("drops intention-incompatible people before ranking", () => {
+  it("keeps everyone, but places compatible intentions first", () => {
     const ranked = rankCandidates("DATING", viewer, [
       { profile: profile({ userId: "casual", intentions: ["CASUAL"], energyLevels: [2] }), timesShownRecently: 0, likesReceived24h: 0 },
       { profile: profile({ userId: "serious", intentions: ["SERIOUS"], energyLevels: [9] }), timesShownRecently: 0, likesReceived24h: 0 },
     ], { limit: 10 });
-    expect(ranked.map((r) => r.userId)).toEqual(["serious"]);
+    expect(ranked.map((r) => r.userId)).toEqual(["serious", "casual"]);
+  });
+
+  it("places people outside someone's preferences after those who fit, without hiding them", () => {
+    const twin = { intentions: ["SERIOUS" as const], energyLevels: [8] };
+    const ranked = rankCandidates("DATING", viewer, [
+      { profile: profile({ userId: "outside", ...twin, interests: interests("hiking") }), fitsPreferences: false, timesShownRecently: 0, likesReceived24h: 0 },
+      { profile: profile({ userId: "inside", ...twin }), fitsPreferences: true, timesShownRecently: 0, likesReceived24h: 0 },
+    ], { limit: 10 });
+    expect(ranked.map((r) => r.userId)).toEqual(["inside", "outside"]);
   });
 
   it("dampens people shown repeatedly and very popular profiles", () => {

@@ -7,11 +7,12 @@ import type { DiscoveryCardModel } from "@/server/graphql/models";
 
 /**
  * Discovery pipeline
- *   1. ELIGIBILITY (SQL): active, onboarded, discoverable in this mode, public
- *      profile, mutual age + gender preferences, country rules, no block either
- *      way, not already liked/matched, no unexpired pass, not staff.
- *   2. RANKING (TypeScript, src/server/domain/ranking.ts): intention
- *      compatibility gate, mode-specific weights, exposure dampening.
+ *   1. ELIGIBILITY (SQL): every active, onboarded, public member open to this
+ *      mode, except those blocked either way, already liked or matched, or
+ *      recently passed. Preferences do not hide anyone.
+ *   2. RANKING (TypeScript, src/server/domain/ranking.ts): people who fit both
+ *      sides' preferences and intentions come first, then mode-specific weights
+ *      and exposure dampening.
  *   3. EXPOSURE LOG: profile_impressions, so the same faces don't repeat.
  */
 
@@ -91,7 +92,8 @@ async function viewerState(q: Queryable, viewerId: string, mode: ConnectionMode)
   };
 }
 
-async function eligibleIds(q: Queryable, viewerId: string, mode: ConnectionMode, filters: DiscoveryFilters): Promise<string[]> {
+/** Eligible people, noting whether they fit both sides' age, gender and country preferences. */
+async function eligible(q: Queryable, viewerId: string, mode: ConnectionMode, filters: DiscoveryFilters): Promise<{ user_id: string; fits: boolean }[]> {
   const params: unknown[] = [viewerId, mode];
   const extra: string[] = [];
   if (filters.minAge) {
@@ -115,7 +117,7 @@ async function eligibleIds(q: Queryable, viewerId: string, mode: ConnectionMode,
     extra.push(`exists (select 1 from public.user_interests ui where ui.user_id = p.user_id and ui.interest_id = any($${params.length}::uuid[]))`);
   }
 
-  const rows = await q.query<{ user_id: string }>(
+  return q.query<{ user_id: string; fits: boolean }>(
     `with me as (
        select u.id, date_part('year', age(u.date_of_birth))::int as age, p.gender, p.country_code,
               up.min_age, up.max_age, up.genders, up.same_country_only
@@ -123,21 +125,23 @@ async function eligibleIds(q: Queryable, viewerId: string, mode: ConnectionMode,
        join public.user_preferences up on up.user_id = u.id and up.mode = $2
        where u.id = $1
      )
-     select p.user_id
+     select p.user_id,
+       coalesce(
+         date_part('year', age(u.date_of_birth)) between me.min_age and me.max_age
+         and me.age between up.min_age and up.max_age
+         and (cardinality(me.genders) = 0 or p.gender = any(me.genders))
+         and (cardinality(up.genders) = 0 or me.gender = any(up.genders))
+         and (not me.same_country_only or p.country_code = me.country_code)
+         and (not up.same_country_only or p.country_code = me.country_code),
+         false) as fits
      from me, public.profiles p
      join public.users u on u.id = p.user_id
      join public.user_preferences up on up.user_id = p.user_id and up.mode = $2 and up.discoverable
      left join public.privacy_settings ps on ps.user_id = p.user_id
      where p.user_id <> me.id
-       and u.status = 'ACTIVE' and u.deleted_at is null and u.onboarding_completed_at is not null and u.role = 'USER'
+       and u.status = 'ACTIVE' and u.deleted_at is null and u.onboarding_completed_at is not null
        and case when $2 = 'DATING' then p.dating_enabled else p.friendship_enabled end
        and coalesce(ps.profile_visibility, 'EVERYONE') = 'EVERYONE'
-       and date_part('year', age(u.date_of_birth)) between me.min_age and me.max_age
-       and me.age between up.min_age and up.max_age
-       and (cardinality(me.genders) = 0 or p.gender = any(me.genders))
-       and (cardinality(up.genders) = 0 or me.gender = any(up.genders))
-       and (not me.same_country_only or p.country_code = me.country_code)
-       and (not up.same_country_only or p.country_code = me.country_code)
        and not exists (select 1 from public.blocks b where (b.blocker_id = me.id and b.blocked_id = p.user_id) or (b.blocker_id = p.user_id and b.blocked_id = me.id))
        and not exists (select 1 from public.likes l where l.from_user = me.id and l.to_user = p.user_id and l.mode = $2)
        and not exists (select 1 from public.passes pa where pa.from_user = me.id and pa.to_user = p.user_id and pa.mode = $2 and pa.expires_at > now())
@@ -147,7 +151,6 @@ async function eligibleIds(q: Queryable, viewerId: string, mode: ConnectionMode,
      limit 250`,
     params,
   );
-  return rows.map((r) => r.user_id);
 }
 
 export interface ModeDiscovery {
@@ -166,7 +169,9 @@ export async function discoverForMode(
     if (!state.enabled) {
       return { ranked: [], notice: mode === "DATING" ? "Dating mode is switched off in your profile." : "Friendship & activity mode is switched off in your profile." };
     }
-    const ids = await eligibleIds(q, viewerId, mode, opts.filters ?? {});
+    const found = await eligible(q, viewerId, mode, opts.filters ?? {});
+    const ids = found.map((r) => r.user_id);
+    const fits = new Set(found.filter((r) => r.fits).map((r) => r.user_id));
     if (ids.length === 0) return { ranked: [], notice: null };
 
     const profiles = await loadCompatProfiles(q, [viewerId, ...ids]);
@@ -185,14 +190,19 @@ export async function discoverForMode(
     );
     const likes24 = new Map(popularity.map((r) => [r.to_user, r.n]));
 
+    const nearEnough = (p: CompatibilityProfile) => {
+      if (!state.maxDistanceKm || viewer.lat === null || viewer.lng === null || p.lat === null || p.lng === null) return true;
+      return distanceKm(viewer.lat, viewer.lng, p.lat, p.lng) <= state.maxDistanceKm;
+    };
     const candidates = ids
       .map((id) => profiles.get(id))
       .filter((p): p is CompatibilityProfile => Boolean(p))
-      .filter((p) => {
-        if (!state.maxDistanceKm || viewer.lat === null || viewer.lng === null || p.lat === null || p.lng === null) return true;
-        return distanceKm(viewer.lat, viewer.lng, p.lat, p.lng) <= state.maxDistanceKm;
-      })
-      .map((p) => ({ profile: p, timesShownRecently: shown.get(p.userId) ?? 0, likesReceived24h: likes24.get(p.userId) ?? 0 }));
+      .map((p) => ({
+        profile: p,
+        fitsPreferences: fits.has(p.userId) && nearEnough(p),
+        timesShownRecently: shown.get(p.userId) ?? 0,
+        likesReceived24h: likes24.get(p.userId) ?? 0,
+      }));
 
     const ranked = rankCandidates(mode, viewer, candidates, { limit: opts.limit, acceptableIntentions: state.acceptableIntentions });
     return { ranked, notice: state.discoverable ? null : "You're hidden from discovery in this mode, but you can still browse." };

@@ -57,11 +57,11 @@ function PreferencesEditor({ pref, onSaved }: { pref: Pref; onSaved: () => void 
             </Chip>
           ))}
         </div>
-        <p className="mt-1 text-xs text-ink-muted">{v.genders.length ? "Only people you choose, who are also open to meeting you." : "Everyone."}</p>
+        <p className="mt-1 text-xs text-ink-muted">{v.genders.length ? "The people you choose are shown first." : "Everyone."}</p>
       </div>
       {pref.mode === "DATING" ? (
         <div>
-          <p className="text-sm font-semibold text-ink">Only show people looking for</p>
+          <p className="text-sm font-semibold text-ink">Show these first</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {INTENTIONS.filter((i) => INTENTION_INFO[i].family !== "platonic").map((i) => (
               <Chip key={i} selected={v.acceptableIntentions.includes(i)} onClick={() => setV({ ...v, acceptableIntentions: toggle<Intention>(v.acceptableIntentions, i) })}>
@@ -344,7 +344,7 @@ export default function SettingsPage() {
       </Card>
 
       <Card id="preferences">
-        <CardHeader title="Discovery preferences" description="Separate settings for each mode. Preferences apply both ways: you only see people who are also open to you." />
+        <CardHeader title="Discovery preferences" description="Separate settings for each mode. People who fit are shown first; everyone can still be browsed and searched." />
         <CardBody className="space-y-4">
           {me.preferences.map((p) => (
             <PreferencesEditor key={p.mode} pref={p} onSaved={reload} />

@@ -947,6 +947,12 @@ export type MatchReasonKind =
   | 'LOCATION'
   | 'VALUES';
 
+export type MemberSearchResult = {
+  __typename?: 'MemberSearchResult';
+  hasMore: Scalars['Boolean']['output'];
+  nodes: Array<Profile>;
+};
+
 export type Message = {
   __typename?: 'Message';
   body?: Maybe<Scalars['String']['output']>;
@@ -1885,6 +1891,8 @@ export type Query = {
   recommendedProfiles: Array<DiscoveryCard>;
   safetyCheckins: Array<SafetyCheckin>;
   safetyTips: Array<Scalars['String']['output']>;
+  /** Every member you can see, whatever your preferences, most recently active first. */
+  searchMembers: MemberSearchResult;
   subscriptionPlans: Array<SubscriptionPlan>;
   subscriptionStatus: SubscriptionStatus;
   unreadCounts: UnreadCounts;
@@ -2037,6 +2045,13 @@ export type QueryPublicLoveDnaArgs = {
 
 export type QueryRecommendedProfilesArgs = {
   limit?: InputMaybe<Scalars['Int']['input']>;
+};
+
+
+export type QuerySearchMembersArgs = {
+  city?: InputMaybe<Scalars['String']['input']>;
+  first?: InputMaybe<Scalars['Int']['input']>;
+  search?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type RegisterInput = {
@@ -2536,6 +2551,7 @@ export type ResolversTypes = {
   MatchConnection: ResolverTypeWrapper<Omit<MatchConnection, 'nodes'> & { nodes: Array<ResolversTypes['Match']> }>;
   MatchReason: ResolverTypeWrapper<MatchReason>;
   MatchReasonKind: MatchReasonKind;
+  MemberSearchResult: ResolverTypeWrapper<Omit<MemberSearchResult, 'nodes'> & { nodes: Array<ResolversTypes['Profile']> }>;
   Message: ResolverTypeWrapper<MessageModel>;
   MessageConnection: ResolverTypeWrapper<Omit<MessageConnection, 'nodes'> & { nodes: Array<ResolversTypes['Message']> }>;
   MessageKind: MessageKind;
@@ -2691,6 +2707,7 @@ export type ResolversParentTypes = {
   Match: MatchModel;
   MatchConnection: Omit<MatchConnection, 'nodes'> & { nodes: Array<ResolversParentTypes['Match']> };
   MatchReason: MatchReason;
+  MemberSearchResult: Omit<MemberSearchResult, 'nodes'> & { nodes: Array<ResolversParentTypes['Profile']> };
   Message: MessageModel;
   MessageConnection: Omit<MessageConnection, 'nodes'> & { nodes: Array<ResolversParentTypes['Message']> };
   Milestone: Milestone;
@@ -3357,6 +3374,11 @@ export type MatchReasonResolvers<ContextType = GraphQLContext, ParentType extend
   label?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
 };
 
+export type MemberSearchResultResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['MemberSearchResult'] = ResolversParentTypes['MemberSearchResult']> = {
+  hasMore?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  nodes?: Resolver<Array<ResolversTypes['Profile']>, ParentType, ContextType>;
+};
+
 export type MessageResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Message'] = ResolversParentTypes['Message']> = {
   body?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   conversationId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
@@ -3687,6 +3709,7 @@ export type QueryResolvers<ContextType = GraphQLContext, ParentType extends Reso
   recommendedProfiles?: Resolver<Array<ResolversTypes['DiscoveryCard']>, ParentType, ContextType, RequireFields<QueryRecommendedProfilesArgs, 'limit'>>;
   safetyCheckins?: Resolver<Array<ResolversTypes['SafetyCheckin']>, ParentType, ContextType>;
   safetyTips?: Resolver<Array<ResolversTypes['String']>, ParentType, ContextType>;
+  searchMembers?: Resolver<ResolversTypes['MemberSearchResult'], ParentType, ContextType, RequireFields<QuerySearchMembersArgs, 'first'>>;
   subscriptionPlans?: Resolver<Array<ResolversTypes['SubscriptionPlan']>, ParentType, ContextType>;
   subscriptionStatus?: Resolver<ResolversTypes['SubscriptionStatus'], ParentType, ContextType>;
   unreadCounts?: Resolver<ResolversTypes['UnreadCounts'], ParentType, ContextType>;
@@ -3905,6 +3928,7 @@ export type Resolvers<ContextType = GraphQLContext> = {
   Match?: MatchResolvers<ContextType>;
   MatchConnection?: MatchConnectionResolvers<ContextType>;
   MatchReason?: MatchReasonResolvers<ContextType>;
+  MemberSearchResult?: MemberSearchResultResolvers<ContextType>;
   Message?: MessageResolvers<ContextType>;
   MessageConnection?: MessageConnectionResolvers<ContextType>;
   Milestone?: MilestoneResolvers<ContextType>;

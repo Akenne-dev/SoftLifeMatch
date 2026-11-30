@@ -6,14 +6,16 @@ import { passesIntentionFilter } from "./intentions";
 /**
  * Candidate ranking with exposure control.
  *
- * Eligibility (age, mode, blocks, passes, mutual preferences, account status)
- * is enforced in SQL before this runs; this step drops intention-incompatible
- * people, scores the rest, and dampens repetition and over-exposure so the same
- * few profiles don't dominate everyone's feed.
+ * Nobody eligible is dropped. People who fit the preferences and have
+ * compatible intentions are placed first; within each group, candidates are
+ * scored, and repetition and over-exposure are dampened so the same few
+ * profiles don't dominate everyone's feed.
  */
 
 export interface RankingCandidate {
   profile: CompatibilityProfile;
+  /** False when age, gender, country or distance preferences aren't met. */
+  fitsPreferences?: boolean;
   /** How often the viewer has already been shown this person recently. */
   timesShownRecently: number;
   /** Likes this person received in the last 24h (popularity, for exposure fairness). */
@@ -49,14 +51,17 @@ export function rankCandidates(
   const ranked: RankedCandidate[] = [];
   for (const c of candidates) {
     if (c.profile.userId === viewer.userId) continue;
-    if (mode === "DATING" && !passesIntentionFilter(options.acceptableIntentions ?? [], c.profile.intentions)) continue;
     const compatibility = scoreCompatibility(mode, viewer, c.profile, weights);
-    if (!compatibility.compatible) continue;
+    const preferred =
+      c.fitsPreferences !== false &&
+      compatibility.compatible &&
+      (mode !== "DATING" || passesIntentionFilter(options.acceptableIntentions ?? [], c.profile.intentions));
     ranked.push({
       userId: c.profile.userId,
       mode,
       compatibility,
-      rankScore: compatibility.score * exposureMultiplier(c.timesShownRecently, c.likesReceived24h),
+      // Scores are at most 1, so adding 1 puts every preferred person ahead.
+      rankScore: compatibility.score * exposureMultiplier(c.timesShownRecently, c.likesReceived24h) + (preferred ? 1 : 0),
     });
   }
   ranked.sort((a, b) => b.rankScore - a.rankScore || a.userId.localeCompare(b.userId));
