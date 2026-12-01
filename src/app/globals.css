@@ -384,6 +384,13 @@
   }
 }
 
+/* Landing carousel: the gold bar that fills while a slide is showing. */
+@keyframes hero-progress {
+  from {
+    transform: scaleX(0);
+  }
+}
+
 /* Sign-up steps: off-white fields, gold progress and Continue. */
 .onboarding [role="progressbar"] > div {
   background-color: var(--brand-gold);

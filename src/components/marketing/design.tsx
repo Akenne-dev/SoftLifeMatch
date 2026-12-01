@@ -1,5 +1,5 @@
 import Image from "next/image";
-import type { CSSProperties, ReactNode } from "react";
+import { Fragment, type CSSProperties } from "react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -48,11 +48,12 @@ export function DoodleHeart({ style, className, weight = 2 }: { style: CSSProper
   );
 }
 
-/** Names and faces in the designs are examples, and say so. */
-export function SampleNote({ style, children = "Sample profiles. Photos are not members." }: { style?: CSSProperties; children?: ReactNode }) {
-  return (
-    <p className="whitespace-nowrap text-white/60" style={style}>
-      {children}
-    </p>
-  );
+/** Text broken exactly where the design breaks it. */
+export function Lines({ of }: { of: string[] }) {
+  return of.map((line, i) => (
+    <Fragment key={line}>
+      {i > 0 ? <br /> : null}
+      {line}
+    </Fragment>
+  ));
 }

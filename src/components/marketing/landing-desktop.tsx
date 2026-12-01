@@ -1,28 +1,9 @@
-import {
-  ArrowRight,
-  BadgeCheck,
-  CalendarDays,
-  Check,
-  Coffee,
-  Dumbbell,
-  Flag,
-  Gamepad2,
-  Heart,
-  Lock,
-  MapPin,
-  Music,
-  Phone,
-  Plane,
-  ShieldCheck,
-  Star,
-  Users,
-  Zap,
-  type LucideIcon,
-} from "lucide-react";
+import { ArrowRight, BadgeCheck, Check, Heart, MapPin, Phone, ShieldCheck, Star, Users, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { DoodleHeart, Photo, SampleNote, scaleFor, Sparks } from "./design";
+import { DoodleHeart, Lines, Photo, scaleFor, Sparks } from "./design";
+import { ACTIVITIES, ACTIVITY_CHIPS, BANNER, DATING, FRIENDS, HIGHLIGHTS, REASONS, REASONS_HEADING, TRUST } from "./landing-content";
 
 const WIDTH = 1024;
 /** Positions inside a card are measured from the card's own corner. */
@@ -152,38 +133,33 @@ function Hero() {
           12 people joining
         </p>
       </div>
-      <SampleNote style={{ ...at(785, 524), ...type(8.5, 11) }} />
     </Band>
   );
 }
 
 function Highlights() {
   const { u, at, type, height } = section(545, 675);
-  const items: { icon: LucideIcon; title: string; body: string[]; x: number; textX: number }[] = [
-    { icon: Heart, title: "Date", body: ["From chemistry to", "something real"], x: 66, textX: 130 },
-    { icon: Users, title: "Friendship", body: ["Meet like-minded", "people and build", "real connections"], x: 304, textX: 368 },
-    { icon: CalendarDays, title: "Activities", body: ["Find people for events,", "trips, workouts and", "shared interests"], x: 533, textX: 597 },
-    { icon: Zap, title: "Vibe Matching", body: ["Go beyond photos. Match", "on interests, lifestyle and", "relationship goals."], x: 774, textX: 838 },
+  const columns = [
+    [66, 130],
+    [304, 368],
+    [533, 597],
+    [774, 838],
   ];
   return (
     <Band className="bg-[#fdf1e7] text-[#2b0a12]" height={height} label="What you can do">
       {[279, 508, 748].map((x) => (
         <span key={x} className="bg-[#e9d3c8]" style={at(x, 567, 1, 70)} aria-hidden />
       ))}
-      {items.map(({ icon: Icon, title, body, x, textX }) => (
+      {HIGHLIGHTS.map(({ icon: Icon, title, lines }, i) => (
         <div key={title}>
-          <span className="grid place-items-center bg-[#fbe2dc] text-[#8a1232]" style={{ ...at(x, 566, 46, 46), borderRadius: u(12) }} aria-hidden>
+          <span className="grid place-items-center bg-[#fbe2dc] text-[#8a1232]" style={{ ...at(columns[i]![0]!, 566, 46, 46), borderRadius: u(12) }} aria-hidden>
             <Icon style={{ width: u(24), height: u(24) }} strokeWidth={1.8} />
           </span>
-          <h2 className="whitespace-nowrap font-display font-bold" style={{ ...at(textX, 566), ...type(14.5, 19) }}>
+          <h2 className="whitespace-nowrap font-display font-bold" style={{ ...at(columns[i]![1]!, 566), ...type(14.5, 19) }}>
             {title}
           </h2>
-          <p className="whitespace-nowrap" style={{ ...at(textX, 588), ...type(12.3, 17) }}>
-            {body.map((line) => (
-              <span key={line} className="block">
-                {line}
-              </span>
-            ))}
+          <p className="whitespace-nowrap" style={{ ...at(columns[i]![1]!, 588), ...type(12.3, 17) }}>
+            <Lines of={lines} />
           </p>
         </div>
       ))}
@@ -206,117 +182,91 @@ function DatingAndFriends() {
   return (
     <Band className="bg-[linear-gradient(90deg,#fadcd9_0%,#fadcd9_50%,#e2e7d5_50%,#e2e7d5_100%)] text-[#2b0a12]" height={height}>
       <h2 className="whitespace-nowrap font-display font-extrabold tracking-tight text-[#740c2c]" style={{ ...at(49, 696), ...type(28, 29) }}>
-        Date with
-        <br />
-        intention
+        <Lines of={DATING.heading} />
       </h2>
       <DoodleHeart style={at(222, 697, 30, 28)} className="text-[#a8213f]" />
       <p className="whitespace-nowrap" style={{ ...at(50, 760), ...type(12.4, 17.5) }}>
-        Explore meaningful connections,
-        <br />
-        from casual dating to a long-term
-        <br />
-        relationship.
+        <Lines of={DATING.lines} />
       </p>
       <Button href="/signup" u={u} style={{ ...at(50, 821, 137, 34), ...type(12) }}>
-        Start Dating
+        {DATING.cta}
       </Button>
-      <Photo name="dating" alt="A man kissing a woman on the forehead" style={{ ...at(275, 691, 212, 181), borderRadius: corners }} />
+      <Photo {...DATING.photo} style={{ ...at(275, 691, 212, 181), borderRadius: corners }} />
 
       <h2 className="whitespace-nowrap font-display font-extrabold tracking-tight text-[#1d3b1c]" style={{ ...at(537, 696), ...type(28, 29) }}>
-        Make
-        <br />
-        real friends
+        <Lines of={FRIENDS.heading} />
       </h2>
       <Sparks style={at(688, 702, 27, 30)} className="text-[#a8213f]" />
       <p className="whitespace-nowrap" style={{ ...at(538, 760), ...type(12.4, 17.5) }}>
-        Find your kind of people, expand
-        <br />
-        your circle and build genuine
-        <br />
-        friendships.
+        <Lines of={FRIENDS.lines} />
       </p>
       <Button href="/signup" tone="green" u={u} style={{ ...at(538, 821, 139, 34), ...type(12) }}>
-        Find Friends
+        {FRIENDS.cta}
       </Button>
-      <Photo name="friends" alt="Two friends laughing" style={{ ...at(763, 692, 224, 180), borderRadius: corners }} />
+      <Photo {...FRIENDS.photo} style={{ ...at(763, 692, 224, 180), borderRadius: corners }} />
     </Band>
   );
 }
 
 function DoMore() {
   const { u, at, type, height } = section(889, 1123);
-  const chips: [LucideIcon, string, number, number, number, string][] = [
-    [Coffee, "Brunch", 793, 916, 94, "bg-[#fde2b0] text-[#6b3b00]"],
-    [Plane, "Travel", 880, 951, 89, "bg-[#dcecd8] text-[#123c4a]"],
-    [Music, "Concerts", 765, 980, 108, "bg-[#fbdcdb] text-[#740c2c]"],
-    [Dumbbell, "Workouts", 875, 1008, 106, "bg-[#dcead2] text-[#1d3b1c]"],
-    [Gamepad2, "Game Nights", 793, 1054, 128, "bg-[#fbdcdb] text-[#740c2c]"],
+  // x, y and width of each activity label.
+  const places = [
+    [793, 916, 94],
+    [880, 951, 89],
+    [765, 980, 108],
+    [875, 1008, 106],
+    [793, 1054, 128],
   ];
   return (
-    <div id="activities" className="scroll-mt-20">
-      <Band className="bg-[#fcf0e6] text-[#2b0a12]" height={height}>
-        <h2 className="whitespace-nowrap font-display font-extrabold tracking-tight text-[#740c2c]" style={{ ...at(49, 910), ...type(26, 27) }}>
-          Do more
-          <br />
-          with people
-          <br />
-          who get you
-        </h2>
-        <Users className="text-[#8a1232]" style={at(187, 905, 31, 31)} strokeWidth={1.7} aria-hidden />
-        <p className="whitespace-nowrap" style={{ ...at(50, 998), ...type(12.4, 17.5) }}>
-          From brunches and game nights to
-          <br />
-          travel, concerts and fitness, find
-          <br />
-          activity partners and live more.
-        </p>
-        <Button href="/signup" u={u} style={{ ...at(50, 1061, 178, 35), ...type(12) }}>
-          Explore Activities
-        </Button>
-        <Photo name="activities" alt="Friends talking and laughing over drinks" sizes="60vw" style={{ ...at(319, 909, 481, 187), borderRadius: `${u(90)} ${u(22)} ${u(90)} ${u(22)}` }} />
-        <ul>
-          {chips.map(([Icon, label, x, y, w, tone]) => (
-            <li key={label} className={cn("flex items-center justify-center whitespace-nowrap rounded-full font-bold shadow-sm", tone)} style={{ ...at(x, y, w, 38), ...type(11.5), gap: u(8), border: `${u(2.5)} solid #fff8f2` }}>
+    <Band className="bg-[#fcf0e6] text-[#2b0a12]" height={height}>
+      <h2 className="whitespace-nowrap font-display font-extrabold tracking-tight text-[#740c2c]" style={{ ...at(49, 910), ...type(26, 27) }}>
+        <Lines of={ACTIVITIES.heading} />
+      </h2>
+      <Users className="text-[#8a1232]" style={at(187, 905, 31, 31)} strokeWidth={1.7} aria-hidden />
+      <p className="whitespace-nowrap" style={{ ...at(50, 998), ...type(12.4, 17.5) }}>
+        <Lines of={ACTIVITIES.lines} />
+      </p>
+      <Button href="/signup" u={u} style={{ ...at(50, 1061, 178, 35), ...type(12) }}>
+        {ACTIVITIES.cta}
+      </Button>
+      <Photo {...ACTIVITIES.photo} sizes="60vw" style={{ ...at(319, 909, 481, 187), borderRadius: `${u(90)} ${u(22)} ${u(90)} ${u(22)}` }} />
+      <ul>
+        {ACTIVITY_CHIPS.map(({ icon: Icon, label, tone }, i) => {
+          const [x, y, w] = places[i]!;
+          return (
+            <li key={label} className={cn("flex items-center justify-center whitespace-nowrap rounded-full font-bold shadow-sm", tone)} style={{ ...at(x!, y!, w, 38), ...type(11.5), gap: u(8), border: `${u(2.5)} solid #fff8f2` }}>
               <Icon style={{ width: u(18), height: u(18) }} /> {label}
             </li>
-          ))}
-        </ul>
-      </Band>
-    </div>
+          );
+        })}
+      </ul>
+    </Band>
   );
 }
 
-/** Reasons to join. Member quotes will go here once real members give them. */
 function Reasons() {
   const { u, at, type, height } = section(1123, 1262);
-  const cards: { icon: LucideIcon; x: number; w: number; lines: string[]; footer: string }[] = [
-    { icon: Heart, x: 251, w: 231, lines: ["Join for friendship, romance", "or both. Your intention", "shows on your profile, so", "nobody has to guess."], footer: "Your choice" },
-    { icon: CalendarDays, x: 499, w: 237, lines: ["Post a plan or join one:", "brunches, concerts, game", "nights and more near you."], footer: "Real plans" },
-    { icon: ShieldCheck, x: 753, w: 235, lines: ["Report, block and privacy", "controls are built in from", "the very first day."], footer: "Safety first" },
+  // x and width of each card.
+  const places = [
+    [251, 231],
+    [499, 237],
+    [753, 235],
   ];
   return (
     <Band className="bg-[#fadbd8] text-[#2b0a12]" height={height}>
       <h2 className="whitespace-nowrap font-display font-extrabold tracking-tight" style={{ ...at(49, 1150), ...type(22, 25) }}>
-        Why people
-        <br />
-        will love it
-        <br />
-        here
+        <Lines of={REASONS_HEADING} />
       </h2>
       <DoodleHeart style={at(186, 1142, 30, 28)} className="text-[#a8213f]" />
       <span className="rounded-full bg-[#f0a9ac]" style={at(49, 1234, 104, 3)} aria-hidden />
-      {cards.map(({ icon: Icon, x, w, lines, footer }) => (
-        <div key={footer} className="bg-[#fdf0ea] shadow-sm" style={{ ...at(x, 1139, w, 104), borderRadius: u(14) }}>
+      {REASONS.map(({ icon: Icon, lines, footer }, i) => (
+        <div key={footer} className="bg-[#fdf0ea] shadow-sm" style={{ ...at(places[i]![0]!, 1139, places[i]![1], 104), borderRadius: u(14) }}>
           <span className="grid place-items-center rounded-full bg-[#fbdcdb] text-[#740c2c]" style={inside(16, 25, 46, 46)} aria-hidden>
             <Icon style={{ width: u(22), height: u(22) }} strokeWidth={1.8} />
           </span>
           <p className="whitespace-nowrap" style={{ ...inside(79, 13), ...type(11, 14.5) }}>
-            {lines.map((line) => (
-              <span key={line} className="block">
-                {line}
-              </span>
-            ))}
+            <Lines of={lines} />
           </p>
           <p className="whitespace-nowrap font-bold text-[#5a0a1f]" style={{ ...inside(79, 78), ...type(11.5, 15) }}>
             — {footer}
@@ -329,11 +279,11 @@ function Reasons() {
 
 function Trust() {
   const { u, at, type, height } = section(1262, 1427);
-  const items: [LucideIcon, string, string, number, number][] = [
-    [ShieldCheck, "Verified Profiles", "Keep it real with photo verification.", 305, 1292],
-    [Lock, "Privacy Controls", "You're in charge of your experience.", 540, 1292],
-    [Flag, "Report & Block", "Easily report or block suspicious users.", 305, 1346],
-    [Users, "A Respectful Community", "Built on kindness, consent and real intent.", 540, 1346],
+  const places = [
+    [305, 1292],
+    [540, 1292],
+    [305, 1346],
+    [540, 1346],
   ];
   return (
     <Band className="bg-[#fcf0e6] text-[#2b0a12]" height={height}>
@@ -341,30 +291,29 @@ function Trust() {
         <ShieldCheck style={{ width: u(28), height: u(28) }} strokeWidth={1.8} />
       </span>
       <h2 className="whitespace-nowrap font-display font-extrabold tracking-tight" style={{ ...at(99, 1294), ...type(22, 24) }}>
-        Trust &amp;
-        <br />
-        Safety First
+        <Lines of={TRUST.heading} />
       </h2>
       <p className="whitespace-nowrap" style={{ ...at(69, 1351), ...type(12.4, 17.5) }}>
-        A welcoming and secure space
-        <br />
-        for genuine connections.
+        <Lines of={TRUST.lines} />
       </p>
       <span className="bg-[#e9d3c8]" style={at(277, 1292, 1, 114)} aria-hidden />
-      {items.map(([Icon, title, body, x, y]) => (
-        <div key={title}>
-          <span className="grid place-items-center bg-[#fde9d0] text-[#9a5a17]" style={{ ...at(x, y, 33, 33), borderRadius: u(9) }} aria-hidden>
-            <Icon style={{ width: u(19), height: u(19) }} />
-          </span>
-          <h3 className="whitespace-nowrap font-display font-bold" style={{ ...at(x + 42, y + 1), ...type(12.3, 16) }}>
-            {title}
-          </h3>
-          <p className="whitespace-nowrap" style={{ ...at(x + 42, y + 19), ...type(10.4, 14) }}>
-            {body}
-          </p>
-        </div>
-      ))}
-      <Photo name="safety" alt="A woman relaxing with headphones" style={{ ...at(787, 1274, 201, 151), borderRadius: `${u(36)} ${u(16)} ${u(30)} ${u(20)}` }} />
+      {TRUST.items.map(({ icon: Icon, title, body }, i) => {
+        const [x, y] = places[i] as [number, number];
+        return (
+          <div key={title}>
+            <span className="grid place-items-center bg-[#fde9d0] text-[#9a5a17]" style={{ ...at(x, y, 33, 33), borderRadius: u(9) }} aria-hidden>
+              <Icon style={{ width: u(19), height: u(19) }} />
+            </span>
+            <h3 className="whitespace-nowrap font-display font-bold" style={{ ...at(x + 42, y + 1), ...type(12.3, 16) }}>
+              {title}
+            </h3>
+            <p className="whitespace-nowrap" style={{ ...at(x + 42, y + 19), ...type(10.4, 14) }}>
+              {body}
+            </p>
+          </div>
+        );
+      })}
+      <Photo {...TRUST.photo} style={{ ...at(787, 1274, 201, 151), borderRadius: `${u(36)} ${u(16)} ${u(30)} ${u(20)}` }} />
     </Band>
   );
 }
@@ -375,17 +324,17 @@ function ReadyBanner() {
     <Band className="bg-[#fcf0e6] text-[#fff6ee]" height={height}>
       <div className="bg-[linear-gradient(100deg,#5c0b1f,#6a1126_55%,#56091d)]" style={{ ...at(17, 1428, 990, 95), borderRadius: u(30) }} aria-hidden />
       <h2 className="whitespace-nowrap font-display font-extrabold tracking-tight" style={{ ...at(59, 1444), ...type(25, 32) }}>
-        Ready to meet your people?
+        {BANNER.heading}
       </h2>
       <Sparks style={at(424, 1440, 26, 29)} className="text-[#fbc766]" />
       <p className="whitespace-nowrap" style={{ ...at(60, 1484), ...type(13.8, 20) }}>
-        Join SoftLifeMatch today and discover friendship, fun, chemistry and more.
+        {BANNER.body}
       </p>
       <svg viewBox="0 0 140 90" fill="none" stroke="#e8806c" strokeWidth="2" strokeLinecap="round" style={at(560, 1436, 135, 87)} aria-hidden>
         <path d="M2 87C45 76 92 58 106 38c8-12 6-27-4-28-8-1-12 6-12 12-2-8-9-13-17-9-10 6-2 22 17 27" />
       </svg>
       <Button href="/signup" tone="gold" u={u} style={{ ...at(746, 1455, 212, 47), ...type(14) }}>
-        Find Your Vibe
+        {BANNER.cta}
       </Button>
     </Band>
   );

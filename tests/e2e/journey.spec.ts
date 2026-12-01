@@ -21,7 +21,7 @@ test.describe.serial("two members meet", () => {
   });
 
   test("both sign up and add a profile picture", async () => {
-    await signUp(zuri, { name: "Zuri", email: "zuri.e2e@example.com", gender: "WOMAN", photo: "public/images/couple.jpg" });
+    await signUp(zuri, { name: "Zuri", email: "zuri.e2e@example.com", gender: "WOMAN", photo: "tests/e2e/fixtures/couple.jpg" });
     await signUp(kofi, { name: "Kofi", email: "kofi.e2e@example.com", gender: "MAN", photo: "public/icons/icon-512.png" });
     await expect(zuri.getByText("Confirm your email").filter({ visible: true })).toBeVisible();
   });
@@ -194,7 +194,7 @@ test.describe.serial("two members meet", () => {
     const photos = zuri.locator("#photos");
     const remove = photos.getByRole("button", { name: "Remove photo" });
     await expect(remove).toHaveCount(1);
-    const file = "public/images/couple.jpg";
+    const file = "tests/e2e/fixtures/couple.jpg";
     await photos.getByLabel("Choose photos").setInputFiles([file, file]);
     await expect(remove).toHaveCount(3, { timeout: 15000 });
     await photos.getByLabel("Choose photos").setInputFiles([file, file, file, file, file]);

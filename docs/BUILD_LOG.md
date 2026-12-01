@@ -547,3 +547,15 @@ Results: type check, lint and build pass; code tests and 35 browser tests pass. 
 - Navigation: Home, Features, Community, Safety and About. The beta bar shows on wide screens only, as in the designs.
 - Photographs are free Unsplash photos (see `public/images/landing/CREDITS.txt`), marked as not members.
 - The design's member quotes were not used, as no member has given them; that row gives reasons to join in the same layout.
+
+## Step 38 - One landing page for phone and desktop (1 December 2026)
+
+- Phones now show the same sections as wide screens below the opening picture, with the wording shared in `landing-content.ts`. "More than just dating" and its group photo were replaced by them.
+- Removed the sample-profiles note and the "Real smiles. Real spark." section. Its photo is now only a browser-test file.
+
+## Step 39 - Phone hero carousel (1 December 2026)
+
+- Four slides: dating, friendship, activities, and chemistry. Swipe, tap a dot or use the arrow keys; the headline and buttons stay still.
+- The active dot becomes a gold bar that fills while playing; the slide changes when it finishes (5.5 seconds). It pauses on touch, mouse hover, keyboard focus and a hidden page, stops once you choose a slide, and does not play with reduced motion. A pause/play button is provided.
+- Removed the "Product preview · sample data" label.
+- No new libraries.

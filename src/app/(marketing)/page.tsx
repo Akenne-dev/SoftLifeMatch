@@ -11,7 +11,6 @@ import {
   UserCheck,
 } from "lucide-react";
 import Link from "next/link";
-import { CoupleShowcase } from "@/components/marketing/couple-showcase";
 import { FeatureGrid } from "@/components/marketing/features";
 import { LandingDesktop } from "@/components/marketing/landing-desktop";
 import { LandingMobile } from "@/components/marketing/landing-mobile";
@@ -71,9 +70,6 @@ export default function LandingPage() {
       {/* The opening designs, for wide screens and for phones */}
       <LandingDesktop />
       <LandingMobile />
-
-      {/* Big photograph */}
-      <CoupleShowcase />
 
       {/* Intentions */}
       <div className="bg-surface-muted">
