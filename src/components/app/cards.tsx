@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, Heart, Info, MapPin, Sparkles, Users, X } from "lucide-react";
+import { Briefcase, CalendarDays, Heart, Info, MapPin, Sparkles, Users, X } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Icon, TONE_CLASSES } from "@/components/ui/icon";
@@ -43,7 +43,11 @@ export function DiscoveryCardView({
                 <MapPin className="size-3.5" /> {p.city}
               </span>
             ) : null}
-            {p.occupation ? <span>{p.occupation}</span> : null}
+            {p.occupation ? (
+              <span className="flex items-center gap-1">
+                <Briefcase className="size-3.5" /> {p.occupation}
+              </span>
+            ) : null}
             {p.lastActiveLabel ? <span className="text-[#93e4c0]">● {p.lastActiveLabel}</span> : null}
           </p>
         </div>

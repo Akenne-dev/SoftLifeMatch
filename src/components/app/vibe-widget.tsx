@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, Flame } from "lucide-react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { useMutation } from "urql";
 import { errorMessage } from "@/graphql/client";
@@ -19,15 +20,36 @@ interface Question {
 
 export function VibeQuestionCard({ q, onAnswered }: { q: Question; onAnswered?: () => void }) {
   const [state, answer] = useMutation(AnswerVibeCheckMutation);
+  const [changing, setChanging] = useState(false);
   async function pick(choice: VibeChoice) {
     const res = await answer({ questionId: q.id, choice });
     if (res.error) toast.error(errorMessage(res.error));
     else {
       if (res.data?.answerVibeCheck.reward) toast.success(res.data.answerVibeCheck.reward);
+      setChanging(false);
       onAnswered?.();
     }
   }
   const answered = Boolean(q.myChoice);
+
+  // Once answered it folds down to the question, your answer and how many agree.
+  if (answered && !changing) {
+    const pct = q.myChoice === "A" ? q.stats?.percentA : q.stats?.percentB;
+    return (
+      <div className="flex items-center justify-between gap-3 rounded-2xl border border-ink/8 theme-ivory px-4 py-2.5">
+        <div className="min-w-0">
+          <p className="text-xs text-ink-muted">{q.prompt}</p>
+          <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-sm font-semibold text-ink">
+            <Check className="size-4 text-accent-ink" /> {q.myChoice === "A" ? q.optionA : q.optionB}
+            {pct !== undefined ? <span className="text-xs font-normal text-ink-muted">· {pct}% chose this</span> : null}
+          </p>
+        </div>
+        <button type="button" onClick={() => setChanging(true)} className="shrink-0 rounded-lg px-2 py-1 text-xs font-semibold text-accent-ink hover:underline" aria-label={`Change your answer to “${q.prompt}”`}>
+          Change
+        </button>
+      </div>
+    );
+  }
   return (
     <div className="rounded-2xl border border-ink/8 theme-ivory p-4">
       <p className="font-display font-bold text-ink">{q.prompt}</p>

@@ -23,6 +23,7 @@ export function PhotoManager({ photos, name, seed, onChanged }: { photos: Photo[
   const [, remove] = useMutation(RemoveProfilePhotoMutation);
   const [, reorder] = useMutation(ReorderProfilePhotosMutation);
   const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const asMain = useRef(true);
   const main = photos[0];
@@ -49,13 +50,30 @@ export function PhotoManager({ photos, name, seed, onChanged }: { photos: Photo[
     if (res.error) throw new Error(errorMessage(res.error));
   }
 
-  function onFile(file: File) {
+  /** Uploads in the order chosen. With the profile picture button, the first one becomes it. */
+  function onFiles(files: File[]) {
+    const room = MAX_PHOTOS - photos.length;
+    const chosen = files.slice(0, room);
+    if (files.length > room) toast.info(`You can have up to ${MAX_PHOTOS} photos, so only the first ${room} will be added.`);
     void run(async () => {
-      const token = await uploadFile(client, file, "PROFILE_PHOTO");
-      const res = await upload({ uploadToken: token }, TOUCHES);
-      if (res.error) throw new Error(errorMessage(res.error));
-      if (asMain.current && photos.length > 0) await makeMain(res.data!.uploadProfilePhoto.id);
-      toast.success(asMain.current ? "Profile picture saved" : "Photo added");
+      const added: string[] = [];
+      for (const [i, file] of chosen.entries()) {
+        if (chosen.length > 1) setProgress(`Uploading ${i + 1} of ${chosen.length}…`);
+        // One bad file shouldn't stop the others.
+        try {
+          const token = await uploadFile(client, file, "PROFILE_PHOTO");
+          const res = await upload({ uploadToken: token }, TOUCHES);
+          if (res.error) throw new Error(errorMessage(res.error));
+          added.push(res.data!.uploadProfilePhoto.id);
+        } catch (e) {
+          toast.error(chosen.length > 1 ? `${file.name}: ${(e as Error).message}` : (e as Error).message);
+        }
+      }
+      setProgress(null);
+      const [first] = added;
+      if (!first) return;
+      if (asMain.current && photos.length > 0) await makeMain(first, [...photos.map((p) => p.id), ...added]);
+      toast.success(added.length > 1 ? `${added.length} photos saved` : asMain.current ? "Profile picture saved" : "Photo added");
     });
   }
 
@@ -69,7 +87,9 @@ export function PhotoManager({ photos, name, seed, onChanged }: { photos: Photo[
           <Button variant="accent" onClick={() => choose(true)} disabled={busy || photos.length >= MAX_PHOTOS}>
             {busy ? <Loader2 className="animate-spin" /> : <Camera />} {main ? "Change profile picture" : "Upload profile picture"}
           </Button>
-          {photos.length >= MAX_PHOTOS ? <p className="text-xs text-ink-muted">You have {MAX_PHOTOS} photos. Remove one to upload another.</p> : null}
+          <p role="status" className="text-xs text-ink-muted">
+            {progress ?? (photos.length >= MAX_PHOTOS ? `You have ${MAX_PHOTOS} photos. Remove one to upload another.` : `${photos.length} of ${MAX_PHOTOS} photos. You can choose several at once.`)}
+          </p>
         </div>
       </div>
 
@@ -106,7 +126,7 @@ export function PhotoManager({ photos, name, seed, onChanged }: { photos: Photo[
           ))}
           {photos.length < MAX_PHOTOS ? (
             <button type="button" onClick={() => choose(false)} disabled={busy} className="grid aspect-[3/4] place-content-center justify-items-center gap-1 rounded-[var(--radius-card)] border-2 border-dashed border-ink/20 text-sm font-semibold text-ink-muted transition hover:border-accent hover:text-accent-ink">
-              <ImagePlus className="size-6" /> Add photo
+              <ImagePlus className="size-6" /> Add photos
             </button>
           ) : null}
         </div>
@@ -115,13 +135,14 @@ export function PhotoManager({ photos, name, seed, onChanged }: { photos: Photo[
       <input
         ref={input}
         type="file"
+        multiple
         accept="image/jpeg,image/png,image/webp"
-        aria-label="Choose a photo"
+        aria-label="Choose photos"
         hidden
         onChange={(e) => {
-          const file = e.target.files?.[0];
+          const files = Array.from(e.target.files ?? []);
           e.target.value = "";
-          if (file) onFile(file);
+          if (files.length) onFiles(files);
         }}
       />
     </div>

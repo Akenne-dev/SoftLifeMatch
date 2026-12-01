@@ -1,6 +1,6 @@
 "use client";
 
-import { Ban, Dna, Flag, Gift, Heart, Loader2, MapPin, MessageCircle, MoreHorizontal, Smile, Sparkles, Users } from "lucide-react";
+import { Ban, Briefcase, Dna, Flag, Gift, Heart, Loader2, Mars, MapPin, MessageCircle, MessageSquareQuote, MoreHorizontal, NonBinary, Smile, Sparkles, UserRound, Users, Venus } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
@@ -21,6 +21,8 @@ import { BlockUserMutation, ReportUserMutation } from "@/graphql/documents/trust
 import type { ConnectionMode } from "@/graphql/generated/graphql";
 import { COMMUNICATION_LABEL, CORE_VALUE_LABEL, ENERGY_LEVELS, GENDER_LABEL, LIFESTYLE_FIELDS, LOVE_LANGUAGE_LABEL, type LifestyleKey } from "@/lib/constants";
 import { cn } from "@/lib/utils";
+
+const GENDER_ICON = { WOMAN: Venus, MAN: Mars, NON_BINARY: NonBinary, OTHER: UserRound };
 
 export default function ProfileViewPage() {
   const { id } = useParams<{ id: string }>();
@@ -47,6 +49,7 @@ export default function ProfileViewPage() {
   if (!p) return <EmptyState icon={<Users />} title="Profile not available" body="This profile may be private, paused or no longer on SoftLifeMatch." action={<Button asChild><Link href="/app/discover">Back to Discover</Link></Button>} />;
 
   const rel = p.relationship;
+  const GenderIcon = p.gender ? GENDER_ICON[p.gender] : UserRound;
   const availableModes: ConnectionMode[] = [...(p.datingEnabled ? (["DATING"] as const) : []), ...(p.friendshipEnabled ? (["FRIENDSHIP"] as const) : [])];
 
   async function sendLike() {
@@ -68,7 +71,7 @@ export default function ProfileViewPage() {
           <ProfileArt seed={p.avatarSeed} name={p.displayName} photoUrl={p.photos[0]?.url} className="aspect-[4/5] w-full text-6xl" rounded="rounded-[var(--radius-panel)]" />
           {p.photos.length > 1 ? (
             <div className="grid grid-cols-3 gap-2">
-              {p.photos.slice(1, 4).map((ph) => (
+              {p.photos.slice(1).map((ph) => (
                 <ProfileArt key={ph.id} seed={ph.avatarSeed} name={p.displayName} photoUrl={ph.url} className="aspect-square w-full text-xl" showInitials={false} />
               ))}
             </div>
@@ -91,9 +94,21 @@ export default function ProfileViewPage() {
                   <MapPin className="size-4" /> {p.city}
                 </span>
               ) : null}
-              {p.gender ? <span>{p.gender === "OTHER" && p.genderLabel ? p.genderLabel : GENDER_LABEL[p.gender]}</span> : null}
-              {p.pronouns ? <span>{p.pronouns}</span> : null}
-              {p.occupation ? <span>{p.occupation}</span> : null}
+              {p.gender ? (
+                <span className="flex items-center gap-1">
+                  <GenderIcon className="size-4" /> {p.gender === "OTHER" && p.genderLabel ? p.genderLabel : GENDER_LABEL[p.gender]}
+                </span>
+              ) : null}
+              {p.pronouns ? (
+                <span className="flex items-center gap-1">
+                  <MessageSquareQuote className="size-4" /> {p.pronouns}
+                </span>
+              ) : null}
+              {p.occupation ? (
+                <span className="flex items-center gap-1">
+                  <Briefcase className="size-4" /> {p.occupation}
+                </span>
+              ) : null}
             </p>
           </div>
 
