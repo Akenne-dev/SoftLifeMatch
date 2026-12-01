@@ -1,25 +1,36 @@
 "use client";
 
 import { motion, useMotionValue, useTransform } from "motion/react";
-import { useRef, type ReactNode } from "react";
+import { useRef, useSyncExternalStore, type ReactNode } from "react";
 
 const THRESHOLD = 110;
 
-/** Drag a card right to like, left to pass. The buttons on the card do the same. */
+/** The same width at which the layout becomes the desktop one. */
+const WIDE = "(min-width: 1024px)";
+const watchWide = (change: () => void) => {
+  const query = window.matchMedia(WIDE);
+  query.addEventListener("change", change);
+  return () => query.removeEventListener("change", change);
+};
+const readWide = () => window.matchMedia(WIDE).matches;
+
+/** On narrow screens, drag a card right to like, left to pass. The buttons on the card do the same. */
 export function SwipeCard({ children, onLike, onPass, disabled }: { children: ReactNode; onLike?: () => void; onPass: () => void; disabled?: boolean }) {
   const x = useMotionValue(0);
   const rotate = useTransform(x, [-300, 300], [-12, 12]);
   const likeOpacity = useTransform(x, [30, THRESHOLD], [0, 1]);
   const passOpacity = useTransform(x, [-THRESHOLD, -30], [1, 0]);
   const dragged = useRef(false);
+  const wide = useSyncExternalStore(watchWide, readWide, () => false);
+  const draggable = !disabled && !wide;
 
   return (
     <motion.div
       data-testid="swipe-card"
       // Links and pictures must not start the browser's own drag, which would cancel the swipe.
-      className="relative cursor-grab select-none active:cursor-grabbing [&_a]:[-webkit-user-drag:none] [&_img]:pointer-events-none"
+      className="relative select-none max-lg:cursor-grab max-lg:active:cursor-grabbing [&_a]:[-webkit-user-drag:none] [&_img]:pointer-events-none"
       style={{ x, rotate }}
-      drag={disabled ? false : "x"}
+      drag={draggable ? "x" : false}
       dragConstraints={{ left: 0, right: 0 }}
       dragElastic={0.9}
       onPointerDownCapture={() => (dragged.current = false)}

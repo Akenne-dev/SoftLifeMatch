@@ -143,7 +143,7 @@ async function eligible(q: Queryable, viewerId: string, mode: ConnectionMode, fi
        and case when $2 = 'DATING' then p.dating_enabled else p.friendship_enabled end
        and coalesce(ps.profile_visibility, 'EVERYONE') = 'EVERYONE'
        and not exists (select 1 from public.blocks b where (b.blocker_id = me.id and b.blocked_id = p.user_id) or (b.blocker_id = p.user_id and b.blocked_id = me.id))
-       and not exists (select 1 from public.likes l where l.from_user = me.id and l.to_user = p.user_id and l.mode = $2)
+       and not exists (select 1 from public.likes l where l.from_user = me.id and l.to_user = p.user_id) -- asked already, either kind
        and not exists (select 1 from public.passes pa where pa.from_user = me.id and pa.to_user = p.user_id and pa.mode = $2 and pa.expires_at > now())
        and not exists (select 1 from public.matches m where m.user_a = least(me.id, p.user_id) and m.user_b = greatest(me.id, p.user_id) and m.ended_at is null) -- already connected in any mode
        ${extra.map((c) => `and ${c}`).join("\n       ")}
@@ -241,6 +241,30 @@ export function mergeModes(dating: RankedCandidate[], friendship: RankedCandidat
     .sort((a, b) => b.best.rankScore - a.best.rankScore)
     .slice(0, limit)
     .map(({ best, modes }) => toCard(best, [...modes].sort()));
+}
+
+/**
+ * What the viewer can ask for on each card: every kind of connection both people
+ * are open to, whichever tab the card is shown in.
+ */
+export async function withOpenModes(db: Database, viewerId: string, cards: DiscoveryCardModel[]): Promise<DiscoveryCardModel[]> {
+  if (cards.length === 0) return cards;
+  const rows = await db.asService((q) =>
+    q.query<{ user_id: string; mode: ConnectionMode }>(
+      `select p.user_id, up.mode from public.profiles p
+       join public.user_preferences up on up.user_id = p.user_id and up.discoverable
+       join public.profiles me on me.user_id = $1
+       where p.user_id = any($2::uuid[])
+         and ((up.mode = 'DATING' and p.dating_enabled and me.dating_enabled)
+           or (up.mode = 'FRIENDSHIP' and p.friendship_enabled and me.friendship_enabled))
+       order by up.mode`,
+      [viewerId, cards.map((c) => c.userId)],
+    ),
+  );
+  return cards.map((c) => {
+    const modes = rows.filter((r) => r.user_id === c.userId).map((r) => r.mode);
+    return modes.length ? { ...c, availableModes: modes } : c;
+  });
 }
 
 export async function recordImpressions(db: Database, viewerId: string, cards: DiscoveryCardModel[]): Promise<void> {

@@ -67,8 +67,10 @@ export default function ProfileViewPage() {
 
   return (
     <div className="mx-auto max-w-4xl" data-mode={rel?.matchMode ?? (p.datingEnabled ? "DATING" : "FRIENDSHIP")}>
-      <div className="grid gap-6 md:grid-cols-[1fr_1.1fr]">
-        <div className="space-y-3">
+      {/* On phones the column wrappers disappear, and `order` puts photos, details, then the rest. */}
+      <div className="grid gap-5 md:grid-cols-[1fr_1.1fr] md:items-start md:gap-6">
+        <div className="contents md:flex md:flex-col md:gap-5">
+        <div className="order-1 space-y-3">
           <ProfileArt seed={p.avatarSeed} name={p.displayName} photoUrl={p.photos[0]?.url} className="aspect-[4/5] w-full text-6xl" rounded="rounded-[var(--radius-panel)]" />
           {p.photos.length > 1 ? (
             <div className="grid grid-cols-3 gap-2">
@@ -79,7 +81,80 @@ export default function ProfileViewPage() {
           ) : null}
         </div>
 
-        <div className="space-y-5">
+        {p.interests.length ? (
+          <Card className="order-3 p-5">
+            <h2 className="font-display font-bold text-ink">Interests</h2>
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {p.interests.map((i) => (
+                <Badge key={i.id} tone="accent">
+                  <Icon name={i.icon} /> {i.name}
+                </Badge>
+              ))}
+            </div>
+          </Card>
+        ) : null}
+
+        {p.communicationStyle || p.loveLanguages.length || p.coreValues.length || p.lifestyle.length ? (
+          <Card className="order-4 p-5">  
+            <h2 className="font-display font-bold text-ink">{p.isMe ? "How you connect" : "How they connect"}</h2>  
+            <dl className="mt-3 space-y-2 text-sm">  
+              {p.communicationStyle ? (  
+                <div className="flex justify-between gap-3">  
+                  <dt className="text-ink-muted">Prefers</dt>  
+                  <dd className="font-semibold text-ink">{COMMUNICATION_LABEL[p.communicationStyle]}</dd>  
+                </div>  
+              ) : null}  
+              {p.loveLanguages.length ? (  
+                <div className="flex justify-between gap-3">  
+                  <dt className="text-ink-muted">Feels appreciated through</dt>  
+                  <dd className="text-right font-semibold text-ink">{p.loveLanguages.map((l) => LOVE_LANGUAGE_LABEL[l] ?? l).join(", ")}</dd>  
+                </div>  
+              ) : null}  
+              {p.coreValues.length ? (  
+                <div className="flex justify-between gap-3">  
+                  <dt className="text-ink-muted">Values</dt>  
+                  <dd className="text-right font-semibold text-ink">{p.coreValues.map((v) => CORE_VALUE_LABEL[v] ?? v).join(", ")}</dd>  
+                </div>  
+              ) : null}  
+              {p.lifestyle.map((l) => (  
+                <div key={l.key} className="flex justify-between gap-3">  
+                  <dt className="text-ink-muted">{LIFESTYLE_FIELDS[l.key as LifestyleKey]?.label ?? l.key}</dt>  
+                  <dd className="font-semibold text-ink">{l.value}</dd>  
+                </div>  
+              ))}  
+            </dl>  
+          </Card>
+        ) : null}
+
+        {p.loveDna ? (
+          <Card className="order-5 p-5">
+            <h2 className="flex items-center gap-2 font-display font-bold text-ink">
+              <Dna className="size-4 text-accent-ink" /> Love DNA: {p.loveDna.title}
+            </h2>
+            <p className="mt-1 text-sm italic text-ink-muted">“{p.loveDna.tagline}”</p>
+            <div className="mt-3 space-y-2">
+              {p.loveDna.dimensions
+                .slice()
+                .sort((a, b) => b.score - a.score)
+                .slice(0, 4)
+                .map((d) => (
+                  <div key={d.key}>
+                    <div className="flex justify-between text-xs font-semibold text-ink">
+                      <span>{d.label}</span>
+                      <span>{d.score}</span>
+                    </div>
+                    <div className="mt-1 h-1.5 rounded-full bg-ink/8">
+                      <div className="h-full rounded-full bg-accent-strong" style={{ width: `${d.score}%` }} />
+                    </div>
+                  </div>
+                ))}
+            </div>
+          </Card>
+        ) : null}
+        </div>
+
+        <div className="contents md:flex md:flex-col md:gap-5">
+        <div className="order-2 space-y-5">
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <TrustBadges verified={p.isPhotoVerified} />
@@ -215,87 +290,16 @@ export default function ProfileViewPage() {
             </Card>
           ))}
         </div>
-      </div>
-
-      <div className="mt-8 grid gap-5 md:grid-cols-2">
-        {p.interests.length ? (
-          <Card className="p-5">
-            <h2 className="font-display font-bold text-ink">Interests</h2>
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              {p.interests.map((i) => (
-                <Badge key={i.id} tone="accent">
-                  <Icon name={i.icon} /> {i.name}
-                </Badge>
-              ))}
-            </div>
-          </Card>
-        ) : null}
-
-        <Card className="p-5">
-          <h2 className="font-display font-bold text-ink">How they connect</h2>
-          <dl className="mt-3 space-y-2 text-sm">
-            {p.communicationStyle ? (
-              <div className="flex justify-between gap-3">
-                <dt className="text-ink-muted">Prefers</dt>
-                <dd className="font-semibold text-ink">{COMMUNICATION_LABEL[p.communicationStyle]}</dd>
-              </div>
-            ) : null}
-            {p.loveLanguages.length ? (
-              <div className="flex justify-between gap-3">
-                <dt className="text-ink-muted">Feels appreciated through</dt>
-                <dd className="text-right font-semibold text-ink">{p.loveLanguages.map((l) => LOVE_LANGUAGE_LABEL[l] ?? l).join(", ")}</dd>
-              </div>
-            ) : null}
-            {p.coreValues.length ? (
-              <div className="flex justify-between gap-3">
-                <dt className="text-ink-muted">Values</dt>
-                <dd className="text-right font-semibold text-ink">{p.coreValues.map((v) => CORE_VALUE_LABEL[v] ?? v).join(", ")}</dd>
-              </div>
-            ) : null}
-            {p.lifestyle.map((l) => (
-              <div key={l.key} className="flex justify-between gap-3">
-                <dt className="text-ink-muted">{LIFESTYLE_FIELDS[l.key as LifestyleKey]?.label ?? l.key}</dt>
-                <dd className="font-semibold text-ink">{l.value}</dd>
-              </div>
-            ))}
-          </dl>
-        </Card>
-
-        {p.loveDna ? (
-          <Card className="p-5">
-            <h2 className="flex items-center gap-2 font-display font-bold text-ink">
-              <Dna className="size-4 text-accent-ink" /> Love DNA: {p.loveDna.title}
-            </h2>
-            <p className="mt-1 text-sm italic text-ink-muted">“{p.loveDna.tagline}”</p>
-            <div className="mt-3 space-y-2">
-              {p.loveDna.dimensions
-                .slice()
-                .sort((a, b) => b.score - a.score)
-                .slice(0, 4)
-                .map((d) => (
-                  <div key={d.key}>
-                    <div className="flex justify-between text-xs font-semibold text-ink">
-                      <span>{d.label}</span>
-                      <span>{d.score}</span>
-                    </div>
-                    <div className="mt-1 h-1.5 rounded-full bg-ink/8">
-                      <div className="h-full rounded-full bg-accent-strong" style={{ width: `${d.score}%` }} />
-                    </div>
-                  </div>
-                ))}
-            </div>
-          </Card>
-        ) : null}
 
         {p.vibeAnswers.length ? (
-          <Card className="p-5">
+          <Card className="order-6 p-5">
             <h2 className="flex items-center gap-2 font-display font-bold text-ink">
               <Sparkles className="size-4 text-accent-ink" /> Vibe Check answers
             </h2>
             <ul className="mt-3 space-y-2 text-sm">
               {p.vibeAnswers.map((v) => {
                 const theirs = v.choice === "A" ? v.question.optionA : v.question.optionB;
-                const same = v.question.myChoice === v.choice;
+                const same = !p.isMe && v.question.myChoice === v.choice;
                 return (
                   <li key={v.question.id} className="flex items-center justify-between gap-3 rounded-xl bg-canvas px-3 py-2">
                     <span className="text-ink-muted">{v.question.prompt}</span>
@@ -309,7 +313,7 @@ export default function ProfileViewPage() {
             </ul>
           </Card>
         ) : null}
-
+        </div>
       </div>
 
       <Dialog open={Boolean(likeMode)} onOpenChange={(o) => !o && setLikeMode(null)}>

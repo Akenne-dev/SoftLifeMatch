@@ -51,7 +51,11 @@ test.describe.serial("two members meet", () => {
     await expect(zuri.getByRole("article", { name: "Kofi's profile" })).toHaveCount(0);
 
     await kofi.goto("/app/discover");
-    // Kofi swipes Zuri's card to the right, like on a phone (in Friends, to match her request).
+    // Wide screens show a plain card: no swipe hint.
+    await expect(kofi.getByText("Swipe right to like")).toBeHidden();
+    // Kofi swipes Zuri's card to the right on a phone-sized screen (in Friends, to match her request).
+    const wide = kofi.viewportSize()!;
+    await kofi.setViewportSize({ width: 390, height: 844 });
     await kofi.getByRole("tab", { name: "Friends" }).click();
     await kofi.waitForTimeout(1500); // the deck reloads for the new tab
     await expect(kofi.getByRole("article", { name: "Zuri's profile" })).toBeVisible();
@@ -61,6 +65,7 @@ test.describe.serial("two members meet", () => {
     await kofi.mouse.down();
     await kofi.mouse.move(start.x + 260, start.y, { steps: 12 });
     await kofi.mouse.up();
+    await kofi.setViewportSize(wide);
     for (const [page, names] of [[kofi, "Kofi and Zuri"], [zuri, "Zuri and Kofi"]] as const) {
       const celebration = page.getByRole("dialog", { name: "New match" });
       await expect(celebration).toBeVisible();

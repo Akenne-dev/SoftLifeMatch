@@ -565,3 +565,11 @@ Results: type check, lint and build pass; code tests and 35 browser tests pass. 
 - Stock photos were downloaded again at higher resolution with the same framing; many had been smaller than the space they filled.
 - Landing photos are now served at quality 90, and the carousel's small cards ask for a large enough version.
 - The owner's new photos (couple, women meeting, headphones) and card names are included. The two smallest were enlarged and sharpened; full-size originals would be sharper still.
+
+## Step 41 - Discover and profile fixes (1 December 2026)
+
+- Discover cards offer "Be friends" and "Interested" in every tab when both people are open to each. A request of either kind removes the person from suggestions.
+- Wide screens show a plain card with previous and next arrows; swiping and its hint remain on narrow screens.
+- Corrected the Discover description: the person you ask does see your request.
+- Own profile no longer says "same as you". On wide screens the profile is two independent columns; an empty "How they connect" box is hidden.
+- Phone carousel: the heart no longer covers the verified tick.
