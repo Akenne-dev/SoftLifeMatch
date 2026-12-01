@@ -38,11 +38,24 @@ export async function notify(
 export async function publishNotificationsSince(db: Database, pubsub: AppPubSub, userIds: string[], since: Date, actorId?: string): Promise<void> {
   if (userIds.length === 0) return;
   const rows = await db.asService((q) =>
-    q.query<{ id: string; user_id: string; title: string; body: string | null; link: string | null }>(
+    q.query<PublishedNotification>(
       `select id, user_id, title, body, link from public.notifications where user_id = any($1::uuid[]) and created_at >= $2 order by created_at`,
       [userIds, since.toISOString()],
     ),
   );
+  publishNotifications(db, pubsub, rows, actorId);
+}
+
+export interface PublishedNotification {
+  id: string;
+  user_id: string;
+  title: string;
+  body: string | null;
+  link: string | null;
+}
+
+/** Sends saved notifications to open screens and to members' devices. */
+export function publishNotifications(db: Database, pubsub: AppPubSub, rows: PublishedNotification[], actorId?: string): void {
   for (const r of rows) pubsub.publish("NOTIFICATION", r.user_id, { notificationId: r.id });
   pushLater(
     db,

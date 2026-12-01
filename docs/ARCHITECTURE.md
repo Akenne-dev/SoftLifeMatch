@@ -39,6 +39,7 @@ All application data goes through GraphQL. Five plain HTTP routes exist where HT
 | `GET /api/media/*` | `<img>` and `<audio>` need URLs | Short-lived signed token issued only after an access check |
 | `POST /api/webhooks/paystack` | Called by Paystack | HMAC-SHA512 signature; idempotent |
 | `GET /api/auth/callback` | Supabase email links | One-time code exchange |
+| `GET /api/cron/activity-reminders` | Scheduler | `CRON_SECRET` bearer token |
 | `GET /api/cron/safety-checkins` | Scheduler | `CRON_SECRET` bearer token |
 
 ## Security layers
