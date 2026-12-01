@@ -1,14 +1,12 @@
 "use client";
 
-import { ArrowLeft, BadgeCheck, Flag, Images, LayoutDashboard, ScrollText, ShieldAlert, Users } from "lucide-react";
+import { ArrowLeft, BadgeCheck, Flag, Images, LayoutDashboard, ScrollText, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { useQuery } from "urql";
-import { LogoutButton } from "@/components/app/logout-button";
 import { Logo } from "@/components/marketing/logo";
-import { Button } from "@/components/ui/button";
-import { EmptyState, Spinner } from "@/components/ui/primitives";
+import { Spinner } from "@/components/ui/primitives";
 import { AppShellQuery } from "@/graphql/documents/account";
 import { cn } from "@/lib/utils";
 
@@ -32,31 +30,13 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.dataset.mode = "COMBINED";
-    if (data && !data.me) router.replace("/login?next=/admin");
+    // Signed out, or not staff: the admin sign-in page explains and offers a way in.
+    if (data && (!data.me || data.me.role === "USER")) router.replace("/admin/login");
   }, [data, router]);
 
   if (fetching && !data) return <div className="grid min-h-dvh place-items-center"><Spinner /></div>;
   const me = data?.me;
-  if (!me) return null;
-  if (me.role === "USER") {
-    return (
-      <div className="mx-auto max-w-md p-10">
-        <EmptyState
-          icon={<ShieldAlert />}
-          title="Staff only"
-          body={`This area is for the SoftLifeMatch team. You're signed in as ${me.email}${me.emailVerified ? "" : ", and that email isn't confirmed yet"}.`}
-          action={
-            <div className="flex flex-wrap justify-center gap-2">
-              <Button asChild>
-                <Link href="/app">Back to the app</Link>
-              </Button>
-              <LogoutButton />
-            </div>
-          }
-        />
-      </div>
-    );
-  }
+  if (!me || me.role === "USER") return null;
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[240px_1fr]">

@@ -90,7 +90,7 @@ Save, then **Manual Deploy → Deploy latest commit**. In the build log you shou
 
 1. Open your site and sign up with the address in `ADMIN_EMAILS` (or use Continue with Google with it).
 2. Confirm the email (Google does this automatically).
-3. Go to `https://softlifematch.onrender.com/admin`.
+3. Sign in at `https://softlifematch.onrender.com/admin/login`.
 
 ## Test before your boss does
 

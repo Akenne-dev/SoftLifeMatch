@@ -1065,6 +1065,7 @@ export type Mutation = {
   refreshSession: AuthPayload;
   register: AuthPayload;
   removeProfilePhoto: Scalars['Boolean']['output'];
+  removePushSubscription: Scalars['Boolean']['output'];
   reorderProfilePhotos: Array<Photo>;
   reportActivity: Report;
   reportCommunity: Report;
@@ -1082,11 +1083,14 @@ export type Mutation = {
   revealProfile: ChemistrySession;
   reviewReport: AdminReport;
   reviewVerification: AdminVerification;
+  savePushSubscription: Scalars['Boolean']['output'];
   scheduleSafetyCheckin: SafetyCheckin;
   sendCompliment: Scalars['Boolean']['output'];
   sendGift: GiftTransaction;
   sendLike: LikeResult;
   sendMessage: Message;
+  /** Sends a notification to your own devices, to check that they arrive. */
+  sendTestPush: Scalars['Boolean']['output'];
   setAnniversary: ConnectionJourney;
   setIntentions: Profile;
   setInterests: Profile;
@@ -1362,6 +1366,11 @@ export type MutationRemoveProfilePhotoArgs = {
 };
 
 
+export type MutationRemovePushSubscriptionArgs = {
+  endpoint: Scalars['String']['input'];
+};
+
+
 export type MutationReorderProfilePhotosArgs = {
   photoIds: Array<Scalars['ID']['input']>;
 };
@@ -1450,6 +1459,11 @@ export type MutationReviewVerificationArgs = {
   approve: Scalars['Boolean']['input'];
   note: Scalars['String']['input'];
   recordId: Scalars['ID']['input'];
+};
+
+
+export type MutationSavePushSubscriptionArgs = {
+  input: PushSubscriptionInput;
 };
 
 
@@ -1845,6 +1859,13 @@ export type PublicLoveDnaCard = {
   result: LoveDnaResult;
 };
 
+/** What the browser hands over when someone turns notifications on. */
+export type PushSubscriptionInput = {
+  auth: Scalars['String']['input'];
+  endpoint: Scalars['String']['input'];
+  p256dh: Scalars['String']['input'];
+};
+
 export type Query = {
   __typename?: 'Query';
   activities: ActivityConnection;
@@ -1911,6 +1932,8 @@ export type Query = {
   profilePromptCatalogue: Array<PromptTemplate>;
   /** Public share card (only when the owner enabled public sharing). */
   publicLoveDna?: Maybe<PublicLoveDnaCard>;
+  /** The key a browser needs to subscribe to this site's notifications. */
+  pushPublicKey: Scalars['String']['output'];
   recommendedProfiles: Array<DiscoveryCard>;
   safetyCheckins: Array<SafetyCheckin>;
   safetyTips: Array<Scalars['String']['output']>;
@@ -2601,6 +2624,7 @@ export type ResolversTypes = {
   PromptInput: PromptInput;
   PromptTemplate: ResolverTypeWrapper<PromptTemplate>;
   PublicLoveDnaCard: ResolverTypeWrapper<Omit<PublicLoveDnaCard, 'result'> & { result: ResolversTypes['LoveDnaResult'] }>;
+  PushSubscriptionInput: PushSubscriptionInput;
   Query: ResolverTypeWrapper<Record<PropertyKey, never>>;
   RegisterInput: RegisterInput;
   RelationshipStatus: RelationshipStatus;
@@ -2752,6 +2776,7 @@ export type ResolversParentTypes = {
   PromptInput: PromptInput;
   PromptTemplate: PromptTemplate;
   PublicLoveDnaCard: Omit<PublicLoveDnaCard, 'result'> & { result: ResolversParentTypes['LoveDnaResult'] };
+  PushSubscriptionInput: PushSubscriptionInput;
   Query: Record<PropertyKey, never>;
   RegisterInput: RegisterInput;
   Report: Report;
@@ -3489,6 +3514,7 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   refreshSession?: Resolver<ResolversTypes['AuthPayload'], ParentType, ContextType>;
   register?: Resolver<ResolversTypes['AuthPayload'], ParentType, ContextType, RequireFields<MutationRegisterArgs, 'input'>>;
   removeProfilePhoto?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationRemoveProfilePhotoArgs, 'photoId'>>;
+  removePushSubscription?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationRemovePushSubscriptionArgs, 'endpoint'>>;
   reorderProfilePhotos?: Resolver<Array<ResolversTypes['Photo']>, ParentType, ContextType, RequireFields<MutationReorderProfilePhotosArgs, 'photoIds'>>;
   reportActivity?: Resolver<ResolversTypes['Report'], ParentType, ContextType, RequireFields<MutationReportActivityArgs, 'activityId' | 'reason'>>;
   reportCommunity?: Resolver<ResolversTypes['Report'], ParentType, ContextType, RequireFields<MutationReportCommunityArgs, 'communityId' | 'reason'>>;
@@ -3506,11 +3532,13 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   revealProfile?: Resolver<ResolversTypes['ChemistrySession'], ParentType, ContextType, RequireFields<MutationRevealProfileArgs, 'sessionId'>>;
   reviewReport?: Resolver<ResolversTypes['AdminReport'], ParentType, ContextType, RequireFields<MutationReviewReportArgs, 'decision' | 'note' | 'reportId'>>;
   reviewVerification?: Resolver<ResolversTypes['AdminVerification'], ParentType, ContextType, RequireFields<MutationReviewVerificationArgs, 'approve' | 'note' | 'recordId'>>;
+  savePushSubscription?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationSavePushSubscriptionArgs, 'input'>>;
   scheduleSafetyCheckin?: Resolver<ResolversTypes['SafetyCheckin'], ParentType, ContextType, RequireFields<MutationScheduleSafetyCheckinArgs, 'input'>>;
   sendCompliment?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationSendComplimentArgs, 'body' | 'profileId'>>;
   sendGift?: Resolver<ResolversTypes['GiftTransaction'], ParentType, ContextType, RequireFields<MutationSendGiftArgs, 'input'>>;
   sendLike?: Resolver<ResolversTypes['LikeResult'], ParentType, ContextType, RequireFields<MutationSendLikeArgs, 'input'>>;
   sendMessage?: Resolver<ResolversTypes['Message'], ParentType, ContextType, RequireFields<MutationSendMessageArgs, 'input'>>;
+  sendTestPush?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   setAnniversary?: Resolver<ResolversTypes['ConnectionJourney'], ParentType, ContextType, RequireFields<MutationSetAnniversaryArgs, 'matchId'>>;
   setIntentions?: Resolver<ResolversTypes['Profile'], ParentType, ContextType, RequireFields<MutationSetIntentionsArgs, 'energyLevels' | 'intentions'>>;
   setInterests?: Resolver<ResolversTypes['Profile'], ParentType, ContextType, RequireFields<MutationSetInterestsArgs, 'interestIds'>>;
@@ -3736,6 +3764,7 @@ export type QueryResolvers<ContextType = GraphQLContext, ParentType extends Reso
   profile?: Resolver<Maybe<ResolversTypes['Profile']>, ParentType, ContextType, RequireFields<QueryProfileArgs, 'id'>>;
   profilePromptCatalogue?: Resolver<Array<ResolversTypes['PromptTemplate']>, ParentType, ContextType>;
   publicLoveDna?: Resolver<Maybe<ResolversTypes['PublicLoveDnaCard']>, ParentType, ContextType, RequireFields<QueryPublicLoveDnaArgs, 'slug'>>;
+  pushPublicKey?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   recommendedProfiles?: Resolver<Array<ResolversTypes['DiscoveryCard']>, ParentType, ContextType, RequireFields<QueryRecommendedProfilesArgs, 'limit'>>;
   safetyCheckins?: Resolver<Array<ResolversTypes['SafetyCheckin']>, ParentType, ContextType>;
   safetyTips?: Resolver<Array<ResolversTypes['String']>, ParentType, ContextType>;

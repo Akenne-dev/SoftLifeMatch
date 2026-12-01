@@ -2,6 +2,7 @@ import { messageBodySchema } from "@/lib/validation";
 import { GIFT_EMOJI } from "@/server/domain/gifts";
 import { SAFETY_TIP, screenText } from "@/server/domain/moderation";
 import { recordMessageMilestones, recordStreak } from "@/server/services/engagement";
+import { pushChatMessage } from "@/server/services/push";
 import { confirmUpload, mediaUrl } from "@/server/services/storage";
 import { requireViewer, type GraphQLContext } from "../context";
 import { badInput, forbidden, fromDatabaseError, guard, notFound } from "../errors";
@@ -204,6 +205,7 @@ export const messagingResolvers: Resolvers = {
         if (matchMode === "FRIENDSHIP") await recordStreak(ctx.db, viewer.id, "FRIENDSHIP", { matchId });
         for (const userId of members) ctx.pubsub.publish("MESSAGE", userId, { messageId: message.id, conversationId });
         ctx.pubsub.publish("TYPING", conversationId, { conversationId, userId: viewer.id, typing: false, at: new Date().toISOString() });
+        pushChatMessage(ctx.db, conversationId, viewer.id);
         return message;
       }),
 

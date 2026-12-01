@@ -70,8 +70,10 @@ test("legal pages are clearly marked as drafts", async ({ page }) => {
 test("signed-out visitors can't open the app or admin", async ({ page }) => {
   await page.goto("/app/messages");
   await expect(page).toHaveURL(/\/login\?next=/);
-  await page.goto("/admin");
-  await expect(page).toHaveURL(/\/login\?next=/);
+  await page.goto("/admin/users");
+  await expect(page).toHaveURL(/\/admin\/login\?next=/);
+  await expect(page.getByRole("heading", { name: "Staff sign in" })).toBeVisible();
+  await expectNoSidewaysScroll(page);
 });
 
 test("under-18 sign-up is refused", async ({ page }) => {

@@ -47,6 +47,7 @@ export const LIMITS = {
   compliment: { limit: 5, windowMs: 24 * 60 * 60_000 },
   activity: { limit: 10, windowMs: 24 * 60 * 60_000 },
   checkout: { limit: 10, windowMs: 60 * 60_000 },
+  testPush: { limit: 10, windowMs: 60 * 60_000 },
 } as const;
 
 export type LimitName = keyof typeof LIMITS;

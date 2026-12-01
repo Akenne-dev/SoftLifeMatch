@@ -14,6 +14,8 @@ import { randomToken } from "./providers";
  */
 
 export const OAUTH_COOKIE = "slm_oauth";
+/** Set when Google sign-in was started from the staff sign-in page. */
+export const ADMIN_RETURN_COOKIE = "slm_google_admin";
 export const GOOGLE_SIGNUP_COOKIE = "slm_google_signup";
 const OAUTH_TTL = 10 * 60;
 const SIGNUP_TTL = 30 * 60;

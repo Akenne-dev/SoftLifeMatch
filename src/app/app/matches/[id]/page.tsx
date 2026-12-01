@@ -6,13 +6,14 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useMutation, useQuery } from "urql";
+import { ConnectionBadge, EndConnectionButton } from "@/components/app/connection-status";
 import { useShell } from "@/components/app/shell";
 import { IntentionBadges, SectionTitle } from "@/components/app/common";
 import { GiftPicker } from "@/components/app/gift-picker";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Avatar } from "@/components/ui/profile-art";
-import { Badge, Card, ConfirmDialog, Dialog, DialogContent, EmptyState, ErrorNotice, Field, Input, NativeSelect, Skeleton } from "@/components/ui/primitives";
+import { Badge, Card, Dialog, DialogContent, EmptyState, ErrorNotice, Field, Input, NativeSelect, Skeleton } from "@/components/ui/primitives";
 import { errorMessage } from "@/graphql/client";
 import {
   CompleteChallengeMutation,
@@ -21,7 +22,6 @@ import {
   RespondToRelationshipStatusMutation,
   SetAnniversaryMutation,
   StartChallengeMutation,
-  UnmatchMutation,
   UpdateConnectionProgressMutation,
   UpdateRelationshipStatusMutation,
 } from "@/graphql/documents/connect";
@@ -87,11 +87,9 @@ export default function MatchDetailPage() {
   useEffect(() => {
     if (loadedMatch && window.location.hash === "#challenges") document.getElementById("challenges")?.scrollIntoView({ block: "start" });
   }, [loadedMatch]);
-  const [unmatchState, unmatch] = useMutation(UnmatchMutation);
   const [startersState, starters] = useMutation(ConversationStartersMutation);
   const [ideasState, ideas] = useMutation(DateIdeasMutation);
   const [gifting, setGifting] = useState(false);
-  const [confirmUnmatch, setConfirmUnmatch] = useState(false);
   const [statusChoice, setStatusChoice] = useState<RelationshipStatus | "">("");
   const [cupid, setCupid] = useState<{ title: string; suggestions: string[]; notice?: string | null } | null>(null);
 
@@ -127,7 +125,7 @@ export default function MatchDetailPage() {
             <h1 className="font-display text-2xl font-extrabold text-ink">
               You & {other?.displayName}
             </h1>
-            <Badge tone={m.mode === "DATING" ? "coral" : "lavender"}>{m.mode === "DATING" ? "Dating" : "Friends"}</Badge>
+            <ConnectionBadge mode={m.mode} />
             {m.source === "CHEMISTRY" ? <Badge tone="accent">Met through Chemistry</Badge> : null}
           </div>
           <p className="mt-1 text-sm text-ink-muted">Connected {new Date(m.createdAt).toLocaleDateString("en-NG", { day: "numeric", month: "long" })}</p>
@@ -393,9 +391,7 @@ export default function MatchDetailPage() {
       </section>
 
       <div className="flex justify-end">
-        <Button variant="ghost" className="text-danger" onClick={() => setConfirmUnmatch(true)}>
-          <HeartCrack /> Unmatch
-        </Button>
+        <EndConnectionButton matchId={m.id} mode={m.mode} name={other?.displayName ?? "this person"} onEnded={() => router.replace("/app/matches")} />
       </div>
 
       <Dialog open={Boolean(cupid)} onOpenChange={(o) => !o && setCupid(null)}>
@@ -420,19 +416,6 @@ export default function MatchDetailPage() {
           </ul>
         </DialogContent>
       </Dialog>
-      <ConfirmDialog
-        open={confirmUnmatch}
-        onOpenChange={setConfirmUnmatch}
-        title={`Unmatch ${other?.displayName}?`}
-        description="The chat closes for you both and they won't be notified. This can't be undone (but you can both like each other again later)."
-        confirmLabel="Unmatch"
-        busy={unmatchState.fetching}
-        onConfirm={async () => {
-          const res = await unmatch({ matchId: m.id });
-          if (res.error) toast.error(errorMessage(res.error));
-          else router.replace("/app/matches");
-        }}
-      />
       {other ? <GiftPicker open={gifting} onOpenChange={setGifting} recipient={{ id: other.id, name: other.displayName }} mode={m.mode} /> : null}
     </div>
   );
