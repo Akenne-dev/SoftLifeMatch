@@ -12,7 +12,11 @@ safety.webp  https://images.unsplash.com/photo-1668092834733-60f7c0d567a1
 mobile-couple.webp  https://images.unsplash.com/photo-1554445163-2e5f0d18a7c7
 card-titi.webp  https://images.unsplash.com/photo-1765560216006-036b203c13ae
 card-emeka.webp  https://images.unsplash.com/photo-1522529599102-193c0d76b5b6
-mobile-group.webp  https://images.unsplash.com/photo-1630726410985-a1021e8a232a
 face-1.webp  https://images.unsplash.com/photo-1774773132354-0a8a47935dcf
 face-2.webp  https://images.unsplash.com/photo-1507152832244-10d45c7eda57
 face-3.webp  https://images.unsplash.com/photo-1765560215092-e16ae62a6787
+slide-friends.webp  https://images.unsplash.com/photo-1633058713751-1b1b950014a1
+slide-activities.webp  https://images.unsplash.com/photo-1630726410985-a1021e8a232a
+slide-together.webp  https://images.unsplash.com/photo-1592599457454-e6ace3370314
+card-ada.webp  https://images.unsplash.com/photo-1507152832244-10d45c7eda57
+card-femi.webp  https://images.unsplash.com/photo-1761957376713-2cc976cad5c3

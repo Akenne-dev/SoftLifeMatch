@@ -5,7 +5,6 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
 import { ProfileArt } from "@/components/ui/profile-art";
 import { cn } from "@/lib/utils";
-import { SampleLabel } from "./mockups";
 
 /* ------------------------------------------------------------ Dating vs Friendship */
 const MODE_COPY = {
@@ -93,7 +92,6 @@ export function ModeDemo() {
               </div>
             ))}
           </div>
-          <SampleLabel className="mt-4" />
         </div>
       </div>
     </div>
