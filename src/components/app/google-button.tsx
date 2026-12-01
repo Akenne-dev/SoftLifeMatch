@@ -16,14 +16,14 @@ function GoogleMark() {
 }
 
 /** Shown only once Google sign-in has been set up on the server. */
-export function GoogleButton() {
+export function GoogleButton({ forAdmin = false }: { forAdmin?: boolean }) {
   const [{ data }] = useQuery({ query: AppConfigQuery });
   if (!data?.appConfig.googleConfigured) return null;
   return (
     <div className="mt-6">
       <Button asChild variant="outline" size="lg" className="theme-ivory w-full">
         {/* A full page load on purpose: this leaves the site for Google. */}
-        <a href="/api/auth/google">
+        <a href={forAdmin ? "/api/auth/google?to=admin" : "/api/auth/google"}>
           <GoogleMark /> Continue with Google
         </a>
       </Button>

@@ -32,9 +32,10 @@ export async function proxy(request: NextRequest) {
   const signedIn = await hasSession(request);
   const protectedArea = pathname.startsWith("/app") || pathname.startsWith("/admin") || pathname.startsWith("/onboarding");
 
-  if (protectedArea && !signedIn) {
+  // Staff have their own sign-in page, which has to stay open to everyone.
+  if (protectedArea && !signedIn && pathname !== "/admin/login") {
     const url = request.nextUrl.clone();
-    url.pathname = "/login";
+    url.pathname = pathname.startsWith("/admin") ? "/admin/login" : "/login";
     url.search = `?next=${encodeURIComponent(pathname + search)}`;
     return NextResponse.redirect(url);
   }

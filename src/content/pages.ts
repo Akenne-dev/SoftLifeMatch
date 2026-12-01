@@ -66,7 +66,7 @@ export const PAGES: Record<string, PageDoc> = {
     sections: [
       { heading: "Getting started", body: ["Create an account (18+ only), confirm your email, then complete onboarding: your intentions, connection energy, interests and a few prompts. You can change everything later in your profile."] },
       { heading: "Modes", body: ["Dating Mode and Friendship & Activity Mode are separate. Switch between them from the mode switcher. Turning a mode off hides you from discovery in that mode."] },
-      { heading: "Matches and messages", body: ["When two people like each other in the same mode, it's a match and a private chat opens. You can unmatch anytime from the match page; the other person isn't notified."] },
+      { heading: "Matches and messages", body: ["When two people like each other in the same mode, it's a match and a private chat opens. You can undate or unfriend anytime; the other person isn't notified."] },
       { heading: "Activities", body: ["Browse or host activities. Hosts approve guests. Approved guests join a group chat. Use approximate areas, not exact addresses, and meet in public."] },
       { heading: "Verification", body: ["From your profile, start photo verification, copy the pose shown and upload a selfie. A moderator reviews it. The verified badge appears only after approval."] },
       { heading: "Gifts", body: ["Claim your free weekly gifts on the Gifts page and send them to your connections. Romantic gifts only work between dating matches. You can stop receiving gifts in privacy settings."] },

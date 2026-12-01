@@ -259,6 +259,22 @@ describe("matching, discovery and messaging permissions", () => {
     expect(text).toMatch(/NOT_FOUND|wasn't found/);
   });
 
+  it("never offers a connected pair a request of the other kind, even an old one", async () => {
+    const a = await registerAndOnboard(app, { name: "Dayo" });
+    const b = await registerAndOnboard(app, { name: "Ireti" });
+    const LIKE = `mutation($p: ID!, $m: ConnectionMode!) { sendLike(input: { profileId: $p, mode: $m }) { match { id } } }`;
+    await a.client.ok(LIKE, { p: b.id, m: "DATING" });
+    await b.client.ok(LIKE, { p: a.id, m: "DATING" });
+    // A friend request left over from before the one-connection rule.
+    await app.db.asService(async (q) => {
+      await q.query(`alter table public.likes disable trigger likes_one_connection`);
+      await q.query(`insert into public.likes (from_user, to_user, mode) values ($1, $2, 'FRIENDSHIP')`, [b.id, a.id]);
+      await q.query(`alter table public.likes enable trigger likes_one_connection`);
+    });
+    const res = await a.client.ok<{ myLikes: { nodes: unknown[] } }>(`{ myLikes(direction: RECEIVED) { nodes { id } } }`);
+    expect(res.myLikes.nodes).toEqual([]);
+  });
+
   it("unmatching closes the conversation for both people", async () => {
     const a = await registerAndOnboard(app, { name: "Kola" });
     const b = await registerAndOnboard(app, { name: "Lara" });

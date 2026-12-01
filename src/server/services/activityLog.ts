@@ -2,6 +2,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import type { Database, Queryable } from "@/server/db";
 import type { AppPubSub } from "@/server/graphql/pubsub";
+import { pushLater } from "./push";
 
 /**
  * Audit logging for sensitive operations and notification fan-out.
@@ -29,14 +30,22 @@ export async function notify(
   return row!.id;
 }
 
-/** Publish notifications created since `since` (e.g. inside SQL functions) to live subscribers. */
-export async function publishNotificationsSince(db: Database, pubsub: AppPubSub, userIds: string[], since: Date): Promise<void> {
+/**
+ * Publish notifications created since `since` (e.g. inside SQL functions) to open
+ * screens and to members' devices. `actorId` is whoever caused them: they are
+ * looking at the screen already, so their devices are left alone.
+ */
+export async function publishNotificationsSince(db: Database, pubsub: AppPubSub, userIds: string[], since: Date, actorId?: string): Promise<void> {
   if (userIds.length === 0) return;
   const rows = await db.asService((q) =>
-    q.query<{ id: string; user_id: string }>(
-      `select id, user_id from public.notifications where user_id = any($1::uuid[]) and created_at >= $2 order by created_at`,
+    q.query<{ id: string; user_id: string; title: string; body: string | null; link: string | null }>(
+      `select id, user_id, title, body, link from public.notifications where user_id = any($1::uuid[]) and created_at >= $2 order by created_at`,
       [userIds, since.toISOString()],
     ),
   );
   for (const r of rows) pubsub.publish("NOTIFICATION", r.user_id, { notificationId: r.id });
+  pushLater(
+    db,
+    rows.filter((r) => r.user_id !== actorId).map((r) => ({ userId: r.user_id, title: r.title, body: r.body, link: r.link, tag: r.id })),
+  );
 }

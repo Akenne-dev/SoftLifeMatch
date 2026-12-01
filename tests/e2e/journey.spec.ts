@@ -84,6 +84,13 @@ test.describe.serial("two members meet", () => {
     await results.getByRole("link", { name: /Kofi/ }).click();
     await zuri.waitForURL(/\/app\/profile\/[0-9a-f-]{36}$/);
     await expectLoadedImage(zuri, "Photo of Kofi");
+    // Already friends: the profile says so, offers to end it, and asks for nothing else.
+    const body = zuri.getByRole("main");
+    await expect(body.getByText("Friends", { exact: true }).and(body.locator("span")).filter({ visible: true })).toBeVisible();
+    await expect(body.getByRole("button", { name: /^(Be friends|Accept friend|Interested|Like back)$/ })).toHaveCount(0);
+    await body.getByRole("button", { name: "Unfriend" }).click();
+    await expect(zuri.getByRole("dialog", { name: "Unfriend Kofi?" })).toBeVisible();
+    await zuri.getByRole("dialog").getByRole("button", { name: "Cancel" }).click();
     // Like the profile; the owner sees the total.
     await zuri.getByRole("button", { name: "Like profile" }).click();
     await expect(zuri.getByRole("button", { name: "Profile liked" })).toBeVisible();
@@ -176,6 +183,7 @@ test.describe.serial("two members meet", () => {
     await expect(prompts.getByRole("button", { name: "Saved", exact: true })).toBeDisabled();
     await zuri.getByRole("main").getByRole("link", { name: "Preview" }).click();
     await zuri.waitForURL(/\/app\/profile\/[0-9a-f-]{36}$/);
+    await expect(zuri.getByRole("main").locator("dl:visible", { hasText: "Connection energy" })).toContainText("Intention:Slow dating");
     for (const detail of ["Lagos", "Woman", "Designer"]) {
       await expect(zuri.getByRole("main").locator("span:visible", { hasText: new RegExp(`^\\s*${detail}$`) }).first().locator("svg")).toBeVisible();
     }
@@ -366,10 +374,27 @@ test.describe.serial("two members meet", () => {
     expect(zuriErrors).toEqual([]);
   });
 
+  test("settings offers notifications for this device", async () => {
+    await zuri.goto("/app/settings");
+    await expect(zuri.getByRole("heading", { name: "Phone notifications" })).toBeVisible();
+  });
+
+  test("the staff page refuses a member and says why", async () => {
+    await zuri.goto("/admin");
+    await zuri.waitForURL(/\/admin\/login$/);
+    await expect(zuri.getByRole("heading", { name: "No admin access" })).toBeVisible();
+    await expect(zuri.getByRole("main")).toContainText("zuri.e2e@example.com");
+    await expect(zuri.getByRole("main")).toContainText("isn't confirmed");
+    await expect(zuri.getByRole("button", { name: "Log out" })).toBeVisible();
+  });
+
   test("the admin reviews reports, manages content and sends an announcement", async ({ page }) => {
     const errors = watchErrors(page);
-    await logIn(page, ADMIN.email, ADMIN.password);
-    await page.goto("/admin");
+    await page.goto("/admin/login");
+    await page.getByLabel("Email").fill(ADMIN.email);
+    await page.getByLabel("Password", { exact: true }).fill(ADMIN.password);
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await page.waitForURL(/\/admin$/);
     await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
     await page.getByLabel("Title").fill("Welcome");
     await page.getByLabel("Message").fill("Thanks for joining SoftLifeMatch.");

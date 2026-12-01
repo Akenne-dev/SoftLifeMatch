@@ -335,7 +335,7 @@ export const chemistryResolvers: Resolvers = {
           await persistState(q, s.id, next);
           if (next.stage === "CONNECTED") await connect(q, { ...s, stage: next.stage });
         });
-        await publishNotificationsSince(ctx.db, ctx.pubsub, [partnerId, requireViewer(ctx).id], since);
+        await publishNotificationsSince(ctx.db, ctx.pubsub, [partnerId, requireViewer(ctx).id], since, requireViewer(ctx).id);
         return reload(ctx, seen.id);
       }),
 
@@ -344,7 +344,7 @@ export const chemistryResolvers: Resolvers = {
         const { s, viewerId } = await memberSession(ctx, sessionId);
         await ctx.db.asService(async (q) => {
           const current = await lockSession(q, s.id);
-          if (current.stage === "CONNECTED") throw forbidden("You're already connected. Use unmatch from the match page instead.");
+          if (current.stage === "CONNECTED") throw forbidden("You're already connected. You can end it from the match page.");
           await q.query(`update public.chemistry_sessions set stage = 'ENDED', ended_by = $2 where id = $1`, [s.id, viewerId]);
         });
         return true;

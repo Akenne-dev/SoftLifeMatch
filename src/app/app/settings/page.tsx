@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useClient, useMutation, useQuery } from "urql";
 import { PageHeader } from "@/components/app/common";
+import { PushSettings } from "@/components/app/push-settings";
 import { Button } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/profile-art";
 import { Badge, Card, CardBody, CardHeader, Chip, ConfirmDialog, ErrorNotice, Field, Input, NativeSelect, Skeleton, Switch } from "@/components/ui/primitives";
@@ -158,6 +159,8 @@ export default function SettingsPage() {
           </Button>
         }
       />
+
+      <PushSettings />
 
       <Card id="verification">
         <CardHeader title="Verification" description="Verified badges appear only after verification actually succeeds." />

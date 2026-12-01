@@ -169,8 +169,9 @@ export const discoveryResolvers: Resolvers = {
              from public.likes l
              where ${received ? "l.to_user" : "l.from_user"} = auth.uid()
                and ($1::text is null or l.mode = $1)
+               -- Connected people have nothing left to ask each other.
                and not exists (select 1 from public.matches m where m.user_a = least(l.from_user, l.to_user)
-                                and m.user_b = greatest(l.from_user, l.to_user) and m.mode = l.mode and m.ended_at is null)
+                                and m.user_b = greatest(l.from_user, l.to_user) and m.ended_at is null)
                and ($2::timestamptz is null or (l.created_at, l.id) < ($2::timestamptz, $3::uuid))
              order by l.created_at desc, l.id desc limit $4`,
             [mode ?? null, cursor?.createdAt ?? null, cursor?.id ?? null, n + 1],
@@ -223,7 +224,7 @@ export const discoveryResolvers: Resolvers = {
         );
         const matchId = res!.match_id;
         const isNewMatch = res!.created_match;
-        await publishNotificationsSince(ctx.db, ctx.pubsub, [viewer.id, targetId], since);
+        await publishNotificationsSince(ctx.db, ctx.pubsub, [viewer.id, targetId], since, viewer.id);
         const like = await ctx.db.asUser(viewer.id, (q) =>
           q.one<LikeModel>(`select id, mode, comment, created_at, to_user as other_user_id from public.likes where id = $1`, [res!.like_id]),
         );
@@ -257,7 +258,7 @@ export const discoveryResolvers: Resolvers = {
             mode,
           ]),
         );
-        if (matched) throw new AppError("CONFLICT", "You're already connected. Use unmatch instead.");
+        if (matched) throw new AppError("CONFLICT", "You're already connected. End the connection from your match page instead.");
         await ctx.db.asUser(viewer.id, (q) => q.query(`delete from public.likes where from_user = $1 and to_user = $2 and mode = $3`, [viewer.id, targetId, mode]));
         return true;
       }),

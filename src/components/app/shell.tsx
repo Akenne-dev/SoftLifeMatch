@@ -38,6 +38,7 @@ import { errorMessage } from "@/graphql/client";
 import { MatchCelebrationQuery } from "@/graphql/documents/connect";
 import { AppShellQuery, NotificationReceivedSubscription, SwitchModeMutation } from "@/graphql/documents/account";
 import type { AppShellQuery as AppShellData, DiscoveryMode } from "@/graphql/generated/graphql";
+import { syncPush } from "@/lib/push";
 import { cn } from "@/lib/utils";
 
 type Viewer = NonNullable<AppShellData["me"]>;
@@ -158,6 +159,11 @@ export function AppShell({ children }: { children: ReactNode }) {
     if (!m?.otherProfile || celebratedMatches.has(matchId)) return;
     setCelebrate({ id: m.id, mode: m.mode, conversationId: m.conversationId, name: m.otherProfile.displayName, seed: m.otherProfile.avatarSeed, photoUrl: m.otherProfile.photos[0]?.url });
   }
+
+  const signedInId = data?.me?.id;
+  useEffect(() => {
+    if (signedInId) void syncPush(client).catch(() => undefined);
+  }, [signedInId, client]);
 
   useSubscription({ query: NotificationReceivedSubscription, pause: !data?.me }, (_prev, event) => {
     const n = event.notificationReceived;

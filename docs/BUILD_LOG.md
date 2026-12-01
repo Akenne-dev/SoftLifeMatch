@@ -517,3 +517,26 @@ Results: type check, lint and build pass; 201 code tests and 32 browser tests pa
 - Location, gender, pronouns and work each have an icon on profiles.
 
 Results: type check, lint and build pass; code tests and 35 browser tests pass. The six-photo display fix came after that run and was checked by type check and lint.
+
+## Step 33 - Staff sign-in page (1 December 2026)
+
+- New page at `/admin/login`, with email and password or Continue with Google. It returns to the dashboard.
+- Signed-out visitors to admin screens are sent there.
+- A signed-in account without admin access sees which email it is and why it was refused, with a log out button.
+- Who counts as an admin is unchanged: a confirmed email listed in `ADMIN_EMAILS`, or a role already granted.
+
+## Step 34 - One connection, shown clearly (1 December 2026)
+
+- Connected people see "Dating" or "Friends" with its icon, and an "Undate" or "Unfriend" button, on profiles and the match page.
+- Fixed: requests made before the one-connection rule could still appear and could not be accepted. A migration removes them and the likes list skips connected people.
+
+## Step 35 - Phone notifications (1 December 2026)
+
+- Web Push: messages, matches, likes, gifts and updates appear as device notifications with the system sound, including when the site is closed.
+- Turned on per device in Settings or from the home screen prompt. iPhones and iPads need the site added to the home screen first.
+- Message text is not included. Logging out removes the device. No new keys to configure: they are derived from SESSION_SECRET.
+- New dependency: web-push.
+
+## Step 36 - Intention on profiles (1 December 2026)
+
+- Profiles read "Intention:" with the choice, above "Connection energy:", each with an icon.

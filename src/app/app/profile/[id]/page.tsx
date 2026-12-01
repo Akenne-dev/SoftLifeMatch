@@ -1,12 +1,13 @@
 "use client";
 
-import { Ban, Briefcase, Dna, Flag, Gift, Heart, Loader2, Mars, MapPin, MessageCircle, MessageSquareQuote, MoreHorizontal, NonBinary, Smile, Sparkles, UserRound, Users, Venus } from "lucide-react";
+import { Ban, Briefcase, Dna, Flag, Gift, Heart, Loader2, Mars, MapPin, MessageCircle, MessageSquareQuote, MoreHorizontal, NonBinary, Smile, Sparkles, Target, UserRound, Users, Venus, Zap } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useMutation, useQuery } from "urql";
-import { IntentionBadges, ReportDialog, TrustBadges } from "@/components/app/common";
+import { ReportDialog, TrustBadges } from "@/components/app/common";
+import { ConnectionBadge, EndConnectionButton } from "@/components/app/connection-status";
 import { GiftPicker } from "@/components/app/gift-picker";
 import { ProfileTotals } from "@/components/app/profile-totals";
 import { MatchCelebration } from "@/components/app/match-celebration";
@@ -19,7 +20,7 @@ import { ProfileQuery, SendLikeMutation, SetProfileLikeMutation } from "@/graphq
 import { SendComplimentMutation } from "@/graphql/documents/engage";
 import { BlockUserMutation, ReportUserMutation } from "@/graphql/documents/trust";
 import type { ConnectionMode } from "@/graphql/generated/graphql";
-import { COMMUNICATION_LABEL, CORE_VALUE_LABEL, ENERGY_LEVELS, GENDER_LABEL, LIFESTYLE_FIELDS, LOVE_LANGUAGE_LABEL, type LifestyleKey } from "@/lib/constants";
+import { COMMUNICATION_LABEL, CORE_VALUE_LABEL, ENERGY_LEVELS, GENDER_LABEL, INTENTION_INFO, LIFESTYLE_FIELDS, LOVE_LANGUAGE_LABEL, type LifestyleKey } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 const GENDER_ICON = { WOMAN: Venus, MAN: Mars, NON_BINARY: NonBinary, OTHER: UserRound };
@@ -130,17 +131,28 @@ export default function ProfileViewPage() {
             }
           />
 
-          <IntentionBadges intentions={p.intentions} max={6} />
-          {p.energyLevels.length ? (
-            <p className="text-sm text-ink-muted">
-              Connection energy: <span className="font-semibold text-ink">{p.energyLevels.map((l) => ENERGY_LEVELS[l - 1]?.label).join(" · ")}</span>
-            </p>
-          ) : null}
+          <dl className="space-y-1.5 text-sm text-ink-muted">
+            {p.intentions.length ? (
+              <div className="flex flex-wrap items-center gap-1.5">
+                <Target className="size-4" />
+                <dt>Intention:</dt>
+                <dd className="font-semibold text-ink">{p.intentions.map((i) => INTENTION_INFO[i].label).join(" · ")}</dd>
+              </div>
+            ) : null}
+            {p.energyLevels.length ? (
+              <div className="flex flex-wrap items-center gap-1.5">
+                <Zap className="size-4" />
+                <dt>Connection energy:</dt>
+                <dd className="font-semibold text-ink">{p.energyLevels.map((l) => ENERGY_LEVELS[l - 1]?.label).join(" · ")}</dd>
+              </div>
+            ) : null}
+          </dl>
 
           {!p.isMe ? (
             <div className="flex flex-wrap gap-2">
-              {rel?.matchId ? (
+              {rel?.matchId && rel.matchMode ? (
                 <>
+                  <ConnectionBadge mode={rel.matchMode} className="min-h-11 px-4 text-sm" />
                   {rel.conversationId ? (
                     <Button asChild variant="accent">
                       <Link href={`/app/messages/${rel.conversationId}`}>
@@ -154,6 +166,7 @@ export default function ProfileViewPage() {
                   <Button asChild variant="outline">
                     <Link href={`/app/matches/${rel.matchId}`}>Our journey</Link>
                   </Button>
+                  <EndConnectionButton matchId={rel.matchId} mode={rel.matchMode} name={p.displayName} onEnded={() => refetch({ requestPolicy: "network-only" })} />
                 </>
               ) : (
                 availableModes.map((m) =>

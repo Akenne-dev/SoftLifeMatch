@@ -7,6 +7,7 @@ import { Suspense, useState } from "react";
 import { toast } from "sonner";
 import { useMutation, useQuery } from "urql";
 import { IntentionBadges, PageHeader, TrustBadges } from "@/components/app/common";
+import { ConnectionBadge } from "@/components/app/connection-status";
 import { MatchCelebration } from "@/components/app/match-celebration";
 import { Button } from "@/components/ui/button";
 import { Avatar, ProfileArt } from "@/components/ui/profile-art";
@@ -33,7 +34,7 @@ function MatchesContent() {
 
   return (
     <>
-      <PageHeader eyebrow="Connections" title="Matches & likes" description="Seeing who likes you is always free. Matches open a private chat; you can unmatch anytime." />
+      <PageHeader eyebrow="Connections" title="Matches & likes" description="Seeing who likes you is always free. Matches open a private chat; you can undate or unfriend anytime." />
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList>
           <TabsTrigger value="matches">Matches {data ? `(${data.myMatches.nodes.length})` : ""}</TabsTrigger>
@@ -62,7 +63,7 @@ function MatchesContent() {
                     <div className="min-w-0 flex-1">
                       <p className="flex items-center gap-2 font-display font-bold text-ink">
                         {m.otherProfile?.displayName}
-                        <Badge tone={m.mode === "DATING" ? "coral" : "lavender"}>{m.mode === "DATING" ? "Dating" : "Friends"}</Badge>
+                        <ConnectionBadge mode={m.mode} />
                       </p>
                       <p className="truncate text-sm text-ink-muted">{m.lastMessage ? `${m.lastMessage.isMine ? "You: " : ""}${m.lastMessage.body ?? (m.lastMessage.kind === "GIFT" ? "Sent a gift" : "…")}` : "Say hi!"}</p>
                       {m.journey && !m.journey.hiddenByMe ? (

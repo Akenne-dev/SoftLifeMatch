@@ -19,6 +19,8 @@ import { notificationResolvers } from "./modules/notifications.resolvers";
 import { paymentResolvers } from "./modules/payments.resolvers";
 import { loveDnaTypeDefs, profileTypeDefs, vibeTypeDefs } from "./modules/profile.graphql";
 import { profileResolvers } from "./modules/profile.resolvers";
+import { pushTypeDefs } from "./modules/push.graphql";
+import { pushResolvers } from "./modules/push.resolvers";
 import { safetyResolvers } from "./modules/safety.resolvers";
 import { adminTypeDefs, doubleDateTypeDefs, paymentTypeDefs, safetyTypeDefs } from "./modules/trust.graphql";
 import { DateScalar, DateTimeScalar } from "./util";
@@ -41,6 +43,7 @@ export const typeDefs = [
   paymentTypeDefs,
   doubleDateTypeDefs,
   adminTypeDefs,
+  pushTypeDefs,
 ];
 
 const moduleResolvers = [
@@ -59,6 +62,7 @@ const moduleResolvers = [
   paymentResolvers,
   doubleDateResolvers,
   adminResolvers,
+  pushResolvers,
 ];
 
 export function buildSchema() {

@@ -3,6 +3,7 @@
 import { ArrowRight, Bot, CalendarHeart, Dna, Gift, Heart, MessageCircle, Sparkles, Trophy, Users } from "lucide-react";
 import Link from "next/link";
 import { ProfileNext } from "@/components/app/profile-next";
+import { PushPrompt } from "@/components/app/push-settings";
 import { useQuery } from "urql";
 import { ActivityCard, DiscoveryCardView } from "@/components/app/cards";
 import { SectionTitle } from "@/components/app/common";
@@ -70,6 +71,8 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      <PushPrompt />
 
       {me.profileCompletion.percent < 100 ? (
         <Card className="p-5">
