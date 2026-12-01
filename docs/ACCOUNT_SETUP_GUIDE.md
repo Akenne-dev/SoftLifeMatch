@@ -108,6 +108,7 @@ The free Render server sleeps after a quiet spell, so the first visit can take a
 
 ## Optional, later
 
+- **Activity reminders.** Needed on a server that sleeps when idle. Add `CRON_SECRET` (a long random value) on Render, and at https://cron-job.org call `https://softlifematch.onrender.com/api/cron/activity-reminders` every 10 minutes with the header `Authorization: Bearer YOUR_CRON_SECRET`.
 - **Safety check-in emails.** Add `CRON_SECRET` (a long random value) on Render, and at https://cron-job.org call `https://softlifematch.onrender.com/api/cron/safety-checkins` every 10 minutes with the header `Authorization: Bearer YOUR_CRON_SECRET`.
 - **Cupid AI:** `OPENAI_API_KEY` (paid). Without it, Cupid shows labelled built-in suggestions.
 - **SMS phone codes:** Termii (paid). The phone section stays hidden without it.

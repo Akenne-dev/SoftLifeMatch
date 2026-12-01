@@ -33,7 +33,7 @@ The app never creates sample people. Both new databases start empty.
 | `SMS_PROVIDER`, `TERMII_API_KEY`, `TERMII_SENDER_ID` | Phone verification |
 | `SENTRY_DSN` | Error reporting |
 | `POSTHOG_KEY`, `POSTHOG_HOST` | Reserved; no events are sent yet |
-| `CRON_SECRET` | Safety check-in job |
+| `CRON_SECRET` | Activity reminder and safety check-in jobs |
 | `GRAPHQL_MAX_DEPTH`, `GRAPHQL_MAX_COMPLEXITY`, `ALLOW_INTROSPECTION` | API limits |
 
 `SESSION_SECRET` is needed even with Supabase Auth, because it signs upload and media links.

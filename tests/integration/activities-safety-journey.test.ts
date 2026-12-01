@@ -1,4 +1,7 @@
+import { createPubSub } from "graphql-yoga";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import type { PubSubTopics } from "@/server/graphql/pubsub";
+import { sendActivityReminders } from "@/server/services/reminders";
 import { createTestApp, registerAndOnboard, type TestApp, type TestClient, signInAs, REGISTER } from "../helpers/app";
 
 const LIKE = `mutation($input: SendLikeInput!) { sendLike(input: $input) { match { id conversationId } } }`;
@@ -30,6 +33,53 @@ describe("activities", () => {
     });
 
   const DETAIL = `query($id: ID!) { activity(id: $id) { status participantCount spotsLeft isHost isParticipant myRequestStatus conversationId pendingRequests { id } } }`;
+
+  it("reminds the host and approved guests a day and two hours before, once each", async () => {
+    const host = await registerAndOnboard(app, { name: "Planner" });
+    const guest = await registerAndOnboard(app, { name: "Joiner" });
+    const waiting = await registerAndOnboard(app, { name: "Waiting" });
+    const start = Date.now() + 5 * 86_400_000;
+    const { createActivity } = await create(host.client, { title: "Reminder picnic", startsAt: new Date(start).toISOString(), maxParticipants: 5 });
+    const id = createActivity.id;
+    for (const c of [guest.client, waiting.client]) await c.ok(`mutation($a: ID!) { requestToJoinActivity(activityId: $a) { id } }`, { a: id });
+    const view = await host.client.ok<{ activity: { pendingRequests: { id: string; profile: { displayName: string } }[] } }>(`query($id: ID!) { activity(id: $id) { pendingRequests { id profile { displayName } } } }`, { id });
+    const approved = view.activity.pendingRequests.find((r) => r.profile.displayName === "Joiner")!;
+    await host.client.ok(`mutation($r: ID!) { approveActivityRequest(requestId: $r) { id } }`, { r: approved.id });
+
+    const pubsub = createPubSub<PubSubTopics>();
+    const send = (hoursBefore: number) => sendActivityReminders(app.db, pubsub, new Date(start - hoursBefore * 3_600_000));
+    const inbox = async (c: TestClient) =>
+      (await c.ok<{ notifications: { nodes: { kind: string; title: string; body: string; link: string }[] } }>(`{ notifications { nodes { kind title body link } } }`)).notifications.nodes.filter((n) => n.kind === "ACTIVITY_REMINDER");
+
+    expect(await send(30)).toBe(0); // too early
+    expect(await send(23)).toBe(2);
+    expect(await send(22)).toBe(0); // already sent
+    expect(await send(1.9)).toBe(2);
+    expect(await send(1)).toBe(0);
+    expect(await send(-1)).toBe(0); // started
+    const [soon, day] = await inbox(host.client);
+    expect(day!.title).toBe("“Reminder picnic” starts in about a day");
+    expect(day!.body).toContain("Yaba, Lagos · You're hosting");
+    expect(day!.link).toBe(`/app/activities/${id}`);
+    expect(soon!.title).toBe("“Reminder picnic” starts in about 2 hours");
+    expect((await inbox(guest.client))[0]!.body).toContain("You're going");
+    expect(await inbox(waiting.client)).toHaveLength(0); // never approved
+
+    // A new start time earns new reminders; a cancelled activity sends none.
+    await app.db.asService((q) => q.query(`update public.activities set starts_at = starts_at + interval '1 day' where id = $1`, [id]));
+    expect(await send(-1)).toBe(2);
+    await host.client.ok(`mutation($a: ID!) { cancelActivity(activityId: $a, reason: "Rain") { id } }`, { a: id });
+    expect(await send(-22.5)).toBe(0);
+  });
+
+  it("skips a reminder whose time had passed when the person joined", async () => {
+    const host = await registerAndOnboard(app, { name: "Lastminute" });
+    const start = Date.now() + 10 * 3_600_000;
+    await create(host.client, { startsAt: new Date(start).toISOString() });
+    const pubsub = createPubSub<PubSubTopics>();
+    expect(await sendActivityReminders(app.db, pubsub, new Date(start - 9 * 3_600_000))).toBe(0);
+    expect(await sendActivityReminders(app.db, pubsub, new Date(start - 3_600_000))).toBe(1);
+  });
 
   it("runs the full host approval flow with capacity limits", async () => {
     const host = await registerAndOnboard(app, { name: "Host" });

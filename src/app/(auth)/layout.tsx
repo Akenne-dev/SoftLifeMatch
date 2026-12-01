@@ -1,4 +1,4 @@
-import { Heart, ShieldCheck, Sparkles, Users } from "lucide-react";
+import { Heart, ShieldCheck, Users } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Logo } from "@/components/marketing/logo";
@@ -51,9 +51,6 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
               </li>
               <li className="flex items-center gap-2">
                 <ShieldCheck className="size-4" /> Verification, reporting and privacy controls
-              </li>
-              <li className="flex items-center gap-2">
-                <Sparkles className="size-4" /> Illustrations are generated art, not real people
               </li>
             </ul>
           </div>

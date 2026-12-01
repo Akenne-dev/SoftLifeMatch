@@ -580,3 +580,9 @@ Results: type check, lint and build pass; code tests and 35 browser tests pass. 
 - Notifications is in the side menu and in the phone's bottom bar ("Alerts").
 - Long messages no longer stretch phone screens: one-column grids declare their column, and long words wrap.
 - Removed the "no honest app can promise zero bad actors" sentences, "Never send money..." from the safety tips and pages, and "arrange your own transport". The in-chat warning on suspected money requests remains.
+
+## Step 43 - Activity reminders (1 December 2026)
+
+- The host and approved guests get a notification (in Alerts, and on their phone if allowed) about a day before an activity and again about two hours before. Each is sent once; moving the start time earns new ones; cancelled activities send none. Someone who joined or posted after a reminder's moment is not sent it.
+- The server checks every 5 minutes while awake; `GET /api/cron/activity-reminders` (with `CRON_SECRET`) lets an outside timer wake a sleeping server. See ACCOUNT_SETUP_GUIDE.md.
+- Removed "Illustrations are generated art, not real people" from the sign-in pages.
