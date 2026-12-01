@@ -20,8 +20,7 @@ function mapReport(r: ReportRow) {
 
 export const SAFETY_TIPS = [
   "Keep conversations on SoftLifeMatch until you trust someone.",
-  "Never send money, airtime, gift cards or bank details to someone you haven't met.",
-  "Meet in busy public places for the first few times, and arrange your own transport.",
+  "Meet in busy public places for the first few times.",
   "Tell a friend your plans, or schedule a safety check-in before you go.",
   "Video call before meeting if you're unsure someone is who they say they are.",
   "If something feels off, leave. You can block and report at any time, and the other person isn't told who reported them.",

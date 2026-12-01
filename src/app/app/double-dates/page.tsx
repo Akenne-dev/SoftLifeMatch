@@ -45,7 +45,7 @@ export default function DoubleDatesPage() {
       <section>
         <SectionTitle>Your groups</SectionTitle>
         {data.myDoubleDateGroups.length ? (
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {data.myDoubleDateGroups.map((g) => {
               const meInvited = g.members.some((m) => m.isMe && m.status === "INVITED");
               return (
@@ -92,7 +92,7 @@ export default function DoubleDatesPage() {
       {data.doubleDateMatches.length ? (
         <section>
           <SectionTitle>Double-date matches</SectionTitle>
-          <ul className="grid gap-3 md:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
             {data.doubleDateMatches.map((m) => (
               <li key={m.id} className="flex items-center justify-between rounded-2xl theme-ivory p-4 shadow-soft">
                 <span className="font-semibold text-ink">{m.groups.map((g) => g.name).join(" × ")}</span>
@@ -112,7 +112,7 @@ export default function DoubleDatesPage() {
       <section>
         <SectionTitle>Discover pairs</SectionTitle>
         {!activeGroup ? <p className="mb-3 text-sm text-ink-muted">You&apos;ll be able to like pairs once you have an active group.</p> : null}
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {data.discoverDoubleDateGroups.map((g) => (
             <Card key={g.id} className="p-5">
               <div className="flex -space-x-3">

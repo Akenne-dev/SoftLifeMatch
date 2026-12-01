@@ -109,7 +109,7 @@ export function ActivityForm({ activity }: { activity?: ActivityFormValues }) {
           </Field>
         </Card>
 
-        <Card className="grid gap-4 p-5 sm:grid-cols-3">
+        <Card className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-3">
           <Field label="Date" error={errors.startsAt}>
             {(p) => <Input {...p} type="date" min={new Date().toISOString().slice(0, 10)} value={date} onChange={(e) => setDate(e.target.value)} />}
           </Field>

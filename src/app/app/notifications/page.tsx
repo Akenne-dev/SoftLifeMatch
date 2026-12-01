@@ -49,7 +49,7 @@ export default function NotificationsPage() {
             const content = (
               <div className={cn("flex gap-3 px-4 py-3.5", !n.readAt && "bg-accent-soft/40")}>
                 <span className={cn("mt-1.5 size-2.5 shrink-0 rounded-full", n.readAt ? "bg-transparent" : "bg-unread")} aria-hidden />
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0 flex-1 wrap-anywhere">
                   <p className="font-semibold text-ink">{n.title}</p>
                   {n.body ? (
                     <p className="text-sm text-ink-muted">

@@ -29,7 +29,7 @@ export function MemberSearch({ countryCode }: { countryCode: string }) {
 
   return (
     <section aria-label="All members" className="space-y-5">
-      <div className="grid gap-3 sm:grid-cols-[1.6fr_1fr] sm:items-end">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1.6fr_1fr] sm:items-end">
         <Field label="Search by name">{(p) => <Input {...p} type="search" autoFocus value={text} onChange={(e) => setText(e.target.value)} placeholder="Type a name…" />}</Field>
         <CityField countryCode={countryCode} value={city} onChange={setCity} anyLabel="Anywhere" />
       </div>

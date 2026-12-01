@@ -68,7 +68,7 @@ export default function ProfileViewPage() {
   return (
     <div className="mx-auto max-w-4xl" data-mode={rel?.matchMode ?? (p.datingEnabled ? "DATING" : "FRIENDSHIP")}>
       {/* On phones the column wrappers disappear, and `order` puts photos, details, then the rest. */}
-      <div className="grid gap-5 md:grid-cols-[1fr_1.1fr] md:items-start md:gap-6">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-[1fr_1.1fr] md:items-start md:gap-6">
         <div className="contents md:flex md:flex-col md:gap-5">
         <div className="order-1 space-y-3">
           <ProfileArt seed={p.avatarSeed} name={p.displayName} photoUrl={p.photos[0]?.url} className="aspect-[4/5] w-full text-6xl" rounded="rounded-[var(--radius-panel)]" />
@@ -154,7 +154,7 @@ export default function ProfileViewPage() {
         </div>
 
         <div className="contents md:flex md:flex-col md:gap-5">
-        <div className="order-2 space-y-5">
+        <div className="order-2 min-w-0 space-y-5 wrap-anywhere">
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <TrustBadges verified={p.isPhotoVerified} />

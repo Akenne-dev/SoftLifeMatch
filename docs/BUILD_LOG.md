@@ -573,3 +573,10 @@ Results: type check, lint and build pass; code tests and 35 browser tests pass. 
 - Corrected the Discover description: the person you ask does see your request.
 - Own profile no longer says "same as you". On wide screens the profile is two independent columns; an empty "How they connect" box is hidden.
 - Phone carousel: the heart no longer covers the verified tick.
+
+## Step 42 - Notifications, join requests and long messages (1 December 2026)
+
+- A red count on Activities (side menu and phone bar) and a label on the host's own cards show who is waiting to join; it clears when each request is answered.
+- Notifications is in the side menu and in the phone's bottom bar ("Alerts").
+- Long messages no longer stretch phone screens: one-column grids declare their column, and long words wrap.
+- Removed the "no honest app can promise zero bad actors" sentences, "Never send money..." from the safety tips and pages, and "arrange your own transport". The in-chat warning on suspected money requests remains.

@@ -97,7 +97,7 @@ export function MatchCelebration({ match, onClose }: { match: CelebratedMatch | 
               </motion.span>
             </p>
             <p className="mt-2 text-ink-muted">You both said yes. Say hi whenever you&apos;re ready, no pressure.</p>
-            <div className="mt-6 grid gap-2">
+            <div className="mt-6 grid grid-cols-1 gap-2">
               {match.conversationId ? (
                 <Button asChild variant="accent" size="lg">
                   <Link href={`/app/messages/${match.conversationId}`} onClick={onClose}>

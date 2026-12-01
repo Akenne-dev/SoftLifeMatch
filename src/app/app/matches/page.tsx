@@ -51,11 +51,11 @@ function MatchesContent() {
             ))}
           </div>
           {fetching && !data ? (
-            <div className="grid gap-3 sm:grid-cols-2">{Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-24" />)}</div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">{Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-24" />)}</div>
           ) : matches.length === 0 ? (
             <EmptyState icon={<Heart />} title="No matches yet" body="When you and someone both say yes, they'll appear here." action={<Button asChild variant="accent"><Link href="/app/discover">Discover people</Link></Button>} />
           ) : (
-            <ul className="grid gap-3 sm:grid-cols-2">
+            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {matches.map((m) => (
                 <li key={m.id}>
                   <Link href={`/app/matches/${m.id}`} className="flex items-center gap-4 rounded-[var(--radius-card)] border border-ink/8 theme-ivory p-4 shadow-soft transition hover:shadow-lift" data-mode={m.mode}>
@@ -85,7 +85,7 @@ function MatchesContent() {
           {received.length === 0 ? (
             <EmptyState icon={<Users />} title="No new likes yet" body="Complete your profile and answer today's Vibe Check: people notice." />
           ) : (
-            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {received.map((l) =>
                 l.profile ? (
                   <li key={l.id}>
@@ -105,7 +105,7 @@ function MatchesContent() {
                           <TrustBadges verified={l.profile.isPhotoVerified} />
                         </div>
                         <IntentionBadges intentions={l.profile.intentions} />
-                        {l.comment ? <p className="rounded-xl bg-canvas p-3 text-sm text-ink">“{l.comment}”</p> : null}
+                        {l.comment ? <p className="rounded-xl bg-canvas p-3 text-sm text-ink wrap-anywhere">“{l.comment}”</p> : null}
                         <p className="text-xs text-ink-muted">{timeAgo(l.createdAt)} ago</p>
                         <div className="flex gap-2 pt-1">
                           <Button
@@ -147,7 +147,7 @@ function MatchesContent() {
           {sent.length === 0 ? (
             <EmptyState icon={<Heart />} title="No pending likes" body="Likes you send appear here until they're returned." />
           ) : (
-            <ul className="grid gap-3 sm:grid-cols-2">
+            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {sent.map((l) =>
                 l.profile ? (
                   <li key={l.id} className="flex items-center gap-3 rounded-2xl theme-ivory p-3 shadow-soft">

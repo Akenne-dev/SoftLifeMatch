@@ -72,7 +72,7 @@ function PreferencesEditor({ pref, onSaved }: { pref: Pref; onSaved: () => void 
           </div>
         </div>
       ) : null}
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Field label="Max distance (km)" hint="Leave empty for no limit.">
           {(p) => <Input {...p} type="number" min={1} max={20000} value={v.maxDistanceKm ?? ""} onChange={(e) => setV({ ...v, maxDistanceKm: e.target.value ? Number(e.target.value) : null })} />}
         </Field>
@@ -357,7 +357,7 @@ export default function SettingsPage() {
       <Card id="safety">
         <CardHeader title="Safety check-ins" description="Meeting someone? Schedule a check-in. If you don't confirm you're safe within 30 minutes, we'll nudge you and email your trusted contact (when email delivery is configured)." />
         <CardBody className="space-y-4">
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Field label="What's the plan?">{(p) => <Input {...p} maxLength={120} value={checkin.label} onChange={(e) => setCheckin({ ...checkin, label: e.target.value })} placeholder="Coffee with Amara in Lekki" />}</Field>
             <div className="grid grid-cols-2 gap-2">
               <Field label="Date">{(p) => <Input {...p} type="date" value={checkin.date} onChange={(e) => setCheckin({ ...checkin, date: e.target.value })} />}</Field>

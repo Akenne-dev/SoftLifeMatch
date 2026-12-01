@@ -195,7 +195,7 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
           <Card id="about">
             <CardHeader title="About you" />
             <CardBody className="space-y-4">
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field label="Display name">{(f) => <Input {...f} maxLength={40} value={form.displayName} onChange={(e) => setForm({ ...form, displayName: e.target.value })} />}</Field>
                 <CountryField value={form.countryCode} onChange={(countryCode) => setForm({ ...form, countryCode, city: "" })} />
                 <CityField countryCode={form.countryCode} value={form.city} onChange={(city) => setForm({ ...form, city })} />
@@ -273,7 +273,7 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
                   ))}
                 </div>
               </div>
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {(Object.keys(LIFESTYLE_FIELDS) as LifestyleKey[]).map((k) => (
                   <Field key={k} label={LIFESTYLE_FIELDS[k].label}>
                     {(f) => (
@@ -391,7 +391,7 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
         </TabsContent>
 
         <TabsContent value="achievements" className="mt-5">
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {data.myAchievements.map((a) => (
               <Card key={a.key} className={cn("p-4", !a.earned && "opacity-80")}>
                 <div className="flex items-center gap-3">
@@ -419,7 +419,7 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
               {data.myCompliments.map((c) => (
                 <li key={c.id} className="flex items-center gap-3 rounded-2xl theme-ivory p-4 shadow-soft">
                   <Smile className="size-5 text-accent-ink" />
-                  <p className="flex flex-1 flex-wrap items-center gap-2 text-ink">
+                  <p className="flex min-w-0 flex-1 flex-wrap items-center gap-2 text-ink wrap-anywhere">
                     <Badge tone="plum">Anonymous</Badge> “{c.body}”
                   </p>
                   <Button size="sm" variant="ghost" onClick={async () => { await hideCompliment({ id: c.id, report: false }); refetch(); }}>

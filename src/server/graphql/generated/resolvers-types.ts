@@ -2294,6 +2294,8 @@ export type TypingEvent = {
 
 export type UnreadCounts = {
   __typename?: 'UnreadCounts';
+  /** People waiting for the viewer to answer their request to join an activity. */
+  activityRequests: Scalars['Int']['output'];
   likes: Scalars['Int']['output'];
   messages: Scalars['Int']['output'];
   notifications: Scalars['Int']['output'];
@@ -3845,6 +3847,7 @@ export type TypingEventResolvers<ContextType = GraphQLContext, ParentType extend
 };
 
 export type UnreadCountsResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['UnreadCounts'] = ResolversParentTypes['UnreadCounts']> = {
+  activityRequests?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   likes?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   messages?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   notifications?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;

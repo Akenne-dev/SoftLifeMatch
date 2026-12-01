@@ -183,7 +183,7 @@ export default function MatchDetailPage() {
                 {j.paused ? " (Paused: no suggestions or nudges.)" : ""}
               </p>
 
-              <div className="grid gap-5 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                 <div>
                   <p className="text-sm font-bold text-ink">Milestones</p>
                   <ul className="mt-2 space-y-2">
@@ -290,7 +290,7 @@ export default function MatchDetailPage() {
             <Trophy className="size-5 text-accent-ink" /> Challenges
           </span>
         </SectionTitle>
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {runs.map((r) => (
             <Card key={r.id} className="p-5">
               <div className="flex items-center gap-3">
@@ -326,7 +326,7 @@ export default function MatchDetailPage() {
           <Card className="p-5">
             <p className="font-display font-bold text-ink">Start a challenge</p>
             <p className="text-sm text-ink-muted">You&apos;ll each answer privately, then see each other&apos;s answers.</p>
-            <div className="mt-3 grid gap-2">
+            <div className="mt-3 grid grid-cols-1 gap-2">
               {availableChallenges.map((c) => (
                 <button
                   key={c.id}
@@ -348,7 +348,7 @@ export default function MatchDetailPage() {
         </div>
       </section>
 
-      <section aria-labelledby="cupid-title" className="grid gap-4 md:grid-cols-3">
+      <section aria-labelledby="cupid-title" className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <Card className="p-5 md:col-span-2">
           <p id="cupid-title" className="flex items-center gap-2 font-display font-bold text-ink">
             <Bot className="size-5 text-accent-ink" /> Cupid AI

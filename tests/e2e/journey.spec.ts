@@ -297,6 +297,30 @@ test.describe.serial("two members meet", () => {
     await zuri.setViewportSize({ width: 1280, height: 720 });
   });
 
+  test("very long messages never stretch a phone screen, and notifications are in both menus", async () => {
+    await kofi.goto("/app/messages");
+    await kofi.getByRole("main").getByRole("link", { name: /Zuri/ }).click();
+    for (const text of ["Averylongmessagewithoutasinglespace".repeat(12), "A long message with ordinary words in it. ".repeat(12)]) {
+      await kofi.getByLabel("Message", { exact: true }).fill(text);
+      await kofi.getByRole("button", { name: "Send", exact: true }).click();
+      await expect(kofi.getByLabel("Message", { exact: true })).toHaveValue("");
+      await zuri.setViewportSize({ width: 360, height: 740 });
+      const chat = kofi.url().split("/").pop()!;
+      for (const path of ["/app/matches", "/app/messages", `/app/messages/${chat}`, "/app/notifications", "/app"]) {
+        await zuri.goto(path);
+        await expect(zuri.getByRole("main").getByText(/long ?message/i).or(zuri.getByRole("main").getByRole("heading")).filter({ visible: true }).first()).toBeVisible();
+        await zuri.waitForTimeout(700);
+        await expectNoSidewaysScroll(zuri);
+      }
+    }
+    const bar = zuri.getByRole("navigation", { name: "Main" }).filter({ visible: true });
+    await bar.getByRole("link", { name: /Alerts/ }).click();
+    await zuri.waitForURL(/\/app\/notifications$/);
+    await zuri.screenshot({ path: "test-results/phone-alerts.png" });
+    await zuri.setViewportSize({ width: 1280, height: 720 });
+    await expect(zuri.getByRole("navigation", { name: "Main" }).filter({ visible: true }).getByRole("link", { name: /^Notifications/ })).toBeVisible();
+  });
+
   test("an activity one posts is seen by the other", async () => {
     await zuri.goto("/app/activities");
     await expect(zuri.getByText("Nothing posted yet")).toBeVisible();
@@ -318,6 +342,18 @@ test.describe.serial("two members meet", () => {
     await kofi.goto("/app/activities");
     await expect(kofi.getByRole("heading", { name: "In Lagos" })).toBeVisible();
     await expect(kofi.getByRole("heading", { name: "Sunday small chops crawl" }).first()).toBeVisible();
+
+    // A request to join puts a red indicator on the host's Activities until it is answered.
+    await kofi.getByRole("heading", { name: "Sunday small chops crawl" }).first().click();
+    await kofi.getByRole("button", { name: /join/i }).first().click();
+    await kofi.getByRole("dialog").getByRole("button", { name: /send|request/i }).click();
+    await zuri.goto("/app/activities");
+    const nav = zuri.getByRole("navigation", { name: "Main" }).getByRole("link", { name: /^Activities/ }).filter({ visible: true });
+    await expect(nav).toContainText("1");
+    await expect(zuri.getByText("1 wants to join").first()).toBeVisible();
+    await zuri.getByText("1 wants to join").first().click();
+    await zuri.getByRole("button", { name: "Approve Kofi" }).click();
+    await expect(nav).toHaveText("Activities");
   });
 
   test("a community one starts can be joined and chatted in", async () => {

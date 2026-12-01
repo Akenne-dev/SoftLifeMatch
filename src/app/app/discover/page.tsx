@@ -157,7 +157,7 @@ export default function DiscoverPage() {
       </Tabs>
 
       {showFilters ? (
-        <Card className="mt-4 grid gap-3 p-4 sm:grid-cols-[1.4fr_1fr_1fr_auto] sm:items-end">
+        <Card className="mt-4 grid grid-cols-1 gap-3 p-4 sm:grid-cols-[1.4fr_1fr_1fr_auto] sm:items-end">
           <CityField countryCode={viewer.profile?.countryCode ?? "NG"} value={city} onChange={setCity} anyLabel="Anywhere" />
           <Field label="Min age">{(p) => <Input {...p} type="number" min={18} max={100} value={minAge} onChange={(e) => setMinAge(e.target.value)} />}</Field>
           <Field label="Max age">{(p) => <Input {...p} type="number" min={18} max={100} value={maxAge} onChange={(e) => setMaxAge(e.target.value)} />}</Field>
@@ -170,7 +170,7 @@ export default function DiscoverPage() {
         </Card>
       ) : null}
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,440px)_1fr]">
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,440px)_1fr]">
         <div>
           {error ? (
             <ErrorNotice message={errorMessage(error)} onRetry={() => refetch()} />
