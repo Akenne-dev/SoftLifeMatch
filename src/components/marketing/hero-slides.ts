@@ -24,8 +24,8 @@ export const HERO_SLIDES: HeroSlide[] = [
     photo: { name: "mobile-couple", alt: "A smiling couple" },
     badge: { icon: Heart, strong: "92%", small: "Chemistry", tone: "bg-[#fbe0dc] text-[#8a1232] border-[#f3a6ae]" },
     cards: [
-      { kind: "person", photo: "card-titi", title: "Titi, 24", place: "Lagos" },
-      { kind: "person", photo: "card-emeka", title: "Emeka, 27", place: "Abuja" },
+      { kind: "person", photo: "card-titi", title: "Titi, 26", place: "Lagos" },
+      { kind: "person", photo: "card-emeka", title: "Emeka, 37", place: "Enugu" },
     ],
   },
   {
@@ -33,8 +33,8 @@ export const HERO_SLIDES: HeroSlide[] = [
     photo: { name: "slide-friends", alt: "Two friends laughing together" },
     badge: { icon: Users, strong: "Friends", small: "Same vibe", tone: "bg-[#e4ead9] text-[#2f5023] border-[#a9bba5]" },
     cards: [
-      { kind: "person", photo: "card-ada", title: "Ada, 25", place: "Ibadan" },
-      { kind: "person", photo: "card-femi", title: "Femi, 28", place: "Enugu" },
+      { kind: "person", photo: "card-ada", title: "Aisha, 25", place: "Kaduna" },
+      { kind: "person", photo: "card-femi", title: "Femi, 32", place: "Abuja" },
     ],
   },
   {
@@ -42,7 +42,7 @@ export const HERO_SLIDES: HeroSlide[] = [
     photo: { name: "slide-activities", alt: "Friends laughing outdoors" },
     badge: { icon: CalendarDays, strong: "12", small: "Joining", tone: "bg-[#fde9c4] text-[#6b3b00] border-[#e8b866]" },
     cards: [
-      { kind: "plan", photo: "activities", title: "Brunch meetup", place: "Yaba" },
+      { kind: "plan", photo: "activities", title: "Brunch meetup", place: "Port-Harcourt" },
       { kind: "plan", photo: "friends", title: "Game night", place: "Lekki" },
     ],
   },

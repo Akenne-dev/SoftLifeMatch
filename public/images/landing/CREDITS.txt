@@ -3,11 +3,9 @@ The people shown are not SoftLifeMatch members.
 
 hero-woman.webp  https://images.unsplash.com/photo-1774773132354-0a8a47935dcf
 hero-man.webp  https://images.unsplash.com/photo-1761957376713-2cc976cad5c3
-hero-couple.webp  https://images.unsplash.com/photo-1655683576616-c40706fa79f2
 hero-group.webp  https://images.unsplash.com/photo-1630726410985-a1021e8a232a
 dating.webp  https://images.unsplash.com/photo-1592599457454-e6ace3370314
 friends.webp  https://images.unsplash.com/photo-1633058713751-1b1b950014a1
-activities.webp  https://images.unsplash.com/photo-1655720357740-bdf90f34483f
 safety.webp  https://images.unsplash.com/photo-1668092834733-60f7c0d567a1
 mobile-couple.webp  https://images.unsplash.com/photo-1554445163-2e5f0d18a7c7
 card-titi.webp  https://images.unsplash.com/photo-1765560216006-036b203c13ae
@@ -20,3 +18,10 @@ slide-activities.webp  https://images.unsplash.com/photo-1630726410985-a1021e8a2
 slide-together.webp  https://images.unsplash.com/photo-1592599457454-e6ace3370314
 card-ada.webp  https://images.unsplash.com/photo-1507152832244-10d45c7eda57
 card-femi.webp  https://images.unsplash.com/photo-1761957376713-2cc976cad5c3
+
+Added by the project owner, not from Unsplash (file names as downloaded, apparently
+from Freepik; check that site's licence and credit rules). People shown are not members.
+
+hero-couple2.webp  cute-couple-park_13339-113911.jpg
+activities.webp    women-meeting.jpg
+safetys.webp       latin-american-teenage-girl-with-curly-hair-listening-music-smartphone-wears-headphones-street_109656-2022.jpg

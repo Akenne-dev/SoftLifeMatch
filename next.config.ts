@@ -15,6 +15,8 @@ const nextConfig: NextConfig = {
   // Native/WASM database drivers are loaded from node_modules at runtime rather than bundled.
   serverExternalPackages: ["@electric-sql/pglite", "pg"],
   poweredByHeader: false,
+  // The landing photos ask for 90 so they stay crisp; everything else keeps the default 75.
+  images: { qualities: [75, 90] },
   // Hides the round "N" development badge. Build and runtime errors still show.
   devIndicators: false,
   experimental: {

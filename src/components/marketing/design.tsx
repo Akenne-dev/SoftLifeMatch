@@ -26,7 +26,7 @@ export function scaleFor(designWidth: number, originX = 0, originY = 0) {
 export function Photo({ name, alt, style, className, sizes = "40vw", priority }: { name: string; alt: string; style?: CSSProperties; className?: string; sizes?: string; priority?: boolean }) {
   return (
     <span className={cn("block overflow-hidden", className)} style={style}>
-      <Image src={`/images/landing/${name}.webp`} alt={alt} fill sizes={sizes} preload={priority} className="object-cover" />
+      <Image src={`/images/landing/${name}.webp`} alt={alt} fill sizes={sizes} quality={90} preload={priority} className="object-cover" />
     </span>
   );
 }
