@@ -13,7 +13,8 @@ import {
 import Link from "next/link";
 import { CoupleShowcase } from "@/components/marketing/couple-showcase";
 import { FeatureGrid } from "@/components/marketing/features";
-import { Hero } from "@/components/marketing/hero";
+import { LandingDesktop } from "@/components/marketing/landing-desktop";
+import { LandingMobile } from "@/components/marketing/landing-mobile";
 import { ModeDemo } from "@/components/marketing/interactive";
 import { Marquee } from "@/components/marketing/marquee";
 import { Reveal } from "@/components/marketing/motion";
@@ -67,8 +68,9 @@ const FAQ = [
 export default function LandingPage() {
   return (
     <>
-      {/* Hero */}
-      <Hero />
+      {/* The opening designs, for wide screens and for phones */}
+      <LandingDesktop />
+      <LandingMobile />
 
       {/* Big photograph */}
       <CoupleShowcase />

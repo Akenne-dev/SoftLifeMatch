@@ -540,3 +540,10 @@ Results: type check, lint and build pass; code tests and 35 browser tests pass. 
 ## Step 36 - Intention on profiles (1 December 2026)
 
 - Profiles read "Intention:" with the choice, above "Connection energy:", each with an icon.
+
+## Step 37 - New landing page (1 December 2026)
+
+- The top of the landing page follows two supplied designs, one for wide screens and one for phones, built in HTML and CSS. The earlier sections remain below.
+- Navigation: Home, Features, Community, Safety and About. The beta bar shows on wide screens only, as in the designs.
+- Photographs are free Unsplash photos (see `public/images/landing/CREDITS.txt`), marked as not members.
+- The design's member quotes were not used, as no member has given them; that row gives reasons to join in the same layout.

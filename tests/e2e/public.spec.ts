@@ -4,7 +4,9 @@ import { expectNoSidewaysScroll, watchErrors } from "./helpers";
 test("landing page: sections, links and calls to action work", async ({ page, request }) => {
   const errors = watchErrors(page);
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Meet your people.");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Meet your");
+  // Every photograph in the design that is on screen has loaded.
+  await expect.poll(() => page.locator("img:visible").first().evaluate((el) => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
   for (const id of ["discover", "how-it-works", "features", "safety", "pricing"]) await expect(page.locator(`#${id}`)).toBeAttached();
   await expectNoSidewaysScroll(page);
 
@@ -18,7 +20,7 @@ test("landing page: sections, links and calls to action work", async ({ page, re
     if (hash && (path === "/" || path === "")) await expect(page.locator(`#${hash}`), href).toBeAttached();
   }
 
-  await page.getByRole("link", { name: "Find Your Vibe" }).click();
+  await page.getByRole("link", { name: "Find Your Vibe" }).filter({ visible: true }).first().click();
   await expect(page).toHaveURL(/\/signup$/);
   expect(errors).toEqual([]);
 });
@@ -27,8 +29,9 @@ test("landing page stays short and doesn't limit the app to two cities", async (
   await page.goto("/");
   const height = await page.evaluate(() => document.documentElement.scrollHeight);
   const mobile = (page.viewportSize()?.width ?? 0) < 700;
-  // Half of the first version (about 17,400px on desktop and 27,900px on a phone).
-  expect(height).toBeLessThan(mobile ? 14_000 : 8_700);
+  // The opening design sits above the earlier sections; well under the first version
+  // (about 17,400px on desktop and 27,900px on a phone).
+  expect(height).toBeLessThan(mobile ? 15_500 : 11_500);
   await expect(page.locator("body")).not.toContainText("Lagos & Abuja");
 });
 

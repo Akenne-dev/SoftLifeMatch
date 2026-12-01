@@ -11,7 +11,7 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
         Skip to content
       </a>
       {/* Announcement bar */}
-      <div className="bg-panel px-4 py-2.5 text-center text-sm font-medium text-cream">
+      <div className="hidden bg-[#740c2c] px-4 py-2.5 text-center text-sm font-medium text-white lg:block">
         <Sparkles className="mr-1.5 inline size-4 " aria-hidden />
         SoftLifeMatch is in beta. Made for Nigeria, open to everyone 18+.{" "}
         <Link href="/signup" className="font-bold underline underline-offset-4">
