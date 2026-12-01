@@ -53,7 +53,7 @@ export const REASONS: { icon: LucideIcon; lines: string[]; footer: string }[] = 
 export const TRUST = {
   heading: ["Trust &", "Safety First"],
   lines: ["A welcoming and secure space", "for genuine connections."],
-  photo: { name: "safety", alt: "A woman relaxing with headphones" },
+  photo: { name: "safetys", alt: "A woman relaxing with headphones" },
   items: [
     { icon: ShieldCheck, title: "Verified Profiles", body: "Keep it real with photo verification." },
     { icon: Lock, title: "Privacy Controls", body: "You're in charge of your experience." },

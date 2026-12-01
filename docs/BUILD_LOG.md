@@ -559,3 +559,9 @@ Results: type check, lint and build pass; code tests and 35 browser tests pass. 
 - The active dot becomes a gold bar that fills while playing; the slide changes when it finishes (5.5 seconds). It pauses on touch, mouse hover, keyboard focus and a hidden page, stops once you choose a slide, and does not play with reduced motion. A pause/play button is provided.
 - Removed the "Product preview · sample data" label.
 - No new libraries.
+
+## Step 40 - Sharper landing photos (1 December 2026)
+
+- Stock photos were downloaded again at higher resolution with the same framing; many had been smaller than the space they filled.
+- Landing photos are now served at quality 90, and the carousel's small cards ask for a large enough version.
+- The owner's new photos (couple, women meeting, headphones) and card names are included. The two smallest were enlarged and sharpened; full-size originals would be sharper still.
