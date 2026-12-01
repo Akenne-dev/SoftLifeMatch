@@ -25,7 +25,7 @@ export function CoupleShowcase() {
               <span className="block whitespace-nowrap text-coral-deep">Real spark.</span>
             </h2>
             <p className="mt-3 max-w-md text-base font-semibold leading-relaxed text-ink sm:text-lg">The best connections feel easy. Start with a laugh and see where it goes.</p>
-            <Button asChild className="mt-5 bg-plum text-cream hover:bg-panel">
+            <Button asChild variant="coral" className="mt-5">
               <Link href="/signup">
                 Start your story <ArrowRight />
               </Link>

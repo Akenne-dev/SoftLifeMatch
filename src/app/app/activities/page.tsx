@@ -48,7 +48,7 @@ export default function ActivitiesPage() {
   );
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-8" data-mode="FRIENDSHIP">
       <PageHeader
         eyebrow="Activities"
         title="What's happening around you"

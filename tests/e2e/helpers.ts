@@ -89,7 +89,7 @@ export async function signUp(page: Page, person: { name: string; email: string; 
   await page.getByRole("radio", { name: /^Friendship Platonic/ }).click();
   await intention.click();
   await expect(page.getByRole("radio", { checked: true })).toHaveCount(1); // only one intention
-  await expect(page.locator(".onboarding [role=progressbar] > div")).toHaveCSS("background-color", "rgb(227, 180, 107)");
+  await expect(page.locator(".onboarding [role=progressbar] > div")).toHaveCSS("background-color", "rgb(232, 184, 102)");
   await next(page);
   await page.getByRole("button", { name: /Slow and steady/ }).click();
   await next(page);

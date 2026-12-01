@@ -132,7 +132,9 @@ export async function registerAndOnboard(
   const reg = await client.ok<{ register: { viewer: { id: string } } }>(REGISTER, {
     input: { email, password: "softlife-pass-123", displayName: opts.name ?? "Test User", dateOfBirth: "1998-05-12", acceptTerms: true },
   });
-  const interests = await client.ok<{ interests: { id: string }[] }>(`{ interests { id } }`);
+  const interests = await client.ok<{ interests: { id: string; category: string }[] }>(`{ interests { id category } }`);
+  // Up to two from each topic, as the product allows.
+  const allowed = interests.interests.filter((i, at, all) => all.slice(0, at).filter((x) => x.category === i.category).length < 2);
   await client.ok(ONBOARD, {
     input: {
       profile: {
@@ -145,7 +147,7 @@ export async function registerAndOnboard(
       },
       intentions: opts.intentions ?? ["SLOW_DATING"],
       energyLevels: opts.energy ?? [5, 6],
-      interestIds: interests.interests.slice(0, opts.interests ?? 5).map((i) => i.id),
+      interestIds: allowed.slice(0, opts.interests ?? 5).map((i) => i.id),
       prompts: [{ key: "ideal_weekend", answer: "Brunch and a long walk." }],
     },
   });

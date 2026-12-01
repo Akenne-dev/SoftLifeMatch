@@ -3,16 +3,17 @@
 import { Bot, Eye, Flag, Loader2, Save, Smile, Trophy } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { useMutation, useQuery } from "urql";
 import { PageHeader, TrustBadges } from "@/components/app/common";
 import { CityField, CountryField } from "@/components/app/location-fields";
 import { PhotoManager } from "@/components/app/photo-manager";
+import { ProfileNext } from "@/components/app/profile-next";
 import { ProfileTotals } from "@/components/app/profile-totals";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
-import { Card, CardBody, CardHeader, Chip, ErrorNotice, Field, Input, NativeSelect, Progress, Skeleton, Tabs, TabsContent, TabsList, TabsTrigger, Textarea } from "@/components/ui/primitives";
+import { Badge, Card, CardBody, CardHeader, Chip, ErrorNotice, Field, Input, NativeSelect, Progress, Skeleton, Tabs, TabsContent, TabsList, TabsTrigger, Textarea } from "@/components/ui/primitives";
 import { errorMessage } from "@/graphql/client";
 import {
   GenerateBioMutation,
@@ -36,7 +37,7 @@ import {
   LIFESTYLE_FIELDS,
   LOVE_LANGUAGE_LABEL,
   MAX_ENERGY_LEVELS,
-  MAX_INTERESTS,
+  MAX_INTERESTS_PER_TOPIC,
   MIN_INTERESTS,
   type LifestyleKey,
 } from "@/lib/constants";
@@ -81,7 +82,10 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
   }));
   const [intentions, setIntentionList] = useState<Intention[]>(p.intentions.slice(0, 1));
   const [energy, setEnergy] = useState<number[]>(p.energyLevels.slice(0, MAX_ENERGY_LEVELS));
-  const [interestIds, setInterestIds] = useState<string[]>(p.interests.map((i) => i.id));
+  // Earlier choices beyond the per-topic limit are dropped when the form opens.
+  const [interestIds, setInterestIds] = useState<string[]>(() =>
+    p.interests.filter((i, at) => p.interests.slice(0, at).filter((x) => x.category === i.category).length < MAX_INTERESTS_PER_TOPIC).map((i) => i.id),
+  );
   const [prompts, setPrompts] = useState<Record<string, string>>(() => Object.fromEntries(p.prompts.map((pr) => [pr.key, pr.answer])));
 
   const grouped = useMemo(() => {
@@ -91,6 +95,11 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
   }, [data]);
 
   const completion = data.me!.profileCompletion;
+
+  // Arriving from a "next step" link: bring that section into view once it exists.
+  useEffect(() => {
+    if (window.location.hash) document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ block: "start" });
+  }, []);
 
   const toggle = <T,>(list: T[], item: T, max = Number.POSITIVE_INFINITY) => (list.includes(item) ? list.filter((x) => x !== item) : list.length >= max ? list : [...list, item]);
 
@@ -134,16 +143,20 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
           </Button>
         }
       />
-      <Card className="p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
+      {completion.percent < 100 ? (
+        <Card className="space-y-3 p-5">
+          <div className="flex flex-wrap items-center gap-3">
             <p className="font-display font-bold text-ink">{completion.percent}% complete</p>
             <TrustBadges verified={p.isPhotoVerified} />
           </div>
-          {completion.missing.length ? <p className="text-sm text-ink-muted">Next: {completion.missing.slice(0, 3).join(" · ")}</p> : null}
+          <Progress value={completion.percent} label="Profile completion" />
+          <ProfileNext missing={completion.missing} />
+        </Card>
+      ) : p.isPhotoVerified ? (
+        <div>
+          <TrustBadges verified />
         </div>
-        <Progress value={completion.percent} className="mt-3" label="Profile completion" />
-      </Card>
+      ) : null}
 
       <ProfileTotals likes={p.likeCount} gifts={p.giftsReceivedCount} />
 
@@ -155,14 +168,14 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
         </TabsList>
 
         <TabsContent value="edit" className="mt-5 space-y-6">
-          <Card>
+          <Card id="photos">
             <CardHeader title="Photos" description="Your profile picture and up to 5 more. JPG, PNG or WebP. Photos can be reported and removed by moderators." />
             <CardBody>
               <PhotoManager photos={p.photos} name={p.displayName} seed={p.avatarSeed} onChanged={refetch} />
             </CardBody>
           </Card>
 
-          <Card>
+          <Card id="about">
             <CardHeader title="About you" />
             <CardBody className="space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
@@ -263,7 +276,7 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
             </CardBody>
           </Card>
 
-          <Card>
+          <Card id="intentions">
             <CardHeader title="What you're looking for" description="Choose one. It's shown on your profile so people know your intention up front." />
             <CardBody className="space-y-4">
               <div className="flex flex-wrap gap-2">
@@ -295,15 +308,20 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
             </CardBody>
           </Card>
 
-          <Card>
-            <CardHeader title="Interests" description={`${interestIds.length} selected. Pick ${MIN_INTERESTS} to ${MAX_INTERESTS}.`} />
+          <Card id="interests">
+            <CardHeader title="Interests" description={`${interestIds.length} selected. Up to ${MAX_INTERESTS_PER_TOPIC} in each topic, at least ${MIN_INTERESTS} altogether.`} />
             <CardBody className="space-y-4">
               {grouped.map(([cat, list]) => (
                 <div key={cat}>
                   <p className="text-xs font-bold text-ink-muted">{cat}</p>
                   <div className="mt-2 flex flex-wrap gap-2">
                     {list.map((i) => (
-                      <Chip key={i.id} selected={interestIds.includes(i.id)} onClick={() => setInterestIds(toggle(interestIds, i.id, MAX_INTERESTS))}>
+                      <Chip
+                        key={i.id}
+                        selected={interestIds.includes(i.id)}
+                        disabled={!interestIds.includes(i.id) && list.filter((x) => interestIds.includes(x.id)).length >= MAX_INTERESTS_PER_TOPIC}
+                        onClick={() => setInterestIds(toggle(interestIds, i.id))}
+                      >
                         <Icon name={i.icon} /> {i.name}
                       </Chip>
                     ))}
@@ -312,7 +330,7 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
               ))}
               <Button
                 variant="accent"
-                disabled={interestState.fetching || interestIds.length < MIN_INTERESTS || interestIds.length > MAX_INTERESTS}
+                disabled={interestState.fetching || interestIds.length < MIN_INTERESTS}
                 onClick={async () => {
                   const res = await setInterests({ interestIds });
                   if (res.error) toast.error(errorMessage(res.error));
@@ -324,7 +342,7 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
             </CardBody>
           </Card>
 
-          <Card>
+          <Card id="prompts">
             <CardHeader title="Prompts" description="Answer as many as you like." />
             <CardBody className="space-y-3">
               {data.profilePromptCatalogue.map((pr) => {
@@ -378,7 +396,9 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
               {data.myCompliments.map((c) => (
                 <li key={c.id} className="flex items-center gap-3 rounded-2xl theme-ivory p-4 shadow-soft">
                   <Smile className="size-5 text-accent-ink" />
-                  <p className="flex-1 text-ink">“{c.body}”</p>
+                  <p className="flex flex-1 flex-wrap items-center gap-2 text-ink">
+                    <Badge tone="plum">Anonymous</Badge> “{c.body}”
+                  </p>
                   <Button size="sm" variant="ghost" onClick={async () => { await hideCompliment({ id: c.id, report: false }); refetch(); }}>
                     Hide
                   </Button>

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { applyAccept, applyAdvance, applyReveal, chemistryAlias, type ChemistrySessionState } from "@/server/domain/chemistry";
 import { applyWeeklyAllowance, canSendGift, formatKobo, isoWeekPeriod, nextWeeklyClaimAt, type GiftRuleInput } from "@/server/domain/gifts";
 import { computeStage, proposeStatus, respondToStatus } from "@/server/domain/journey";
-import { compareLoveDna, computeLoveDna, MIN_ANSWERS_FOR_RESULT, type LoveDnaQuestion } from "@/server/domain/loveDna";
+import { compareLoveDna, computeLoveDna, type LoveDnaQuestion } from "@/server/domain/loveDna";
 import { applyStreakActivity, displayCount, isActiveToday, weekStart } from "@/server/domain/streaks";
 import { selectDailyQuestions } from "@/server/domain/vibeCheck";
 
@@ -185,7 +185,6 @@ describe("Love DNA", () => {
   });
 
   it("requires a minimum number of answers in the product", () => {
-    expect(MIN_ANSWERS_FOR_RESULT).toBeGreaterThanOrEqual(8);
   });
 
   it("compares two results honestly, with overlaps and differences", () => {

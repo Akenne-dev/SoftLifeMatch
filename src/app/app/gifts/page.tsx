@@ -98,6 +98,26 @@ export default function GiftsPage() {
         </Card>
       </div>
 
+      <section aria-labelledby="received-title">
+        <SectionTitle>
+          <span id="received-title">Gifts you&apos;ve received</span>
+        </SectionTitle>
+        {inv.received.length ? (
+          <ul className="flex flex-wrap gap-2">
+            {inv.received.map((r) => (
+              <li key={r.gift.id} className="theme-ivory flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold text-ink">
+                <span aria-hidden className="text-2xl leading-none">
+                  {r.gift.icon}
+                </span>{" "}
+                {r.gift.name} × {r.count}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-sm text-ink-muted">Nothing yet. Gifts people send you are collected here.</p>
+        )}
+      </section>
+
       <section>
         <SectionTitle>Gift catalogue</SectionTitle>
         <div className="space-y-6">

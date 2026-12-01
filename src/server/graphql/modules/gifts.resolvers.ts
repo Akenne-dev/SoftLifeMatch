@@ -13,7 +13,7 @@ const GIFT_COLUMNS = `id, slug, name, description, category, is_premium, price_k
 const TX_COLUMNS = `id, sender_id, recipient_id, gift_id, message, show_on_profile, created_at`;
 
 async function inventory(ctx: GraphQLContext, userId: string) {
-  return ctx.db.asUser(userId, async (q) => {
+  const stock = await ctx.db.asUser(userId, async (q) => {
     const items = await q.query<GiftModel & { quantity: number }>(
       `select g.id, g.slug, g.name, g.description, g.category, g.is_premium, g.price_kobo, g.romantic, g.icon, g.tone, g.animation,
               g.weekly_allowance, g.active, i.quantity
@@ -30,6 +30,16 @@ async function inventory(ctx: GraphQLContext, userId: string) {
       weeklyAllowanceTotal: total?.n ?? 0,
     };
   });
+  const rows = await ctx.db.asUser(userId, (q) =>
+    q.query<GiftModel & { received: number }>(
+      `select g.id, g.slug, g.name, g.description, g.category, g.is_premium, g.price_kobo, g.romantic, g.icon, g.tone, g.animation,
+              g.weekly_allowance, g.active, count(*)::int as received
+       from public.gift_transactions t join public.gifts g on g.id = t.gift_id
+       where t.recipient_id = $1 group by g.id order by received desc, g.position`,
+      [userId],
+    ),
+  );
+  return { ...stock, received: rows.map(({ received, ...gift }) => ({ gift, count: received })) };
 }
 
 export const giftResolvers: Resolvers = {

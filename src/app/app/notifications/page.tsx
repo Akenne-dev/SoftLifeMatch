@@ -7,7 +7,7 @@ import { useMutation, useQuery } from "urql";
 import { PageHeader } from "@/components/app/common";
 import { useShell } from "@/components/app/shell";
 import { Button } from "@/components/ui/button";
-import { EmptyState, ErrorNotice, Skeleton } from "@/components/ui/primitives";
+import { Badge, EmptyState, ErrorNotice, Skeleton } from "@/components/ui/primitives";
 import { errorMessage } from "@/graphql/client";
 import { MarkNotificationReadMutation, NotificationsQuery } from "@/graphql/documents/account";
 import { cn, timeAgo } from "@/lib/utils";
@@ -51,7 +51,16 @@ export default function NotificationsPage() {
                 <span className={cn("mt-1.5 size-2.5 shrink-0 rounded-full", n.readAt ? "bg-transparent" : "bg-unread")} aria-hidden />
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold text-ink">{n.title}</p>
-                  {n.body ? <p className="text-sm text-ink-muted">{n.body}</p> : null}
+                  {n.body ? (
+                    <p className="text-sm text-ink-muted">
+                      {n.kind === "COMPLIMENT" ? (
+                        <Badge tone="plum" className="mr-2">
+                          Anonymous
+                        </Badge>
+                      ) : null}
+                      {n.body}
+                    </p>
+                  ) : null}
                 </div>
                 <span className="shrink-0 text-xs text-ink-muted">{timeAgo(n.createdAt)}</span>
               </div>

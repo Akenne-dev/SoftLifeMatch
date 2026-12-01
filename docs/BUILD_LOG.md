@@ -484,3 +484,27 @@ Results: type check and lint pass; 194 code tests and 26 browser tests pass.
 - Messages can be edited and are marked "edited"; moderators can still see the first wording.
 - Fixed unreadable "Be friends" and "Stage" text on ivory cards.
 - Shorter bottom bar and one-line email notice on phones; the chat fits the screen.
+
+## Step 30 - Quiz, topics, capitals, gifts and links (30 November 2026)
+
+- Match page shows both pictures. Challenge cards in chat open the challenge.
+- Gift pop-up lasts four seconds. Received gifts are collected on the Gifts page; they cannot be sent on.
+- Ten interest topics, up to two from each (the earlier total of ten is gone).
+- Love DNA: six questions, all answered.
+- Typed text and saved names, bios and messages start with a capital.
+- Unfinished profile steps are links; the progress card disappears at 100%.
+- Anonymous compliments carry a tag.
+- The staff-only page says which account is signed in.
+
+Results: type check and lint pass; 201 code tests and 32 browser tests pass.
+
+## Step 31 - Refined colour system (1 December 2026)
+
+- Colours are defined once in `src/app/globals.css`: brand palette, then light and wine themes, then mode accents, then the names components use.
+- Pages are now warm cream with off-white cards. Deep burgundy is kept for the announcement bar, opening section, safety section, closing card, footer and sign-in panel. This replaces the darker `#2B050C` look.
+- Champagne gold marks the main call to action and highlights. Muted sage marks friendship, activities and communities.
+- Dating mode uses wine and blush; Friendship & Activities uses sage and cream. The Activities pages always use the friendship accent.
+- Buttons, fields, dropdowns, notices, charts, browser theme colour, install manifest, generated profile art and email templates use the same palette.
+- The logo drawing is unchanged.
+
+Results: type check, lint and build pass; 201 code tests and 32 browser tests pass. Screens checked in Chromium at 390px and 1366px wide.

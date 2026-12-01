@@ -2,7 +2,8 @@
 
 import { Dialog as DialogPrimitive, Switch as SwitchPrimitive, Tabs as TabsPrimitive } from "radix-ui";
 import { Eye, EyeOff, Loader2, X } from "lucide-react";
-import { useId, useState, type ComponentProps, type ReactNode } from "react";
+import { useId, useState, type ComponentProps, type ReactNode, type ChangeEvent } from "react";
+import { capitaliseFirst } from "@/lib/text";
 import { cn } from "@/lib/utils";
 import { Button } from "./button";
 
@@ -31,8 +32,8 @@ export function CardBody({ className, ...props }: ComponentProps<"div">) {
 const BADGE_TONES = {
   neutral: "bg-ink/6 text-ink",
   accent: "bg-accent-soft text-accent-ink",
-  coral: "bg-coral/20 text-coral-deep",
-  lavender: "bg-mist text-lavender-deep",
+  coral: "bg-surface-muted text-coral-deep",
+  lavender: "bg-sage-soft text-sage-deep",
   mint: "bg-mint text-mint-deep",
   plum: "bg-panel text-cream",
   verified: "bg-iris text-verified",
@@ -51,10 +52,32 @@ export function Label({ className, ...props }: ComponentProps<"label">) {
 }
 
 const fieldBase =
-  "w-full rounded-2xl border border-ink/15 bg-surface px-4 text-[15px] text-ink placeholder:text-ink-muted/60 transition focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent/15 disabled:opacity-60 aria-[invalid=true]:border-danger";
+  "w-full rounded-2xl border border-ink/25 bg-surface px-4 text-[15px] text-ink placeholder:text-ink-muted/60 transition focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent/15 disabled:opacity-60 aria-[invalid=true]:border-danger";
 
-export function Input({ className, ...props }: ComponentProps<"input">) {
-  return <input className={cn(fieldBase, "h-12", className)} {...props} />;
+/** Kinds of input where changing the first letter would be wrong or impossible. */
+const KEEP_AS_TYPED = new Set(["email", "password", "number", "date", "time", "datetime-local", "tel", "url", "file", "checkbox", "radio"]);
+
+/**
+ * Starts what someone types with a capital letter. Skipped while a phone keyboard
+ * is still composing a word (changing it then garbles the text); the keyboard is
+ * asked to capitalise, and the server capitalises what is saved.
+ */
+function capitalising<E extends HTMLInputElement | HTMLTextAreaElement>(onChange?: (event: ChangeEvent<E>) => void) {
+  return (event: ChangeEvent<E>) => {
+    const field = event.target;
+    const next = capitaliseFirst(field.value);
+    if (next !== field.value && !(event.nativeEvent as InputEvent).isComposing) {
+      const { selectionStart, selectionEnd } = field;
+      field.value = next;
+      field.setSelectionRange(selectionStart, selectionEnd);
+    }
+    onChange?.(event);
+  };
+}
+
+export function Input({ className, onChange, type = "text", autoCapitalize, ...props }: ComponentProps<"input">) {
+  const capital = !KEEP_AS_TYPED.has(type) && autoCapitalize !== "none";
+  return <input className={cn(fieldBase, "h-12", className)} type={type} autoCapitalize={capital ? "sentences" : autoCapitalize} onChange={capital ? capitalising(onChange) : onChange} {...props} />;
 }
 
 /** Password field with a show/hide button. Hidden by default. */
@@ -78,13 +101,13 @@ export function PasswordInput({ className, ...props }: Omit<ComponentProps<"inpu
   );
 }
 
-export function Textarea({ className, ...props }: ComponentProps<"textarea">) {
-  return <textarea className={cn(fieldBase, "min-h-24 py-3 leading-relaxed", className)} {...props} />;
+export function Textarea({ className, onChange, ...props }: ComponentProps<"textarea">) {
+  return <textarea className={cn(fieldBase, "min-h-24 py-3 leading-relaxed", className)} autoCapitalize="sentences" onChange={capitalising(onChange)} {...props} />;
 }
 
 export function NativeSelect({ className, children, ...props }: ComponentProps<"select">) {
   return (
-    <select className={cn(fieldBase, "h-12 appearance-none bg-[length:16px] bg-[right_14px_center] bg-no-repeat pr-10", className)} style={{ backgroundColor: "var(--color-surface)", backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a8505c' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")" }} {...props}>
+    <select className={cn(fieldBase, "h-12 appearance-none bg-[length:16px] bg-[right_14px_center] bg-no-repeat pr-10", className)} style={{ backgroundColor: "var(--surface)", backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23751c32' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")" }} {...props}>
       {children}
     </select>
   );
@@ -211,7 +234,7 @@ export function DialogContent({
 }) {
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm data-[state=open]:animate-[pop_0.2s]" />
+      <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-[#35081a]/55 backdrop-blur-sm data-[state=open]:animate-[pop_0.2s]" />
       <DialogPrimitive.Content
         className={cn(
           "fixed inset-x-0 bottom-0 z-50 max-h-[92dvh] overflow-y-auto rounded-t-[var(--radius-panel)] theme-ivory p-6 shadow-lift focus:outline-none sm:inset-auto sm:left-1/2 sm:top-1/2 sm:w-full sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-[var(--radius-panel)]",

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { useQuery } from "urql";
+import { LogoutButton } from "@/components/app/logout-button";
 import { Logo } from "@/components/marketing/logo";
 import { Button } from "@/components/ui/button";
 import { EmptyState, Spinner } from "@/components/ui/primitives";
@@ -40,7 +41,19 @@ export function AdminShell({ children }: { children: ReactNode }) {
   if (me.role === "USER") {
     return (
       <div className="mx-auto max-w-md p-10">
-        <EmptyState icon={<ShieldAlert />} title="Staff only" body="This area is for the SoftLifeMatch trust & safety team." action={<Button asChild><Link href="/app">Back to the app</Link></Button>} />
+        <EmptyState
+          icon={<ShieldAlert />}
+          title="Staff only"
+          body={`This area is for the SoftLifeMatch team. You're signed in as ${me.email}${me.emailVerified ? "" : ", and that email isn't confirmed yet"}.`}
+          action={
+            <div className="flex flex-wrap justify-center gap-2">
+              <Button asChild>
+                <Link href="/app">Back to the app</Link>
+              </Button>
+              <LogoutButton />
+            </div>
+          }
+        />
       </div>
     );
   }

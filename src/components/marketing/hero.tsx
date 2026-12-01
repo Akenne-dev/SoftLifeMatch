@@ -38,8 +38,6 @@ function HeroMockup() {
 
   return (
     <div className="relative mx-auto w-full max-w-[560px]" data-mode={mode}>
-      <div className="absolute -left-6 top-10 size-64 rounded-full bg-coral/25 blur-3xl" aria-hidden />
-      <div className="absolute -right-4 bottom-10 size-72 rounded-full bg-lavender/40 blur-3xl" aria-hidden />
 
       <PhoneFrame>
         <div className="flex items-center justify-between px-4 pb-2 pt-9">
@@ -51,7 +49,7 @@ function HeroMockup() {
                 type="button"
                 onClick={() => setMode(m)}
                 aria-pressed={mode === m}
-                className={cn("rounded-full px-2.5 py-1 transition-all", mode === m ? (m === "DATING" ? "bg-coral text-plum" : "bg-lavender text-plum") : "text-ink-muted")}
+                className={cn("rounded-full px-2.5 py-1 transition-all", mode === m ? (m === "DATING" ? "bg-coral text-plum" : "bg-sage text-plum") : "text-ink-muted")}
               >
                 {m === "DATING" ? "Dating" : "Friends"}
               </button>
@@ -68,7 +66,7 @@ function HeroMockup() {
             <span className="grid size-12 place-items-center rounded-full bg-surface text-ink shadow-soft" aria-hidden>
               <X className="size-5" />
             </span>
-            <span className={cn("grid size-12 place-items-center rounded-full text-white shadow-glow", mode === "DATING" ? "bg-coral-fill" : "bg-lavender-fill")} aria-hidden>
+            <span className={cn("grid size-12 place-items-center rounded-full text-white shadow-glow", mode === "DATING" ? "bg-coral-fill" : "bg-sage-fill")} aria-hidden>
               {mode === "DATING" ? <Heart className="size-5" /> : <Users className="size-5" />}
             </span>
           </div>
@@ -81,7 +79,7 @@ function HeroMockup() {
 
       <Floating className="absolute -right-3 top-6 hidden w-56 sm:block" delay={1.2} distance={8}>
         <div className="theme-ivory rounded-2xl p-3.5 shadow-lift">
-          <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-lavender-deep">
+          <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-sage-deep">
             <Sparkles className="size-3.5" /> Daily Vibe Check
           </p>
           <p className="mt-1.5 text-sm font-bold text-ink">Beach date or rooftop dinner?</p>
@@ -116,7 +114,7 @@ const TRUST = [
 
 export function Hero() {
   return (
-    <section className="relative overflow-hidden" aria-labelledby="hero-title">
+    <section className="theme-wine wine-wash relative overflow-hidden" aria-labelledby="hero-title">
       <div className="grain absolute inset-0 opacity-60" aria-hidden />
       <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 pb-20 pt-10 sm:px-8 lg:grid-cols-[1.05fr_1fr] lg:gap-10 lg:pb-28 lg:pt-16">
         <div>
@@ -124,9 +122,9 @@ export function Hero() {
             <span className="size-2 rounded-full bg-coral" aria-hidden /> Friendship · Activities · Dating · Something real
           </p>
           <h1 id="hero-title" className="mt-6 text-balance font-display text-[2.6rem] font-extrabold leading-[1.02] text-ink sm:text-6xl lg:text-[4.4rem]">
-            Meet your people. <span className="text-coral">Catch feelings.</span> Make memories.
+            Meet your people. <span className="text-coral-deep">Catch feelings.</span> Make memories.
           </h1>
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-muted sm:text-xl">
+          <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink/90 sm:text-xl">
             Whether you&apos;re looking for your next best friend, a partner for your next adventure, a little chemistry or something real, SoftLifeMatch helps you meet people who match your energy.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">

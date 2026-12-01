@@ -162,9 +162,16 @@ describe("what members create", () => {
     expect((await b.client.ok<{ discoverCommunities: unknown[] }>(SEEN)).discoverCommunities).toHaveLength(0);
   });
 
-  it("asks ten Love DNA questions", async () => {
-    const d = await a.client.ok<{ loveDnaQuestions: unknown[] }>(`{ loveDnaQuestions { id } }`);
-    expect(d.loveDnaQuestions).toHaveLength(10);
+  it("asks six Love DNA questions and needs every answer", async () => {
+    const d = await a.client.ok<{ loveDnaQuestions: { id: string; kind: string; choices: { value: string }[] }[] }>(`{ loveDnaQuestions { id kind choices { value } } }`);
+    expect(d.loveDnaQuestions).toHaveLength(6);
+    const answers = d.loveDnaQuestions.map((q) => (q.kind === "MULTI" ? { questionId: q.id, values: [q.choices[0]!.value] } : q.kind === "SCALE" ? { questionId: q.id, scale: 3 } : { questionId: q.id, value: q.choices[0]!.value }));
+    const SUBMIT = `mutation($a: [LoveDnaAnswerInput!]!) { submitLoveDnaAnswers(answers: $a) { questionId } }`;
+    const CALCULATE = `mutation { calculateLoveDna { title } }`;
+    await a.client.ok(SUBMIT, { a: answers.slice(0, 5) });
+    expect(code(await a.client.gql(CALCULATE))).toBe("BAD_USER_INPUT");
+    await a.client.ok(SUBMIT, { a: answers });
+    await a.client.ok(CALCULATE);
   });
 
   it("offers every gift as an emoji, including inside the chat", async () => {
@@ -255,6 +262,11 @@ describe("connections, profile likes, edits and gifts", () => {
     for (const n of [1, 2]) {
       await a.client.ok(`mutation($r: ID!, $g: ID!, $k: String!) { sendGift(input: { recipientId: $r, giftId: $g, idempotencyKey: $k }) { id } }`, { r: b.id, g: hug, k: `count-gift-000${n}` });
     }
+    type Inv = { myGiftInventory: { items: { quantity: number; gift: { slug: string } }[]; received: { count: number; gift: { name: string } }[] } };
+    const INV = `{ myGiftInventory { items { quantity gift { slug } } received { count gift { name } } } }`;
+    // The sender has two fewer; the receiver's collection grows but gives them nothing extra to send.
+    expect((await a.client.ok<Inv>(INV)).myGiftInventory.items.find((i) => i.gift.slug === "hug")!.quantity).toBe(3);
+    expect((await b.client.ok<Inv>(INV)).myGiftInventory).toEqual({ items: [], received: [{ count: 2, gift: { name: "Virtual hug" } }] });
     const stranger = await registerAndOnboard(app, { name: "Stranger" });
     expect((await stranger.client.ok<Rel>(REL, { id: b.id })).profile.giftsReceivedCount).toBe(2);
     expect(code(await stranger.client.gql(`query($id: ID!) { profile(id: $id) { receivedGifts { count } } }`, { id: b.id }))).toBe("GRAPHQL_VALIDATION_FAILED");
@@ -276,6 +288,27 @@ describe("connections, profile likes, edits and gifts", () => {
     expect(kept).toEqual({ first: "See you at 5" });
     await b.client.ok(`mutation($u: ID!) { blockUser(userId: $u) }`, { u: a.id });
     expect(code(await a.client.gql(EDIT, { m: id, b: "after the block" }))).toBeTruthy();
+  });
+});
+
+describe("capital letters", () => {
+  let app: TestApp;
+  beforeAll(async () => {
+    app = await createTestApp();
+  });
+  afterAll(() => app.close());
+
+  it("starts saved names, bios and messages with a capital, but leaves links alone", async () => {
+    const a = await registerAndOnboard(app, { name: "ada" });
+    const b = await registerAndOnboard(app, { name: "Bee" });
+    await a.client.ok(`mutation { updateProfile(input: { bio: "i love long walks" }) { id } }`);
+    const me = await a.client.ok<{ me: { profile: { displayName: string; bio: string } } }>(`{ me { profile { displayName bio } } }`);
+    expect(me.me.profile).toEqual({ displayName: "Ada", bio: "I love long walks" });
+    await a.client.ok(LIKE, { p: b.id, m: "FRIENDSHIP" });
+    const match = (await b.client.ok<{ sendLike: { match: { conversationId: string } } }>(LIKE, { p: a.id, m: "FRIENDSHIP" })).sendLike.match;
+    const SEND = `mutation($c: ID!, $b: String!, $k: String!) { sendMessage(input: { conversationId: $c, body: $b, clientId: $k }) { body } }`;
+    expect((await a.client.ok<{ sendMessage: { body: string } }>(SEND, { c: match.conversationId, b: "hello there", k: "capital-0001" })).sendMessage.body).toBe("Hello there");
+    expect((await a.client.ok<{ sendMessage: { body: string } }>(SEND, { c: match.conversationId, b: "www.example.com/Menu", k: "capital-0002" })).sendMessage.body).toBe("www.example.com/Menu");
   });
 });
 

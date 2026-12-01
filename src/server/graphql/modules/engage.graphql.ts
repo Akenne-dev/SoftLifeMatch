@@ -36,6 +36,8 @@ export const giftTypeDefs = /* GraphQL */ `
   }
 
   type GiftInventory {
+    "Gifts others have sent you, counted by kind. A keepsake: they can't be sent on."
+    received: [GiftShowcaseItem!]!
     items: [GiftInventoryItem!]!
     canClaimWeekly: Boolean!
     nextClaimAt: DateTime!

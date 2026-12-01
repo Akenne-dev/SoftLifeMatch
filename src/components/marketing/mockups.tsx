@@ -51,7 +51,7 @@ export function MockProfileCard({
             <MapPin className="size-3.5" /> {city}
           </p>
         </div>
-        <span className={cn("absolute left-3 top-3 rounded-full px-3 py-1 text-xs font-bold", mode === "DATING" ? "bg-coral text-plum" : "bg-lavender text-plum")}>
+        <span className={cn("absolute left-3 top-3 rounded-full px-3 py-1 text-xs font-bold", mode === "DATING" ? "bg-coral text-plum" : "bg-sage text-plum")}>
           {mode === "DATING" ? "Dating" : "Friends & activities"}
         </span>
       </div>
@@ -86,7 +86,7 @@ export function MockMatchToast({ name, seed, kind = "match" }: { name: string; s
         <p className="text-sm font-bold text-ink">{kind === "match" ? "It's a match" : kind === "friend" ? "New friend connection" : "You received a rose"}</p>
         <p className="truncate text-xs text-ink-muted">{kind === "gift" ? `${name} sent you a rose` : `You and ${name} both said yes`}</p>
       </div>
-      <span className={cn("grid size-8 place-items-center rounded-full", kind === "friend" ? "bg-mist text-lavender-deep" : "bg-coral/20 text-coral-deep")}>
+      <span className={cn("grid size-8 place-items-center rounded-full", kind === "friend" ? "bg-sage-soft text-sage-deep" : "bg-coral/20 text-coral-deep")}>
         <Icon className="size-4" />
       </span>
     </div>

@@ -68,7 +68,7 @@ export function GiftPicker({
     setTimeout(() => {
       setSent(null);
       onOpenChange(false);
-    }, 1800);
+    }, 4000);
   }
 
   return (
@@ -80,7 +80,7 @@ export function GiftPicker({
               <motion.span
                 className={cn("mx-auto grid size-24 place-items-center rounded-3xl", TONE_CLASSES[sent.tone])}
                 animate={reduce ? undefined : { rotate: [0, -8, 8, 0], y: [0, -10, 0] }}
-                transition={{ duration: 1, repeat: 1 }}
+                transition={{ duration: 1, repeat: 3 }}
               >
                 <span aria-hidden className="text-6xl leading-none">{sent.icon}</span>
               </motion.span>

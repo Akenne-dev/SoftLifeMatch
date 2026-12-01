@@ -140,7 +140,7 @@ export function Icon({ name, className, "aria-label": ariaLabel }: { name: strin
 export const TONE_CLASSES: Record<string, string> = {
   coral: "bg-coral/20 text-coral-deep",
   plum: "bg-blush text-ink",
-  lavender: "bg-mist text-lavender-deep",
+  lavender: "bg-sage-soft text-sage-deep",
   mint: "bg-mint text-mint-deep",
   cream: "bg-band text-notice-ink",
 };

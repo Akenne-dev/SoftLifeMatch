@@ -151,7 +151,7 @@ export default function LoveDnaPage() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <PageHeader eyebrow="Love DNA" title="Discover your Love DNA" description={`${questions.length} quick questions about how you connect. Answer at least 8 to see your result.`} />
+      <PageHeader eyebrow="Love DNA" title="Discover your Love DNA" description={`${questions.length} quick questions about how you connect. Answer them all to see your result.`} />
       <Progress value={((index + 1) / questions.length) * 100} label="Quiz progress" />
       <p className="mt-2 text-sm text-ink-muted">
         Question {index + 1} of {questions.length} · {q.section}
@@ -203,11 +203,11 @@ export default function LoveDnaPage() {
           <ArrowLeft /> Back
         </Button>
         {index < questions.length - 1 ? (
-          <Button variant="accent" onClick={() => setIndex((i) => i + 1)}>
-            {isAnswered ? "Next" : "Skip"} <ArrowRight />
+          <Button variant="accent" onClick={() => setIndex((i) => i + 1)} disabled={!isAnswered}>
+            Next <ArrowRight />
           </Button>
         ) : (
-          <Button variant="accent" size="lg" onClick={finish} disabled={answeredCount < 8 || submitState.fetching || calcState.fetching}>
+          <Button variant="accent" size="lg" onClick={finish} disabled={answeredCount < questions.length || submitState.fetching || calcState.fetching}>
             {submitState.fetching || calcState.fetching ? <Loader2 className="animate-spin" /> : <Dna />} See my Love DNA
           </Button>
         )}

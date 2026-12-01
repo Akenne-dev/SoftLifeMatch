@@ -122,8 +122,41 @@ test.describe.serial("two members meet", () => {
     await zuri.getByRole("link", { name: /Kofi/ }).click();
     const burst = zuri.getByTestId("gift-burst");
     await expect(burst).toContainText("Kofi sent you Virtual hug");
-    await expect(burst).toHaveCount(0, { timeout: 6000 });
+    await zuri.waitForTimeout(3000); // still showing after three seconds
+    await expect(burst).toBeVisible();
+    await expect(burst).toHaveCount(0, { timeout: 9000 });
     await expect(zuri.getByRole("main")).toContainText("🤗");
+    await zuri.goto("/app/gifts");
+    await expect(zuri.getByRole("region", { name: "Gifts you've received" })).toContainText("Virtual hug × 1");
+  });
+
+  test("the match page shows both pictures, and a challenge opens from the chat", async () => {
+    await kofi.goto("/app/matches");
+    await kofi.getByRole("link", { name: /Zuri/ }).first().click();
+    await expect(kofi.getByTestId("couple").getByRole("img")).toHaveCount(2);
+    await kofi.getByRole("button", { name: /Would You Rather/ }).click();
+    await zuri.goto("/app/messages");
+    await zuri.getByRole("link", { name: /Kofi/ }).click();
+    // The chat list also mentions it, so pick the card inside the chat.
+    await zuri.getByRole("link", { name: /Open the challenge/ }).click();
+    await zuri.waitForURL(/\/app\/matches\/[0-9a-f-]{36}#challenges$/);
+    await expect(zuri.locator("#challenges")).toBeInViewport();
+  });
+
+  test("typing starts with a capital, and unfinished profile steps are links", async () => {
+    await zuri.goto("/app/profile");
+    const steps = zuri.getByRole("list", { name: "Next steps" });
+    await steps.getByRole("link", { name: "Share how you like to communicate" }).click();
+    await expect(zuri.locator("#about")).toBeInViewport();
+    await zuri.getByLabel("Work", { exact: true }).fill("");
+    await zuri.getByLabel("Work", { exact: true }).pressSequentially("designer");
+    await expect(zuri.getByLabel("Work", { exact: true })).toHaveValue("Designer");
+    await zuri.getByLabel("Bio", { exact: true }).fill("");
+    await zuri.getByLabel("Bio", { exact: true }).pressSequentially("hello from me, nice to meet you all.");
+    await expect(zuri.getByLabel("Bio", { exact: true })).toHaveValue("Hello from me, nice to meet you all.");
+    await zuri.goto("/app");
+    await zuri.getByRole("link", { name: "Discover your Love DNA" }).first().click();
+    await zuri.waitForURL(/\/app\/love-dna$/);
   });
 
   test("a gift sent from the chat pops up for both people at once", async () => {
@@ -131,14 +164,19 @@ test.describe.serial("two members meet", () => {
     await kofi.getByRole("link", { name: /Zuri/ }).click();
     // Opening the chat shows the earlier gift once; let it finish.
     await expect(kofi.getByTestId("gift-burst")).toContainText("You sent Virtual hug");
-    await expect(kofi.getByTestId("gift-burst")).toHaveCount(0, { timeout: 8000 });
+    await expect(kofi.getByTestId("gift-burst")).toHaveCount(0, { timeout: 9000 });
+    // Zuri is in the same chat while Kofi sends.
+    await zuri.goto("/app/messages");
+    await zuri.getByRole("link", { name: /Kofi/ }).click();
+    await expect(zuri.getByLabel("Message", { exact: true })).toBeVisible();
+    await zuri.waitForTimeout(1500);
     await kofi.getByRole("button", { name: "Send a gift" }).click();
     const dialog = kofi.getByRole("dialog");
     await dialog.getByRole("radio", { name: /Coffee/ }).first().click();
     await dialog.getByRole("button", { name: "Send gift" }).click();
     await expect(zuri.getByTestId("gift-burst")).toContainText("Kofi sent you");
     await expect(kofi.getByTestId("gift-burst")).toContainText("You sent");
-    await expect(zuri.getByTestId("gift-burst")).toHaveCount(0, { timeout: 6000 });
+    await expect(zuri.getByTestId("gift-burst")).toHaveCount(0, { timeout: 9000 });
   });
 
   test("a used-up gift stays visible but can't be chosen", async () => {
@@ -237,9 +275,10 @@ test.describe.serial("two members meet", () => {
     await expect(zuri.getByText("Count me in for Saturday")).toBeVisible();
   });
 
-  test("Love DNA has ten questions", async () => {
+  test("Love DNA has six questions and all must be answered", async () => {
     await zuri.goto("/app/love-dna");
-    await expect(zuri.getByText("Question 1 of 10")).toBeVisible();
+    await expect(zuri.getByText("Question 1 of 6")).toBeVisible();
+    await expect(zuri.getByRole("button", { name: "Next" })).toBeDisabled();
   });
 
   test("every screen opens without errors", async () => {
