@@ -41,11 +41,16 @@ describe("activities", () => {
     await guest.client.ok(`mutation($a: ID!) { requestToJoinActivity(activityId: $a, message: "Count me in!") { id } }`, { a: id });
     const hostView = await host.client.ok<{ activity: { pendingRequests: { id: string }[] } }>(DETAIL, { id });
     const requestId = hostView.activity.pendingRequests[0]!.id;
+    // The red indicator: only the host has something waiting.
+    const waiting = async (c: typeof host.client) => (await c.ok<{ unreadCounts: { activityRequests: number } }>(`{ unreadCounts { activityRequests } }`)).unreadCounts.activityRequests;
+    expect(await waiting(host.client)).toBe(1);
+    expect(await waiting(guest.client)).toBe(0);
 
     expect((await other.client.gql(`mutation($r: ID!) { approveActivityRequest(requestId: $r) { id } }`, { r: requestId })).errors?.[0]?.extensions?.code).toBe("FORBIDDEN");
     expect((await other.client.ok<{ activity: { pendingRequests: unknown[]; conversationId: null } }>(DETAIL, { id })).activity).toMatchObject({ pendingRequests: [], conversationId: null });
 
     await host.client.ok(`mutation($r: ID!) { approveActivityRequest(requestId: $r) { id } }`, { r: requestId });
+    expect(await waiting(host.client)).toBe(0);
     const guestView = await guest.client.ok<{ activity: { isParticipant: boolean; conversationId: string | null; status: string; spotsLeft: number } }>(DETAIL, { id });
     expect(guestView.activity.isParticipant).toBe(true);
     expect(guestView.activity.conversationId).toBeTruthy();

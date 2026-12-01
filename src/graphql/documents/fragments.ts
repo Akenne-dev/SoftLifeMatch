@@ -188,6 +188,9 @@ export const ActivityCardFields = graphql(`
     isHost
     isParticipant
     myRequestStatus
+    pendingRequests {
+      id
+    }
     category {
       id
       slug

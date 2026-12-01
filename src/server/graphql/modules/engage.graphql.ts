@@ -299,6 +299,8 @@ export const notificationTypeDefs = /* GraphQL */ `
     notifications: Int!
     messages: Int!
     likes: Int!
+    "People waiting for the viewer to answer their request to join an activity."
+    activityRequests: Int!
   }
 
   extend type Query {

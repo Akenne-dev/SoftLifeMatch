@@ -121,6 +121,13 @@ export function ActivityCard({ activity, className }: { activity: ActivityCardFi
         <Icon name={a.category.icon} className="size-10 transition group-hover:scale-110" />
         <span className="absolute left-3 top-3 rounded-full bg-surface/90 px-2.5 py-0.5 text-xs font-bold text-ink">{a.category.name}</span>
         <span className="absolute right-3 top-3 rounded-full bg-surface/90 px-2.5 py-0.5 text-xs font-bold text-ink">{INTENTION_LABEL[a.intention]}</span>
+        {/* Only the host receives requests, so only the host ever sees this. */}
+        {a.pendingRequests.length && (a.status === "OPEN" || a.status === "FULL") ? (
+          <span className="absolute bottom-3 left-3 flex items-center gap-1.5 rounded-full bg-unread px-2.5 py-1 text-xs font-bold text-white shadow-soft">
+            <span className="size-2 rounded-full bg-white" aria-hidden />
+            {a.pendingRequests.length === 1 ? "1 wants to join" : `${a.pendingRequests.length} want to join`}
+          </span>
+        ) : null}
       </div>
       <div className="p-4">
         <h3 className="line-clamp-2 font-display font-bold text-ink">{a.title}</h3>

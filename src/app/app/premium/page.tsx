@@ -35,7 +35,7 @@ export default function PremiumPage() {
           <Info className="mt-0.5 size-4 shrink-0" /> Secure payments aren&apos;t live yet, so paid plans can&apos;t be purchased. Prices are shown for transparency.
         </p>
       ) : null}
-      <div className="grid gap-5 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         {data.subscriptionPlans.map((p) => {
           const isCurrent = p.code === current;
           return (

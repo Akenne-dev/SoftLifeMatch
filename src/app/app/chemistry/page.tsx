@@ -45,7 +45,7 @@ export default function ChemistryPage() {
       {!viewer.profile?.datingEnabled ? (
         <EmptyState icon={<Users />} title="Chemistry Mode is part of dating" body="Switch on dating mode to be introduced to compatible people." action={<Button asChild variant="accent"><Link href="/app/settings#preferences">Dating settings</Link></Button>} />
       ) : (
-        <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.2fr_1fr]">
           <div className="space-y-4">
             {fetching && !data ? (
               <Skeleton className="h-48" />

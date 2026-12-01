@@ -29,7 +29,7 @@ export default function HomePage() {
   if (error && !data) return <ErrorNotice message={errorMessage(error)} onRetry={() => refetch({ requestPolicy: "network-only" })} />;
   if (!data)
     return (
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Skeleton className="h-28 lg:col-span-3" />
         <Skeleton className="h-80 lg:col-span-2" />
         <Skeleton className="h-80" />
@@ -93,7 +93,7 @@ export default function HomePage() {
         </Card>
       ) : null}
 
-      <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.4fr_1fr]">
         <section aria-labelledby="vibe-title">
           <SectionTitle action={vibe.streak ? <StreakPill count={vibe.streak.currentCount} active={vibe.streak.activeToday} /> : null}>
             <span id="vibe-title" className="flex items-center gap-2">
@@ -161,7 +161,7 @@ export default function HomePage() {
           </span>
         </SectionTitle>
         {data.discoverActivities.length ? (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {data.discoverActivities.map((a) => (
               <ActivityCard key={a.id} activity={a} />
             ))}
@@ -171,7 +171,7 @@ export default function HomePage() {
         )}
       </section>
 
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <Card className="p-5">
           <SectionTitle action={<Link href="/app/gifts" className="text-sm font-semibold text-accent-ink hover:underline">Gifts</Link>}>
             <span className="flex items-center gap-2">
@@ -213,7 +213,7 @@ export default function HomePage() {
               <Trophy className="size-5 text-accent-ink" /> Try something new this week
             </span>
           </SectionTitle>
-          <div className="grid gap-2">
+          <div className="grid grid-cols-1 gap-2">
             {[
               { href: "/app/love-dna", icon: Dna, title: "Discover your Love DNA", body: "A playful look at how you connect." },
               { href: "/app/chemistry", icon: Sparkles, title: "Play Chemistry Mode", body: "A blind intro, reveals only if you both agree." },

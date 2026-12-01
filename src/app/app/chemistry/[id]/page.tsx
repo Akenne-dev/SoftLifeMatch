@@ -161,7 +161,7 @@ export default function ChemistrySessionPage() {
                 {p.prompt} {p.optional ? <span className="text-xs font-normal text-ink-muted">(optional)</span> : null}
               </p>
               {p.myAnswer ? (
-                <div className="grid gap-2 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   <div className="rounded-2xl bg-accent-soft p-3 text-sm text-accent-ink">
                     <p className="text-xs font-bold">You</p>
                     {p.myAnswer}

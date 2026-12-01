@@ -7,6 +7,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { useMutation, useQuery } from "urql";
 import { ReportDialog } from "@/components/app/common";
+import { useShell } from "@/components/app/shell";
 import { Button } from "@/components/ui/button";
 import { Icon, TONE_CLASSES } from "@/components/ui/icon";
 import { Avatar } from "@/components/ui/profile-art";
@@ -27,6 +28,7 @@ import { cn, formatDateTime } from "@/lib/utils";
 const INTENTION = { FRIENDSHIP: "Friendship", DATING: "Dating", OPEN: "Open to both" } as const;
 
 export default function ActivityDetailPage() {
+  const { refresh } = useShell();
   const { id } = useParams<{ id: string }>();
   const [{ data, fetching, error }, refetch] = useQuery({ query: ActivityDetailQuery, variables: { id } });
   const [joinState, requestJoin] = useMutation(RequestToJoinMutation);
@@ -57,6 +59,7 @@ export default function ActivityDetailPage() {
     else {
       if (ok) toast.success(ok);
       reload();
+      refresh();
     }
   }
 
@@ -89,7 +92,7 @@ export default function ActivityDetailPage() {
 
       {a.status === "CANCELLED" && a.cancelReason ? <ErrorNotice message={`Cancelled by the host: ${a.cancelReason}`} /> : null}
 
-      <div className="grid gap-6 md:grid-cols-[1.4fr_1fr]">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-[1.4fr_1fr]">
         <div className="space-y-5">
           <Card className="p-5">
             <h2 className="font-display font-bold text-ink">About this activity</h2>
@@ -98,7 +101,9 @@ export default function ActivityDetailPage() {
 
           {a.isHost && a.pendingRequests.length ? (
             <Card className="p-5">
-              <h2 className="font-display font-bold text-ink">Requests to join ({a.pendingRequests.length})</h2>
+              <h2 className="flex items-center gap-2 font-display font-bold text-ink">
+                <span className="size-2.5 rounded-full bg-unread" aria-hidden /> Requests to join ({a.pendingRequests.length})
+              </h2>
               <ul className="mt-3 space-y-3">
                 {a.pendingRequests.map((r) =>
                   r.profile ? (

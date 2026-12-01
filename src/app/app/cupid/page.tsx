@@ -74,13 +74,13 @@ export default function CupidPage() {
         </p>
       ) : null}
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card className="p-6">
           <p className="flex items-center gap-2 font-display text-lg font-bold text-ink">
             <PenLine className="size-5 text-accent-ink" /> Bio ideas
           </p>
           {data?.me?.profile?.bio ? <p className="mt-2 rounded-xl bg-canvas p-3 text-sm text-ink-muted">Current: {data.me.profile.bio}</p> : null}
-          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Field label="Tone">
               {(p) => (
                 <NativeSelect {...p} value={tone} onChange={(e) => setTone(e.target.value)}>
@@ -150,7 +150,7 @@ export default function CupidPage() {
           <p className="flex items-center gap-2 font-display text-lg font-bold text-ink">
             <CalendarHeart className="size-5 text-accent-ink" /> Date & hangout ideas
           </p>
-          <div className="mt-3 grid gap-3 sm:grid-cols-3">
+          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
             <Field label="With (optional)">
               {(p) => (
                 <NativeSelect {...p} value={ideaMatch} onChange={(e) => setIdeaMatch(e.target.value)}>

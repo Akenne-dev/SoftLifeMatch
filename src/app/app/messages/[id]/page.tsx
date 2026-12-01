@@ -272,7 +272,7 @@ export default function ConversationPage() {
               return (
                 <div key={m.id} className={cn("group flex items-end gap-2", m.isMine ? "flex-row-reverse" : "")}>
                   {!m.isMine && c.kind !== "MATCH" ? <Avatar seed={m.sender?.avatarSeed ?? m.senderId} name={m.sender?.displayName ?? "?"} photoUrl={m.sender?.photos[0]?.url} size={28} /> : null}
-                  <div className={cn("max-w-[78%] space-y-1", m.isMine ? "items-end" : "items-start")}>
+                  <div className={cn("min-w-0 max-w-[78%] space-y-1 wrap-anywhere", m.isMine ? "items-end" : "items-start")}>
                     {m.safetyTip ? (
                       <p className="flex items-start gap-1.5 rounded-xl bg-notice px-3 py-2 text-xs text-notice-ink">
                         <ShieldAlert className="mt-0.5 size-3.5 shrink-0" /> {m.safetyTip}

@@ -143,8 +143,8 @@ export const PAGES: Record<string, PageDoc> = {
     updated: UPDATED,
     sections: [
       { heading: "In an emergency", body: ["Contact local emergency services first: 112 in Nigeria. Then report the person in SoftLifeMatch so our team can act."] },
-      { heading: "Online", body: ["Keep conversations in SoftLifeMatch until you trust someone. Never send money, airtime, gift cards, crypto or bank details. Be cautious of anyone who avoids video calls or asks to move to another app quickly. We flag common scam phrases with a safety tip."] },
-      { heading: "Meeting in person", body: ["Meet in busy public places. Tell a friend your plans, or schedule a safety check-in in SoftLifeMatch: if you don't confirm you're safe, we'll nudge you and (if you added one) email your trusted contact. Arrange your own transport. Stay in control of your drink and belongings."] },
+      { heading: "Online", body: ["Keep conversations in SoftLifeMatch until you trust someone. Be cautious of anyone who avoids video calls or asks to move to another app quickly. We flag common scam phrases with a safety tip."] },
+      { heading: "Meeting in person", body: ["Meet in busy public places. Tell a friend your plans, or schedule a safety check-in in SoftLifeMatch: if you don't confirm you're safe, we'll nudge you and (if you added one) email your trusted contact. Stay in control of your drink and belongings."] },
       { heading: "Activities", body: ["Hosts approve every guest and listings show approximate areas only. Agree on a public meeting point in the group chat. You can leave an activity at any time."] },
       { heading: "Blocking and reporting", body: ["Blocking immediately ends a match, closes the chat and hides you from that person. Reports are anonymous to the person reported and reviewed by our trust & safety team."] },
     ],

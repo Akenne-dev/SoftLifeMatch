@@ -30,7 +30,7 @@ export const notificationResolvers: Resolvers = {
       guard(async () => {
         const viewer = requireViewer(ctx, { allowRestricted: true });
         const row = await ctx.db.asUser(viewer.id, (q) =>
-          q.one<{ notifications: number; messages: number; likes: number }>(
+          q.one<{ notifications: number; messages: number; likes: number; activityRequests: number }>(
             `select
                (select count(*)::int from public.notifications where user_id = auth.uid() and read_at is null) as notifications,
                (select count(*)::int from public.messages m
@@ -41,10 +41,12 @@ export const notificationResolvers: Resolvers = {
                     and (cm.last_read_at is null or m.created_at > cm.last_read_at)) as messages,
                (select count(*)::int from public.likes l where l.to_user = auth.uid()
                   and not exists (select 1 from public.matches m where m.user_a = least(l.from_user, l.to_user) and m.user_b = greatest(l.from_user, l.to_user) and m.mode = l.mode and m.ended_at is null)
-                  and not public.is_blocked_between(l.from_user, l.to_user)) as likes`,
+                  and not public.is_blocked_between(l.from_user, l.to_user)) as likes,
+               (select count(*)::int from public.activity_requests r join public.activities a on a.id = r.activity_id
+                  where a.host_id = auth.uid() and r.status = 'PENDING' and a.status in ('OPEN', 'FULL') and a.starts_at > now()) as "activityRequests"`,
           ),
         );
-        return row ?? { notifications: 0, messages: 0, likes: 0 };
+        return row ?? { notifications: 0, messages: 0, likes: 0, activityRequests: 0 };
       }),
   },
   Mutation: {

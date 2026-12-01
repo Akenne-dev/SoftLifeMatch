@@ -61,10 +61,11 @@ export function useShell(): ShellValue {
 const PRIMARY = [
   { href: "/app", label: "Home", icon: Home },
   { href: "/app/discover", label: "Discover", icon: Compass },
-  { href: "/app/activities", label: "Activities", icon: CalendarHeart },
+  { href: "/app/activities", label: "Activities", icon: CalendarHeart, badge: "activityRequests" as const },
   { href: "/app/chemistry", label: "Chemistry", icon: Sparkles },
   { href: "/app/matches", label: "Matches", icon: Heart, badge: "likes" as const },
   { href: "/app/messages", label: "Messages", icon: MessageCircle, badge: "messages" as const },
+  { href: "/app/notifications", label: "Notifications", icon: Bell, badge: "notifications" as const },
   { href: "/app/gifts", label: "Gifts", icon: Gift },
   { href: "/app/profile", label: "Profile", icon: User },
 ];
@@ -78,7 +79,9 @@ const SECONDARY = [
   { href: "/app/settings", label: "Settings & safety", icon: Settings },
 ];
 
-const MOBILE = [PRIMARY[0]!, PRIMARY[1]!, PRIMARY[2]!, PRIMARY[5]!];
+const item = (href: string) => PRIMARY.find((i) => i.href === href)!;
+/** The phone's bottom bar. "Alerts" is short enough to fit six items on a narrow screen. */
+const MOBILE = [item("/app"), item("/app/discover"), item("/app/activities"), item("/app/messages"), { ...item("/app/notifications"), label: "Alerts" }];
 
 /**
  * Publishes a bar's real height as a CSS variable, so the chat screen can fill
@@ -320,7 +323,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         {/* Mobile bottom navigation */}
         <nav ref={bottomNavHeight} className="fixed inset-x-0 bottom-0 z-30 theme-ivory border-t border-ink/15 pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label="Main">
-          <ul className="grid grid-cols-5">
+          <ul className="grid grid-cols-6">
             {MOBILE.map((item) => {
               const active = isActive(pathname, item.href);
               const I = item.icon;
@@ -356,7 +359,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </Button>
               </div>
               <div className="grid grid-cols-2 gap-1">
-                {[...PRIMARY.filter((i) => !MOBILE.includes(i)), ...SECONDARY].map(navLink)}
+                {[...PRIMARY.filter((i) => !MOBILE.some((m) => m.href === i.href)), ...SECONDARY].map(navLink)}
                 {isStaff ? navLink({ href: "/admin", label: "Trust & safety", icon: LayoutDashboard }) : null}
               </div>
               <LogoutButton className="mt-4 w-full" />

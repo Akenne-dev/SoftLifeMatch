@@ -59,7 +59,7 @@ const PLANS = [
 const FAQ = [
   ["Is SoftLifeMatch for dating or friendship?", "Both, clearly separated. You choose your intention and switch between Dating and Friendship & Activity modes. Switch dating off and romantic gifts, Chemistry Mode and dating activities can't reach you."],
   ["Can I join from outside Nigeria?", "Yes. Nigeria is our main focus for now, but any adult (18+) anywhere can join. You can limit discovery to your own country in settings if you prefer."],
-  ["How do you keep people safe?", "Adults-only sign-up, reporting and blocking everywhere, human moderation, scam detection, privacy controls and date check-ins. No platform can promise zero bad actors, so we give you the tools and act on reports."],
+  ["How do you keep people safe?", "Adults-only sign-up, reporting and blocking everywhere, human moderation, scam detection, privacy controls and date check-ins. We give you the tools to stay safe and act on reports."],
   ["Do I have to pay?", "Matching, messaging, likes and activities are free, and so are the weekly gifts. Paid extras open once secure payments launch."],
   ["Can I delete my account?", "Yes, from Settings at any time. Your profile, photos, messages and matches are permanently deleted straight away."],
 ];
@@ -132,7 +132,7 @@ export default function LandingPage() {
       {/* Safety & trust */}
       <section id="safety" aria-labelledby="safety-title" className="theme-wine py-14 lg:py-20">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          <SectionHeading eyebrow="Safety & trust" title="Designed for real people" body="No honest app can promise zero bad actors. We give you the tools to stay safe and act on reports." />
+          <SectionHeading eyebrow="Safety & trust" title="Designed for real people" body="We give you the tools to stay safe and act on reports." />
           <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
             {SAFETY.map(({ icon: I, title, body }, i) => (
               <Reveal key={title} delay={i * 0.04}>

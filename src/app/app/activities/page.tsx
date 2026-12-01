@@ -40,7 +40,7 @@ export default function ActivitiesPage() {
     </Button>
   );
   const grid = (list: typeof all) => (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {list.map((a) => (
         <ActivityCard key={a.id} activity={a} />
       ))}
@@ -91,7 +91,7 @@ export default function ActivitiesPage() {
         </div>
         <div className="mt-5 space-y-8">
           {fetching && !data ? (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-64" />)}</div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">{Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-64" />)}</div>
           ) : all.length === 0 ? (
             <EmptyState icon={<CalendarHeart />} title="Nothing posted yet" body={`Be the first to post something${city || myCity ? ` in ${city || myCity}` : ""}.`} action={postButton} />
           ) : (

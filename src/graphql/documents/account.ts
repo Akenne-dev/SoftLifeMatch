@@ -14,6 +14,7 @@ export const AppShellQuery = graphql(`
       googleConfigured
     }
     unreadCounts {
+      activityRequests
       notifications
       messages
       likes
@@ -270,6 +271,7 @@ export const HomeQuery = graphql(`
       }
     }
     unreadCounts {
+      activityRequests
       messages
       likes
       notifications
@@ -308,6 +310,7 @@ export const NotificationReceivedSubscription = graphql(`
 export const UnreadCountsQuery = graphql(`
   query UnreadCounts {
     unreadCounts {
+      activityRequests
       notifications
       messages
       likes

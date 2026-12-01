@@ -310,6 +310,8 @@
   }
   body {
     font-family: var(--font-sans);
+    /* Very long words (links, held-down keys) break instead of stretching the page. */
+    overflow-wrap: break-word;
     /* A faint tint at the top of the page follows the current mode. */
     background: linear-gradient(180deg, var(--mode-wash) 0, var(--brand-cream) 26rem) no-repeat var(--brand-cream);
   }

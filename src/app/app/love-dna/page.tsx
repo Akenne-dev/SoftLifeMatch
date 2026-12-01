@@ -188,7 +188,7 @@ export default function LoveDnaPage() {
               <p className="w-full text-xs text-ink-muted">Pick up to {q.max ?? 3}.</p>
             </div>
           ) : (
-            <div className="grid gap-2" role="radiogroup" aria-label={q.prompt}>
+            <div className="grid grid-cols-1 gap-2" role="radiogroup" aria-label={q.prompt}>
               {q.choices.map((c) => (
                 <button key={c.value} role="radio" aria-checked={a.value === c.value} onClick={() => set({ value: c.value })} className={cn("rounded-2xl border-2 px-4 py-3 text-left font-semibold transition", a.value === c.value ? "border-accent-strong bg-accent-soft text-accent-ink" : "border-ink/10 text-ink hover:border-ink/25")}>
                   {c.label}

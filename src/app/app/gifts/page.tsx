@@ -37,7 +37,7 @@ export default function GiftsPage() {
     <div className="space-y-8">
       <PageHeader eyebrow="Gifts" title="Little gestures, big smiles" description="Free gifts refresh every week. Nobody ever needs to buy anything to get noticed or to message someone." />
 
-      <div className="grid gap-4 lg:grid-cols-[1fr_1.2fr]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_1.2fr]">
         <Card className="p-6">
           <Sparkles className="size-8 text-ink" />
           <p className="mt-3 font-display text-2xl font-extrabold text-ink">Weekly free gifts</p>
