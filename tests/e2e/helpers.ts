@@ -104,7 +104,7 @@ export async function signUp(page: Page, person: { name: string; email: string; 
 
   await expect(page.getByRole("heading", { name: "Add your profile picture" })).toBeVisible();
   if (person.photo) {
-    await page.getByLabel("Choose a photo").setInputFiles(person.photo);
+    await page.getByLabel("Choose photos").setInputFiles(person.photo);
     await expectLoadedImage(page, `Photo of ${person.name}`);
   }
   await next(page);

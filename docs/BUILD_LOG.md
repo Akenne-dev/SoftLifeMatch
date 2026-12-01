@@ -508,3 +508,12 @@ Results: type check and lint pass; 201 code tests and 32 browser tests pass.
 - The logo drawing is unchanged.
 
 Results: type check, lint and build pass; 201 code tests and 32 browser tests pass. Screens checked in Chromium at 390px and 1366px wide.
+
+## Step 32 - Photos, saving, Vibe Check and profile details (1 December 2026)
+
+- Several photos can be chosen at once (six at most, extras are skipped with a notice). Profiles now show all six; before, only four appeared.
+- Each profile section shows "Saved" until something changes, then a "not saved" bar with the save button. Closing or reloading the tab with unsaved changes asks first.
+- An answered Vibe Check question folds into one line, with a Change button.
+- Location, gender, pronouns and work each have an icon on profiles.
+
+Results: type check, lint and build pass; code tests and 35 browser tests pass. The six-photo display fix came after that run and was checked by type check and lint.

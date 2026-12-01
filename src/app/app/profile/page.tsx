@@ -1,6 +1,6 @@
 "use client";
 
-import { Bot, Eye, Flag, Loader2, Save, Smile, Trophy } from "lucide-react";
+import { Bot, Eye, Flag, Loader2, Smile, Trophy } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -11,6 +11,7 @@ import { CityField, CountryField } from "@/components/app/location-fields";
 import { PhotoManager } from "@/components/app/photo-manager";
 import { ProfileNext } from "@/components/app/profile-next";
 import { ProfileTotals } from "@/components/app/profile-totals";
+import { SaveRow } from "@/components/app/save-row";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Badge, Card, CardBody, CardHeader, Chip, ErrorNotice, Field, Input, NativeSelect, Progress, Skeleton, Tabs, TabsContent, TabsList, TabsTrigger, Textarea } from "@/components/ui/primitives";
@@ -54,6 +55,10 @@ export default function MyProfilePage() {
 
 type MyProfile = NonNullable<NonNullable<MyProfileData["me"]>["profile"]>;
 
+/** Comparable snapshots: the order things were picked in, or a blank answer, is not a change. */
+const sorted = <T,>(list: T[]) => [...list].sort();
+const filled = (record: Record<string, string>) => sorted(Object.entries(record).filter(([, v]) => v.trim()).map(([k, v]) => JSON.stringify([k, v])));
+
 /** Edit form; state initialises from props once per profile (keyed), so no effect is needed. */
 function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile; refetch: () => void }) {
   const [saveState, updateProfile] = useMutation(UpdateProfileMutation);
@@ -87,6 +92,17 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
     p.interests.filter((i, at) => p.interests.slice(0, at).filter((x) => x.category === i.category).length < MAX_INTERESTS_PER_TOPIC).map((i) => i.id),
   );
   const [prompts, setPrompts] = useState<Record<string, string>>(() => Object.fromEntries(p.prompts.map((pr) => [pr.key, pr.answer])));
+
+  // What each section looked like when it was last saved.
+  const now = {
+    basics: JSON.stringify({ ...form, loveLanguages: sorted(form.loveLanguages), coreValues: sorted(form.coreValues), lifestyle: filled(form.lifestyle) }),
+    intention: JSON.stringify([intentions, sorted(energy)]),
+    interests: JSON.stringify(sorted(interestIds)),
+    prompts: JSON.stringify(filled(prompts)),
+  };
+  const [saved, setSaved] = useState(now);
+  const dirty = (section: keyof typeof now) => now[section] !== saved[section];
+  const markSaved = (section: keyof typeof now) => setSaved((s) => ({ ...s, [section]: now[section] }));
 
   const grouped = useMemo(() => {
     const map = new Map<string, { id: string; name: string; icon: string }[]>();
@@ -124,6 +140,7 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
     });
     if (res.error) toast.error(errorMessage(res.error));
     else {
+      markSaved("basics");
       toast.success("Profile saved");
       refetch();
     }
@@ -169,7 +186,7 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
 
         <TabsContent value="edit" className="mt-5 space-y-6">
           <Card id="photos">
-            <CardHeader title="Photos" description="Your profile picture and up to 5 more. JPG, PNG or WebP. Photos can be reported and removed by moderators." />
+            <CardHeader title="Photos" description="Your profile picture and up to 5 more; you can choose several at once. JPG, PNG or WebP. Photos can be reported and removed by moderators." />
             <CardBody>
               <PhotoManager photos={p.photos} name={p.displayName} seed={p.avatarSeed} onChanged={refetch} />
             </CardBody>
@@ -270,9 +287,7 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
                   </Field>
                 ))}
               </div>
-              <Button variant="accent" onClick={saveBasics} disabled={saveState.fetching}>
-                {saveState.fetching ? <Loader2 className="animate-spin" /> : <Save />} Save
-              </Button>
+              <SaveRow dirty={dirty("basics")} saving={saveState.fetching} onSave={saveBasics} />
             </CardBody>
           </Card>
 
@@ -294,17 +309,20 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
                   </Chip>
                 ))}
               </div>
-              <Button
-                variant="accent"
-                disabled={intentState.fetching || intentions.length === 0}
-                onClick={async () => {
+              <SaveRow
+                label="Save intention"
+                dirty={dirty("intention")}
+                saving={intentState.fetching}
+                blocked={intentions.length === 0 ? "Choose what you're looking for to save." : null}
+                onSave={async () => {
                   const res = await setIntentions({ intentions, energyLevels: energy });
                   if (res.error) toast.error(errorMessage(res.error));
-                  else toast.success("Intention updated");
+                  else {
+                    markSaved("intention");
+                    toast.success("Intention updated");
+                  }
                 }}
-              >
-                <Save /> Save intention
-              </Button>
+              />
             </CardBody>
           </Card>
 
@@ -328,17 +346,20 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
                   </div>
                 </div>
               ))}
-              <Button
-                variant="accent"
-                disabled={interestState.fetching || interestIds.length < MIN_INTERESTS}
-                onClick={async () => {
+              <SaveRow
+                label="Save interests"
+                dirty={dirty("interests")}
+                saving={interestState.fetching}
+                blocked={interestIds.length < MIN_INTERESTS ? `Not saved yet: choose at least ${MIN_INTERESTS} interests.` : null}
+                onSave={async () => {
                   const res = await setInterests({ interestIds });
                   if (res.error) toast.error(errorMessage(res.error));
-                  else toast.success("Interests updated");
+                  else {
+                    markSaved("interests");
+                    toast.success("Interests updated");
+                  }
                 }}
-              >
-                <Save /> Save interests
-              </Button>
+              />
             </CardBody>
           </Card>
 
@@ -352,17 +373,19 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
                   </Field>
                 );
               })}
-              <Button
-                variant="accent"
-                disabled={promptState.fetching}
-                onClick={async () => {
+              <SaveRow
+                label="Save prompts"
+                dirty={dirty("prompts")}
+                saving={promptState.fetching}
+                onSave={async () => {
                   const res = await upsertPrompts({ prompts: Object.entries(prompts).filter(([, v]) => v.trim()).map(([key, answer]) => ({ key, answer })) });
                   if (res.error) toast.error(errorMessage(res.error));
-                  else toast.success("Prompts saved");
+                  else {
+                    markSaved("prompts");
+                    toast.success("Prompts saved");
+                  }
                 }}
-              >
-                <Save /> Save prompts
-              </Button>
+              />
             </CardBody>
           </Card>
         </TabsContent>

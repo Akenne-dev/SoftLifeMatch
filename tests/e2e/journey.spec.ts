@@ -154,9 +154,60 @@ test.describe.serial("two members meet", () => {
     await zuri.getByLabel("Bio", { exact: true }).fill("");
     await zuri.getByLabel("Bio", { exact: true }).pressSequentially("hello from me, nice to meet you all.");
     await expect(zuri.getByLabel("Bio", { exact: true })).toHaveValue("Hello from me, nice to meet you all.");
+    const about = zuri.locator("#about");
+    await expect(about.getByRole("status")).toHaveText("You haven't saved these changes.");
+    await about.getByRole("button", { name: "Save changes" }).click();
+    await expect(about.getByRole("button", { name: "Saved", exact: true })).toBeDisabled();
+    await expect(about.getByRole("status")).toHaveCount(0);
     await zuri.goto("/app");
     await zuri.getByRole("link", { name: "Discover your Love DNA" }).first().click();
     await zuri.waitForURL(/\/app\/love-dna$/);
+  });
+
+  test("each profile section says whether it is saved, and details carry icons", async () => {
+    await zuri.goto("/app/profile");
+    const prompts = zuri.locator("#prompts");
+    await expect(prompts.getByRole("button", { name: "Saved", exact: true })).toBeDisabled();
+    const first = prompts.getByRole("textbox").first();
+    const before = await first.inputValue();
+    await first.fill("Something new to say.");
+    await expect(prompts.getByRole("button", { name: "Save prompts" })).toBeEnabled();
+    await first.fill(before); // putting it back is not a change
+    await expect(prompts.getByRole("button", { name: "Saved", exact: true })).toBeDisabled();
+    await zuri.getByRole("main").getByRole("link", { name: "Preview" }).click();
+    await zuri.waitForURL(/\/app\/profile\/[0-9a-f-]{36}$/);
+    for (const detail of ["Lagos", "Woman", "Designer"]) {
+      await expect(zuri.getByRole("main").locator("span:visible", { hasText: new RegExp(`^\\s*${detail}$`) }).first().locator("svg")).toBeVisible();
+    }
+  });
+
+  test("several photos can be chosen at once, up to six", async () => {
+    await zuri.goto("/app/profile");
+    const photos = zuri.locator("#photos");
+    const remove = photos.getByRole("button", { name: "Remove photo" });
+    await expect(remove).toHaveCount(1);
+    const file = "public/images/couple.jpg";
+    await photos.getByLabel("Choose photos").setInputFiles([file, file]);
+    await expect(remove).toHaveCount(3, { timeout: 15000 });
+    await photos.getByLabel("Choose photos").setInputFiles([file, file, file, file, file]);
+    await expect(zuri.getByText("only the first 3 will be added")).toBeVisible();
+    await expect(remove).toHaveCount(6, { timeout: 20000 });
+    await expect(photos.getByRole("button", { name: "Change profile picture" })).toBeDisabled();
+    await expect(photos.getByRole("button", { name: "Add photos" })).toHaveCount(0);
+  });
+
+  test("an answered Vibe Check folds away and can still be changed", async () => {
+    await zuri.goto("/app/vibe-check");
+    const main = zuri.getByRole("main");
+    const options = main.locator("button[aria-pressed]");
+    await expect(options).toHaveCount(6);
+    await options.first().click();
+    await expect(options).toHaveCount(4);
+    await expect(main.getByText(/% chose this/)).toBeVisible();
+    await main.getByRole("button", { name: /^Change your answer/ }).click();
+    await expect(options).toHaveCount(6);
+    await options.nth(1).click();
+    await expect(options).toHaveCount(4);
   });
 
   test("a gift sent from the chat pops up for both people at once", async () => {
