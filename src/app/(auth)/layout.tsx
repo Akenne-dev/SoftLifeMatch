@@ -28,14 +28,14 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
             </Link>
           </p>
         </div>
-        <aside className="theme-ivory relative hidden overflow-hidden lg:block" aria-hidden>
+        <aside className="theme-wine wine-wash relative hidden overflow-hidden lg:block" aria-hidden>
           <div className="relative flex h-full flex-col justify-center px-16">
             <p className="font-display text-5xl font-extrabold leading-tight text-ink">
               Your people.
               <br />
               Your pace.
               <br />
-              <span className="text-cream [text-shadow:0_2px_10px_rgb(43_5_12/0.55)]">Your story.</span>
+              <span className="text-coral-deep">Your story.</span>
             </p>
             <div className="mt-12 grid max-w-md grid-cols-3 gap-3">
               {["amara-1", "femi-1", "zainab-1", "ebuka-1", "ope-1", "simi-1"].map((s, i) => (

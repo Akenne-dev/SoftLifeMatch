@@ -258,7 +258,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <p className="truncate text-xs text-ink-muted">{viewer.email}</p>
             </div>
             </div>
-            <LogoutButton className="w-full bg-plum text-cream hover:bg-panel" />
+            <LogoutButton className="w-full" />
           </div>
         </aside>
 

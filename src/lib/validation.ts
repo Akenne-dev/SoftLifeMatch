@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { COMMUNICATION_STYLES, GENDERS, INTENTIONS, MAX_ENERGY_LEVELS, REPORT_REASONS } from "./constants";
+import { capitaliseFirst } from "./text";
 
 /**
  * Input validation shared by the forms (React Hook Form + zodResolver) and the
@@ -38,7 +39,8 @@ export const displayNameSchema = z
   .trim()
   .min(1, "Tell us what to call you")
   .max(40, "Keep it under 40 characters")
-  .regex(/^[\p{L}\p{M}' .-]+$/u, "Use letters, spaces, apostrophes or hyphens");
+  .regex(/^[\p{L}\p{M}' .-]+$/u, "Use letters, spaces, apostrophes or hyphens")
+  .transform(capitaliseFirst);
 
 export const registerSchema = z.object({
   email,
@@ -62,8 +64,8 @@ export const googleSignupSchema = registerSchema.pick({ displayName: true, dateO
 export type GoogleSignupValues = z.infer<typeof googleSignupSchema>;
 
 export const communitySchema = z.object({
-  name: z.string().trim().min(3, "Give it a name of at least 3 characters").max(60, "Keep the name under 60 characters"),
-  description: z.string().trim().min(10, "Describe it in at least 10 characters").max(500, "Keep it under 500 characters"),
+  name: z.string().trim().min(3, "Give it a name of at least 3 characters").max(60, "Keep the name under 60 characters").transform(capitaliseFirst),
+  description: z.string().trim().min(10, "Describe it in at least 10 characters").max(500, "Keep it under 500 characters").transform(capitaliseFirst),
   city: z.string().trim().max(80).nullish(),
   categoryId: z.string().nullish(),
 });
@@ -103,15 +105,15 @@ export const energyLevelsSchema = z.array(z.number().int().min(1).max(10)).max(M
 
 export const profileUpdateSchema = z.object({
   displayName: displayNameSchema.optional(),
-  bio: z.string().trim().max(500, "Keep your bio under 500 characters").optional().nullable(),
+  bio: z.string().trim().max(500, "Keep your bio under 500 characters").transform(capitaliseFirst).optional().nullable(),
   gender: z.enum(GENDERS).optional().nullable(),
   genderLabel: z.string().trim().max(40).optional().nullable(),
   pronouns: z.string().trim().max(30).optional().nullable(),
   city: z.string().trim().max(80).optional().nullable(),
   region: z.string().trim().max(80).optional().nullable(),
   countryCode: z.string().length(2).toUpperCase().optional(),
-  occupation: z.string().trim().max(80).optional().nullable(),
-  education: z.string().trim().max(80).optional().nullable(),
+  occupation: z.string().trim().max(80).transform(capitaliseFirst).optional().nullable(),
+  education: z.string().trim().max(80).transform(capitaliseFirst).optional().nullable(),
   communicationStyle: z.enum(COMMUNICATION_STYLES).optional().nullable(),
   loveLanguages: z.array(z.string().max(20)).max(3).optional(),
   coreValues: z.array(z.string().max(20)).max(5).optional(),
@@ -123,7 +125,7 @@ export const profileUpdateSchema = z.object({
 
 export const promptAnswerSchema = z.object({
   key: z.string().max(40),
-  answer: z.string().trim().min(1, "Write an answer").max(300, "Keep it under 300 characters"),
+  answer: z.string().trim().min(1, "Write an answer").max(300, "Keep it under 300 characters").transform(capitaliseFirst),
 });
 
 export const discoveryPreferencesSchema = z
@@ -139,13 +141,13 @@ export const discoveryPreferencesSchema = z
   })
   .refine((v) => v.minAge <= v.maxAge, { message: "Minimum age must be below maximum age", path: ["minAge"] });
 
-export const messageBodySchema = z.string().trim().min(1, "Write a message").max(2000, "Messages can be up to 2,000 characters");
+export const messageBodySchema = z.string().trim().min(1, "Write a message").max(2000, "Messages can be up to 2,000 characters").transform(capitaliseFirst);
 
 export const activityInputSchema = z
   .object({
     categoryId: z.string().uuid(),
-    title: z.string().trim().min(3, "Give it a short title").max(80),
-    description: z.string().trim().min(10, "Add a few details so people know what to expect").max(1000),
+    title: z.string().trim().min(3, "Give it a short title").max(80).transform(capitaliseFirst),
+    description: z.string().trim().min(10, "Add a few details so people know what to expect").max(1000).transform(capitaliseFirst),
     startsAt: z.string().datetime({ offset: true }),
     endsAt: z.string().datetime({ offset: true }).optional().nullable(),
     areaLabel: z

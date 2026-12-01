@@ -69,13 +69,13 @@ export default function ChemistrySessionPage() {
               {s.partner.revealed && s.partner.profile ? (
                 <Avatar seed={s.partner.profile.avatarSeed} name={s.partner.profile.displayName} photoUrl={s.partner.profile.photos[0]?.url} size={72} />
               ) : (
-                <span className="grid size-[72px] place-items-center rounded-full bg-gradient-to-br from-[#e3b46b] to-[#f09aaa] text-3xl font-black text-plum">?</span>
+                <span className="grid size-[72px] place-items-center rounded-full bg-gradient-to-br from-[#e8b866] to-[#c77c82] text-3xl font-black text-plum">?</span>
               )}
               <p className="mt-2 font-display font-bold">{partnerName}</p>
             </div>
-            <Heart className="size-6 text-coral" />
+            <Heart className="size-6 text-coral-deep" />
             <div className="text-center">
-              <span className="grid size-[72px] place-items-center rounded-full bg-gradient-to-br from-[#cdbdff] to-[#93e4c0] text-lg font-black text-plum">You</span>
+              <span className="grid size-[72px] place-items-center rounded-full bg-gradient-to-br from-[#a9bba5] to-[#f8ebdd] text-lg font-black text-plum">You</span>
               <p className="mt-2 font-display font-bold">You</p>
             </div>
           </div>

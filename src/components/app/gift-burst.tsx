@@ -10,18 +10,18 @@ export interface Burst {
   title: string;
 }
 
-const DURATION_MS = 2000;
+const DURATION_MS = 4000;
 
 /** Fixed positions (percentages and timings), so every burst is lively but predictable. */
 const PIECES = Array.from({ length: 24 }, (_, i) => ({
   left: (i * 37 + 7) % 100,
-  delay: ((i * 13) % 12) / 20,
+  delay: ((i * 13) % 24) / 14,
   size: 1.6 + ((i * 7) % 5) * 0.45,
   drift: ((i % 7) - 3) * 14,
   spin: ((i % 5) - 2) * 25,
 }));
 
-/** A two-second celebration over the chat when a gift arrives: many of the gift floating up, and one large in the middle. */
+/** A four-second celebration over the chat when a gift arrives: many of the gift floating up, and one large in the middle. */
 export function GiftBurst({ burst, onDone }: { burst: Burst | null; onDone: () => void }) {
   const reduce = useReducedMotion();
 
@@ -45,7 +45,7 @@ export function GiftBurst({ burst, onDone }: { burst: Burst | null; onDone: () =
                   style={{ left: `${p.left}%`, fontSize: `${p.size}rem` }}
                   initial={{ y: 60, x: 0, opacity: 0, rotate: 0 }}
                   animate={{ y: "-95vh", x: p.drift, opacity: [0, 1, 1, 0], rotate: p.spin }}
-                  transition={{ duration: 1.5, delay: p.delay, ease: "easeOut" }}
+                  transition={{ duration: 2.2, delay: p.delay, ease: "easeOut" }}
                 >
                   {burst.emoji}
                 </motion.span>
@@ -58,7 +58,7 @@ export function GiftBurst({ burst, onDone }: { burst: Burst | null; onDone: () =
               exit={reduce ? undefined : { scale: 0.7, opacity: 0 }}
               transition={{ type: "spring", bounce: 0.55, duration: 0.7 }}
             >
-              <motion.span aria-hidden className="text-8xl leading-none" animate={reduce ? undefined : { scale: [1, 1.2, 1], rotate: [0, -8, 8, 0] }} transition={{ duration: 1.1, delay: 0.35 }}>
+              <motion.span aria-hidden className="text-8xl leading-none" animate={reduce ? undefined : { scale: [1, 1.2, 1], rotate: [0, -8, 8, 0] }} transition={{ duration: 1.1, delay: 0.35, repeat: 2, repeatDelay: 0.15 }}>
                 {burst.emoji}
               </motion.span>
               <p className="mt-4 font-display text-xl font-extrabold text-ink">{burst.title}</p>

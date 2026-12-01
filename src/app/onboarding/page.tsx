@@ -16,7 +16,7 @@ import { Card, Chip, ErrorNotice, Field, Input, NativeSelect, Progress, Skeleton
 import { errorMessage } from "@/graphql/client";
 import { CompleteOnboardingMutation, OnboardingQuery } from "@/graphql/documents/account";
 import type { Gender, Intention } from "@/graphql/generated/graphql";
-import { ENERGY_LEVELS, GENDER_LABEL, GENDERS, INTENTION_INFO, INTENTIONS, MAX_ENERGY_LEVELS, MAX_INTERESTS, MIN_INTERESTS, countryName } from "@/lib/constants";
+import { ENERGY_LEVELS, GENDER_LABEL, GENDERS, INTENTION_INFO, INTENTIONS, MAX_ENERGY_LEVELS, MAX_INTERESTS_PER_TOPIC, MIN_INTERESTS, countryName } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 const STEPS = ["About you", "Intentions", "Connection energy", "Modes", "Interests", "Prompts", "Profile picture", "Review"] as const;
@@ -235,7 +235,7 @@ export default function OnboardingPage() {
             <h1 className="font-display text-3xl font-extrabold text-ink">Where do you want to be discovered?</h1>
             <Card className="divide-y divide-ink/8 px-5">
               <Switch checked={dating} onCheckedChange={setDating} label={<span className="flex items-center gap-2"><Heart className="size-4 text-coral-deep" /> Dating mode</span>} description="Appear to people looking for romance, at any pace." />
-              <Switch checked={friendship} onCheckedChange={setFriendship} label={<span className="flex items-center gap-2"><Users className="size-4 text-lavender-deep" /> Friendship & activity mode</span>} description="Appear to people looking for friends and activity partners. No romantic advances here." />
+              <Switch checked={friendship} onCheckedChange={setFriendship} label={<span className="flex items-center gap-2"><Users className="size-4 text-sage-deep" /> Friendship & activity mode</span>} description="Appear to people looking for friends and activity partners. No romantic advances here." />
             </Card>
             {dating ? (
               <Card className="p-5">
@@ -257,8 +257,8 @@ export default function OnboardingPage() {
         {step === 4 ? (
           <section className="mt-2">
             <h1 className="font-display text-3xl font-extrabold text-ink">What are you into?</h1>
-            <p className="mt-2 text-ink-muted">Pick {MIN_INTERESTS} to {MAX_INTERESTS} that matter most. We&apos;ll use them to explain why people and activities are recommended.</p>
-            <p className="mt-2 text-sm font-semibold text-accent-ink">{interestIds.length} of {MAX_INTERESTS} selected</p>
+            <p className="mt-2 text-ink-muted">Pick up to {MAX_INTERESTS_PER_TOPIC} in each topic, and at least {MIN_INTERESTS} altogether. We&apos;ll use them to explain why people and activities are recommended.</p>
+            <p className="mt-2 text-sm font-semibold text-accent-ink">{interestIds.length} selected</p>
             <div className="mt-4 space-y-5">
               {grouped.map(([category, list]) => (
                 <div key={category}>
@@ -267,7 +267,7 @@ export default function OnboardingPage() {
                     {list.map((i) => {
                       const on = interestIds.includes(i.id);
                       return (
-                        <Chip key={i.id} selected={on} disabled={!on && interestIds.length >= MAX_INTERESTS} onClick={() => setInterestIds((l) => (on ? l.filter((x) => x !== i.id) : [...l, i.id]))}>
+                        <Chip key={i.id} selected={on} disabled={!on && list.filter((x) => interestIds.includes(x.id)).length >= MAX_INTERESTS_PER_TOPIC} onClick={() => setInterestIds((l) => (on ? l.filter((x) => x !== i.id) : [...l, i.id]))}>
                           <Icon name={i.icon} /> {i.name}
                         </Chip>
                       );

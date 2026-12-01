@@ -14,14 +14,14 @@ const MODE_COPY = {
     tagline: "Romance, at your pace",
     points: ["Profiles filtered by relationship intentions", "Chemistry games and slow-dating prompts", "Connection Journey milestones", "Romantic gifts only between dating matches"],
     filters: ["Slow dating", "Serious", "Open to see", "Ages 24–32"],
-    swatch: ["#E3B46B", "#F6E8DA", "#8A2334"],
+    swatch: ["#4A0D1C", "#C77C82", "#E8B866"],
   },
   FRIENDSHIP: {
     label: "Friendship & Activity Mode",
     tagline: "Your people, your plans",
     points: ["Shared interests and activity preferences first", "Join group activities and communities", "Friendship streaks and challenges", "No romantic gifts or advances"],
     filters: ["Gym buddies", "Concerts", "Book club", "Weekend explorers"],
-    swatch: ["#CDBDFF", "#6FD3A6", "#6A4BD4"],
+    swatch: ["#A9BBA5", "#FFF9F0", "#E8B866"],
   },
 } as const;
 

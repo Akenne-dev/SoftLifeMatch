@@ -404,7 +404,7 @@ export const journeyResolvers: Resolvers = {
               JSON.stringify({ runId: created!.id, challengeSlug: challenge.slug }),
             ]);
           }
-          await notify(q, { userId: otherId, kind: "CHALLENGE", title: `${name} started “${challenge.title}”`, body: "Answer to reveal each other's responses.", link: `/app/matches/${match.id}` });
+          await notify(q, { userId: otherId, kind: "CHALLENGE", title: `${name} started “${challenge.title}”`, body: "Answer to reveal each other's responses.", link: `/app/matches/${match.id}#challenges` });
           return created!;
         });
         await publishNotificationsSince(ctx.db, ctx.pubsub, [otherId], since);

@@ -3,9 +3,10 @@
 import { Bot, CalendarHeart, Check, Copy, EyeOff, Gift, HeartCrack, Loader2, MessageCircle, Pause, Play, ShieldCheck, Sparkles, Trophy } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useMutation, useQuery } from "urql";
+import { useShell } from "@/components/app/shell";
 import { IntentionBadges, SectionTitle } from "@/components/app/common";
 import { GiftPicker } from "@/components/app/gift-picker";
 import { Button } from "@/components/ui/button";
@@ -80,6 +81,12 @@ export default function MatchDetailPage() {
   const [, updateProgress] = useMutation(UpdateConnectionProgressMutation);
   const [, setAnniversary] = useMutation(SetAnniversaryMutation);
   const [startState, startChallenge] = useMutation(StartChallengeMutation);
+  const { viewer } = useShell();
+  // Opened from a chat or notification about a challenge: go straight to it.
+  const loadedMatch = Boolean(data?.matchDetails);
+  useEffect(() => {
+    if (loadedMatch && window.location.hash === "#challenges") document.getElementById("challenges")?.scrollIntoView({ block: "start" });
+  }, [loadedMatch]);
   const [unmatchState, unmatch] = useMutation(UnmatchMutation);
   const [startersState, starters] = useMutation(ConversationStartersMutation);
   const [ideasState, ideas] = useMutation(DateIdeasMutation);
@@ -111,7 +118,10 @@ export default function MatchDetailPage() {
   return (
     <div className="space-y-6" data-mode={m.mode}>
       <Card className="flex flex-wrap items-center gap-4 p-5">
-        <Avatar seed={other?.avatarSeed ?? m.id} name={other?.displayName ?? "?"} photoUrl={other?.photos[0]?.url} size={72} verified={other?.isPhotoVerified} />
+        <div className="flex items-center" data-testid="couple">
+          <Avatar seed={viewer.profile?.avatarSeed ?? viewer.id} name={viewer.profile?.displayName ?? "You"} photoUrl={viewer.profile?.photos[0]?.url} size={72} className="rounded-full ring-4 ring-surface" />
+          <Avatar seed={other?.avatarSeed ?? m.id} name={other?.displayName ?? "?"} photoUrl={other?.photos[0]?.url} size={72} verified={other?.isPhotoVerified} className="-ml-5 rounded-full ring-4 ring-surface" />
+        </div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="font-display text-2xl font-extrabold text-ink">
@@ -276,7 +286,7 @@ export default function MatchDetailPage() {
         </section>
       ) : null}
 
-      <section aria-labelledby="challenges-title">
+      <section id="challenges" aria-labelledby="challenges-title">
         <SectionTitle>
           <span id="challenges-title" className="flex items-center gap-2">
             <Trophy className="size-5 text-accent-ink" /> Challenges

@@ -40,7 +40,7 @@ async function CopyrightYear() {
 
 export function MarketingFooter() {
   return (
-    <footer className="theme-ivory">
+    <footer className="theme-wine">
       <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8">
         <div className="grid gap-12 lg:grid-cols-[1.4fr_repeat(3,1fr)]">
           <div>

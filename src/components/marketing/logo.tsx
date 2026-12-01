@@ -11,7 +11,7 @@ export function Logo({ className, inverted = false }: { className?: string; inve
         <circle cx="29.5" cy="27.5" r="2.5" fill={inverted ? "#6A1626" : "#FDF0EE"} />
       </svg>
       <span className={cn("font-display text-[19px] font-extrabold tracking-tight", "text-ink")}>
-        SoftLife<span className="logo-accent text-coral">Match</span>
+        SoftLife<span className="text-coral-deep">Match</span>
       </span>
     </span>
   );

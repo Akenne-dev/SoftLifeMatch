@@ -140,8 +140,9 @@ describe("remaining member actions", () => {
   it("edits the profile, intentions, interests, prompts, privacy and preferences", async () => {
     await a.client.ok(op("UpdateProfile"), { input: { bio: "A new and improved bio for testing.", lifestyle: [{ key: "smoking", value: "Never" }] } });
     await a.client.ok(op("SetIntentions"), { intentions: ["SERIOUS"], energyLevels: [9] });
-    const i = await a.client.ok<{ interests: { id: string }[] }>(op("MyProfile"));
-    await a.client.ok(op("SetInterests"), { interestIds: i.interests.slice(0, 4).map((x) => x.id) });
+    const i = await a.client.ok<{ interests: { id: string; category: string }[] }>(op("MyProfile"));
+    const onePerTopic = [...new Map(i.interests.map((x) => [x.category, x.id])).values()];
+    await a.client.ok(op("SetInterests"), { interestIds: onePerTopic.slice(0, 4) });
     await a.client.ok(op("UpsertPrompts"), { prompts: [{ key: "green_flag", answer: "Kindness." }] });
     await a.client.ok(op("UpdatePrivacy"), { input: { showAge: false, streaksEnabled: false } });
     await a.client.ok(op("UpdatePreferences"), { input: { mode: "DATING", discoverable: true, minAge: 22, maxAge: 40, genders: [], maxDistanceKm: null, sameCountryOnly: true, acceptableIntentions: [] } });

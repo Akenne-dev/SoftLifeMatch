@@ -59,7 +59,7 @@ export function SignupsChart({ data }: { data: { date: string; count: number }[]
               >
                 <div
                   className="w-full max-w-6 rounded-t-[4px] transition-opacity"
-                  style={{ height: `${Math.max(d.count ? 3 : 0, (d.count / max) * 100)}%`, background: "#43101a", opacity: active === null || active === i ? 1 : 0.45 }}
+                  style={{ height: `${Math.max(d.count ? 3 : 0, (d.count / max) * 100)}%`, background: "var(--brand-burgundy)", opacity: active === null || active === i ? 1 : 0.45 }}
                 />
                 {active === i ? (
                   <div className="pointer-events-none absolute bottom-full z-10 mb-2 whitespace-nowrap rounded-xl bg-panel px-2.5 py-1.5 text-xs text-cream shadow-lift">

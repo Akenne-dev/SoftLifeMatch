@@ -21,14 +21,16 @@ describe("profile options", () => {
     expect(signupFormSchema.safeParse({ ...form, confirmPassword: form.password }).success).toBe(true);
   });
 
-  it("allows up to ten interests, two energy levels and every prompt", async () => {
+  it("allows two interests per topic, two energy levels and every prompt", async () => {
     const { client } = await registerAndOnboard(app, { name: "Everything" });
-    const catalogue = await client.ok<{ interests: { id: string }[] }>(`{ interests { id } }`);
-    expect(catalogue.interests.length).toBeGreaterThan(15);
-
+    const catalogue = await client.ok<{ interests: { id: string; category: string }[] }>(`{ interests { id category } }`);
+    const topics = Map.groupBy(catalogue.interests, (i) => i.category);
+    expect(topics.size).toBe(10);
     const SET = `mutation($ids: [ID!]!) { setInterests(interestIds: $ids) { id } }`;
-    expect((await client.gql(SET, { ids: catalogue.interests.slice(0, 11).map((i) => i.id) })).errors?.[0]?.extensions?.code).toBe("BAD_USER_INPUT");
-    await client.ok(SET, { ids: catalogue.interests.slice(0, 10).map((i) => i.id) });
+    const three = [...topics.values()].find((list) => list.length >= 3)!.slice(0, 3);
+    expect((await client.gql(SET, { ids: three.map((i) => i.id) })).errors?.[0]?.extensions?.code).toBe("BAD_USER_INPUT");
+    const two = [...topics.values()].flatMap((list) => list.slice(0, 2));
+    await client.ok(SET, { ids: two.map((i) => i.id) });
     const tooMuchEnergy = await client.gql(`mutation { setIntentions(intentions: [SERIOUS], energyLevels: [1, 2, 3]) { id } }`);
     expect(tooMuchEnergy.errors?.[0]?.extensions?.code).toBe("BAD_USER_INPUT");
     await client.ok(`mutation($p: [PromptInput!]!) { upsertPrompts(prompts: $p) { id } }`, {
@@ -36,7 +38,7 @@ describe("profile options", () => {
     });
 
     const me = await client.ok<{ me: { profile: { interests: unknown[]; prompts: unknown[] } } }>(`{ me { profile { interests { id } prompts { key } } } }`);
-    expect(me.me.profile.interests).toHaveLength(10);
+    expect(me.me.profile.interests).toHaveLength(two.length);
     expect(me.me.profile.prompts).toHaveLength(PROFILE_PROMPTS.length);
   });
 

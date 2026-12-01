@@ -88,7 +88,7 @@ export function ActivityForm({ activity }: { activity?: ActivityFormValues }) {
   }
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="mx-auto max-w-3xl" data-mode="FRIENDSHIP">
       <PageHeader eyebrow="Activities" title={activity ? "Edit activity" : "Post an activity"} description="Bring people together around something you love. You'll approve everyone who joins." />
       <form onSubmit={submit} className="space-y-5" noValidate>
         <Card className="space-y-4 p-5">

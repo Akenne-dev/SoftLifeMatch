@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CORE_VALUE_LABEL, LIFESTYLE_FIELDS, MAX_INTERESTS, PROFILE_PROMPTS, type Intention } from "@/lib/constants";
+import { CORE_VALUE_LABEL, LIFESTYLE_FIELDS, MAX_INTERESTS_PER_TOPIC, PROFILE_PROMPTS, type Intention } from "@/lib/constants";
 import {
   discoveryPreferencesSchema,
   energyLevelsSchema,
@@ -13,7 +13,6 @@ import {
   ARCHETYPES,
   computeLoveDna,
   DIMENSIONS,
-  MIN_ANSWERS_FOR_RESULT,
   type Archetype,
   type LoveDnaAnswer as DnaAnswer,
   type LoveDnaQuestion as DnaQuestion,
@@ -116,7 +115,11 @@ async function replaceIntentions(q: Queryable, userId: string, intentions: Inten
 
 async function replaceInterests(q: Queryable, userId: string, interestIds: string[]) {
   const ids = [...new Set(interestIds.map((id) => assertUuid(id, "interest")))];
-  if (ids.length > MAX_INTERESTS) throw badInput(`Pick up to ${MAX_INTERESTS} interests.`);
+  const crowded = await q.one<{ category: string }>(
+    `select category from public.interests where id = any($1::uuid[]) group by category having count(*) > $2 limit 1`,
+    [ids, MAX_INTERESTS_PER_TOPIC],
+  );
+  if (crowded) throw badInput(`Pick up to ${MAX_INTERESTS_PER_TOPIC} in each topic (${crowded.category} has more).`);
   await q.query(`delete from public.user_interests where user_id = $1`, [userId]);
   if (ids.length) {
     await q.query(
@@ -723,8 +726,8 @@ export const profileResolvers: Resolvers = {
         }));
         const map = new Map(answers.map((a) => [a.question_id, a.answer]));
         const result = computeLoveDna(questions, map);
-        if (result.answeredCount < MIN_ANSWERS_FOR_RESULT) {
-          throw badInput(`Answer at least ${MIN_ANSWERS_FOR_RESULT} questions to see your Love DNA (you've answered ${result.answeredCount}).`);
+        if (result.answeredCount < questions.length) {
+          throw badInput(`Answer all ${questions.length} questions to see your Love DNA (you've answered ${result.answeredCount}).`);
         }
         const row = await ctx.db.asService(async (q) => {
           const saved = await q.one<LoveDnaResultModel>(

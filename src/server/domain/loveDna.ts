@@ -94,8 +94,6 @@ export interface LoveDnaComputation {
   answeredCount: number;
 }
 
-export const MIN_ANSWERS_FOR_RESULT = 8;
-
 function emptyScores(): DimensionScores {
   return { ROMANCE: 0, ADVENTURE: 0, INTENTION: 0, SOCIAL: 0, CALM: 0, FREEDOM: 0, DEPTH: 0 };
 }

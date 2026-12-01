@@ -88,6 +88,15 @@ export const GiftsQuery = graphql(`
           ...GiftFields
         }
       }
+      received {
+        count
+        gift {
+          id
+          name
+          icon
+          tone
+        }
+      }
     }
     giftHistory(first: 30) {
       nodes {

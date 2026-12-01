@@ -49,7 +49,7 @@ export default function PremiumPage() {
               <ul className="mt-4 flex-1 space-y-2">
                 {p.features.map((f) => (
                   <li key={f} className="flex items-start gap-2 text-sm text-ink">
-                    <BadgeCheck className="mt-0.5 size-4 shrink-0 text-lavender-deep" /> {f}
+                    <BadgeCheck className="mt-0.5 size-4 shrink-0 text-sage-deep" /> {f}
                   </li>
                 ))}
               </ul>

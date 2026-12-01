@@ -705,6 +705,8 @@ export type GiftInventory = {
   canClaimWeekly: Scalars['Boolean']['output'];
   items: Array<GiftInventoryItem>;
   nextClaimAt: Scalars['DateTime']['output'];
+  /** Gifts others have sent you, counted by kind. A keepsake: they can't be sent on. */
+  received: Array<GiftShowcaseItem>;
   weeklyAllowanceTotal: Scalars['Int']['output'];
 };
 
@@ -2537,7 +2539,7 @@ export type ResolversTypes = {
   Gift: ResolverTypeWrapper<GiftModel>;
   GiftCategory: GiftCategory;
   GiftDirection: GiftDirection;
-  GiftInventory: ResolverTypeWrapper<Omit<GiftInventory, 'items'> & { items: Array<ResolversTypes['GiftInventoryItem']> }>;
+  GiftInventory: ResolverTypeWrapper<Omit<GiftInventory, 'items' | 'received'> & { items: Array<ResolversTypes['GiftInventoryItem']>, received: Array<ResolversTypes['GiftShowcaseItem']> }>;
   GiftInventoryItem: ResolverTypeWrapper<Omit<GiftInventoryItem, 'gift'> & { gift: ResolversTypes['Gift'] }>;
   GiftMessageInfo: ResolverTypeWrapper<GiftMessageInfo>;
   GiftPermission: GiftPermission;
@@ -2700,7 +2702,7 @@ export type ResolversParentTypes = {
   DoubleDateMatch: DoubleDateMatchModel;
   DoubleDateMember: Omit<DoubleDateMember, 'profile'> & { profile?: Maybe<ResolversParentTypes['Profile']> };
   Gift: GiftModel;
-  GiftInventory: Omit<GiftInventory, 'items'> & { items: Array<ResolversParentTypes['GiftInventoryItem']> };
+  GiftInventory: Omit<GiftInventory, 'items' | 'received'> & { items: Array<ResolversParentTypes['GiftInventoryItem']>, received: Array<ResolversParentTypes['GiftShowcaseItem']> };
   GiftInventoryItem: Omit<GiftInventoryItem, 'gift'> & { gift: ResolversParentTypes['Gift'] };
   GiftMessageInfo: GiftMessageInfo;
   GiftShowcaseItem: Omit<GiftShowcaseItem, 'gift'> & { gift: ResolversParentTypes['Gift'] };
@@ -3251,6 +3253,7 @@ export type GiftInventoryResolvers<ContextType = GraphQLContext, ParentType exte
   canClaimWeekly?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   items?: Resolver<Array<ResolversTypes['GiftInventoryItem']>, ParentType, ContextType>;
   nextClaimAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
+  received?: Resolver<Array<ResolversTypes['GiftShowcaseItem']>, ParentType, ContextType>;
   weeklyAllowanceTotal?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
 };
 

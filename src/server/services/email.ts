@@ -51,14 +51,14 @@ export async function sendEmail(to: string, subject: string, html: string, text:
 
 function layout(title: string, body: string, cta?: { label: string; url: string }): string {
   const button = cta
-    ? `<p style="margin:28px 0"><a href="${cta.url}" style="background:#E3B46B;color:#2B050C;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:600">${cta.label}</a></p>`
+    ? `<p style="margin:28px 0"><a href="${cta.url}" style="background:#E8B866;color:#3A0A16;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:600">${cta.label}</a></p>`
     : "";
-  return `<!doctype html><html><body style="margin:0;background:#F6ECEB;font-family:Arial,sans-serif;color:#241E26">
+  return `<!doctype html><html><body style="margin:0;background:#F8EBDD;font-family:Arial,sans-serif;color:#3A0A16">
   <div style="max-width:520px;margin:0 auto;padding:32px 24px">
-    <p style="font-size:20px;font-weight:700;color:#6A1626;margin:0 0 24px">SoftLifeMatch</p>
-    <h1 style="font-size:22px;color:#2D142C;margin:0 0 12px">${title}</h1>
+    <p style="font-size:20px;font-weight:700;color:#4A0D1C;margin:0 0 24px">SoftLifeMatch</p>
+    <h1 style="font-size:22px;color:#3A0A16;margin:0 0 12px">${title}</h1>
     <div style="font-size:15px;line-height:1.6">${body}</div>${button}
-    <p style="font-size:12px;color:#6b5d6e;margin-top:32px">If you didn't request this, you can ignore this email.</p>
+    <p style="font-size:12px;color:#6B3641;margin-top:32px">If you didn't request this, you can ignore this email.</p>
   </div></body></html>`;
 }
 

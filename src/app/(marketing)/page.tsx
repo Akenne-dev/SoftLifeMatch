@@ -25,7 +25,7 @@ import { cn } from "@/lib/utils";
 function SectionHeading({ eyebrow, title, body, invert, center = true }: { eyebrow: string; title: string; body?: string; invert?: boolean; center?: boolean }) {
   return (
     <Reveal className={cn("max-w-3xl", center && "mx-auto text-center")}>
-      <p className={cn("text-sm font-bold uppercase tracking-[0.18em]", invert ? "text-lavender" : "text-coral-deep")}>{eyebrow}</p>
+      <p className={cn("text-sm font-bold uppercase tracking-[0.18em]", invert ? "text-sage-deep" : "text-coral-deep")}>{eyebrow}</p>
       <h2 className={cn("mt-4 text-balance font-display text-4xl font-extrabold leading-[1.08] sm:text-5xl", invert ? "text-cream" : "text-ink")}>{title}</h2>
       {body ? <p className={cn("mt-5 text-lg leading-relaxed", invert ? "text-cream/75" : "text-ink-muted")}>{body}</p> : null}
     </Reveal>
@@ -74,17 +74,26 @@ export default function LandingPage() {
       <CoupleShowcase />
 
       {/* Intentions */}
+      <div className="bg-surface-muted">
       <section id="discover" aria-labelledby="intentions-title" className="mx-auto max-w-7xl px-5 py-14 sm:px-8 lg:py-20">
         <SectionHeading eyebrow="Different people, different intentions" title="However you connect, there's room for you here" body="Choose the intention that fits you best. It's visible on your profile, so everyone knows what you're looking for before saying hi." />
         <div className="mt-10">
           <Marquee
-            items={INTENTIONS.map((key) => ({ key, label: INTENTION_INFO[key].label, description: INTENTION_INFO[key].description, icon: INTENTION_EMOJI[key] }))}
+            items={INTENTIONS.map((key) => ({
+              key,
+              label: INTENTION_INFO[key].label,
+              description: INTENTION_INFO[key].description,
+              icon: INTENTION_EMOJI[key],
+              social: INTENTION_INFO[key].family === "platonic",
+            }))}
           />
         </div>
       </section>
 
+      </div>
+
       {/* Dating vs Friendship */}
-      <section aria-labelledby="modes-title" className="bg-band/60 py-14 lg:py-20">
+      <section aria-labelledby="modes-title" className="py-14 lg:py-20">
         <div className="mx-auto max-w-6xl px-5 sm:px-8">
           <SectionHeading eyebrow="Two modes, one you" title="Dating and friendship, clearly apart" body="Switch modes in one tap. Colours, filters and discovery change with you, and you control where you're visible." />
           <Reveal className="mt-8">
@@ -94,13 +103,14 @@ export default function LandingPage() {
       </section>
 
       {/* How it works */}
+      <div className="bg-surface-muted">
       <section id="how-it-works" aria-labelledby="how-title" className="mx-auto max-w-7xl px-5 py-14 sm:px-8 lg:py-20">
         <SectionHeading eyebrow="How it works" title="From hello to something beautiful, in four steps" />
         <ol className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
           {STEPS.map((s, i) => (
             <Reveal key={s.n} delay={i * 0.08}>
               <li className="theme-ivory relative h-full overflow-hidden rounded-[var(--radius-card)] p-6 shadow-lift">
-                <span className="font-display text-6xl font-black text-ink/25">{s.n}</span>
+                <span className="font-display text-6xl font-black text-rose">{s.n}</span>
                 <h3 className="mt-2 font-display text-xl font-bold">{s.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-ink-muted">{s.body}</p>
               </li>
@@ -109,8 +119,10 @@ export default function LandingPage() {
         </ol>
       </section>
 
+      </div>
+
       {/* Features */}
-      <section id="features" aria-labelledby="features-title" className="bg-band/60 py-14 lg:py-20">
+      <section id="features" aria-labelledby="features-title" className="py-14 lg:py-20">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <SectionHeading eyebrow="Features" title="Made for fun. Built for real connection." body="Eight ways to meet people that feel more like you." />
           <div className="mt-10">
@@ -120,7 +132,7 @@ export default function LandingPage() {
       </section>
 
       {/* Safety & trust */}
-      <section id="safety" aria-labelledby="safety-title" className="py-14 lg:py-20">
+      <section id="safety" aria-labelledby="safety-title" className="theme-wine py-14 lg:py-20">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <SectionHeading eyebrow="Safety & trust" title="Designed for real people" body="No honest app can promise zero bad actors. We give you the tools to stay safe and act on reports." />
           <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
@@ -150,7 +162,7 @@ export default function LandingPage() {
         <div className="mt-10 grid gap-5 lg:grid-cols-3">
           {PLANS.map((p, i) => (
             <Reveal key={p.name} delay={i * 0.06}>
-              <div className={cn("theme-ivory flex h-full flex-col rounded-[var(--radius-panel)] p-7 shadow-soft", p.highlight && "shadow-lift ring-4 ring-cream")}>
+              <div className={cn("theme-ivory flex h-full flex-col rounded-[var(--radius-panel)] p-7 shadow-soft", p.highlight ? "border-2 border-coral shadow-lift" : "border border-ink/10")}>
                 <h3 className="font-display text-xl font-bold">{p.name}</h3>
                 <p className="mt-4">
                   <span className="font-display text-4xl font-extrabold">{p.price}</span> <span className="text-ink-muted">{p.note}</span>
@@ -163,7 +175,7 @@ export default function LandingPage() {
                   ))}
                 </ul>
                 {p.highlight ? (
-                  <Button asChild className="mt-8 bg-plum text-cream hover:bg-panel">
+                  <Button asChild variant="coral" className="mt-8">
                     <Link href="/signup">{p.cta}</Link>
                   </Button>
                 ) : (
@@ -179,7 +191,7 @@ export default function LandingPage() {
       </section>
 
       {/* FAQ */}
-      <section aria-labelledby="faq-title" className="bg-band/60 py-14 lg:py-20">
+      <section aria-labelledby="faq-title" className="bg-surface-muted py-14 lg:py-20">
         <div className="mx-auto max-w-3xl px-5 sm:px-8">
           <SectionHeading eyebrow="FAQ" title="Questions, honestly answered" />
           <div className="theme-ivory mt-8 divide-y divide-ink/20 rounded-[var(--radius-card)]">
@@ -201,7 +213,7 @@ export default function LandingPage() {
       {/* Final call to action */}
       <section aria-labelledby="cta-title" className="px-5 py-14 sm:px-8 lg:py-20">
         <Reveal>
-          <div className="theme-ivory relative mx-auto max-w-6xl overflow-hidden rounded-[2.4rem] px-6 py-14 text-center shadow-lift sm:px-12 sm:py-16">
+          <div className="theme-wine wine-wash relative mx-auto max-w-6xl overflow-hidden rounded-[2.4rem] px-6 py-14 text-center shadow-lift sm:px-12 sm:py-16">
             <div className="relative">
               <div className="mx-auto flex w-fit -space-x-3">
                 {["amara-1", "femi-1", "zainab-1", "ebuka-1", "simi-1"].map((s) => (
@@ -213,12 +225,12 @@ export default function LandingPage() {
               </h2>
               <p className="mx-auto mt-5 max-w-xl text-lg text-ink-muted">A friend, an adventure buddy, a little chemistry, or your person. Start with good vibes.</p>
               <div className="mt-10 flex flex-col justify-center gap-3 sm:flex-row">
-                <Button asChild size="lg" className="bg-plum text-cream hover:bg-panel">
+                <Button asChild size="lg" variant="coral">
                   <Link href="/signup">
                     Join SoftLifeMatch <ArrowRight />
                   </Link>
                 </Button>
-                <Button asChild size="lg" variant="light">
+                <Button asChild size="lg" variant="outline">
                   <Link href="/login">I already have an account</Link>
                 </Button>
               </div>

@@ -1,56 +1,270 @@
 @import "tailwindcss";
 
 /*
- * SoftLifeMatch design tokens
- * Deep, glossy oxblood with champagne ivory cards, gold accents and soft lavender.
- * (The "coral" token names are kept for the accent colour, which is now gold.)
- * canvas = page · surface = cards · panel = raised blocks · ink = text and tints
- * cream = light text on panels · plum = dark text on bright fills
- * Dating mode accents: gold, rose, oxblood. Friendship & activity mode: lavender, mint, cream.
+ * SoftLifeMatch colour system
+ *
+ *   1. Brand palette   the raw colours. Change a brand colour here.
+ *   2. Themes          what those colours mean on a light page (default) and
+ *                      inside a deep burgundy "wine" section.
+ *   3. Modes           Dating and Friendship & Activities accents.
+ *   4. Utilities       the Tailwind names components use.
+ *
+ * Components use the semantic names, never raw colour values.
+ * Rules: burgundy leads, cream gives breathing room, gold is kept for the main
+ * action and small highlights, blush softens, sage marks friendship and activities.
+ * (The "coral" token names are historical: they are the champagne gold accent.)
  */
+
+/* ------------------------------------------------------------ 1. Brand palette */
+:root {
+  --brand-burgundy: #4a0d1c;
+  --brand-burgundy-night: #35081a;
+  --brand-wine: #751c32;
+  --brand-cream: #f8ebdd;
+  --brand-offwhite: #fff9f0;
+  --brand-blush: #f8e9e9;
+  --brand-gold: #e8b866;
+  --brand-gold-light: #f1ca85;
+  --brand-rose: #c77c82;
+  --brand-sage: #a9bba5;
+  --brand-sage-deep: #43603f;
+  --brand-ink: #3a0a16;
+}
+
+/* ------------------------------------------------------------------ 2. Themes */
+
+/* Light: the page, and every card or bar placed anywhere (including on wine). */
+:root,
+.theme-ivory,
+.theme-cream {
+  --background: var(--brand-cream);
+  --surface: var(--brand-offwhite);
+  --surface-muted: var(--brand-blush);
+  --band: rgb(74 13 28 / 0.04);
+  --panel: var(--brand-burgundy);
+  --panel-soft: var(--brand-wine);
+
+  --text-primary: var(--brand-ink);
+  --text-secondary: #6b3641;
+  --on-dark: #fff3e6;
+  --on-bright: var(--brand-ink);
+  --border: rgb(74 13 28 / 0.14);
+
+  --primary: var(--brand-burgundy);
+  --primary-hover: var(--brand-wine);
+  --on-primary: #fff3e6;
+  --secondary: var(--brand-wine);
+
+  --gold: var(--brand-gold);
+  --gold-hover: var(--brand-gold-light);
+  --gold-text: var(--brand-wine);
+  --wine-fill: var(--brand-wine);
+  --rose: var(--brand-rose);
+
+  --sage: var(--brand-sage);
+  --sage-text: var(--brand-sage-deep);
+  --sage-fill: #4a6746;
+  --sage-soft: #e4ebe0;
+
+  --mint: #e0efe4;
+  --mint-text: #175036;
+  --verified-soft: #ecebf8;
+  --verified: #322b70;
+  --notice: #fdf0d2;
+  --notice-text: #573800;
+  --notice-line: #d6ab55;
+
+  --success: #175036;
+  --warning: #704600;
+  --error: #99192a;
+  --error-fill: #a82030;
+  --unread: #b3261e;
+
+  color-scheme: light;
+}
+
+/* A card: soft off-white, with slightly lighter fields inside it. */
+.theme-ivory {
+  --background: #f6e9dc;
+  --surface: #fffdf9;
+  background-color: var(--brand-offwhite);
+  color: var(--text-primary);
+}
+/* Bars such as the website navigation stay warm cream. */
+.theme-cream {
+  background-color: var(--brand-cream);
+  color: var(--text-primary);
+}
+
+/* Wine: the deep burgundy sections. Cards inside them are light again. */
+.theme-wine {
+  --background: var(--brand-burgundy);
+  --surface: #5f1529;
+  --surface-muted: rgb(255 243 230 / 0.07);
+  --band: rgb(0 0 0 / 0.14);
+  --panel: var(--brand-wine);
+  --panel-soft: #8a2941;
+
+  --text-primary: #fff3e6;
+  --text-secondary: #efd8d2;
+  --border: rgb(255 243 230 / 0.18);
+
+  --primary: #fff3e6;
+  --primary-hover: #ffe6cc;
+  --on-primary: var(--brand-ink);
+  --secondary: var(--brand-rose);
+
+  --gold-text: var(--brand-gold);
+  --rose: #e5a7ac;
+
+  --sage-text: #cbdac7;
+  --sage-soft: rgb(169 187 165 / 0.2);
+
+  --mint: #1f4a37;
+  --mint-text: #ade5c7;
+  --verified-soft: #37295c;
+  --verified: #c9cdff;
+  --notice: #573b0a;
+  --notice-text: #ffe3a8;
+  --notice-line: #8d6716;
+
+  --success: #a3e2c0;
+  --warning: #f2c46a;
+  --error: #ffb7ba;
+
+  color-scheme: dark;
+  background-color: var(--brand-burgundy);
+  color: var(--text-primary);
+}
+/* The richer background used for large wine areas such as the opening section. */
+.theme-wine.wine-wash {
+  background-image:
+    radial-gradient(60rem 34rem at 82% 8%, rgb(199 124 130 / 0.2), transparent 65%),
+    linear-gradient(165deg, #5c1226 0%, var(--brand-burgundy) 48%, var(--brand-burgundy-night) 100%);
+}
+
+/* ------------------------------------------------------------------- 3. Modes */
+/* Each mode names its colours; the themes above decide how they are used. */
+:root,
+[data-mode="COMBINED"] {
+  --mode-strong: var(--brand-wine);
+  --mode-ink: var(--brand-wine);
+  --mode-soft: #f4e0e1;
+  --mode-glow: var(--brand-gold);
+  --mode-ink-dark: var(--brand-gold-light);
+  --mode-wash: var(--brand-cream);
+  --mode-gradient: linear-gradient(135deg, var(--brand-burgundy) 0%, var(--brand-wine) 55%, #5f7a5b 100%);
+}
+/* Dating: intimate and warm. Wine, blush and gold. */
+[data-mode="DATING"] {
+  --mode-strong: var(--brand-wine);
+  --mode-ink: var(--brand-wine);
+  --mode-soft: #f5dde0;
+  --mode-glow: var(--brand-gold);
+  --mode-ink-dark: var(--brand-gold-light);
+  --mode-wash: var(--brand-blush);
+  --mode-gradient: linear-gradient(135deg, var(--brand-burgundy) 0%, var(--brand-wine) 55%, var(--brand-rose) 100%);
+}
+/* Friendship & activities: fresh and social. Sage, cream and gold. */
+[data-mode="FRIENDSHIP"] {
+  --mode-strong: #4a6746;
+  --mode-ink: var(--brand-sage-deep);
+  --mode-soft: #e4ebe0;
+  --mode-glow: var(--brand-sage);
+  --mode-ink-dark: #d3e0cf;
+  --mode-wash: #eceedd;
+  --mode-gradient: linear-gradient(135deg, #33492f 0%, #5f7a5b 60%, var(--brand-sage) 100%);
+}
+
+:root,
+[data-mode],
+.theme-ivory,
+.theme-cream {
+  --accent: var(--mode-strong);
+  --accent-strong: var(--mode-strong);
+  --accent-soft: var(--mode-soft);
+  --accent-ink: var(--mode-ink);
+}
+.theme-wine,
+.theme-wine [data-mode] {
+  --accent: var(--mode-glow);
+  --accent-strong: var(--mode-strong);
+  --accent-soft: rgb(255 243 230 / 0.14);
+  --accent-ink: var(--mode-ink-dark);
+}
+.theme-wine .theme-ivory,
+.theme-wine .theme-ivory [data-mode],
+.theme-wine .theme-cream {
+  --accent: var(--mode-strong);
+  --accent-strong: var(--mode-strong);
+  --accent-soft: var(--mode-soft);
+  --accent-ink: var(--mode-ink);
+}
+
+/* ---------------------------------------------------------------- 4. Utilities */
+@theme inline {
+  /* Semantic names */
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-secondary: var(--secondary);
+  --color-background: var(--background);
+  --color-surface-muted: var(--surface-muted);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-border: var(--border);
+  --color-error: var(--error);
+
+  /* Names used throughout the components */
+  --color-canvas: var(--background);
+  --color-band: var(--band);
+  --color-surface: var(--surface);
+  --color-panel: var(--panel);
+  --color-panel-soft: var(--panel-soft);
+  --color-ink: var(--text-primary);
+  --color-ink-muted: var(--text-secondary);
+  --color-cream: var(--on-dark);
+  --color-plum: var(--on-bright);
+  --color-coral: var(--gold);
+  --color-coral-hover: var(--gold-hover);
+  --color-coral-deep: var(--gold-text);
+  --color-coral-fill: var(--wine-fill);
+  --color-rose: var(--rose);
+  --color-blush: var(--surface-muted);
+  --color-sage: var(--sage);
+  --color-sage-deep: var(--sage-text);
+  --color-sage-fill: var(--sage-fill);
+  --color-sage-soft: var(--sage-soft);
+  --color-mint: var(--mint);
+  --color-mint-deep: var(--mint-text);
+  --color-iris: var(--verified-soft);
+  --color-verified: var(--verified);
+  --color-notice: var(--notice);
+  --color-notice-ink: var(--notice-text);
+  --color-notice-line: var(--notice-line);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--error);
+  --color-danger-fill: var(--error-fill);
+  --color-unread: var(--unread);
+
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-ink: var(--accent-ink);
+}
+
 @theme {
-  --color-canvas: #2b050c;
-  --color-band: rgb(0 0 0 / 0.18);
-  --color-surface: #43101a;
-  --color-panel: #6a1626;
-  --color-panel-soft: #84202f;
-  --color-ink: #fdf0ee;
-  --color-ink-muted: #e2bfc0;
-  --color-cream: #fdf0ee;
-  --color-plum: #2b050c;
-  --color-coral: #e3b46b;
-  --color-coral-deep: #f0cb8c;
-  --color-coral-fill: #8a2334;
-  --color-rose: #f09aaa;
-  --color-lavender: #cdbdff;
-  --color-lavender-deep: #d6caff;
-  --color-lavender-fill: #6a4bd4;
-  --color-mist: #4a2148;
-  --color-blush: #6b2038;
-  --color-mint: #1c3f33;
-  --color-mint-deep: #93e4c0;
-  --color-iris: #33275c;
-  --color-notice: #4d3508;
-  --color-notice-ink: #ffe2a0;
-  --color-notice-line: #8d6716;
-
-  --color-success: #86e0b0;
-  --color-warning: #f5c564;
-  --color-danger: #ffa3a8;
-  --color-danger-fill: #c8323e;
-  --color-verified: #b4bdff;
-  --color-unread: #d13d2d;
-
   --font-display: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
 
   --radius-card: 1.375rem;
   --radius-panel: 1.75rem;
 
-  /* The thin top highlight gives raised surfaces their shine. */
-  --shadow-soft: inset 0 1px 0 rgb(255 214 218 / 0.14), 0 12px 32px -14px rgb(0 0 0 / 0.65);
-  --shadow-lift: inset 0 1px 0 rgb(255 214 218 / 0.18), 0 28px 64px -24px rgb(0 0 0 / 0.75);
-  --shadow-glow: 0 18px 50px -18px rgb(227 180 107 / 0.55);
+  /* Quiet, warm shadows. */
+  --shadow-soft: 0 1px 2px rgb(74 13 28 / 0.07), 0 10px 26px -18px rgb(74 13 28 / 0.28);
+  --shadow-lift: 0 2px 4px rgb(74 13 28 / 0.08), 0 22px 44px -24px rgb(74 13 28 / 0.38);
+  --shadow-glow: 0 10px 24px -14px rgb(74 13 28 / 0.35);
 
   --animate-float: float 7s ease-in-out infinite;
   --animate-float-slow: float 10s ease-in-out infinite;
@@ -86,85 +300,18 @@
   }
 }
 
-/* Mode-aware accent palette, switched by data-mode on <html> (with a smooth transition). */
-:root,
-[data-mode="FRIENDSHIP"] {
-  --accent: #a990f7;
-  --accent-strong: #6a4bd4;
-  --accent-soft: rgb(169 144 247 / 0.22);
-  --accent-ink: #dcd2ff;
-  --accent-2: #6fd3a6;
-  --accent-2-soft: rgb(111 211 166 / 0.2);
-  --accent-gradient: linear-gradient(135deg, #5b3f9e 0%, #1f5a47 100%);
-}
-[data-mode="DATING"] {
-  --accent: #e3b46b;
-  --accent-strong: #8a2334;
-  --accent-soft: rgb(227 180 107 / 0.2);
-  --accent-ink: #f6dcae;
-  --accent-2: #f09aaa;
-  --accent-2-soft: rgb(240 154 170 / 0.2);
-  --accent-gradient: linear-gradient(135deg, #b98a45 0%, #8a2334 55%, #4a0f1c 100%);
-}
-[data-mode="COMBINED"] {
-  --accent: #ee86c4;
-  --accent-strong: #aa3f7e;
-  --accent-soft: rgb(238 134 196 / 0.2);
-  --accent-ink: #ffc9e8;
-  --accent-2: #a990f7;
-  --accent-2-soft: rgb(169 144 247 / 0.2);
-  --accent-gradient: linear-gradient(135deg, #8a2334 0%, #6a4bd4 100%);
-}
-
-/*
- * A data-mode inside (or on) an ivory card would bring back the pale accent
- * colours meant for the dark page, so ivory sets darker ones for each mode.
- */
-.theme-ivory[data-mode="DATING"],
-.theme-ivory [data-mode="DATING"] {
-  --accent: #8a2334;
-  --accent-strong: #8a2334;
-  --accent-soft: rgb(138 35 52 / 0.14);
-  --accent-ink: #7a1f35;
-}
-.theme-ivory[data-mode="FRIENDSHIP"],
-.theme-ivory [data-mode="FRIENDSHIP"] {
-  --accent: #4b32a8;
-  --accent-strong: #5a3fbb;
-  --accent-soft: rgb(90 63 187 / 0.16);
-  --accent-ink: #3b2590;
-}
-.theme-ivory[data-mode="COMBINED"],
-.theme-ivory [data-mode="COMBINED"] {
-  --accent: #8f2f68;
-  --accent-strong: #8f2f68;
-  --accent-soft: rgb(143 47 104 / 0.14);
-  --accent-ink: #7c2459;
-}
-@theme inline {
-  --color-accent: var(--accent);
-  --color-accent-strong: var(--accent-strong);
-  --color-accent-soft: var(--accent-soft);
-  --color-accent-ink: var(--accent-ink);
-  --color-accent-2: var(--accent-2);
-  --color-accent-2-soft: var(--accent-2-soft);
-}
-
 @layer base {
   html {
-    color-scheme: dark; /* native menus, date pickers and scrollbars match */
-    background: var(--color-canvas);
-    color: var(--color-ink);
+    background: var(--background);
+    color: var(--text-primary);
     -webkit-tap-highlight-color: transparent;
     scroll-behavior: smooth;
     scroll-padding-top: 96px;
   }
   body {
     font-family: var(--font-sans);
-    background: var(--color-canvas) var(--shine) fixed;
-    transition:
-      background-color 0.4s ease,
-      color 0.4s ease;
+    /* A faint tint at the top of the page follows the current mode. */
+    background: linear-gradient(180deg, var(--mode-wash) 0, var(--brand-cream) 26rem) no-repeat var(--brand-cream);
   }
   h1,
   h2,
@@ -180,99 +327,20 @@
     border-radius: 10px;
   }
   ::selection {
-    background: var(--color-lavender);
-    color: var(--color-plum);
+    background: var(--brand-gold);
+    color: var(--brand-ink);
   }
-}
-
-/* Glossy light falling across the oxblood. */
-:root {
-  --shine:
-    radial-gradient(90rem 42rem at 12% -8%, rgb(190 46 68 / 0.55), transparent 62%),
-    radial-gradient(60rem 36rem at 100% 14%, rgb(150 26 54 / 0.5), transparent 65%),
-    radial-gradient(70rem 44rem at 50% 112%, rgb(128 22 44 / 0.55), transparent 65%),
-    linear-gradient(158deg, #430a15 0%, #25040a 52%, #38070f 100%);
-  --gloss: linear-gradient(145deg, rgb(255 205 210 / 0.1) 0%, rgb(255 205 210 / 0.02) 38%, transparent 62%);
 }
 
 @layer utilities {
-  .bg-canvas {
-    background-image: var(--shine);
-    background-attachment: fixed;
-  }
-  .bg-surface,
-  .bg-panel {
-    background-image: var(--gloss);
-  }
-  /*
-   * Champagne ivory, the secondary colour, used for cards and navigation bars.
-   * Everything inside switches to dark oxblood text.
-   */
-  .theme-ivory {
-    --color-ink: #2b050c;
-    --color-ink-muted: #5a2029;
-    --color-surface: #fffaf4;
-    --color-band: rgb(43 5 12 / 0.12);
-    --color-mist: #fffaf4;
-    --color-blush: #f0d9bf;
-    --color-mint: #dcefe2;
-    --color-mint-deep: #0b4530;
-    --color-coral-deep: #8a2334;
-    --color-lavender-deep: #2f1b78;
-    --color-notice-ink: #3f2800;
-    --color-notice: #fff0c9;
-    --color-notice-line: #8d6716;
-    --color-canvas: #ecdac6;
-    --color-iris: #ece7ff;
-    --color-rose: #7a1f35;
-    --color-danger: #6d0710;
-    --color-success: #0b4530;
-    --color-warning: #4a2c00;
-    --color-verified: #1f1566;
-    --accent-strong: #2b050c;
-    color-scheme: light;
-    --accent: #2b050c;
-    --accent-soft: rgb(43 5 12 / 0.12);
-    --accent-ink: #2b050c;
-    color: var(--color-ink);
-    background-color: #f6e8da;
-    background-image: linear-gradient(145deg, rgb(255 255 255 / 0.45) 0%, rgb(255 255 255 / 0.1) 40%, transparent 64%);
-  }
-  /* Tinted blocks inside a card are flat, without the page gradient. */
-  .theme-ivory .bg-canvas {
-    background-image: none;
-  }
-  /* Colours that would vanish on ivory turn dark. */
-  .theme-ivory .text-coral,
-  .theme-ivory .text-lavender,
-  .theme-ivory .text-mint {
-    color: var(--color-coral-deep);
-  }
-  .theme-ivory .bg-cream.text-plum,
-  .theme-ivory .bg-coral {
-    background-color: #2b050c;
-    color: #fdf0ee;
-  }
-  .theme-ivory .bg-cream.text-plum:hover,
-  .theme-ivory button.bg-coral:hover,
-  .theme-ivory a.bg-coral:hover {
-    background-color: #43101a;
-    color: #fdf0ee;
-  }
-  .theme-ivory .hover\:bg-panel:hover {
-    color: #fdf0ee;
-  }
-  .theme-ivory .logo-accent {
-    color: var(--color-coral-deep);
-  }
   .bg-accent-gradient {
-    background-image: var(--accent-gradient);
+    background-image: var(--mode-gradient);
   }
   .text-balance {
     text-wrap: balance;
   }
   .skeleton {
-    background: linear-gradient(90deg, rgb(255 220 222 / 0.07) 0%, rgb(255 220 222 / 0.15) 40%, rgb(255 220 222 / 0.07) 80%);
+    background: linear-gradient(90deg, rgb(74 13 28 / 0.06) 0%, rgb(74 13 28 / 0.12) 40%, rgb(74 13 28 / 0.06) 80%);
     background-size: 800px 100%;
     animation: var(--animate-shimmer);
   }
@@ -283,7 +351,7 @@
     display: none;
   }
   .grain {
-    background-image: radial-gradient(rgb(255 220 222 / 0.08) 1px, transparent 1px);
+    background-image: radial-gradient(rgb(255 243 230 / 0.07) 1px, transparent 1px);
     background-size: 18px 18px;
   }
   .safe-bottom {
@@ -316,33 +384,21 @@
   }
 }
 
-/* Sign-up steps: champagne ivory fields and log out, gold progress and Continue. */
+/* Sign-up steps: off-white fields, gold progress and Continue. */
+.onboarding [role="progressbar"] > div {
+  background-color: var(--brand-gold);
+}
 .onboarding input:not([type="checkbox"]),
 .onboarding select,
 .onboarding textarea {
-  --color-surface: #f7eadd;
-  --color-ink: #2b050c;
-  --color-ink-muted: #6b3a42;
-  color-scheme: light;
-  background-color: #f7eadd;
-  color: #2b050c;
-}
-.onboarding [role="progressbar"] > div {
-  background-color: #e3b46b;
-}
-.onboarding .onboarding-logout,
-.onboarding .onboarding-logout:hover {
-  border-color: transparent;
-  background-color: #f7eadd;
-  background-image: none;
-  color: #2b050c;
+  --surface: var(--brand-offwhite);
 }
 .onboarding .onboarding-next {
-  background-color: #e3b46b;
-  color: #2b050c;
+  background-color: var(--brand-gold);
+  color: var(--brand-ink);
 }
 .onboarding .onboarding-next:hover {
-  background-color: #edc585;
+  background-color: var(--brand-gold-light);
 }
 
 /* Marquee: two identical lists; sliding by half the track lands exactly where it began. */

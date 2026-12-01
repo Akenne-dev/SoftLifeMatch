@@ -7,14 +7,15 @@ import { cn, hashString, initials } from "@/lib/utils";
  * abstract generated artwork. We never use stock photos of real people.
  */
 const PALETTES = [
-  ["#FF6B5B", "#F4DCE7", "#2D142C"],
-  ["#C8B6FF", "#DDF0E8", "#4A2648"],
-  ["#FFB4A2", "#FAF6F0", "#6A4BD4"],
-  ["#E98A9A", "#EAE4F7", "#2D142C"],
-  ["#8B6FE8", "#FBE3E6", "#241E26"],
-  ["#2F8A66", "#DDF0E8", "#2D142C"],
-  ["#F2A65A", "#FFF4E4", "#4A2648"],
-  ["#5B6CF0", "#EAE4F7", "#2D142C"],
+  // [soft shape, background, deep shape], all from the brand palette.
+  ["#C77C82", "#F8E9E9", "#4A0D1C"],
+  ["#A9BBA5", "#F8EBDD", "#43603F"],
+  ["#E8B866", "#FFF9F0", "#751C32"],
+  ["#751C32", "#F4DCDF", "#4A0D1C"],
+  ["#5F7A5B", "#E4EBE0", "#3A0A16"],
+  ["#E8B866", "#F5E1CE", "#4A0D1C"],
+  ["#C77C82", "#FFF3E6", "#751C32"],
+  ["#A9BBA5", "#F8E9E9", "#751C32"],
 ] as const;
 
 export function ProfileArt({
@@ -64,7 +65,7 @@ export function ProfileArt({
         </g>
       </svg>
       {showInitials ? (
-        <span className="absolute inset-0 grid place-items-center font-display text-[clamp(1rem,30cqw,4rem)] font-extrabold text-white/90 drop-shadow-sm [container-type:inline-size]">
+        <span className="absolute inset-0 grid place-items-center font-display text-[clamp(1rem,30cqw,4rem)] font-extrabold text-white [text-shadow:0_1px_8px_rgb(53_8_26/0.75)] [container-type:inline-size]">
           {initials(name)}
         </span>
       ) : null}

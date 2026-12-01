@@ -2,6 +2,7 @@
 
 import { ArrowRight, Bot, CalendarHeart, Dna, Gift, Heart, MessageCircle, Sparkles, Trophy, Users } from "lucide-react";
 import Link from "next/link";
+import { ProfileNext } from "@/components/app/profile-next";
 import { useQuery } from "urql";
 import { ActivityCard, DiscoveryCardView } from "@/components/app/cards";
 import { SectionTitle } from "@/components/app/common";
@@ -75,7 +76,9 @@ export default function HomePage() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="font-display font-bold text-ink">Your profile is {me.profileCompletion.percent}% complete</p>
-              <p className="text-sm text-ink-muted">Next: {me.profileCompletion.missing.slice(0, 2).join(" · ")}</p>
+              <div className="mt-2">
+                <ProfileNext missing={me.profileCompletion.missing} max={3} />
+              </div>
             </div>
             <Button asChild size="sm" variant="soft">
               <Link href="/app/profile">
@@ -129,7 +132,7 @@ export default function HomePage() {
             {newestMatches.map((m) => (
               <Link key={m.id} href={`/app/matches/${m.id}`} className="w-20 shrink-0 text-center">
                 <span className="relative inline-block">
-                  <Avatar seed={m.otherProfile?.avatarSeed ?? m.id} name={m.otherProfile?.displayName ?? "?"} photoUrl={m.otherProfile?.photos[0]?.url} size={68} verified={m.otherProfile?.isPhotoVerified} className={cn("rounded-full ring-4", m.mode === "DATING" ? "ring-coral/40" : "ring-mist")} />
+                  <Avatar seed={m.otherProfile?.avatarSeed ?? m.id} name={m.otherProfile?.displayName ?? "?"} photoUrl={m.otherProfile?.photos[0]?.url} size={68} verified={m.otherProfile?.isPhotoVerified} className={cn("rounded-full ring-4", m.mode === "DATING" ? "ring-coral/40" : "ring-sage-soft")} />
                   {m.unreadCount ? <span className="absolute -right-1 -top-1 grid size-5 place-items-center rounded-full bg-unread text-[10px] font-bold text-white">{m.unreadCount}</span> : null}
                 </span>
                 <span className="mt-1.5 block truncate text-xs font-semibold text-ink">{m.otherProfile?.displayName}</span>

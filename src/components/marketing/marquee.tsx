@@ -7,6 +7,8 @@ export interface MarqueeItem {
   description?: string;
   /** An emoji, or an <img> or <svg>. */
   icon: ReactNode;
+  /** Friendship and activity cards carry a sage tint. */
+  social?: boolean;
 }
 
 /** Each row starts at a different card, so the rows don't line up. */
@@ -40,7 +42,7 @@ export function Marquee({ items, rows = 3, secondsPerItem = 5.5 }: { items: Marq
               <ul key={String(copy)} className={cn("marquee-list", copy && "marquee-copy")} aria-hidden={copy || undefined}>
                 {startingAt(items, row * 2).map((item) => (
                   <li key={item.key} className="theme-ivory flex w-64 shrink-0 items-center gap-3 rounded-2xl border border-ink/12 px-4 py-3 transition-colors duration-300 hover:border-coral-deep/60 sm:w-[22rem]">
-                    <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-ink/5 text-[1.7rem] leading-none [&>img]:size-6 [&>svg]:size-6" aria-hidden>
+                    <span className={cn("grid size-11 shrink-0 place-items-center rounded-xl text-[1.7rem] leading-none [&>img]:size-6 [&>svg]:size-6", item.social ? "bg-sage-soft" : "bg-surface-muted")} aria-hidden>
                       {item.icon}
                     </span>
                     <span className="min-w-0">

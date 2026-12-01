@@ -27,7 +27,7 @@ export function MarketingNav() {
   }, []);
 
   return (
-    <header className={cn("theme-ivory sticky top-0 z-40 border-b border-ink/15 transition-shadow duration-300", scrolled && "shadow-lift")}>
+    <header className={cn("theme-cream sticky top-0 z-40 border-b border-ink/15 transition-shadow duration-300", scrolled && "shadow-lift")}>
       <nav aria-label="Main" className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-6 px-5 sm:px-8">
         <Link href="/" className="shrink-0" aria-label="SoftLifeMatch home">
           <Logo />

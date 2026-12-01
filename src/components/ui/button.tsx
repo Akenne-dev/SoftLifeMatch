@@ -8,13 +8,16 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: "bg-cream text-plum shadow-soft hover:bg-cream/90",
-        accent: "bg-accent-strong text-white shadow-soft hover:brightness-110",
-        coral: "bg-coral text-plum shadow-glow hover:bg-[#edc585]",
+        // Burgundy on light surfaces; cream on wine ones.
+        primary: "bg-primary text-on-primary shadow-soft hover:bg-primary-hover active:bg-primary",
+        // The current mode's colour: wine for dating, sage for friendship.
+        accent: "bg-accent-strong text-white shadow-soft hover:brightness-110 active:brightness-95",
+        // Champagne gold, for the main call to action.
+        coral: "border border-[#cf9c46] bg-coral text-plum shadow-soft hover:bg-coral-hover active:brightness-95",
         soft: "bg-accent-soft text-accent-ink hover:brightness-[0.97]",
-        outline: "border border-ink/25 bg-surface text-ink hover:border-ink/45 hover:bg-panel",
+        outline: "border border-ink/30 bg-transparent text-ink hover:border-ink/60 hover:bg-ink/5 active:bg-ink/10",
         ghost: "text-ink hover:bg-ink/10",
-        light: "bg-cream text-plum hover:bg-cream/90",
+        light: "border border-ink/20 bg-surface text-ink hover:border-ink/40 hover:bg-surface-muted",
         danger: "bg-danger-fill text-white hover:brightness-110",
         link: "h-auto rounded-none p-0 text-accent-ink underline-offset-4 hover:underline",
       },

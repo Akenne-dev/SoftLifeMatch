@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Check, CheckCheck, Flag, Loader2, Lock, Pencil, Send, ShieldAlert, Trash2, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, CheckCheck, Flag, Loader2, Lock, Pencil, Send, ShieldAlert, Trash2, X } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -252,6 +252,16 @@ export default function ConversationPage() {
           <div key={g.day} className="space-y-2">
             <p className="py-2 text-center text-xs font-semibold text-ink-muted">{g.day}</p>
             {g.items.map((m) => {
+              if (m.kind === "CHALLENGE" && c.matchId) {
+                return (
+                  <Link key={m.id} href={`/app/matches/${c.matchId}#challenges`} className="theme-ivory mx-auto block max-w-md rounded-2xl px-4 py-3 text-center text-sm font-semibold text-ink transition hover:-translate-y-0.5">
+                    {m.body}
+                    <span className="mt-1 flex items-center justify-center gap-1 text-accent-ink">
+                      Open the challenge <ArrowRight className="size-4" />
+                    </span>
+                  </Link>
+                );
+              }
               if (m.kind === "SYSTEM" || m.kind === "CHALLENGE") {
                 return (
                   <p key={m.id} className="mx-auto max-w-md rounded-2xl bg-ink/5 px-4 py-2 text-center text-xs text-ink-muted">
