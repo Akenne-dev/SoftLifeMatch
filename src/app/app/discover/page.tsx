@@ -1,6 +1,6 @@
 "use client";
 
-import { Compass, Loader2, RefreshCw, Search, SlidersHorizontal, Sparkles, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Compass, Loader2, RefreshCw, Search, SlidersHorizontal, Sparkles, X } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -69,7 +69,10 @@ export default function DiscoverPage() {
   // A local tab choice applies until the global mode switcher changes.
   const [modeChoice, setModeChoice] = useState<{ base: DiscoveryMode; mode: DiscoveryMode } | null>(null);
   const mode = modeChoice && modeChoice.base === shellMode ? modeChoice.mode : shellMode;
-  const setMode = (m: DiscoveryMode) => setModeChoice({ base: shellMode, mode: m });
+  const setMode = (m: DiscoveryMode) => {
+    setModeChoice({ base: shellMode, mode: m });
+    setPosition(0);
+  };
   const [showFilters, setShowFilters] = useState(false);
   const [searching, setSearching] = useState(false);
   const [city, setCity] = useState("");
@@ -86,7 +89,12 @@ export default function DiscoverPage() {
   const deck = useMemo<DiscoveryCardFieldsFragment[]>(() => (data?.discoverProfiles.cards ?? []).filter((c) => !dismissed.includes(c.profile.id + c.mode)), [data, dismissed]);
   const dismiss = (c: DiscoveryCardFieldsFragment) => setDismissed((d) => [...d, c.profile.id + c.mode]);
 
-  const current = deck[0];
+  // Which card is showing. The arrows move through the batch without deciding anything.
+  const [position, setPosition] = useState(0);
+  const at = deck.length ? ((position % deck.length) + deck.length) % deck.length : 0;
+  const current = deck[at];
+  const upNext = [...deck.slice(at + 1), ...deck.slice(0, at)].slice(0, 5);
+  const arrow = "absolute top-60 z-20 hidden size-12 place-items-center rounded-full bg-surface text-ink shadow-lift transition hover:scale-105 lg:grid";
   // What a swipe to the right means for this card.
   const swipeMode = current ? (current.availableModes.includes(current.mode) ? current.mode : current.availableModes[0]) : undefined;
   const busy = likeState.fetching || passState.fetching;
@@ -121,7 +129,7 @@ export default function DiscoverPage() {
       <PageHeader
         eyebrow="Discover"
         title={mode === "DATING" ? "People you might click with" : mode === "FRIENDSHIP" ? "Your kind of people" : "Friends and dates, side by side"}
-        description="Every suggestion explains why it appears. Your choices stay private: people only find out if you both say yes."
+        description="Every suggestion explains why it appears. Only the person you ask sees your request, and nobody else can see who you connect with."
         actions={
           <>
             <Button variant={searching ? "accent" : "outline"} onClick={() => setSearching((s) => !s)} aria-pressed={searching}>
@@ -153,7 +161,10 @@ export default function DiscoverPage() {
           <CityField countryCode={viewer.profile?.countryCode ?? "NG"} value={city} onChange={setCity} anyLabel="Anywhere" />
           <Field label="Min age">{(p) => <Input {...p} type="number" min={18} max={100} value={minAge} onChange={(e) => setMinAge(e.target.value)} />}</Field>
           <Field label="Max age">{(p) => <Input {...p} type="number" min={18} max={100} value={maxAge} onChange={(e) => setMaxAge(e.target.value)} />}</Field>
-          <Button variant="accent" onClick={() => setFilters({ city: city || undefined, minAge: minAge ? Number(minAge) : undefined, maxAge: maxAge ? Number(maxAge) : undefined })}>
+          <Button variant="accent" onClick={() => {
+            setFilters({ city: city || undefined, minAge: minAge ? Number(minAge) : undefined, maxAge: maxAge ? Number(maxAge) : undefined });
+            setPosition(0);
+          }}>
             Apply
           </Button>
         </Card>
@@ -167,10 +178,27 @@ export default function DiscoverPage() {
             <Skeleton className="aspect-[4/5] w-full rounded-[var(--radius-panel)]" />
           ) : current ? (
             <>
-              <SwipeCard key={current.profile.id + current.mode} disabled={busy} onPass={onPass} onLike={swipeMode ? () => void onLike(swipeMode) : undefined}>
-                <DiscoveryCardView card={current} onLike={onLike} onPass={onPass} onExplain={() => setExplain({ id: current.profile.id, mode: current.mode })} busy={busy} />
-              </SwipeCard>
-              <p className="mt-3 text-center text-sm text-ink-muted">Swipe right to like, left to pass, or use the buttons.</p>
+              <div className="relative">
+                <SwipeCard key={current.profile.id + current.mode} disabled={busy} onPass={onPass} onLike={swipeMode ? () => void onLike(swipeMode) : undefined}>
+                  <DiscoveryCardView card={current} onLike={onLike} onPass={onPass} onExplain={() => setExplain({ id: current.profile.id, mode: current.mode })} busy={busy} />
+                </SwipeCard>
+                {deck.length > 1 ? (
+                  <>
+                    <button type="button" className={`${arrow} -left-4`} onClick={() => setPosition(at - 1)} aria-label="Previous person">
+                      <ChevronLeft />
+                    </button>
+                    <button type="button" className={`${arrow} -right-4`} onClick={() => setPosition(at + 1)} aria-label="Next person">
+                      <ChevronRight />
+                    </button>
+                  </>
+                ) : null}
+              </div>
+              <p className="mt-3 text-center text-sm text-ink-muted lg:hidden">Swipe right to like, left to pass, or use the buttons.</p>
+              {deck.length > 1 ? (
+                <p className="mt-3 hidden text-center text-sm text-ink-muted lg:block" aria-live="polite">
+                  {at + 1} of {deck.length}
+                </p>
+              ) : null}
             </>
           ) : (
             <EmptyState
@@ -195,9 +223,9 @@ export default function DiscoverPage() {
             <p className="flex items-center gap-2 font-display font-bold text-ink">
               <Sparkles className="size-4 text-accent-ink" /> Up next
             </p>
-            {deck.length > 1 ? (
+            {upNext.length ? (
               <ul className="mt-3 space-y-2">
-                {deck.slice(1, 6).map((c) => (
+                {upNext.map((c) => (
                   <li key={c.profile.id + c.mode} className="flex items-center justify-between gap-3 rounded-xl bg-canvas px-3 py-2 text-sm">
                     <span className="font-semibold text-ink">
                       {c.profile.displayName}

@@ -61,8 +61,8 @@ function Card({ card, x, y, turn, z, eager }: { card: SlideCard; x: number; y: n
         <MapPin style={{ width: u(18), height: u(18) }} /> {card.place}
       </p>
       {person ? (
-        <span className="absolute grid place-items-center rounded-full bg-white text-[#e0335a]" style={{ right: u(10), bottom: u(14), width: u(40), height: u(40) }} aria-hidden>
-          <Heart className="fill-current" style={{ width: u(22), height: u(22) }} />
+        <span className="absolute grid place-items-center rounded-full bg-white text-[#e0335a]" style={{ right: u(8), bottom: u(6), width: u(28), height: u(28) }} aria-hidden>
+          <Heart className="fill-current" style={{ width: u(16), height: u(16) }} />
         </span>
       ) : null}
     </div>

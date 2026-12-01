@@ -5,7 +5,7 @@ import { screenText } from "@/server/domain/moderation";
 import { pickDailyConnection } from "@/server/domain/ranking";
 import { toIsoDate } from "@/server/domain/streaks";
 import { publishNotificationsSince } from "@/server/services/activityLog";
-import { discoverForMode, loadCompatProfiles, mergeModes, recordImpressions, strengthLabel, toCard } from "@/server/services/discovery";
+import { discoverForMode, loadCompatProfiles, mergeModes, recordImpressions, strengthLabel, toCard, withOpenModes } from "@/server/services/discovery";
 import { requireOnboarded, requireViewer, type GraphQLContext } from "../context";
 import { AppError, badInput, guard, notFound } from "../errors";
 import type { Resolvers } from "../generated/resolvers-types";
@@ -26,10 +26,11 @@ async function discover(ctx: GraphQLContext, viewerId: string, mode: "DATING" | 
       discoverForMode(ctx.db, viewerId, "FRIENDSHIP", { limit, filters }),
     ]);
     const cards = mergeModes(dating.ranked, friendship.ranked, limit);
-    return { cards, notice: cards.length === 0 ? (dating.notice ?? friendship.notice) : null };
+    return { cards: await withOpenModes(ctx.db, viewerId, cards), notice: cards.length === 0 ? (dating.notice ?? friendship.notice) : null };
   }
   const result = await discoverForMode(ctx.db, viewerId, mode, { limit, filters });
-  return { cards: result.ranked.map((r) => toCard(r, [mode])), notice: result.notice };
+  const cards = result.ranked.map((r) => toCard(r, [mode]));
+  return { cards: await withOpenModes(ctx.db, viewerId, cards), notice: result.notice };
 }
 
 const MATCH_COLUMNS = `id, user_a, user_b, mode, source, conversation_id, created_at, ended_at`;
@@ -115,7 +116,7 @@ export const discoveryResolvers: Resolvers = {
         const mode: ConnectionMode = current.mode === "FRIENDSHIP" || !current.dating ? "FRIENDSHIP" : "DATING";
         const { ranked } = await discoverForMode(ctx.db, viewer.id, mode, { limit: 5 });
         const pick = pickDailyConnection(ranked, viewer.id, toIsoDate(new Date()));
-        return pick ? toCard(pick, [mode]) : null;
+        return pick ? (await withOpenModes(ctx.db, viewer.id, [toCard(pick, [mode])]))[0]! : null;
       }),
 
     compatibilityExplanation: (_p, { profileId, mode }, ctx) =>
