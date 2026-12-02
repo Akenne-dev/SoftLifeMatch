@@ -199,6 +199,7 @@ export const HomeQuery = graphql(`
         displayName
         currentMode
         intentions
+        isPhotoVerified
       }
     }
     dailyVibeCheck {

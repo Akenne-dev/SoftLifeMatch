@@ -1,6 +1,7 @@
 "use client";
 
 import { ShieldAlert } from "lucide-react";
+import Link from "next/link";
 import { useQuery } from "urql";
 import { MyPhotoStrikesQuery } from "@/graphql/documents/trust";
 import { timeAgo } from "@/lib/utils";
@@ -18,7 +19,11 @@ export function PhotoStrikesNotice() {
       </p>
       <p className="mt-1 text-sm text-ink">
         {left > 0 ? `${left === 1 ? "One more strike" : `${left} more strikes`} and your account will be banned. ` : "Your account has been banned. "}
-        Only upload clear photos of yourself that follow the community guidelines.
+        Only upload clear photos of yourself that follow the{" "}
+        <Link href="/community-guidelines" className="font-semibold underline">
+          community guidelines
+        </Link>
+        .
       </p>
       <ul className="mt-2 space-y-1 text-sm text-ink-muted">
         {s.items.map((i, n) => (

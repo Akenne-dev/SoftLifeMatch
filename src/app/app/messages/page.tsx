@@ -3,7 +3,7 @@
 import { CalendarHeart, HeartHandshake, MessageCircle } from "lucide-react";
 import Link from "next/link";
 import { useQuery, useSubscription } from "urql";
-import { PageHeader } from "@/components/app/common";
+import { PageHeader, VerifiedTick } from "@/components/app/common";
 import { Button } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/profile-art";
 import { Badge, EmptyState, ErrorNotice, Skeleton } from "@/components/ui/primitives";
@@ -44,6 +44,7 @@ export default function MessagesPage() {
                   <div className="min-w-0 flex-1">
                     <p className="flex items-center gap-2">
                       <span className={cn("truncate font-display font-bold", c.unreadCount ? "text-ink" : "text-ink/85")}>{c.title}</span>
+                      <VerifiedTick verified={other?.isPhotoVerified} className="-ml-1" />
                       {c.kind === "COMMUNITY" ? <Badge tone="mint">Community</Badge> : c.kind === "ACTIVITY" ? <Badge tone="mint">Activity group</Badge> : c.kind === "DOUBLE_DATE" ? <Badge tone="accent">Double date</Badge> : c.matchMode ? <Badge tone={c.matchMode === "DATING" ? "coral" : "lavender"}>{c.matchMode === "DATING" ? "Dating" : "Friends"}</Badge> : null}
                       {c.closed ? <Badge>Closed</Badge> : null}
                     </p>

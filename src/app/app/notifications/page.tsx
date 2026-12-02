@@ -50,7 +50,14 @@ export default function NotificationsPage() {
               <div className={cn("flex gap-3 px-4 py-3.5", !n.readAt && "bg-accent-soft/40")}>
                 <span className={cn("mt-1.5 size-2.5 shrink-0 rounded-full", n.readAt ? "bg-transparent" : "bg-unread")} aria-hidden />
                 <div className="min-w-0 flex-1 wrap-anywhere">
-                  <p className="font-semibold text-ink">{n.title}</p>
+                  <p className="font-semibold text-ink">
+                    {n.kind === "ANNOUNCEMENT" || n.kind === "MODERATION_WARNING" || n.kind === "VERIFICATION" ? (
+                      <Badge tone="plum" className="mr-2">
+                        Admin
+                      </Badge>
+                    ) : null}
+                    {n.title}
+                  </p>
                   {n.body ? (
                     <p className="text-sm text-ink-muted">
                       {n.kind === "COMPLIMENT" ? (

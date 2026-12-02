@@ -6,7 +6,7 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useMutation, useQuery } from "urql";
-import { ReportDialog } from "@/components/app/common";
+import { ReportDialog, VerifiedTick } from "@/components/app/common";
 import { useShell } from "@/components/app/shell";
 import { Button } from "@/components/ui/button";
 import { Icon, TONE_CLASSES } from "@/components/ui/icon";
@@ -111,7 +111,7 @@ export default function ActivityDetailPage() {
                       <Avatar seed={r.profile.avatarSeed} name={r.profile.displayName} photoUrl={r.profile.photos[0]?.url} size={44} verified={r.profile.isPhotoVerified} />
                       <div className="min-w-0 flex-1">
                         <Link href={`/app/profile/${r.profile.id}`} className="font-semibold text-ink hover:underline">
-                          {r.profile.displayName}
+                          {r.profile.displayName} <VerifiedTick verified={r.profile.isPhotoVerified} />
                           {r.profile.age ? `, ${r.profile.age}` : ""}
                         </Link>
                         {r.message ? <p className="truncate text-sm text-ink-muted">“{r.message}”</p> : null}
@@ -206,7 +206,7 @@ export default function ActivityDetailPage() {
             {a.host ? (
               <Link href={`/app/profile/${a.host.id}`} className="mt-2 flex items-center gap-3">
                 <Avatar seed={a.host.avatarSeed} name={a.host.displayName} photoUrl={a.host.photos[0]?.url} size={44} verified={a.host.isPhotoVerified} />
-                <span className="font-semibold text-ink">{a.host.displayName}</span>
+                <span className="font-semibold text-ink">{a.host.displayName} <VerifiedTick verified={a.host.isPhotoVerified} /></span>
               </Link>
             ) : null}
             <p className="mt-4 text-sm font-bold text-ink-muted">Who&apos;s going</p>
@@ -215,7 +215,7 @@ export default function ActivityDetailPage() {
                 <li key={p.id}>
                   <Link href={`/app/profile/${p.id}`} className="flex items-center gap-2 text-sm text-ink hover:underline">
                     <Avatar seed={p.avatarSeed} name={p.displayName} photoUrl={p.photos[0]?.url} size={32} />
-                    {p.displayName}
+                    {p.displayName} <VerifiedTick verified={p.isPhotoVerified} />
                   </Link>
                 </li>
               ))}

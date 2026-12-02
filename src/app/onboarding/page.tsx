@@ -16,7 +16,7 @@ import { Card, Chip, ErrorNotice, Field, Input, NativeSelect, Progress, Skeleton
 import { errorMessage } from "@/graphql/client";
 import { CompleteOnboardingMutation, OnboardingQuery } from "@/graphql/documents/account";
 import type { Gender, Intention } from "@/graphql/generated/graphql";
-import { ENERGY_LEVELS, GENDER_LABEL, GENDERS, INTENTION_INFO, INTENTIONS, MAX_ENERGY_LEVELS, MAX_INTERESTS_PER_TOPIC, MIN_INTERESTS, countryName } from "@/lib/constants";
+import { ENERGY_LEVELS, GENDER_LABEL, GENDERS, INTENTION_INFO, INTENTIONS, MAX_INTERESTS_PER_TOPIC, MIN_INTERESTS, countryName } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 const STEPS = ["About you", "Intentions", "Connection energy", "Modes", "Interests", "Prompts", "Profile picture", "Review"] as const;
@@ -205,7 +205,7 @@ export default function OnboardingPage() {
         {step === 2 ? (
           <section className="mt-2">
             <h1 className="font-display text-3xl font-extrabold text-ink">What&apos;s your connection energy?</h1>
-            <p className="mt-2 text-ink-muted">How are you approaching connections right now? Pick one or two. This is about pace and approach, never a ranking of anyone&apos;s worth.</p>
+            <p className="mt-2 text-ink-muted">How are you approaching connections right now? Pick the one that fits you best right now. This is about pace and approach, never a ranking of anyone&apos;s worth.</p>
             <div className="mt-6 grid gap-2 sm:grid-cols-2">
               {ENERGY_LEVELS.map((e) => {
                 const on = energy.includes(e.level);
@@ -214,8 +214,7 @@ export default function OnboardingPage() {
                     key={e.level}
                     type="button"
                     aria-pressed={on}
-                    disabled={!on && energy.length >= MAX_ENERGY_LEVELS}
-                    onClick={() => setEnergy((list) => (on ? list.filter((x) => x !== e.level) : [...list, e.level]))}
+                    onClick={() => setEnergy([e.level])}
                     className={cn("flex items-start gap-3 rounded-2xl border-2 theme-ivory p-4 text-left transition disabled:opacity-40", on ? "border-accent-strong" : "border-transparent hover:border-ink/15")}
                   >
                     <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl font-display font-extrabold", on ? "bg-accent-strong text-white" : "bg-accent-soft text-accent-ink")}>{e.level}</span>

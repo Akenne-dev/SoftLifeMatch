@@ -6,7 +6,8 @@ import { ProfileNext } from "@/components/app/profile-next";
 import { PushPrompt } from "@/components/app/push-settings";
 import { useQuery } from "urql";
 import { ActivityCard, DiscoveryCardView } from "@/components/app/cards";
-import { SectionTitle } from "@/components/app/common";
+import { SectionTitle, VerifiedTick } from "@/components/app/common";
+import { GetVerifiedCard } from "@/components/app/get-verified";
 import { useShell } from "@/components/app/shell";
 import { StreakPill, VibeQuestionCard } from "@/components/app/vibe-widget";
 import { Button } from "@/components/ui/button";
@@ -88,6 +89,8 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {me.profile && !me.profile.isPhotoVerified ? <GetVerifiedCard /> : null}
 
       <PushPrompt />
 
@@ -208,7 +211,7 @@ export default function HomePage() {
                   <Avatar seed={m.otherProfile?.avatarSeed ?? m.id} name={m.otherProfile?.displayName ?? "?"} photoUrl={m.otherProfile?.photos[0]?.url} size={68} verified={m.otherProfile?.isPhotoVerified} className={cn("rounded-full ring-4", m.mode === "DATING" ? "ring-coral/40" : "ring-sage-soft")} />
                   {m.unreadCount ? <span className="absolute -right-1 -top-1 grid size-5 place-items-center rounded-full bg-unread text-[10px] font-bold text-white">{m.unreadCount}</span> : null}
                 </span>
-                <span className="mt-1.5 block truncate text-xs font-semibold text-ink">{m.otherProfile?.displayName}</span>
+                <span className="mt-1.5 block truncate text-xs font-semibold text-ink">{m.otherProfile?.displayName} <VerifiedTick verified={m.otherProfile?.isPhotoVerified} /></span>
                 <span className="block text-[11px] text-ink-muted">{m.mode === "DATING" ? "Dating" : "Friends"}</span>
               </Link>
             ))}

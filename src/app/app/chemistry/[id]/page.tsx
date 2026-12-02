@@ -6,7 +6,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useMutation, useQuery } from "urql";
-import { TrustBadges } from "@/components/app/common";
+import { TrustBadges, VerifiedTick } from "@/components/app/common";
 import { Button } from "@/components/ui/button";
 import { Avatar, ProfileArt } from "@/components/ui/profile-art";
 import { Badge, Card, ConfirmDialog, ErrorNotice, Input, Progress, Skeleton } from "@/components/ui/primitives";
@@ -129,7 +129,7 @@ export default function ChemistrySessionPage() {
                 <ProfileArt seed={s.partner.profile.avatarSeed} name={s.partner.profile.displayName} photoUrl={s.partner.profile.photos[0]?.url} className="size-20 text-xl" />
                 <div>
                   <p className="font-display text-xl font-bold text-ink">
-                    {s.partner.profile.displayName}
+                    {s.partner.profile.displayName} <VerifiedTick verified={s.partner.profile.isPhotoVerified} />
                     {s.partner.profile.age ? `, ${s.partner.profile.age}` : ""}
                   </p>
                   <div className="mt-1 flex flex-wrap gap-1">

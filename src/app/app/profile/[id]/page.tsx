@@ -6,7 +6,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useMutation, useQuery } from "urql";
-import { ReportDialog, TrustBadges } from "@/components/app/common";
+import { ReportDialog, TrustBadges, VerifiedTick } from "@/components/app/common";
 import { ConnectionBadge, EndConnectionButton } from "@/components/app/connection-status";
 import { GiftPicker } from "@/components/app/gift-picker";
 import { ProfileTotals } from "@/components/app/profile-totals";
@@ -161,7 +161,7 @@ export default function ProfileViewPage() {
               {p.lastActiveLabel ? <Badge tone="mint">{p.lastActiveLabel}</Badge> : null}
             </div>
             <h1 className="mt-2 font-display text-4xl font-extrabold text-ink">
-              {p.displayName}
+              {p.displayName} <VerifiedTick verified={p.isPhotoVerified} />
               {p.age ? <span className="font-bold text-ink-muted">, {p.age}</span> : null}
             </h1>
             <p className="mt-1 flex flex-wrap items-center gap-x-3 text-ink-muted">

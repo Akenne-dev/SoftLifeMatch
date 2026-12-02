@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { useMutation, useQuery } from "urql";
 import { PageHeader, TrustBadges } from "@/components/app/common";
+import { GetVerifiedCard } from "@/components/app/get-verified";
 import { CityField, CountryField } from "@/components/app/location-fields";
 import { PhotoManager } from "@/components/app/photo-manager";
 import { PhotoStrikesNotice } from "@/components/app/photo-strikes";
@@ -38,7 +39,6 @@ import {
   INTENTIONS,
   LIFESTYLE_FIELDS,
   LOVE_LANGUAGE_LABEL,
-  MAX_ENERGY_LEVELS,
   MAX_INTERESTS_PER_TOPIC,
   MIN_INTERESTS,
   type LifestyleKey,
@@ -87,7 +87,7 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
     lifestyle: Object.fromEntries(p.lifestyle.map((l) => [l.key, l.value])) as Record<string, string>,
   }));
   const [intentions, setIntentionList] = useState<Intention[]>(p.intentions.slice(0, 1));
-  const [energy, setEnergy] = useState<number[]>(p.energyLevels.slice(0, MAX_ENERGY_LEVELS));
+  const [energy, setEnergy] = useState<number[]>(p.energyLevels.slice(0, 1));
   // Earlier choices beyond the per-topic limit are dropped when the form opens.
   const [interestIds, setInterestIds] = useState<string[]>(() =>
     p.interests.filter((i, at) => p.interests.slice(0, at).filter((x) => x.category === i.category).length < MAX_INTERESTS_PER_TOPIC).map((i) => i.id),
@@ -175,6 +175,7 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
           <TrustBadges verified />
         </div>
       ) : null}
+      {!p.isPhotoVerified ? <GetVerifiedCard compact /> : null}
 
       <ProfileTotals likes={p.likeCount} gifts={p.giftsReceivedCount} />
 
@@ -303,10 +304,10 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
                   </Chip>
                 ))}
               </div>
-              <p className="text-sm font-semibold text-ink">Connection energy (up to {MAX_ENERGY_LEVELS})</p>
+              <p className="text-sm font-semibold text-ink">Connection energy (pick one)</p>
               <div className="flex flex-wrap gap-2">
                 {ENERGY_LEVELS.map((e) => (
-                  <Chip key={e.level} selected={energy.includes(e.level)} onClick={() => setEnergy(toggle(energy, e.level, MAX_ENERGY_LEVELS))} title={e.description}>
+                  <Chip key={e.level} selected={energy.includes(e.level)} onClick={() => setEnergy([e.level])} title={e.description}>
                     {e.level}. {e.label}
                   </Chip>
                 ))}

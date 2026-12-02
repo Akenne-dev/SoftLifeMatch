@@ -1,6 +1,7 @@
 "use client";
 
 import { Briefcase, CalendarDays, Heart, Info, MapPin, Sparkles, Users, X } from "lucide-react";
+import { VerifiedTick } from "@/components/app/common";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Icon, TONE_CLASSES } from "@/components/ui/icon";
@@ -34,7 +35,7 @@ export function DiscoveryCardView({
         <ProfileArt seed={p.avatarSeed} name={p.displayName} photoUrl={p.photos[0]?.url} className={cn("w-full text-5xl", compact ? "aspect-[4/3]" : "aspect-[4/5]")} rounded="rounded-none" />
         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent p-5 pt-20 text-white">
           <p className="font-display text-2xl font-extrabold">
-            {p.displayName}
+            {p.displayName} <VerifiedTick verified={p.isPhotoVerified} className="text-sky-300" />
             {p.age ? `, ${p.age}` : ""}
           </p>
           <p className="mt-0.5 flex flex-wrap items-center gap-x-3 text-sm text-white/85">
