@@ -98,6 +98,7 @@
 
 /* Wine: the deep burgundy sections. Cards inside them are light again. */
 .theme-wine {
+  --logo-wine: #fff3e6;
   --background: var(--brand-burgundy);
   --surface: #5f1529;
   --surface-muted: rgb(255 243 230 / 0.07);

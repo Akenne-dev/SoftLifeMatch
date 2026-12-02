@@ -1,10 +1,12 @@
 import { FileWarning } from "lucide-react";
 import { PAGES } from "@/content/pages";
+import { BackButton } from "./back-button";
 
 export function ContentPage({ slug }: { slug: keyof typeof PAGES }) {
   const doc = PAGES[slug]!;
   return (
     <article className="mx-auto max-w-3xl px-5 py-16 sm:px-8 lg:py-24">
+      <BackButton className="mb-6" />
       <p className="text-sm font-bold uppercase tracking-[0.18em] text-coral-deep">SoftLifeMatch</p>
       <h1 className="mt-3 font-display text-4xl font-extrabold text-ink sm:text-5xl">{doc.title}</h1>
       <p className="mt-4 text-lg text-ink-muted">{doc.summary}</p>

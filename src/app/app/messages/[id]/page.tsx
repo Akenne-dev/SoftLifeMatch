@@ -6,7 +6,7 @@ import { useParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useClient, useMutation, useQuery, useSubscription } from "urql";
-import { ReportDialog } from "@/components/app/common";
+import { ReportDialog, VerifiedTick } from "@/components/app/common";
 import { useShell } from "@/components/app/shell";
 import { SwipeToReply } from "@/components/app/swipe-reply";
 import { Button } from "@/components/ui/button";
@@ -256,10 +256,10 @@ export default function ConversationPage() {
         <div className="min-w-0 flex-1">
           {headerLink ? (
             <Link href={headerLink} className="block truncate font-display font-bold text-ink hover:underline">
-              {c.title}
+              {c.title} <VerifiedTick verified={other?.isPhotoVerified} />
             </Link>
           ) : (
-            <p className="truncate font-display font-bold text-ink">{c.title}</p>
+            <p className="truncate font-display font-bold text-ink">{c.title} <VerifiedTick verified={other?.isPhotoVerified} /></p>
           )}
           <p className="truncate text-xs text-ink-muted">
             {typingName ? <span className="font-semibold text-accent-ink">{typingName} is typing…</span> : c.kind === "MATCH" ? (other?.lastActiveLabel ?? (c.matchMode === "DATING" ? "Dating match" : "Friend")) : `${c.members.length} members`}

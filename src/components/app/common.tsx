@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge, Dialog, DialogContent, Field, NativeSelect, Textarea } from "@/components/ui/primitives";
 import type { Intention, ReportReason } from "@/graphql/generated/graphql";
 import { INTENTION_INFO, REPORT_REASONS } from "@/lib/constants";
+import { cn } from "@/lib/utils";
 
 export function PageHeader({ title, description, actions, eyebrow }: { title: string; description?: ReactNode; actions?: ReactNode; eyebrow?: string }) {
   return (
@@ -39,6 +40,13 @@ export function IntentionBadges({ intentions, max = 3 }: { intentions: Intention
       ))}
     </div>
   );
+}
+
+/** The tick that sits beside a verified member's name, wherever their name appears. */
+export function VerifiedTick({ verified, className }: { verified?: boolean; className?: string }) {
+  return verified ? (
+    <BadgeCheck className={cn("inline-block size-[0.85em] min-w-3.5 shrink-0 align-[-0.1em] text-verified", className)} aria-label="Verified" role="img" />
+  ) : null;
 }
 
 export function TrustBadges({ verified }: { verified?: boolean }) {

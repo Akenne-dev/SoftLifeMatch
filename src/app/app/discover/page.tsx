@@ -6,7 +6,7 @@ import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { useMutation, useQuery } from "urql";
 import { DiscoveryCardView } from "@/components/app/cards";
-import { PageHeader } from "@/components/app/common";
+import { PageHeader, VerifiedTick } from "@/components/app/common";
 import { useShell } from "@/components/app/shell";
 import { CityField } from "@/components/app/location-fields";
 import { MatchCelebration } from "@/components/app/match-celebration";
@@ -203,8 +203,8 @@ export default function DiscoverPage() {
           ) : (
             <EmptyState
               icon={<Compass />}
-              title="You've seen everyone for now"
-              body={data?.discoverProfiles.notice ?? "Check back later, widen your filters, or join an activity to meet people in person."}
+              title="You're all caught up"
+              body={data?.discoverProfiles.notice ?? "You've already liked or passed everyone who fits your filters and mode right now. New members join all the time. Widen your filters, tap See all members to browse everyone, or join an activity to meet people in person."}
               action={
                 <div className="flex flex-wrap justify-center gap-2">
                   <Button variant="accent" onClick={() => { setDismissed([]); refetch(); }}>
@@ -228,7 +228,7 @@ export default function DiscoverPage() {
                 {upNext.map((c) => (
                   <li key={c.profile.id + c.mode} className="flex items-center justify-between gap-3 rounded-xl bg-canvas px-3 py-2 text-sm">
                     <span className="font-semibold text-ink">
-                      {c.profile.displayName}
+                      {c.profile.displayName} <VerifiedTick verified={c.profile.isPhotoVerified} />
                       {c.profile.age ? `, ${c.profile.age}` : ""}
                     </span>
                     <span className="truncate text-xs text-ink-muted">{c.reasons[0]?.label ?? c.strength}</span>

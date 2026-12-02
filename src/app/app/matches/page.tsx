@@ -6,7 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { toast } from "sonner";
 import { useMutation, useQuery } from "urql";
-import { IntentionBadges, PageHeader, TrustBadges } from "@/components/app/common";
+import { IntentionBadges, PageHeader, TrustBadges, VerifiedTick } from "@/components/app/common";
 import { ConnectionBadge } from "@/components/app/connection-status";
 import { MatchCelebration } from "@/components/app/match-celebration";
 import { Button } from "@/components/ui/button";
@@ -68,6 +68,7 @@ function MatchesContent() {
                     <div className="min-w-0 flex-1">
                       <p className="flex items-center gap-2 font-display font-bold text-ink">
                         {m.otherProfile?.displayName}
+                        <VerifiedTick verified={m.otherProfile?.isPhotoVerified} className="-ml-1" />
                         <ConnectionBadge mode={m.mode} />
                       </p>
                       <p className="truncate text-sm text-ink-muted">{m.lastMessage ? `${m.lastMessage.isMine ? "You: " : ""}${m.lastMessage.body ?? (m.lastMessage.kind === "GIFT" ? "Sent a gift" : "…")}` : "Say hi!"}</p>
@@ -101,7 +102,7 @@ function MatchesContent() {
                       <div className="space-y-2 p-4">
                         <div className="flex flex-wrap items-center gap-2">
                           <p className="font-display text-lg font-bold text-ink">
-                            {l.profile.displayName}
+                            {l.profile.displayName} <VerifiedTick verified={l.profile.isPhotoVerified} />
                             {l.profile.age ? `, ${l.profile.age}` : ""}
                           </p>
                           <Badge tone={l.mode === "DATING" ? "coral" : "lavender"}>{l.mode === "DATING" ? "Interested in dating" : "Wants to be friends"}</Badge>
@@ -158,7 +159,7 @@ function MatchesContent() {
                   <li key={l.id} className="flex items-center gap-3 rounded-2xl theme-ivory p-3 shadow-soft">
                     <Avatar seed={l.profile.avatarSeed} name={l.profile.displayName} photoUrl={l.profile.photos[0]?.url} size={44} />
                     <Link href={`/app/profile/${l.profile.id}`} className="min-w-0 flex-1">
-                      <p className="font-semibold text-ink">{l.profile.displayName}</p>
+                      <p className="font-semibold text-ink">{l.profile.displayName} <VerifiedTick verified={l.profile.isPhotoVerified} /></p>
                       <p className="text-xs text-ink-muted">
                         {l.mode === "DATING" ? "Interest" : "Friend request"} sent {timeAgo(l.createdAt)} ago
                       </p>
