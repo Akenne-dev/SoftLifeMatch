@@ -9,6 +9,7 @@ import { useMutation, useQuery } from "urql";
 import { PageHeader, TrustBadges } from "@/components/app/common";
 import { CityField, CountryField } from "@/components/app/location-fields";
 import { PhotoManager } from "@/components/app/photo-manager";
+import { PhotoStrikesNotice } from "@/components/app/photo-strikes";
 import { ProfileNext } from "@/components/app/profile-next";
 import { ProfileTotals } from "@/components/app/profile-totals";
 import { SaveRow } from "@/components/app/save-row";
@@ -185,6 +186,7 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
         </TabsList>
 
         <TabsContent value="edit" className="mt-5 space-y-6">
+          <PhotoStrikesNotice />
           <Card id="photos">
             <CardHeader title="Photos" description="Your profile picture and up to 5 more; you can choose several at once. JPG, PNG or WebP. Photos can be reported and removed by moderators." />
             <CardBody>

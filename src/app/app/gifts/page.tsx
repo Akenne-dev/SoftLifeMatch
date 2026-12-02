@@ -135,7 +135,7 @@ export default function GiftsPage() {
                     <p className="mt-2 font-display font-bold text-ink">{g.name}</p>
                     <p className="line-clamp-2 text-xs text-ink-muted">{g.description}</p>
                     <div className="mt-2 flex flex-wrap gap-1">
-                      {g.romantic ? <Badge tone="coral">Dating only</Badge> : null}
+                      {g.audience === "ROMANTIC" ? <Badge tone="coral">Romantic · dating only</Badge> : g.audience === "FRIENDLY" ? <Badge tone="mint">Friends only</Badge> : <Badge tone="neutral">For anyone</Badge>}
                       {g.isPremium ? (
                         <Badge tone="warning">
                           <Lock /> {g.priceLabel}

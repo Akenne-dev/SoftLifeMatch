@@ -227,6 +227,9 @@ export const HomeQuery = graphql(`
     discoverActivities(first: 4) {
       ...ActivityCardFields
     }
+    myActivities {
+      ...ActivityCardFields
+    }
     myMatches(first: 8) {
       nodes {
         id

@@ -3,17 +3,20 @@
 import { ArrowLeft, BadgeCheck, Flag, Images, LayoutDashboard, ScrollText, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, type ReactNode } from "react";
-import { useQuery } from "urql";
+import { useEffect, useState, type ReactNode } from "react";
+import { useClient, useQuery } from "urql";
 import { Logo } from "@/components/marketing/logo";
 import { Spinner } from "@/components/ui/primitives";
 import { AppShellQuery } from "@/graphql/documents/account";
+import { AdminAttentionQuery } from "@/graphql/documents/trust";
 import { cn } from "@/lib/utils";
 
-const NAV = [
+type Badge = "verifications" | "reports";
+
+const NAV: { href: string; label: string; icon: typeof Flag; adminOnly?: boolean; badge?: Badge }[] = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/admin/reports", label: "Reports", icon: Flag },
-  { href: "/admin/verifications", label: "Verifications", icon: BadgeCheck },
+  { href: "/admin/reports", label: "Reports", icon: Flag, badge: "reports" },
+  { href: "/admin/verifications", label: "Verifications", icon: BadgeCheck, badge: "verifications" },
   { href: "/admin/users", label: "Users", icon: Users },
   { href: "/admin/content", label: "Content", icon: Images },
   { href: "/admin/audit", label: "Audit log", icon: ScrollText, adminOnly: true },
@@ -27,6 +30,28 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [{ data, fetching }] = useQuery({ query: AppShellQuery });
+  const isStaff = Boolean(data?.me && data.me.role !== "USER");
+  // What's waiting for a moderator: checked when a page opens, then every 30 seconds.
+  const client = useClient();
+  const [waiting, setWaiting] = useState({ verifications: 0, reports: 0 });
+  useEffect(() => {
+    if (!isStaff) return;
+    let cancelled = false;
+    const check = () =>
+      void client
+        .query(AdminAttentionQuery, {}, { requestPolicy: "network-only" })
+        .toPromise()
+        .then((res) => {
+          if (!cancelled && res.data) setWaiting({ verifications: res.data.adminAttention.pendingVerifications, reports: res.data.adminAttention.openReports });
+        });
+    check();
+    const timer = setInterval(check, 30_000);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, [client, isStaff, pathname]);
+  const counts: Record<Badge, number> = waiting;
 
   useEffect(() => {
     document.documentElement.dataset.mode = "COMBINED";
@@ -51,9 +76,15 @@ export function AdminShell({ children }: { children: ReactNode }) {
           {NAV.filter((n) => !n.adminOnly || me.role === "ADMIN").map((n) => {
             const active = n.href === "/admin" ? pathname === "/admin" : pathname.startsWith(n.href);
             const I = n.icon;
+            const waiting = n.badge ? counts[n.badge] : 0;
             return (
-              <Link key={n.href} href={n.href} aria-current={active ? "page" : undefined} className={cn("flex shrink-0 items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold transition", active ? "bg-ink/15 text-ink" : "text-ink-muted hover:bg-ink/10 hover:text-ink")}>
+              <Link key={n.href} href={n.href} aria-current={active ? "page" : undefined} className={cn("flex shrink-0 items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold transition", active ? "bg-ink/15 text-ink" : waiting ? "bg-unread/10 text-ink hover:bg-unread/15" : "text-ink-muted hover:bg-ink/10 hover:text-ink")}>
                 <I className="size-4" /> {n.label}
+                {waiting ? (
+                  <span aria-label={`${waiting} waiting`} className="ml-auto grid min-w-5 place-items-center rounded-full bg-unread px-1.5 text-[11px] font-bold leading-5 text-white">
+                    {waiting > 99 ? "99+" : waiting}
+                  </span>
+                ) : null}
               </Link>
             );
           })}

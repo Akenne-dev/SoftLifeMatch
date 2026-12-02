@@ -24,6 +24,12 @@ async function signInAs(ctx: GraphQLContext, userId: string) {
   return ctx.viewer;
 }
 
+/** A banned person cannot open a new account with the same email address. */
+async function assertEmailAllowed(ctx: GraphQLContext, email: string): Promise<void> {
+  const banned = await ctx.db.asService((q) => q.one(`select 1 from public.banned_emails where email = lower($1)`, [email]));
+  if (banned) throw new AppError("FORBIDDEN", "This email address can't be used to create an account.");
+}
+
 function dispatchMessage(channel: "email" | "sms", result: { configured: boolean; delivered: boolean }, target: string): VerificationDispatch {
   if (result.delivered) {
     return { delivered: true, deliveryConfigured: true, channel, message: channel === "email" ? `We've sent a link to ${target}. Check your inbox and spam folder.` : `We've sent a code to ${target}.` };
@@ -77,6 +83,7 @@ export const accountResolvers: Resolvers = {
       guard(async () => {
         enforce("register", ctx.ip);
         const values = parseInput(registerSchema, input);
+        await assertEmailAllowed(ctx, values.email);
         const { userId, emailConfirmed } = await ctx.auth.createIdentity({
           email: values.email,
           password: values.password,
@@ -126,6 +133,7 @@ export const accountResolvers: Resolvers = {
         const pending = await openGoogleSignup(ctx.env, ctx.jar.get(GOOGLE_SIGNUP_COOKIE));
         if (!pending || !ctx.env.googleConfigured) throw badInput("Your Google sign-up timed out. Please choose Continue with Google again.");
         const values = parseInput(googleSignupSchema, input);
+        await assertEmailAllowed(ctx, pending.email);
         const userId = await ctx.db.asService(async (q) => {
           const taken = await q.one(`select 1 from auth.users where lower(email) = lower($1)`, [pending.email]);
           if (taken) throw new AppError("CONFLICT", "An account with this email already exists. Go to log in and choose Continue with Google.");

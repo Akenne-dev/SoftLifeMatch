@@ -46,3 +46,8 @@ export function hashString(value: string): number {
   }
   return h >>> 0;
 }
+
+/** Milliseconds from now until a moment (negative if it has passed). */
+export function msUntil(iso: string | number | Date): number {
+  return new Date(iso).getTime() - Date.now();
+}

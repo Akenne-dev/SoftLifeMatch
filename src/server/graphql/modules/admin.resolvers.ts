@@ -2,7 +2,8 @@ import type { Queryable } from "@/server/db";
 import { deleteAccountPermanently } from "@/server/services/accounts";
 import { audit, notify, publishNotificationsSince } from "@/server/services/activityLog";
 import { deleteMedia, mediaUrl } from "@/server/services/storage";
-import { requireRole, type GraphQLContext } from "../context";
+import { categoryLabel, PHOTO_STRIKE_LIMIT } from "@/server/domain/photoStrikes";
+import { requireRole, requireViewer, type GraphQLContext } from "../context";
 import { badInput, forbidden, guard, notFound } from "../errors";
 import type { Resolvers } from "../generated/resolvers-types";
 import type { AdminActivityModel, AdminCommunityModel, AdminPhotoModel, AdminReportModel, AdminUserModel } from "../models";
@@ -18,7 +19,8 @@ import { removeCommunity } from "./communities.resolvers";
 
 const USER_SUMMARY_SQL = `select u.id, p.display_name, u.email, u.role, u.status, u.status_reason,
     p.is_photo_verified, u.created_at, u.last_active_at,
-    (select count(*)::int from public.reports r where r.target_user_id = u.id) as reports_against
+    (select count(*)::int from public.reports r where r.target_user_id = u.id) as reports_against,
+    (select count(*)::int from public.photo_strikes s where s.user_id = u.id) as photo_strikes
   from public.users u left join public.profiles p on p.user_id = u.id`;
 
 function maskEmail(email: string): string {
@@ -73,6 +75,16 @@ async function setStatus(ctx: GraphQLContext, userId: string, status: "ACTIVE" |
       `update public.users set status = $2, status_reason = $3, suspended_until = case when $2 = 'SUSPENDED' then now() + make_interval(days => $4::int) else null end where id = $1`,
       [userId, status, reason, days ?? 0],
     );
+    // A banned address can never open another account.
+    if (status === "BANNED") {
+      await q.query(
+        `insert into public.banned_emails (email, reason) select lower(email), $2 from public.users where id = $1
+         on conflict (email) do update set reason = excluded.reason, banned_at = now()`,
+        [userId, reason],
+      );
+    } else if (status === "ACTIVE") {
+      await q.query(`delete from public.banned_emails where email = (select lower(email) from public.users where id = $1)`, [userId]);
+    }
     if (status !== "ACTIVE") await q.query(`update public.user_preferences set discoverable = false where user_id = $1`, [userId]);
     const action = status === "ACTIVE" ? "RESTORE" : status === "SUSPENDED" ? "SUSPEND" : "BAN";
     await q.query(`insert into public.moderation_actions (moderator_id, target_user_id, action, reason, metadata) values ($1, $2, $3, $4, $5::jsonb)`, [
@@ -101,6 +113,7 @@ export const adminResolvers: Resolvers = {
     reportsAgainst: (u) => u.reports_against,
     createdAt: (u) => u.created_at,
     lastActiveAt: (u) => u.last_active_at,
+    photoStrikes: (u) => u.photo_strikes ?? 0,
   },
 
   AdminReport: {
@@ -169,6 +182,58 @@ export const adminResolvers: Resolvers = {
              where deleted_at is null and moderation_status <> 'REJECTED' order by created_at desc limit 60`,
           ),
         );
+      }),
+
+    adminPhotoAlbums: (_p, _a, ctx) =>
+      guard(async () => {
+        requireRole(ctx, "MODERATOR");
+        const rows = await ctx.db.asService((q) =>
+          q.query<AdminPhotoModel>(
+            `select id, user_id, storage_path, created_at from public.profile_photos
+             where deleted_at is null and moderation_status <> 'REJECTED' order by created_at desc limit 600`,
+          ),
+        );
+        const byUser = new Map<string, AdminPhotoModel[]>();
+        for (const row of rows) byUser.set(row.user_id, [...(byUser.get(row.user_id) ?? []), row]);
+        const ids = [...byUser.keys()].slice(0, 100);
+        const strikes = await ctx.db.asService((q) =>
+          q.query<{ user_id: string; n: number }>(`select user_id, count(*)::int as n from public.photo_strikes where user_id = any($1::uuid[]) group by user_id`, [ids]),
+        );
+        return Promise.all(
+          ids.map(async (id) => ({
+            user: (await ctx.db.asService((q) => userSummary(q, id)))!,
+            strikes: strikes.find((x) => x.user_id === id)?.n ?? 0,
+            photos: [...byUser.get(id)!].reverse(),
+          })),
+        );
+      }),
+
+    adminAttention: (_p, _a, ctx) =>
+      guard(async () => {
+        requireRole(ctx, "MODERATOR");
+        const row = await ctx.db.asService((q) =>
+          q.one<{ verifications: number; reports: number }>(
+            `select (select count(*)::int from public.verification_records where kind = 'PHOTO' and status = 'PENDING' and evidence_path is not null) as verifications,
+                    (select count(*)::int from public.reports where status in ('OPEN', 'IN_REVIEW')) as reports`,
+          ),
+        );
+        return { pendingVerifications: row?.verifications ?? 0, openReports: row?.reports ?? 0 };
+      }),
+
+    myPhotoStrikes: (_p, _a, ctx) =>
+      guard(async () => {
+        const viewer = requireViewer(ctx, { allowRestricted: true });
+        const rows = await ctx.db.asService((q) =>
+          q.query<{ id: string; category: string; note: string | null; created_at: Date }>(
+            `select id, category, note, created_at from public.photo_strikes where user_id = $1 order by created_at`,
+            [viewer.id],
+          ),
+        );
+        return {
+          count: rows.length,
+          limit: PHOTO_STRIKE_LIMIT,
+          items: rows.map((r) => ({ id: r.id, label: categoryLabel(r.category), note: r.note, createdAt: r.created_at })),
+        };
       }),
 
     adminStats: (_p, _a, ctx) =>
@@ -367,26 +432,51 @@ export const adminResolvers: Resolvers = {
         return true;
       }),
 
-    adminRemovePhoto: (_p, { photoId, reason }, ctx) =>
+    adminRemovePhoto: (_p, { photoId, category, note, countsAsStrike }, ctx) =>
       guard(async () => {
         const actor = requireRole(ctx, "MODERATOR");
         const id = assertUuid(photoId, "photo id");
-        const why = requireReason(reason);
+        const extra = (note ?? "").trim().slice(0, 300);
+        if (category === "OTHER" && extra.length < 3) throw badInput("Say what was wrong with the photo.");
+        const label = categoryLabel(category);
+        const why = extra ? `${label}: ${extra}` : label;
         const since = new Date(Date.now() - 1000);
-        const photo = await ctx.db.asService(async (q) => {
+        const done = await ctx.db.asService(async (q) => {
           const p = await q.one<{ user_id: string; storage_path: string }>(
             `update public.profile_photos set moderation_status = 'REJECTED', deleted_at = now() where id = $1 and deleted_at is null returning user_id, storage_path`,
             [id],
           );
           if (!p) throw notFound("That photo");
-          await q.query(`insert into public.moderation_actions (moderator_id, target_user_id, action, reason) values ($1, $2, 'REMOVE_CONTENT', $3)`, [actor.id, p.user_id, why]);
-          await notify(q, { userId: p.user_id, kind: "MODERATION_WARNING", title: "One of your photos was removed", body: why, link: "/community-guidelines" });
-          await audit(q, { actorId: actor.id, action: "moderation.photo_removed", targetType: "photo", targetId: id, metadata: { reason: why }, ip: ctx.ip });
-          return p;
+          const owner = await q.one<{ role: string }>(`select role from public.users where id = $1`, [p.user_id]);
+          const strike = countsAsStrike && owner?.role === "USER";
+          if (strike) await q.query(`insert into public.photo_strikes (user_id, moderator_id, category, note) values ($1, $2, $3, $4)`, [p.user_id, actor.id, category, extra || null]);
+          const strikes = (await q.one<{ n: number }>(`select count(*)::int as n from public.photo_strikes where user_id = $1`, [p.user_id]))!.n;
+          const banned = strike && strikes >= PHOTO_STRIKE_LIMIT;
+          await q.query(`insert into public.moderation_actions (moderator_id, target_user_id, action, reason, metadata) values ($1, $2, 'REMOVE_CONTENT', $3, $4::jsonb)`, [
+            actor.id,
+            p.user_id,
+            why,
+            JSON.stringify({ category, strike }),
+          ]);
+          const left = PHOTO_STRIKE_LIMIT - strikes;
+          await notify(q, {
+            userId: p.user_id,
+            kind: "MODERATION_WARNING",
+            title: banned ? "Your account has been banned" : strike ? `Photo removed: strike ${strikes} of ${PHOTO_STRIKE_LIMIT}` : "One of your photos was removed",
+            body: banned
+              ? `${why}. That was your third photo strike, so your account has been banned.`
+              : strike
+                ? `${why}. ${left === 1 ? "One more strike and your account will be banned." : `${left} more strikes and your account will be banned.`}`
+                : `${why}. This one doesn't count as a strike. Please upload a better photo.`,
+            link: banned ? "/community-guidelines" : "/app/profile",
+          });
+          await audit(q, { actorId: actor.id, action: "moderation.photo_removed", targetType: "photo", targetId: id, metadata: { category, note: extra, strike, strikes }, ip: ctx.ip });
+          return { p, strikes, banned };
         });
-        await deleteMedia([photo.storage_path]);
-        await publishNotificationsSince(ctx.db, ctx.pubsub, [photo.user_id], since);
-        return true;
+        await deleteMedia([done.p.storage_path]);
+        if (done.banned) await setStatus(ctx, done.p.user_id, "BANNED", `Three photo strikes. Last: ${why}`);
+        await publishNotificationsSince(ctx.db, ctx.pubsub, [done.p.user_id], since);
+        return { strikes: done.strikes, strikeLimit: PHOTO_STRIKE_LIMIT, banned: done.banned };
       }),
 
     adminDeleteUser: (_p, { userId, reason }, ctx) =>

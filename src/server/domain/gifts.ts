@@ -21,6 +21,23 @@ export type GiftDenial =
   | "DAILY_LIMIT"
   | "INSUFFICIENT_BALANCE";
 
+/**
+ * Who a gift suits. Romantic gifts are for dating connections, friendship gifts
+ * are for friends, and everyday gifts (a coffee, a smiley) suit anyone.
+ */
+export type GiftAudience = "ROMANTIC" | "FRIENDLY" | "EVERYONE";
+
+export function giftAudience(gift: { romantic: boolean; category: string }): GiftAudience {
+  if (gift.romantic) return "ROMANTIC";
+  return gift.category === "FRIENDSHIP" ? "FRIENDLY" : "EVERYONE";
+}
+
+/** Whether a gift fits the kind of connection two people have. */
+export function giftFitsConnection(audience: GiftAudience, mode: "DATING" | "FRIENDSHIP" | null): boolean {
+  if (!mode) return true;
+  return audience === "EVERYONE" || (audience === "ROMANTIC" ? mode === "DATING" : mode === "FRIENDSHIP");
+}
+
 export const DAILY_GIFT_LIMIT = 50;
 export const ALLOWANCE_STOCKPILE_WEEKS = 4;
 

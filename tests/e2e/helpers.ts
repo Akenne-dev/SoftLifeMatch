@@ -77,6 +77,8 @@ export async function signUp(page: Page, person: { name: string; email: string; 
   await page.getByLabel("Date of birth").fill("1999-04-12");
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page.getByText("Your account has been created successfully.")).toBeVisible();
+  await page.getByRole("button", { name: "Continue to set up your profile" }).click();
   await page.waitForURL(/\/onboarding$/);
 
   await expect(page.getByRole("button", { name: "Continue" })).toBeDisabled(); // a state is required

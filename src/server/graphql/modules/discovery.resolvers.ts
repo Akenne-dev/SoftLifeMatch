@@ -173,6 +173,8 @@ export const discoveryResolvers: Resolvers = {
                -- Connected people have nothing left to ask each other.
                and not exists (select 1 from public.matches m where m.user_a = least(l.from_user, l.to_user)
                                 and m.user_b = greatest(l.from_user, l.to_user) and m.ended_at is null)
+               -- Someone you said no to stays out of your list.
+               and (${received ? "false" : "true"} or not exists (select 1 from public.passes ps where ps.from_user = auth.uid() and ps.to_user = l.from_user and ps.mode = l.mode and ps.expires_at > now()))
                and ($2::timestamptz is null or (l.created_at, l.id) < ($2::timestamptz, $3::uuid))
              order by l.created_at desc, l.id desc limit $4`,
             [mode ?? null, cursor?.createdAt ?? null, cursor?.id ?? null, n + 1],

@@ -141,6 +141,20 @@ export type AdminActivity = {
   title: Scalars['String']['output'];
 };
 
+/** One member's photos, kept together. */
+export type AdminAlbum = {
+  __typename?: 'AdminAlbum';
+  photos: Array<AdminPhoto>;
+  strikes: Scalars['Int']['output'];
+  user: AdminUserSummary;
+};
+
+export type AdminAttention = {
+  __typename?: 'AdminAttention';
+  openReports: Scalars['Int']['output'];
+  pendingVerifications: Scalars['Int']['output'];
+};
+
 export type AdminCommunity = {
   __typename?: 'AdminCommunity';
   city?: Maybe<Scalars['String']['output']>;
@@ -230,6 +244,7 @@ export type AdminUserSummary = {
   email: Scalars['String']['output'];
   id: Scalars['ID']['output'];
   lastActiveAt?: Maybe<Scalars['DateTime']['output']>;
+  photoStrikes: Scalars['Int']['output'];
   photoVerified: Scalars['Boolean']['output'];
   reportsAgainst: Scalars['Int']['output'];
   role: UserRole;
@@ -514,6 +529,8 @@ export type Conversation = {
   activityId?: Maybe<Scalars['ID']['output']>;
   canSend: Scalars['Boolean']['output'];
   closed: Scalars['Boolean']['output'];
+  /** For an activity's group chat: the member who created the activity. */
+  hostId?: Maybe<Scalars['ID']['output']>;
   id: Scalars['ID']['output'];
   kind: ConversationKind;
   lastMessage?: Maybe<Message>;
@@ -673,6 +690,8 @@ export type Gender =
 export type Gift = {
   __typename?: 'Gift';
   animation: Scalars['String']['output'];
+  /** Who it suits: dating connections, friends, or anyone. */
+  audience: GiftAudience;
   availabilityNote?: Maybe<Scalars['String']['output']>;
   /** False for premium gifts until verified payments are live. */
   available: Scalars['Boolean']['output'];
@@ -689,6 +708,11 @@ export type Gift = {
   tone: Scalars['String']['output'];
   weeklyAllowance: Scalars['Int']['output'];
 };
+
+export type GiftAudience =
+  | 'EVERYONE'
+  | 'FRIENDLY'
+  | 'ROMANTIC';
 
 export type GiftCategory =
   | 'ACTIVITY'
@@ -969,6 +993,7 @@ export type Message = {
   kind: MessageKind;
   mediaUrl?: Maybe<Scalars['String']['output']>;
   readByOthers: Scalars['Boolean']['output'];
+  replyTo?: Maybe<MessageReply>;
   /** Recipient-side safety tip when the message matched a scam pattern. */
   safetyTip?: Maybe<Scalars['String']['output']>;
   sender?: Maybe<Profile>;
@@ -988,6 +1013,16 @@ export type MessageKind =
   | 'SYSTEM'
   | 'TEXT'
   | 'VOICE';
+
+/** The message being answered, shown above a reply. */
+export type MessageReply = {
+  __typename?: 'MessageReply';
+  deleted: Scalars['Boolean']['output'];
+  id: Scalars['ID']['output'];
+  isMine: Scalars['Boolean']['output'];
+  preview: Scalars['String']['output'];
+  senderName: Scalars['String']['output'];
+};
 
 export type Milestone = {
   __typename?: 'Milestone';
@@ -1014,7 +1049,7 @@ export type Mutation = {
   /** Admins only. Permanently deletes a member's account. */
   adminDeleteUser: Scalars['Boolean']['output'];
   adminRemoveActivity: Scalars['Boolean']['output'];
-  adminRemovePhoto: Scalars['Boolean']['output'];
+  adminRemovePhoto: PhotoRemovalResult;
   /** Admins only. Sends a notification to every active member and returns how many received it. */
   adminSendAnnouncement: Scalars['Int']['output'];
   advanceChemistryStage: ChemistrySession;
@@ -1149,8 +1184,10 @@ export type MutationAdminRemoveActivityArgs = {
 
 
 export type MutationAdminRemovePhotoArgs = {
+  category: PhotoRemovalCategory;
+  countsAsStrike: Scalars['Boolean']['input'];
+  note?: InputMaybe<Scalars['String']['input']>;
   photoId: Scalars['ID']['input'];
-  reason: Scalars['String']['input'];
 };
 
 
@@ -1721,6 +1758,38 @@ export type Photo = {
   url?: Maybe<Scalars['String']['output']>;
 };
 
+export type PhotoRemovalCategory =
+  | 'FAKE_OR_STOLEN'
+  | 'HATE_OR_ABUSE'
+  | 'LOW_QUALITY'
+  | 'OTHER'
+  | 'SENSITIVE'
+  | 'SPAM_OR_ADS'
+  | 'UNDERAGE'
+  | 'VIOLENCE';
+
+export type PhotoRemovalResult = {
+  __typename?: 'PhotoRemovalResult';
+  banned: Scalars['Boolean']['output'];
+  strikeLimit: Scalars['Int']['output'];
+  strikes: Scalars['Int']['output'];
+};
+
+export type PhotoStrike = {
+  __typename?: 'PhotoStrike';
+  createdAt: Scalars['DateTime']['output'];
+  id: Scalars['ID']['output'];
+  label: Scalars['String']['output'];
+  note?: Maybe<Scalars['String']['output']>;
+};
+
+export type PhotoStrikes = {
+  __typename?: 'PhotoStrikes';
+  count: Scalars['Int']['output'];
+  items: Array<PhotoStrike>;
+  limit: Scalars['Int']['output'];
+};
+
 export type PlanCode =
   | 'FREE'
   | 'PLUS'
@@ -1873,8 +1942,12 @@ export type Query = {
   activityCategories: Array<ActivityCategory>;
   /** Newest first. */
   adminActivities: Array<AdminActivity>;
+  /** What needs a moderator's attention right now. */
+  adminAttention: AdminAttention;
   adminCommunities: Array<AdminCommunity>;
   adminGiftOverview: AdminGiftOverview;
+  /** Photos grouped by member, most recent upload first. */
+  adminPhotoAlbums: Array<AdminAlbum>;
   adminPhotos: Array<AdminPhoto>;
   adminStats: AdminStats;
   adminSubscriptionOverview: AdminSubscriptionOverview;
@@ -1922,6 +1995,7 @@ export type Query = {
   myLoveDna?: Maybe<LoveDnaResult>;
   myLoveDnaAnswers: Array<LoveDnaAnswer>;
   myMatches: MatchConnection;
+  myPhotoStrikes: PhotoStrikes;
   myReports: Array<Report>;
   myStreaks: Array<Streak>;
   myVerification: Array<VerificationStatus>;
@@ -2216,6 +2290,8 @@ export type SendMessageInput = {
   clientId: Scalars['String']['input'];
   conversationId: Scalars['ID']['input'];
   kind?: InputMaybe<MessageKind>;
+  /** The message this one answers. */
+  replyToId?: InputMaybe<Scalars['ID']['input']>;
   uploadToken?: InputMaybe<Scalars['String']['input']>;
 };
 
@@ -2501,6 +2577,8 @@ export type ResolversTypes = {
   ActivityRequestStatus: ActivityRequestStatus;
   ActivityStatus: ActivityStatus;
   AdminActivity: ResolverTypeWrapper<AdminActivityModel>;
+  AdminAlbum: ResolverTypeWrapper<Omit<AdminAlbum, 'photos' | 'user'> & { photos: Array<ResolversTypes['AdminPhoto']>, user: ResolversTypes['AdminUserSummary'] }>;
+  AdminAttention: ResolverTypeWrapper<AdminAttention>;
   AdminCommunity: ResolverTypeWrapper<AdminCommunityModel>;
   AdminGiftOverview: ResolverTypeWrapper<Omit<AdminGiftOverview, 'topGifts'> & { topGifts: Array<ResolversTypes['GiftShowcaseItem']> }>;
   AdminPhoto: ResolverTypeWrapper<AdminPhotoModel>;
@@ -2562,6 +2640,7 @@ export type ResolversTypes = {
   DoubleDateMember: ResolverTypeWrapper<Omit<DoubleDateMember, 'profile'> & { profile?: Maybe<ResolversTypes['Profile']> }>;
   Gender: Gender;
   Gift: ResolverTypeWrapper<GiftModel>;
+  GiftAudience: GiftAudience;
   GiftCategory: GiftCategory;
   GiftDirection: GiftDirection;
   GiftInventory: ResolverTypeWrapper<Omit<GiftInventory, 'items' | 'received'> & { items: Array<ResolversTypes['GiftInventoryItem']>, received: Array<ResolversTypes['GiftShowcaseItem']> }>;
@@ -2603,6 +2682,7 @@ export type ResolversTypes = {
   Message: ResolverTypeWrapper<MessageModel>;
   MessageConnection: ResolverTypeWrapper<Omit<MessageConnection, 'nodes'> & { nodes: Array<ResolversTypes['Message']> }>;
   MessageKind: MessageKind;
+  MessageReply: ResolverTypeWrapper<MessageReply>;
   Milestone: ResolverTypeWrapper<Milestone>;
   ModerationStatus: ModerationStatus;
   Mutation: ResolverTypeWrapper<Record<PropertyKey, never>>;
@@ -2614,6 +2694,10 @@ export type ResolversTypes = {
   Payment: ResolverTypeWrapper<Payment>;
   PendingGoogleSignup: ResolverTypeWrapper<PendingGoogleSignup>;
   Photo: ResolverTypeWrapper<PhotoModel>;
+  PhotoRemovalCategory: PhotoRemovalCategory;
+  PhotoRemovalResult: ResolverTypeWrapper<PhotoRemovalResult>;
+  PhotoStrike: ResolverTypeWrapper<PhotoStrike>;
+  PhotoStrikes: ResolverTypeWrapper<PhotoStrikes>;
   PlanCode: PlanCode;
   PlanCount: ResolverTypeWrapper<PlanCount>;
   PrivacySettings: ResolverTypeWrapper<PrivacySettings>;
@@ -2675,6 +2759,8 @@ export type ResolversParentTypes = {
   ActivityInput: ActivityInput;
   ActivityRequest: ActivityRequestModel;
   AdminActivity: AdminActivityModel;
+  AdminAlbum: Omit<AdminAlbum, 'photos' | 'user'> & { photos: Array<ResolversParentTypes['AdminPhoto']>, user: ResolversParentTypes['AdminUserSummary'] };
+  AdminAttention: AdminAttention;
   AdminCommunity: AdminCommunityModel;
   AdminGiftOverview: Omit<AdminGiftOverview, 'topGifts'> & { topGifts: Array<ResolversParentTypes['GiftShowcaseItem']> };
   AdminPhoto: AdminPhotoModel;
@@ -2759,6 +2845,7 @@ export type ResolversParentTypes = {
   MemberSearchResult: Omit<MemberSearchResult, 'nodes'> & { nodes: Array<ResolversParentTypes['Profile']> };
   Message: MessageModel;
   MessageConnection: Omit<MessageConnection, 'nodes'> & { nodes: Array<ResolversParentTypes['Message']> };
+  MessageReply: MessageReply;
   Milestone: Milestone;
   Mutation: Record<PropertyKey, never>;
   Notification: NotificationModel;
@@ -2768,6 +2855,9 @@ export type ResolversParentTypes = {
   Payment: Payment;
   PendingGoogleSignup: PendingGoogleSignup;
   Photo: PhotoModel;
+  PhotoRemovalResult: PhotoRemovalResult;
+  PhotoStrike: PhotoStrike;
+  PhotoStrikes: PhotoStrikes;
   PlanCount: PlanCount;
   PrivacySettings: PrivacySettings;
   PrivacySettingsInput: PrivacySettingsInput;
@@ -2875,6 +2965,17 @@ export type AdminActivityResolvers<ContextType = GraphQLContext, ParentType exte
   title?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
 };
 
+export type AdminAlbumResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['AdminAlbum'] = ResolversParentTypes['AdminAlbum']> = {
+  photos?: Resolver<Array<ResolversTypes['AdminPhoto']>, ParentType, ContextType>;
+  strikes?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  user?: Resolver<ResolversTypes['AdminUserSummary'], ParentType, ContextType>;
+};
+
+export type AdminAttentionResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['AdminAttention'] = ResolversParentTypes['AdminAttention']> = {
+  openReports?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  pendingVerifications?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+};
+
 export type AdminCommunityResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['AdminCommunity'] = ResolversParentTypes['AdminCommunity']> = {
   city?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
@@ -2953,6 +3054,7 @@ export type AdminUserSummaryResolvers<ContextType = GraphQLContext, ParentType e
   email?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   lastActiveAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
+  photoStrikes?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   photoVerified?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   reportsAgainst?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   role?: Resolver<ResolversTypes['UserRole'], ParentType, ContextType>;
@@ -3158,6 +3260,7 @@ export type ConversationResolvers<ContextType = GraphQLContext, ParentType exten
   activityId?: Resolver<Maybe<ResolversTypes['ID']>, ParentType, ContextType>;
   canSend?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   closed?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  hostId?: Resolver<Maybe<ResolversTypes['ID']>, ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   kind?: Resolver<ResolversTypes['ConversationKind'], ParentType, ContextType>;
   lastMessage?: Resolver<Maybe<ResolversTypes['Message']>, ParentType, ContextType>;
@@ -3260,6 +3363,7 @@ export type DoubleDateMemberResolvers<ContextType = GraphQLContext, ParentType e
 
 export type GiftResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Gift'] = ResolversParentTypes['Gift']> = {
   animation?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  audience?: Resolver<ResolversTypes['GiftAudience'], ParentType, ContextType>;
   availabilityNote?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   available?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   category?: Resolver<ResolversTypes['GiftCategory'], ParentType, ContextType>;
@@ -3443,6 +3547,7 @@ export type MessageResolvers<ContextType = GraphQLContext, ParentType extends Re
   kind?: Resolver<ResolversTypes['MessageKind'], ParentType, ContextType>;
   mediaUrl?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   readByOthers?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  replyTo?: Resolver<Maybe<ResolversTypes['MessageReply']>, ParentType, ContextType>;
   safetyTip?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   sender?: Resolver<Maybe<ResolversTypes['Profile']>, ParentType, ContextType>;
   senderId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
@@ -3451,6 +3556,14 @@ export type MessageResolvers<ContextType = GraphQLContext, ParentType extends Re
 export type MessageConnectionResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['MessageConnection'] = ResolversParentTypes['MessageConnection']> = {
   nodes?: Resolver<Array<ResolversTypes['Message']>, ParentType, ContextType>;
   pageInfo?: Resolver<ResolversTypes['PageInfo'], ParentType, ContextType>;
+};
+
+export type MessageReplyResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['MessageReply'] = ResolversParentTypes['MessageReply']> = {
+  deleted?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  isMine?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  preview?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  senderName?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
 };
 
 export type MilestoneResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Milestone'] = ResolversParentTypes['Milestone']> = {
@@ -3470,7 +3583,7 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   adminDeleteCommunity?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationAdminDeleteCommunityArgs, 'communityId' | 'reason'>>;
   adminDeleteUser?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationAdminDeleteUserArgs, 'reason' | 'userId'>>;
   adminRemoveActivity?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationAdminRemoveActivityArgs, 'activityId' | 'reason'>>;
-  adminRemovePhoto?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationAdminRemovePhotoArgs, 'photoId' | 'reason'>>;
+  adminRemovePhoto?: Resolver<ResolversTypes['PhotoRemovalResult'], ParentType, ContextType, RequireFields<MutationAdminRemovePhotoArgs, 'category' | 'countsAsStrike' | 'photoId'>>;
   adminSendAnnouncement?: Resolver<ResolversTypes['Int'], ParentType, ContextType, RequireFields<MutationAdminSendAnnouncementArgs, 'body' | 'title'>>;
   advanceChemistryStage?: Resolver<ResolversTypes['ChemistrySession'], ParentType, ContextType, RequireFields<MutationAdvanceChemistryStageArgs, 'sessionId'>>;
   answerVibeCheck?: Resolver<ResolversTypes['VibeAnswerResult'], ParentType, ContextType, RequireFields<MutationAnswerVibeCheckArgs, 'choice' | 'questionId'>>;
@@ -3617,6 +3730,25 @@ export type PhotoResolvers<ContextType = GraphQLContext, ParentType extends Reso
   url?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
 };
 
+export type PhotoRemovalResultResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['PhotoRemovalResult'] = ResolversParentTypes['PhotoRemovalResult']> = {
+  banned?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  strikeLimit?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  strikes?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+};
+
+export type PhotoStrikeResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['PhotoStrike'] = ResolversParentTypes['PhotoStrike']> = {
+  createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  label?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  note?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+};
+
+export type PhotoStrikesResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['PhotoStrikes'] = ResolversParentTypes['PhotoStrikes']> = {
+  count?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  items?: Resolver<Array<ResolversTypes['PhotoStrike']>, ParentType, ContextType>;
+  limit?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+};
+
 export type PlanCountResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['PlanCount'] = ResolversParentTypes['PlanCount']> = {
   count?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   plan?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
@@ -3712,8 +3844,10 @@ export type QueryResolvers<ContextType = GraphQLContext, ParentType extends Reso
   activity?: Resolver<Maybe<ResolversTypes['Activity']>, ParentType, ContextType, RequireFields<QueryActivityArgs, 'id'>>;
   activityCategories?: Resolver<Array<ResolversTypes['ActivityCategory']>, ParentType, ContextType>;
   adminActivities?: Resolver<Array<ResolversTypes['AdminActivity']>, ParentType, ContextType>;
+  adminAttention?: Resolver<ResolversTypes['AdminAttention'], ParentType, ContextType>;
   adminCommunities?: Resolver<Array<ResolversTypes['AdminCommunity']>, ParentType, ContextType>;
   adminGiftOverview?: Resolver<ResolversTypes['AdminGiftOverview'], ParentType, ContextType>;
+  adminPhotoAlbums?: Resolver<Array<ResolversTypes['AdminAlbum']>, ParentType, ContextType>;
   adminPhotos?: Resolver<Array<ResolversTypes['AdminPhoto']>, ParentType, ContextType>;
   adminStats?: Resolver<ResolversTypes['AdminStats'], ParentType, ContextType>;
   adminSubscriptionOverview?: Resolver<ResolversTypes['AdminSubscriptionOverview'], ParentType, ContextType>;
@@ -3757,6 +3891,7 @@ export type QueryResolvers<ContextType = GraphQLContext, ParentType extends Reso
   myLoveDna?: Resolver<Maybe<ResolversTypes['LoveDnaResult']>, ParentType, ContextType>;
   myLoveDnaAnswers?: Resolver<Array<ResolversTypes['LoveDnaAnswer']>, ParentType, ContextType>;
   myMatches?: Resolver<ResolversTypes['MatchConnection'], ParentType, ContextType, RequireFields<QueryMyMatchesArgs, 'first'>>;
+  myPhotoStrikes?: Resolver<ResolversTypes['PhotoStrikes'], ParentType, ContextType>;
   myReports?: Resolver<Array<ResolversTypes['Report']>, ParentType, ContextType>;
   myStreaks?: Resolver<Array<ResolversTypes['Streak']>, ParentType, ContextType>;
   myVerification?: Resolver<Array<ResolversTypes['VerificationStatus']>, ParentType, ContextType>;
@@ -3924,6 +4059,8 @@ export type Resolvers<ContextType = GraphQLContext> = {
   ActivityConnection?: ActivityConnectionResolvers<ContextType>;
   ActivityRequest?: ActivityRequestResolvers<ContextType>;
   AdminActivity?: AdminActivityResolvers<ContextType>;
+  AdminAlbum?: AdminAlbumResolvers<ContextType>;
+  AdminAttention?: AdminAttentionResolvers<ContextType>;
   AdminCommunity?: AdminCommunityResolvers<ContextType>;
   AdminGiftOverview?: AdminGiftOverviewResolvers<ContextType>;
   AdminPhoto?: AdminPhotoResolvers<ContextType>;
@@ -3993,6 +4130,7 @@ export type Resolvers<ContextType = GraphQLContext> = {
   MemberSearchResult?: MemberSearchResultResolvers<ContextType>;
   Message?: MessageResolvers<ContextType>;
   MessageConnection?: MessageConnectionResolvers<ContextType>;
+  MessageReply?: MessageReplyResolvers<ContextType>;
   Milestone?: MilestoneResolvers<ContextType>;
   Mutation?: MutationResolvers<ContextType>;
   Notification?: NotificationResolvers<ContextType>;
@@ -4001,6 +4139,9 @@ export type Resolvers<ContextType = GraphQLContext> = {
   Payment?: PaymentResolvers<ContextType>;
   PendingGoogleSignup?: PendingGoogleSignupResolvers<ContextType>;
   Photo?: PhotoResolvers<ContextType>;
+  PhotoRemovalResult?: PhotoRemovalResultResolvers<ContextType>;
+  PhotoStrike?: PhotoStrikeResolvers<ContextType>;
+  PhotoStrikes?: PhotoStrikesResolvers<ContextType>;
   PlanCount?: PlanCountResolvers<ContextType>;
   PrivacySettings?: PrivacySettingsResolvers<ContextType>;
   Profile?: ProfileResolvers<ContextType>;
