@@ -342,7 +342,7 @@ describe("admin controls", () => {
     );
     expect(content.adminCommunities[0]).toMatchObject({ id: community.createCommunity.id, creator: { displayName: "Member" } });
     await admin.client.ok(`mutation($c: ID!) { adminDeleteCommunity(communityId: $c, reason: "Against the guidelines") }`, { c: community.createCommunity.id });
-    await admin.client.ok(`mutation($p: ID!) { adminRemovePhoto(photoId: $p, reason: "Not a photo of you") }`, { p: content.adminPhotos[0]!.id });
+    await admin.client.ok(`mutation($p: ID!) { adminRemovePhoto(photoId: $p, category: LOW_QUALITY, countsAsStrike: false) { strikes banned } }`, { p: content.adminPhotos[0]!.id });
     expect((await admin.client.ok<{ adminPhotos: unknown[] }>(`{ adminPhotos { id } }`)).adminPhotos).toHaveLength(0);
 
     const sent = await admin.client.ok<{ adminSendAnnouncement: number }>(`mutation { adminSendAnnouncement(title: "Welcome", body: "Thanks for joining.") }`);

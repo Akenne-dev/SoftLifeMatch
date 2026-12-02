@@ -668,7 +668,13 @@ export const profileResolvers: Resolvers = {
       guard(async () => {
         const viewer = requireViewer(ctx);
         const { path } = await confirmUpload(uploadToken, viewer.id, ["VERIFICATION"]);
+        const since = new Date(Date.now() - 1000);
+        let staffIds: string[] = [];
         const row = await ctx.db.asService(async (q) => {
+          const first = await q.one<{ first: boolean }>(
+            `select (evidence_path is null) as first from public.verification_records where user_id = $1 and kind = 'PHOTO' and status = 'PENDING' order by created_at desc limit 1`,
+            [viewer.id],
+          );
           const updated = await q.one<{ kind: string; status: string; pose_hint: string | null; review_note: string | null; created_at: Date }>(
             `update public.verification_records set evidence_path = $2
              where id = (select id from public.verification_records where user_id = $1 and kind = 'PHOTO' and status = 'PENDING' order by created_at desc limit 1)
@@ -677,8 +683,18 @@ export const profileResolvers: Resolvers = {
           );
           if (!updated) throw badInput("Start photo verification first to get your pose instructions.");
           await audit(q, { actorId: viewer.id, action: "verification.photo_submitted" });
+          // Tell the moderators and admins a selfie is waiting (once per request, not per retry).
+          if (first?.first) {
+            const who = await q.one<{ name: string | null }>(`select display_name as name from public.profiles where user_id = $1`, [viewer.id]);
+            const staff = await q.query<{ id: string }>(`select id from public.users where role in ('ADMIN', 'MODERATOR') and status = 'ACTIVE' and deleted_at is null and id <> $1`, [viewer.id]);
+            for (const s of staff) {
+              await notify(q, { userId: s.id, kind: "ADMIN_VERIFICATION", title: "New photo verification to review", body: `${who?.name ?? "A member"} sent a selfie.`, link: "/admin/verifications" });
+            }
+            staffIds = staff.map((s) => s.id);
+          }
           return updated;
         });
+        await publishNotificationsSince(ctx.db, ctx.pubsub, staffIds, since, viewer.id);
         return { kind: row.kind, status: row.status, poseHint: row.pose_hint, reviewNote: row.review_note, createdAt: row.created_at };
       }),
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, Check, CheckCheck, Flag, Loader2, Lock, Pencil, Send, ShieldAlert, Trash2, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, CheckCheck, Flag, Loader2, Lock, Crown, Pencil, Reply, Send, ShieldAlert, Trash2, X } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { useClient, useMutation, useQuery, useSubscription } from "urql";
 import { ReportDialog } from "@/components/app/common";
 import { useShell } from "@/components/app/shell";
+import { SwipeToReply } from "@/components/app/swipe-reply";
 import { Button } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/profile-art";
 import { ConfirmDialog, ErrorNotice, Skeleton, Textarea } from "@/components/ui/primitives";
@@ -37,7 +38,16 @@ function dayLabel(iso: string) {
   return d.toLocaleDateString("en-NG", { weekday: "long", day: "numeric", month: "short" });
 }
 
-const ACTION = "grid size-7 place-items-center rounded-full transition hover:bg-ink/10 focus:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100";
+/** Marks the person who created the activity, beside their name in the group chat. */
+function AdminTag({ onDark }: { onDark?: boolean }) {
+  return (
+    <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide", onDark ? "bg-coral text-ink" : "bg-ink text-cream")}>
+      <Crown className="size-3" /> Admin
+    </span>
+  );
+}
+
+const ACTION = "grid size-7 place-items-center rounded-full transition hover:bg-ink/10 focus:opacity-100 [@media(hover:hover)]:opacity-60 [@media(hover:hover)]:group-hover:opacity-100";
 
 export default function ConversationPage() {
   const { id } = useParams<{ id: string }>();
@@ -146,8 +156,26 @@ export default function ConversationPage() {
   const [editing, setEditing] = useState<string | null>(null);
   const [, editMessage] = useMutation(EditMessageMutation);
   const [gifting, setGifting] = useState(false);
+  const [replyTo, setReplyTo] = useState<MessageFieldsFragment | null>(null);
+  const [flash, setFlash] = useState<string | null>(null);
+
+  function startReply(m: MessageFieldsFragment) {
+    setEditing(null);
+    setReplyTo(m);
+    document.getElementById("message-box")?.focus();
+  }
+
+  /** Jumps to the original message and lights it up for a moment. */
+  function showOriginal(messageId: string) {
+    const el = document.getElementById(`msg-${messageId}`);
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    setFlash(messageId);
+    setTimeout(() => setFlash(null), 1400);
+  }
 
   function startEditing(m: MessageFieldsFragment) {
+    setReplyTo(null);
     setEditing(m.id);
     setDraft(m.body ?? "");
     document.getElementById("message-box")?.focus();
@@ -195,9 +223,12 @@ export default function ConversationPage() {
     }
     const clientId = randomId("m");
     setDraft("");
-    const res = await send({ input: { conversationId: id, body, kind: "TEXT", clientId } });
+    const replying = replyTo;
+    setReplyTo(null);
+    const res = await send({ input: { conversationId: id, body, kind: "TEXT", clientId, replyToId: replying?.id ?? null } });
     if (res.error) {
       setDraft(body);
+      setReplyTo(replying);
       toast.error(errorMessage(res.error));
       return;
     }
@@ -270,7 +301,8 @@ export default function ConversationPage() {
                 );
               }
               return (
-                <div key={m.id} className={cn("group flex items-end gap-2", m.isMine ? "flex-row-reverse" : "")}>
+                <SwipeToReply key={m.id} onReply={() => startReply(m)} disabled={m.deleted || !c.canSend}>
+                <div id={`msg-${m.id}`} className={cn("group flex items-end gap-2 rounded-2xl transition-colors duration-500", m.isMine ? "flex-row-reverse" : "", flash === m.id && "bg-accent-soft/60")}>
                   {!m.isMine && c.kind !== "MATCH" ? <Avatar seed={m.sender?.avatarSeed ?? m.senderId} name={m.sender?.displayName ?? "?"} photoUrl={m.sender?.photos[0]?.url} size={28} /> : null}
                   <div className={cn("min-w-0 max-w-[78%] space-y-1 wrap-anywhere", m.isMine ? "items-end" : "items-start")}>
                     {m.safetyTip ? (
@@ -285,7 +317,27 @@ export default function ConversationPage() {
                         m.kind === "GIFT" && !m.deleted && "bg-accent-soft text-accent-ink",
                       )}
                     >
-                      {!m.isMine && c.kind !== "MATCH" && !m.deleted ? <p className="mb-0.5 text-xs font-bold text-accent-ink">{m.sender?.displayName}</p> : null}
+                      {!m.isMine && c.kind !== "MATCH" && !m.deleted ? (
+                        <p className="mb-0.5 flex flex-wrap items-center gap-1.5 text-xs font-bold text-accent-ink">
+                          {m.sender?.displayName}
+                          {c.hostId && m.senderId === c.hostId ? <AdminTag /> : null}
+                        </p>
+                      ) : null}
+                      {m.isMine && c.hostId === m.senderId && !m.deleted ? (
+                        <p className="mb-0.5 flex justify-end">
+                          <AdminTag onDark />
+                        </p>
+                      ) : null}
+                      {m.replyTo && !m.deleted ? (
+                        <button
+                          type="button"
+                          onClick={() => showOriginal(m.replyTo!.id)}
+                          className={cn("mb-1.5 block w-full min-w-0 rounded-lg border-l-4 px-2.5 py-1.5 text-left text-xs", m.isMine ? "border-cream/70 bg-cream/15 text-cream" : "border-accent-ink bg-ink/5 text-ink")}
+                        >
+                          <span className="block font-bold">{m.replyTo.senderName}</span>
+                          <span className={cn("line-clamp-2", m.replyTo.deleted && "italic")}>{m.replyTo.preview}</span>
+                        </button>
+                      ) : null}
                       {m.deleted ? (
                         "Message deleted"
                       ) : m.kind === "GIFT" ? (
@@ -310,6 +362,11 @@ export default function ConversationPage() {
                         // Always visible on touch screens; on a computer they appear on hover.
                         m.isMine ? (
                           <span className="flex items-center gap-0.5">
+                            {c.canSend ? (
+                              <button className={ACTION} onClick={() => startReply(m)} aria-label="Reply to message">
+                                <Reply className="size-3.5" />
+                              </button>
+                            ) : null}
                             {m.kind === "TEXT" && c.canSend ? (
                               <button className={ACTION} onClick={() => startEditing(m)} aria-label="Edit message">
                                 <Pencil className="size-3.5" />
@@ -320,14 +377,22 @@ export default function ConversationPage() {
                             </button>
                           </span>
                         ) : (
-                          <button className={ACTION} onClick={() => setToReport(m.id)} aria-label="Report message">
-                            <Flag className="size-3.5" />
-                          </button>
+                          <span className="flex items-center gap-0.5">
+                            {c.canSend ? (
+                              <button className={ACTION} onClick={() => startReply(m)} aria-label="Reply to message">
+                                <Reply className="size-3.5" />
+                              </button>
+                            ) : null}
+                            <button className={ACTION} onClick={() => setToReport(m.id)} aria-label="Report message">
+                              <Flag className="size-3.5" />
+                            </button>
+                          </span>
                         )
                       ) : null}
                     </div>
                   </div>
                 </div>
+                </SwipeToReply>
               );
             })}
           </div>
@@ -352,6 +417,19 @@ export default function ConversationPage() {
               <X /> Cancel
             </Button>
           </p>
+        ) : null}
+        {replyTo && c.canSend ? (
+          <div className="mb-2 flex items-start gap-2 rounded-xl border-l-4 border-accent-ink bg-ink/5 px-3 py-2 text-sm">
+            <div className="min-w-0 flex-1">
+              <p className="flex items-center gap-1.5 text-xs font-bold text-accent-ink">
+                <Reply className="size-3.5" /> Replying to {replyTo.isMine ? "yourself" : (replyTo.sender?.displayName ?? "this message")}
+              </p>
+              <p className="line-clamp-2 text-ink-muted wrap-anywhere">{replyTo.kind === "IMAGE" ? "Photo" : replyTo.kind === "VOICE" ? "Voice message" : replyTo.kind === "GIFT" ? "A gift" : replyTo.body}</p>
+            </div>
+            <Button type="button" size="icon-sm" variant="ghost" onClick={() => setReplyTo(null)} aria-label="Cancel reply">
+              <X />
+            </Button>
+          </div>
         ) : null}
         {c.canSend ? (
           <form

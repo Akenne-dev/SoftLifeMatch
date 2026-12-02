@@ -153,6 +153,13 @@ export const MessageFields = graphql(`
     createdAt
     edited
     editedAt
+    replyTo {
+      id
+      senderName
+      isMine
+      preview
+      deleted
+    }
     deleted
     readByOthers
     gift {
@@ -221,6 +228,7 @@ export const GiftFields = graphql(`
     isPremium
     priceLabel
     romantic
+    audience
     icon
     tone
     animation

@@ -28,7 +28,9 @@ function MatchesContent() {
   const [celebrate, setCelebrate] = useState<Parameters<typeof MatchCelebration>[0]["match"]>(null);
 
   if (error && !data) return <ErrorNotice message={errorMessage(error)} onRetry={() => refetch()} />;
-  const matches = (data?.myMatches.nodes ?? []).filter((m) => filter === "ALL" || m.mode === filter);
+  const everyMatch = data?.myMatches.nodes ?? [];
+  const matches = everyMatch.filter((m) => filter === "ALL" || m.mode === filter);
+  const counts = { ALL: everyMatch.length, DATING: everyMatch.filter((m) => m.mode === "DATING").length, FRIENDSHIP: everyMatch.filter((m) => m.mode === "FRIENDSHIP").length };
   const received = data?.received.nodes ?? [];
   const sent = data?.sent.nodes ?? [];
 
@@ -47,6 +49,9 @@ function MatchesContent() {
             {(["ALL", "DATING", "FRIENDSHIP"] as const).map((f) => (
               <Button key={f} size="sm" variant={filter === f ? "primary" : "outline"} onClick={() => setFilter(f)}>
                 {f === "ALL" ? "All" : f === "DATING" ? "Dating" : "Friends"}
+                {data ? (
+                  <span className={`ml-1.5 grid min-w-5 place-items-center rounded-full px-1.5 text-xs font-bold leading-5 ${filter === f ? "bg-white/25 text-white" : "bg-ink/10 text-ink"}`}>{counts[f]}</span>
+                ) : null}
               </Button>
             ))}
           </div>
@@ -91,7 +96,7 @@ function MatchesContent() {
                   <li key={l.id}>
                     <Card className="overflow-hidden" data-mode={l.mode}>
                       <Link href={`/app/profile/${l.profile.id}`}>
-                        <ProfileArt seed={l.profile.avatarSeed} name={l.profile.displayName} photoUrl={l.profile.photos[0]?.url} className="aspect-[4/3] w-full text-4xl" rounded="rounded-none" />
+                        <ProfileArt seed={l.profile.avatarSeed} name={l.profile.displayName} photoUrl={l.profile.photos[0]?.url} className="aspect-[4/5] w-full text-4xl" rounded="rounded-none" />
                       </Link>
                       <div className="space-y-2 p-4">
                         <div className="flex flex-wrap items-center gap-2">

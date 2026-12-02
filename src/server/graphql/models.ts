@@ -132,6 +132,7 @@ export interface ConversationModel {
 
 export interface MessageModel {
   edited_at: Date | string | null;
+  reply_to: string | null;
   id: string;
   conversation_id: string;
   sender_id: string;
@@ -351,6 +352,7 @@ export interface AdminUserModel {
   is_demo: boolean;
   is_photo_verified: boolean | null;
   reports_against: number;
+  photo_strikes: number;
   created_at: Ts;
   last_active_at: Ts | null;
 }

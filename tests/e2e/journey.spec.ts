@@ -121,7 +121,11 @@ test.describe.serial("two members meet", () => {
     await kofi.getByLabel("Recipient").selectOption({ label: "Zuri (friends)" });
     await kofi.getByRole("button", { name: "Choose gift" }).click();
     const dialog = kofi.getByRole("dialog");
-    await expect(dialog.getByRole("radio", { name: /Rose/ })).toHaveCount(0); // romantic gifts are dating-only
+    // Romantic gifts are tagged and greyed out for friends; friendship gifts are tagged and available.
+    await expect(dialog.getByRole("radio", { name: /Rose/ })).toBeDisabled();
+    await expect(dialog.getByRole("radio", { name: /Rose/ })).toContainText("Dating only");
+    await expect(dialog.getByRole("radio", { name: /Bestie badge/ })).toBeEnabled();
+    await expect(dialog.getByRole("radio", { name: /Bestie badge/ })).toContainText("Friends");
     await expect(dialog.getByRole("radio", { name: /Virtual hug/ })).toContainText("5 left");
     await dialog.getByRole("radio", { name: /Virtual hug/ }).click();
     await dialog.getByRole("button", { name: "Send gift" }).click();
@@ -452,7 +456,15 @@ test.describe.serial("two members meet", () => {
     await page.getByRole("tab", { name: /Communities/ }).click();
     await expect(page.getByText("Lagos Brunch Friends")).toBeVisible();
     await page.getByRole("tab", { name: /Photos/ }).click();
+    // One card per member; opening it shows that member's own photos.
+    await expectLoadedImage(page, "Album cover for Zuri");
+    await page.getByRole("img", { name: "Album cover for Zuri" }).click();
     await expectLoadedImage(page, "Photo uploaded by Zuri");
+    await page.getByRole("button", { name: "Remove" }).first().click();
+    const why = page.getByRole("dialog");
+    await expect(why.getByLabel("Why is this photo being removed?")).toHaveValue("SENSITIVE");
+    await expect(why.getByRole("checkbox", { name: /Count this as a strike/ })).toBeChecked();
+    await why.getByRole("button", { name: "Cancel" }).click();
     await page.getByRole("tab", { name: /Activities/ }).click();
     await page.getByRole("button", { name: "Remove" }).first().click();
     await page.getByLabel("Reason").fill("End-to-end check");
@@ -462,6 +474,9 @@ test.describe.serial("two members meet", () => {
       await page.goto(`/admin/${s}`);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     }
+    await page.goto("/admin/users");
+    await expect(page.getByRole("columnheader", { name: "Last active" })).toBeVisible();
+    await expect(page.getByText("Online now").first()).toBeVisible();
     expect(errors).toEqual([]);
   });
 

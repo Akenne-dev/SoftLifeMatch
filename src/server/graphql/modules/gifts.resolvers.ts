@@ -1,10 +1,10 @@
 import { giftMessageSchema } from "@/lib/validation";
-import { formatKobo, isoWeekPeriod, nextWeeklyClaimAt } from "@/server/domain/gifts";
+import { formatKobo, giftAudience, giftFitsConnection, isoWeekPeriod, nextWeeklyClaimAt } from "@/server/domain/gifts";
 import { screenText } from "@/server/domain/moderation";
 import { publishNotificationsSince } from "@/server/services/activityLog";
 import { activeMatchBetween, recordMilestone } from "@/server/services/engagement";
 import { requireOnboarded, requireViewer, type GraphQLContext } from "../context";
-import { badInput, guard, notFound } from "../errors";
+import { badInput, forbidden, guard, notFound } from "../errors";
 import type { Resolvers } from "../generated/resolvers-types";
 import type { GiftModel, GiftTransactionModel } from "../models";
 import { assertUuid, clampFirst, decodeCursor, paginate, parseInput } from "../util";
@@ -44,6 +44,7 @@ async function inventory(ctx: GraphQLContext, userId: string) {
 
 export const giftResolvers: Resolvers = {
   Gift: {
+    audience: (g) => giftAudience(g),
     isPremium: (g) => g.is_premium,
     priceKobo: (g) => g.price_kobo,
     priceLabel: (g) => (g.price_kobo ? formatKobo(g.price_kobo) : null),
@@ -103,6 +104,13 @@ export const giftResolvers: Resolvers = {
         if (!/^[A-Za-z0-9_-]{8,64}$/.test(input.idempotencyKey)) throw badInput("Invalid idempotency key.");
         const message = parseInput(giftMessageSchema, input.message) || null;
         if (message && screenText(message).verdict === "BLOCK") throw badInput("That note looks like spam.");
+        // Friends send friendly gifts and dating partners send romantic ones; everyday gifts suit both.
+        const gift = await ctx.loaders.gift.load(giftId);
+        const connection = gift ? await ctx.db.asService((q) => activeMatchBetween(q, viewer.id, recipientId)) : null;
+        const mode = connection?.mode === "DATING" || connection?.mode === "FRIENDSHIP" ? connection.mode : null;
+        if (gift && !giftFitsConnection(giftAudience(gift), mode)) {
+          throw forbidden(mode === "DATING" ? "That gift is for friends. Choose a romantic or everyday gift for someone you're dating." : "That gift is for people you're dating. Choose a friendly or everyday gift for a friend.");
+        }
         const since = new Date(Date.now() - 1000);
         const txId = await ctx.db.asUser(viewer.id, async (q) =>
           (await q.one<{ id: string }>(`select public.send_gift($1, $2, $3, $4) as id`, [recipientId, giftId, message, input.idempotencyKey]))!.id,

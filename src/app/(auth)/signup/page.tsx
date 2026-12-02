@@ -17,7 +17,8 @@ import { registerSchema, signupFormSchema, type SignupFormValues } from "@/lib/v
 export default function SignupPage() {
   const router = useRouter();
   const [state, register] = useMutation(RegisterMutation);
-  const [confirmEmail, setConfirmEmail] = useState(false);
+  // After an email sign-up: whether they are already signed in, or must confirm first.
+  const [created, setCreated] = useState<{ signedIn: boolean } | null>(null);
   const form = useForm<SignupFormValues>({
     resolver: zodResolver(signupFormSchema),
     defaultValues: { email: "", password: "", confirmPassword: "", displayName: "", dateOfBirth: "", referralCode: "", acceptTerms: false as unknown as true },
@@ -28,19 +29,34 @@ export default function SignupPage() {
     const values = registerSchema.parse(formValues); // drops confirmPassword
     const res = await register({ input: { ...values, referralCode: values.referralCode || null } });
     if (!res.data) return;
-    if (res.data.register.requiresEmailConfirmation) setConfirmEmail(true);
-    else {
-      router.replace("/onboarding");
-      router.refresh();
-    }
+    setCreated({ signedIn: !res.data.register.requiresEmailConfirmation });
   });
 
-  if (confirmEmail) {
+  if (created) {
     return (
-      <div className="text-center">
-        <MailCheck className="mx-auto size-12 text-accent-ink" />
-        <h1 className="mt-4 font-display text-3xl font-extrabold text-ink">Check your inbox</h1>
-        <p className="mt-2 text-ink-muted">We&apos;ve sent you a confirmation link. Open it to finish creating your account.</p>
+      <div role="status" className="rounded-3xl border border-success/30 bg-success/5 p-6 text-center">
+        <MailCheck className="mx-auto size-12 text-success" />
+        <h1 className="mt-4 font-display text-2xl font-extrabold text-ink">Account created</h1>
+        <p className="mt-3 text-ink">
+          Your account has been created successfully. We have sent a confirmation email to your email address. Please follow the instructions in the confirmation email in order to activate your account.
+        </p>
+        <p className="mt-2 text-sm text-ink-muted">Can&apos;t find it? Check your spam folder.</p>
+        {created.signedIn ? (
+          <Button
+            className="mt-5 w-full"
+            variant="coral"
+            onClick={() => {
+              router.replace("/onboarding");
+              router.refresh();
+            }}
+          >
+            Continue to set up your profile
+          </Button>
+        ) : (
+          <Button asChild className="mt-5 w-full" variant="outline">
+            <Link href="/login">Back to log in</Link>
+          </Button>
+        )}
       </div>
     );
   }

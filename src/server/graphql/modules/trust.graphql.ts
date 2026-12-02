@@ -235,6 +235,7 @@ export const adminTypeDefs = /* GraphQL */ `
     reportsAgainst: Int!
     createdAt: DateTime!
     lastActiveAt: DateTime
+    photoStrikes: Int!
   }
 
   type AdminReport {
@@ -335,6 +336,48 @@ export const adminTypeDefs = /* GraphQL */ `
     user: AdminUserSummary!
   }
 
+  "One member's photos, kept together."
+  type AdminAlbum {
+    user: AdminUserSummary!
+    strikes: Int!
+    photos: [AdminPhoto!]!
+  }
+
+  enum PhotoRemovalCategory {
+    SENSITIVE
+    VIOLENCE
+    FAKE_OR_STOLEN
+    UNDERAGE
+    HATE_OR_ABUSE
+    SPAM_OR_ADS
+    LOW_QUALITY
+    OTHER
+  }
+
+  type PhotoRemovalResult {
+    strikes: Int!
+    strikeLimit: Int!
+    banned: Boolean!
+  }
+
+  type AdminAttention {
+    pendingVerifications: Int!
+    openReports: Int!
+  }
+
+  type PhotoStrike {
+    id: ID!
+    label: String!
+    note: String
+    createdAt: DateTime!
+  }
+
+  type PhotoStrikes {
+    count: Int!
+    limit: Int!
+    items: [PhotoStrike!]!
+  }
+
   enum ReportDecision {
     DISMISS
     REMOVE_CONTENT
@@ -355,6 +398,11 @@ export const adminTypeDefs = /* GraphQL */ `
     adminActivities: [AdminActivity!]!
     adminCommunities: [AdminCommunity!]!
     adminPhotos: [AdminPhoto!]!
+    "Photos grouped by member, most recent upload first."
+    adminPhotoAlbums: [AdminAlbum!]!
+    "What needs a moderator's attention right now."
+    adminAttention: AdminAttention!
+    myPhotoStrikes: PhotoStrikes!
   }
 
   extend type Mutation {
@@ -366,7 +414,7 @@ export const adminTypeDefs = /* GraphQL */ `
     setUserRole(userId: ID!, role: UserRole!, reason: String!): AdminUserSummary!
     adminRemoveActivity(activityId: ID!, reason: String!): Boolean!
     adminDeleteCommunity(communityId: ID!, reason: String!): Boolean!
-    adminRemovePhoto(photoId: ID!, reason: String!): Boolean!
+    adminRemovePhoto(photoId: ID!, category: PhotoRemovalCategory!, note: String, countsAsStrike: Boolean!): PhotoRemovalResult!
     "Admins only. Permanently deletes a member's account."
     adminDeleteUser(userId: ID!, reason: String!): Boolean!
     "Admins only. Sends a notification to every active member and returns how many received it."

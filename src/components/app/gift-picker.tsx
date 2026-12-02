@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2, Send } from "lucide-react";
+import { Heart, Loader2, Send, Users } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -12,6 +12,7 @@ import { Dialog, DialogContent, Field, Input, Skeleton } from "@/components/ui/p
 import { errorMessage } from "@/graphql/client";
 import { GiftsQuery, SendGiftMutation } from "@/graphql/documents/engage";
 import { giftStock, leftLabel } from "@/lib/gifts";
+import { giftFitsConnection } from "@/server/domain/gifts";
 import { cn, randomId } from "@/lib/utils";
 
 /** Gift sending dialog: pick an owned gift, add a note, confirm, animate. */
@@ -37,11 +38,12 @@ export function GiftPicker({
   const [sent, setSent] = useState<{ name: string; icon: string; tone: string } | null>(null);
   const [idempotencyKey, setKey] = useState(() => randomId("gift_"));
 
-  const items = useMemo(
-    () => giftStock(data?.giftCatalogue ?? [], data?.myGiftInventory.items ?? []).filter((i) => mode === "DATING" || !i.gift.romantic),
-    [data, mode],
-  );
-  const nothingLeft = items.every((i) => !i.quantity);
+  // Every gift stays in the list. The ones that don't suit this connection are greyed out and say why.
+  const items = useMemo(() => {
+    const all = giftStock(data?.giftCatalogue ?? [], data?.myGiftInventory.items ?? []).map((i) => ({ ...i, fits: giftFitsConnection(i.gift.audience, mode) }));
+    return [...all.filter((i) => i.fits), ...all.filter((i) => !i.fits)];
+  }, [data, mode]);
+  const nothingLeft = items.every((i) => !i.quantity || !i.fits);
   const nextClaim = data ? new Date(data.myGiftInventory.nextClaimAt).toLocaleDateString("en-NG", { weekday: "long", day: "numeric", month: "short" }) : "";
 
   async function submit() {
@@ -73,7 +75,7 @@ export function GiftPicker({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent title={`Send ${recipient.name} a gift`} description={mode === "FRIENDSHIP" ? "Friendship connections can receive friendly gifts. Romantic gifts are for dating matches only." : "Pick something from your gifts and add a note."}>
+      <DialogContent title={`Send ${recipient.name} a gift`} description={mode === "FRIENDSHIP" ? "You're friends, so you can send friendly and everyday gifts. Romantic gifts are greyed out." : mode === "DATING" ? "You're dating, so you can send romantic and everyday gifts. Friendship gifts are greyed out." : "Pick something from your gifts and add a note."}>
         <AnimatePresence mode="wait">
           {sent ? (
             <motion.div key="sent" initial={reduce ? false : { scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="py-10 text-center" aria-live="polite">
@@ -105,12 +107,12 @@ export function GiftPicker({
                 </div>
               ) : null}
               <div className="grid max-h-[45dvh] grid-cols-3 gap-2 overflow-y-auto sm:grid-cols-4" role="radiogroup" aria-label="Choose a gift">
-                {items.map(({ gift, quantity }) => (
+                {items.map(({ gift, quantity, fits }) => (
                   <button
                     key={gift.id}
                     role="radio"
                     aria-checked={selected === gift.id}
-                    disabled={!quantity}
+                    disabled={!quantity || !fits}
                     onClick={() => setSelected(gift.id)}
                     className={cn("rounded-2xl border-2 p-3 text-center transition disabled:cursor-not-allowed disabled:opacity-50", selected === gift.id ? "border-accent-strong bg-accent-soft" : "border-ink/8 enabled:hover:border-ink/20")}
                   >
@@ -118,10 +120,21 @@ export function GiftPicker({
                       <span aria-hidden className="text-3xl leading-none">{gift.icon}</span>
                     </span>
                     <span className="mt-1.5 block truncate text-xs font-bold text-ink">{gift.name}</span>
-                    <span className="text-[11px] font-semibold text-ink-muted">{leftLabel(quantity)}</span>
+                    {gift.audience !== "EVERYONE" ? (
+                      <span className={cn("mt-0.5 inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[10px] font-bold", gift.audience === "ROMANTIC" ? "bg-coral/25 text-ink" : "bg-mint/40 text-ink")}>
+                        {gift.audience === "ROMANTIC" ? <Heart className="size-2.5" /> : <Users className="size-2.5" />}
+                        {gift.audience === "ROMANTIC" ? "Romantic" : "Friends"}
+                      </span>
+                    ) : null}
+                    <span className="block text-[11px] font-semibold text-ink-muted">{fits ? leftLabel(quantity) : gift.audience === "ROMANTIC" ? "Dating only" : "Friends only"}</span>
                   </button>
                 ))}
               </div>
+              <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-ink-muted">
+                <span className="inline-flex items-center gap-1"><Heart className="size-3" /> Romantic: for dating</span>
+                <span className="inline-flex items-center gap-1"><Users className="size-3" /> Friends: for friendships</span>
+                <span>No tag: anyone</span>
+              </p>
               <Field label="Add a note (optional)">{(p) => <Input {...p} maxLength={200} value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Thinking of you…" />}</Field>
               <Button variant="accent" className="w-full" size="lg" disabled={!selected || sendState.fetching} onClick={submit}>
                 {sendState.fetching ? <Loader2 className="animate-spin" /> : <Send />} Send gift

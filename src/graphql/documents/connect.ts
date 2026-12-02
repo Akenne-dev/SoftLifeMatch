@@ -263,6 +263,7 @@ export const ConversationQuery = graphql(`
       matchId
       matchMode
       activityId
+      hostId
       otherProfile {
         ...ProfileCardFields
       }

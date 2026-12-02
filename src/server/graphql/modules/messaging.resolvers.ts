@@ -11,7 +11,7 @@ import type { ConversationModel, MessageModel, NotificationModel } from "../mode
 import { enforce } from "../rateLimit";
 import { assertUuid, clampFirst, decodeCursor, encodeCursor, parseInput } from "../util";
 
-const MESSAGE_COLUMNS = `id, conversation_id, sender_id, kind, body, media_path, gift_transaction_id, metadata, created_at, deleted_at, edited_at`;
+const MESSAGE_COLUMNS = `id, conversation_id, sender_id, kind, body, media_path, gift_transaction_id, metadata, created_at, deleted_at, edited_at, reply_to`;
 
 const CONVERSATION_SELECT = `select c.id, c.kind, c.title, c.created_at, c.last_message_at, c.closed_at, c.activity_id,
     m.id as match_id, m.mode as match_mode, m.ended_at as match_ended_at, cm.last_read_at
@@ -75,6 +75,11 @@ export const messagingResolvers: Resolvers = {
     matchId: (c) => c.match_id,
     matchMode: (c) => c.match_mode,
     activityId: (c) => c.activity_id,
+    hostId: async (c, _a, ctx) => {
+      if (!c.activity_id || !ctx.viewer) return null;
+      const row = await ctx.db.asUser(ctx.viewer.id, (q) => q.one<{ host_id: string }>(`select host_id from public.activities where id = $1`, [c.activity_id]));
+      return row?.host_id ?? null;
+    },
     updatedAt: (c) => c.last_message_at ?? c.created_at,
   },
 
@@ -97,6 +102,20 @@ export const messagingResolvers: Resolvers = {
     safetyTip: (m, _a, ctx) => {
       if (m.sender_id === ctx.viewer?.id || !m.body || m.deleted_at) return null;
       return screenText(m.body).verdict === "FLAG" ? SAFETY_TIP : null;
+    },
+    replyTo: async (m, _a, ctx) => {
+      if (!m.reply_to || !ctx.viewer) return null;
+      const r = await ctx.db.asUser(ctx.viewer.id, (q) =>
+        q.one<{ id: string; sender_id: string; kind: string; body: string | null; deleted_at: Date | null }>(
+          `select id, sender_id, kind, body, deleted_at from public.messages where id = $1 and conversation_id = $2`,
+          [m.reply_to, m.conversation_id],
+        ),
+      );
+      if (!r) return null;
+      const mine = r.sender_id === ctx.viewer.id;
+      const name = mine ? "You" : ((await ctx.loaders.profile.load(r.sender_id))?.display_name ?? "Someone");
+      const preview = r.deleted_at ? "Message deleted" : r.kind === "IMAGE" ? "Photo" : r.kind === "VOICE" ? "Voice message" : r.kind === "GIFT" ? "A gift" : (r.body ?? "").slice(0, 140);
+      return { id: r.id, senderName: name, isMine: mine, preview, deleted: Boolean(r.deleted_at) };
     },
     createdAt: (m) => m.created_at,
     edited: (m) => Boolean(m.edited_at) && !m.deleted_at,
@@ -177,15 +196,22 @@ export const messagingResolvers: Resolvers = {
         const screen = body ? screenText(body) : { verdict: "ALLOW" as const, reasons: [] };
         if (screen.verdict === "BLOCK") throw badInput("That message looks like spam, so it wasn't sent.");
 
+        let replyTo: string | null = null;
+        if (input.replyToId) {
+          const original = await fetchMessage(ctx, viewer.id, assertUuid(input.replyToId, "message id"));
+          if (!original || original.conversation_id !== conversationId) throw badInput("The message you're replying to isn't in this conversation.");
+          replyTo = original.id;
+        }
+
         let message: MessageModel | null;
         try {
           message = await ctx.db.asUser(viewer.id, async (q) => {
             const inserted = await q.one<MessageModel>(
-              `insert into public.messages (conversation_id, sender_id, kind, body, media_path, metadata, client_id)
-               values ($1, $2, $3, $4, $5, $6::jsonb, $7)
+              `insert into public.messages (conversation_id, sender_id, kind, body, media_path, metadata, client_id, reply_to)
+               values ($1, $2, $3, $4, $5, $6::jsonb, $7, $8)
                on conflict (sender_id, client_id) do nothing
                returning ${MESSAGE_COLUMNS}`,
-              [conversationId, viewer.id, kind, body, mediaPath, JSON.stringify(screen.reasons.length ? { flags: screen.reasons } : {}), input.clientId],
+              [conversationId, viewer.id, kind, body, mediaPath, JSON.stringify(screen.reasons.length ? { flags: screen.reasons } : {}), input.clientId, replyTo],
             );
             return inserted ?? q.one<MessageModel>(`select ${MESSAGE_COLUMNS} from public.messages where sender_id = $1 and client_id = $2`, [viewer.id, input.clientId]);
           });

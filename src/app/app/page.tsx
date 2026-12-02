@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Bot, CalendarHeart, Dna, Gift, Heart, MessageCircle, Sparkles, Trophy, Users } from "lucide-react";
+import { ArrowRight, Bot, CalendarClock, CalendarHeart, Dna, Gift, Heart, MessageCircle, Sparkles, Trophy, Users } from "lucide-react";
 import Link from "next/link";
 import { ProfileNext } from "@/components/app/profile-next";
 import { PushPrompt } from "@/components/app/push-settings";
@@ -12,10 +12,22 @@ import { StreakPill, VibeQuestionCard } from "@/components/app/vibe-widget";
 import { Button } from "@/components/ui/button";
 import { TONE_CLASSES } from "@/components/ui/icon";
 import { Avatar } from "@/components/ui/profile-art";
-import { Card, EmptyState, ErrorNotice, Progress, Skeleton } from "@/components/ui/primitives";
+import { Badge, Card, EmptyState, ErrorNotice, Progress, Skeleton } from "@/components/ui/primitives";
 import { errorMessage } from "@/graphql/client";
 import { HomeQuery } from "@/graphql/documents/account";
-import { cn, timeAgo } from "@/lib/utils";
+import { cn, formatDateTime, msUntil, timeAgo } from "@/lib/utils";
+
+/** "Starting now", "in 2 hours", "tomorrow", "in 3 days": how soon a plan starts. */
+function startsIn(startsAt: string): string {
+  const ms = msUntil(startsAt);
+  if (ms <= 0) return "Happening now";
+  const minutes = Math.round(ms / 60_000);
+  if (minutes < 60) return `In ${Math.max(1, minutes)} min`;
+  const hours = Math.round(ms / 3_600_000);
+  if (hours < 24) return `In ${hours} ${hours === 1 ? "hour" : "hours"}`;
+  const days = Math.round(ms / 86_400_000);
+  return days === 1 ? "Tomorrow" : `In ${days} days`;
+}
 
 function greeting() {
   const h = new Date().getHours();
@@ -40,6 +52,11 @@ export default function HomePage() {
   const vibe = data.dailyVibeCheck;
   const matches = data.myMatches.nodes;
   const newestMatches = matches.slice(0, 8);
+  // Plans the member is hosting or has been accepted into, soonest first.
+  const comingUp = data.myActivities
+    .filter((a) => (a.isHost || a.isParticipant) && (a.status === "OPEN" || a.status === "FULL") && msUntil(a.endsAt ?? new Date(a.startsAt).getTime() + 3 * 3_600_000) > 0)
+    .sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime())
+    .slice(0, 3);
 
   const modeCopy = mode === "DATING" ? "You're in Dating mode" : mode === "FRIENDSHIP" ? "You're in Friendship & activity mode" : "You're seeing both modes";
 
@@ -73,6 +90,59 @@ export default function HomePage() {
       </section>
 
       <PushPrompt />
+
+      <section aria-labelledby="coming-title">
+        <Card className="p-5">
+          <SectionTitle
+            action={
+              <Link href="/app/activities" className="text-sm font-semibold text-accent-ink hover:underline">
+                Your plans
+              </Link>
+            }
+          >
+            <span id="coming-title" className="flex items-center gap-2">
+              <CalendarClock className="size-5 text-accent-ink" /> Coming up
+            </span>
+          </SectionTitle>
+          {comingUp.length ? (
+            <ul className="space-y-2">
+              {comingUp.map((a) => (
+                <li key={a.id}>
+                  <Link href={`/app/activities/${a.id}`} className="flex items-center gap-3 rounded-2xl border border-ink/8 p-3 transition hover:bg-canvas">
+                    <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-accent-soft text-center text-[11px] font-bold leading-tight text-accent-ink">{startsIn(a.startsAt)}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-semibold text-ink">{a.title}</span>
+                      <span className="block truncate text-sm text-ink-muted">
+                        {formatDateTime(a.startsAt)} · {a.areaLabel}, {a.city}
+                      </span>
+                    </span>
+                    {a.pendingRequests.length ? (
+                      <span className="flex shrink-0 items-center gap-1.5 rounded-full bg-unread px-2.5 py-1 text-xs font-bold text-white">
+                        <span className="size-2 rounded-full bg-white" aria-hidden />
+                        {a.pendingRequests.length} {a.pendingRequests.length === 1 ? "wants" : "want"} to join
+                      </span>
+                    ) : (
+                      <Badge tone={a.isHost ? "plum" : "mint"}>{a.isHost ? "Hosting" : "Going"}</Badge>
+                    )}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-ink-muted">
+              Nothing planned yet.{" "}
+              <Link href="/app/activities" className="font-semibold text-accent-ink hover:underline">
+                Find an activity
+              </Link>{" "}
+              or{" "}
+              <Link href="/app/activities/new" className="font-semibold text-accent-ink hover:underline">
+                host your own
+              </Link>
+              .
+            </p>
+          )}
+        </Card>
+      </section>
 
       {me.profileCompletion.percent < 100 ? (
         <Card className="p-5">

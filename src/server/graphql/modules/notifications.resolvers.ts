@@ -41,6 +41,7 @@ export const notificationResolvers: Resolvers = {
                     and (cm.last_read_at is null or m.created_at > cm.last_read_at)) as messages,
                (select count(*)::int from public.likes l where l.to_user = auth.uid()
                   and not exists (select 1 from public.matches m where m.user_a = least(l.from_user, l.to_user) and m.user_b = greatest(l.from_user, l.to_user) and m.mode = l.mode and m.ended_at is null)
+                  and not exists (select 1 from public.passes ps where ps.from_user = auth.uid() and ps.to_user = l.from_user and ps.mode = l.mode and ps.expires_at > now())
                   and not public.is_blocked_between(l.from_user, l.to_user)) as likes,
                (select count(*)::int from public.activity_requests r join public.activities a on a.id = r.activity_id
                   where a.host_id = auth.uid() and r.status = 'PENDING' and a.status in ('OPEN', 'FULL') and a.starts_at > now()) as "activityRequests"`,

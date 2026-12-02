@@ -9,6 +9,21 @@ import { Badge, Card, Dialog, DialogContent, ErrorNotice, Field, Input, NativeSe
 import { errorMessage } from "@/graphql/client";
 import { AdminDeleteUserMutation, AdminUsersQuery, BanUserMutation, RestoreUserMutation, SetUserRoleMutation, SuspendUserMutation } from "@/graphql/documents/trust";
 import type { AccountStatus, UserRole } from "@/graphql/generated/graphql";
+import { msUntil, timeAgo } from "@/lib/utils";
+
+/** Someone seen in the last few minutes counts as online. */
+function Seen({ at }: { at: string | null | undefined }) {
+  if (!at) return <span className="text-ink-muted">Never</span>;
+  const minutes = -msUntil(at) / 60_000;
+  if (minutes <= 6)
+    return (
+      <span className="inline-flex items-center gap-1.5 font-semibold text-success">
+        <span className="size-2 rounded-full bg-success" aria-hidden /> Online now
+      </span>
+    );
+  const label = timeAgo(at);
+  return <span className="text-ink-muted">{/^\d+[mhd]$/.test(label) ? `${label} ago` : label === "just now" ? label : `Last seen ${label}`}</span>;
+}
 
 type Action = { kind: "suspend" | "ban" | "restore" | "role" | "delete"; userId: string; name: string };
 
@@ -78,13 +93,14 @@ export default function AdminUsersPage() {
         <Skeleton className="h-96" />
       ) : (
         <Card className="overflow-x-auto">
-          <table className="w-full min-w-[720px] text-sm">
+          <table className="w-full min-w-[820px] text-sm">
             <thead>
               <tr className="border-b border-ink/8 text-left text-ink-muted">
                 <th className="px-4 py-3 font-semibold">Member</th>
                 <th className="px-4 py-3 font-semibold">Status</th>
                 <th className="px-4 py-3 font-semibold">Role</th>
                 <th className="px-4 py-3 font-semibold">Reports</th>
+                <th className="px-4 py-3 font-semibold">Last active</th>
                 <th className="px-4 py-3 font-semibold">Joined</th>
                 <th className="px-4 py-3 font-semibold">Actions</th>
               </tr>
@@ -101,9 +117,13 @@ export default function AdminUsersPage() {
                   <td className="px-4 py-3">
                     <Badge tone={u.status === "ACTIVE" ? "mint" : u.status === "BANNED" ? "danger" : "warning"}>{u.status.toLowerCase().replace("_", " ")}</Badge>
                     {u.statusReason ? <p className="mt-1 max-w-48 truncate text-xs text-ink-muted">{u.statusReason}</p> : null}
+                    {u.photoStrikes ? <p className="mt-1 text-xs font-semibold text-danger">{u.photoStrikes} of 3 photo strikes</p> : null}
                   </td>
                   <td className="px-4 py-3">{u.role.toLowerCase()}</td>
                   <td className="px-4 py-3 tabular-nums">{u.reportsAgainst}</td>
+                  <td className="px-4 py-3 whitespace-nowrap">
+                    <Seen at={u.lastActiveAt} />
+                  </td>
                   <td className="px-4 py-3">{new Date(u.createdAt).toLocaleDateString()}</td>
                   <td className="px-4 py-3">
                     <div className="flex flex-wrap gap-1">

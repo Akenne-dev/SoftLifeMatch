@@ -35,7 +35,7 @@ export function ProfileArt({
 }) {
   if (photoUrl) {
     // eslint-disable-next-line @next/next/no-img-element -- signed, private media URLs aren't compatible with the image optimiser
-    return <img src={photoUrl} alt={`Photo of ${name}`} loading="lazy" className={cn("object-cover", rounded, className)} />;
+    return <img src={photoUrl} alt={`Photo of ${name}`} loading="lazy" className={cn("object-cover object-[50%_18%]", rounded, className)} />;
   }
   const h = hashString(seed);
   const [a, b, c] = PALETTES[h % PALETTES.length]!;

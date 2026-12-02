@@ -256,6 +256,7 @@ export const AdminUserFields = graphql(`
     reportsAgainst
     createdAt
     lastActiveAt
+    photoStrikes
   }
 `);
 
@@ -422,12 +423,39 @@ export const AdminContentQuery = graphql(`
         ...AdminUserFields
       }
     }
-    adminPhotos {
-      id
-      url
-      createdAt
+    adminPhotoAlbums {
       user {
         ...AdminUserFields
+      }
+      strikes
+      photos {
+        id
+        url
+        createdAt
+      }
+    }
+  }
+`);
+
+export const AdminAttentionQuery = graphql(`
+  query AdminAttention {
+    adminAttention {
+      pendingVerifications
+      openReports
+    }
+  }
+`);
+
+export const MyPhotoStrikesQuery = graphql(`
+  query MyPhotoStrikes {
+    myPhotoStrikes {
+      count
+      limit
+      items {
+        id
+        label
+        note
+        createdAt
       }
     }
   }
@@ -446,8 +474,12 @@ export const AdminDeleteCommunityMutation = graphql(`
 `);
 
 export const AdminRemovePhotoMutation = graphql(`
-  mutation AdminRemovePhoto($photoId: ID!, $reason: String!) {
-    adminRemovePhoto(photoId: $photoId, reason: $reason)
+  mutation AdminRemovePhoto($photoId: ID!, $category: PhotoRemovalCategory!, $note: String, $countsAsStrike: Boolean!) {
+    adminRemovePhoto(photoId: $photoId, category: $category, note: $note, countsAsStrike: $countsAsStrike) {
+      strikes
+      strikeLimit
+      banned
+    }
   }
 `);
 

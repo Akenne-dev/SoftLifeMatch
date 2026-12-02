@@ -195,6 +195,8 @@ export const messagingTypeDefs = /* GraphQL */ `
     matchId: ID
     matchMode: ConnectionMode
     activityId: ID
+    "For an activity's group chat: the member who created the activity."
+    hostId: ID
     updatedAt: DateTime!
   }
 
@@ -207,6 +209,15 @@ export const messagingTypeDefs = /* GraphQL */ `
     slug: String!
     name: String!
     emoji: String
+  }
+
+  "The message being answered, shown above a reply."
+  type MessageReply {
+    id: ID!
+    senderName: String!
+    isMine: Boolean!
+    preview: String!
+    deleted: Boolean!
   }
 
   type Message {
@@ -223,6 +234,7 @@ export const messagingTypeDefs = /* GraphQL */ `
     safetyTip: String
     edited: Boolean!
     editedAt: DateTime
+    replyTo: MessageReply
     createdAt: DateTime!
     deleted: Boolean!
     readByOthers: Boolean!
@@ -246,6 +258,8 @@ export const messagingTypeDefs = /* GraphQL */ `
     uploadToken: String
     "Client-generated id; retries with the same id never create duplicates."
     clientId: String!
+    "The message this one answers."
+    replyToId: ID
   }
 
   extend type Query {

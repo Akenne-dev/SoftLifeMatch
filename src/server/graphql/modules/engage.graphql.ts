@@ -11,6 +11,12 @@ export const giftTypeDefs = /* GraphQL */ `
     RECEIVED
   }
 
+  enum GiftAudience {
+    ROMANTIC
+    FRIENDLY
+    EVERYONE
+  }
+
   type Gift {
     id: ID!
     slug: String!
@@ -21,6 +27,8 @@ export const giftTypeDefs = /* GraphQL */ `
     priceKobo: Int
     priceLabel: String
     romantic: Boolean!
+    "Who it suits: dating connections, friends, or anyone."
+    audience: GiftAudience!
     icon: String!
     tone: String!
     animation: String!
