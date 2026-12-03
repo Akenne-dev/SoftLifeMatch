@@ -92,6 +92,15 @@ export default function HomePage() {
 
       {me.profile && !me.profile.isPhotoVerified ? <GetVerifiedCard /> : null}
 
+      <Link href="/app/softcash" className="theme-wine wine-wash flex flex-wrap items-center gap-4 rounded-[var(--radius-card)] p-5 transition hover:-translate-y-0.5">
+        <span aria-hidden className="text-4xl">💸</span>
+        <div className="min-w-0 flex-1">
+          <p className="font-display text-lg font-extrabold text-ink">Your SoftCash: ₦{Math.round(data.mySoftCash.balance).toLocaleString("en-NG")}</p>
+          <p className="text-sm text-ink/80">Pretend money, real fun. Dash anybody, spray at owambe, climb the weekly leaderboard.</p>
+        </div>
+        <span className="rounded-full bg-coral px-4 py-2 text-sm font-bold text-ink">Dash someone</span>
+      </Link>
+
       <PushPrompt />
 
       <section aria-labelledby="coming-title">

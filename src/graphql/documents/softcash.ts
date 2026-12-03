@@ -1,0 +1,81 @@
+import { graphql } from "../generated";
+
+export const MySoftCashQuery = graphql(`
+  query MySoftCash {
+    mySoftCash {
+      balance
+      totalSent
+      totalReceived
+      title
+      startingAmount
+      minimumSend
+      dailyCapPerPerson
+      nextRefillAt
+    }
+  }
+`);
+
+export const SoftCashPageQuery = graphql(`
+  query SoftCashPage {
+    mySoftCash {
+      balance
+      totalSent
+      totalReceived
+      title
+      startingAmount
+      nextRefillAt
+    }
+    mySoftCashHistory {
+      id
+      direction
+      amount
+      style
+      note
+      createdAt
+      counterpart {
+        id
+        displayName
+        avatarSeed
+        isPhotoVerified
+        photos {
+          id
+          url
+        }
+      }
+    }
+    generous: softCashLeaderboard(board: GENEROUS) {
+      ...SoftCashRankingFields
+    }
+    adored: softCashLeaderboard(board: ADORED) {
+      ...SoftCashRankingFields
+    }
+  }
+`);
+
+export const SoftCashRankingFields = graphql(`
+  fragment SoftCashRankingFields on SoftCashRanking {
+    rank
+    amount
+    title
+    profile {
+      id
+      displayName
+      avatarSeed
+      isPhotoVerified
+      photos {
+        id
+        url
+      }
+    }
+  }
+`);
+
+export const SendSoftCashMutation = graphql(`
+  mutation SendSoftCash($recipientId: ID!, $amount: Float!, $style: SoftCashStyle!, $note: String) {
+    sendSoftCash(recipientId: $recipientId, amount: $amount, style: $style, note: $note) {
+      balance
+      totalSent
+      title
+    }
+  }
+`);

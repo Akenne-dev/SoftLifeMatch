@@ -12,6 +12,7 @@ import { SwipeToReply } from "@/components/app/swipe-reply";
 import { Button } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/profile-art";
 import { ConfirmDialog, ErrorNotice, Skeleton, Textarea } from "@/components/ui/primitives";
+import { SoftCashSender } from "@/components/app/softcash-sender";
 import { GiftBurst, type Burst } from "@/components/app/gift-burst";
 import { GiftPicker } from "@/components/app/gift-picker";
 import { errorMessage } from "@/graphql/client";
@@ -156,6 +157,7 @@ export default function ConversationPage() {
   const [editing, setEditing] = useState<string | null>(null);
   const [, editMessage] = useMutation(EditMessageMutation);
   const [gifting, setGifting] = useState(false);
+  const [dashing, setDashing] = useState(false);
   const [replyTo, setReplyTo] = useState<MessageFieldsFragment | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
 
@@ -441,9 +443,14 @@ export default function ConversationPage() {
             }}
           >
             {c.kind === "MATCH" && other ? (
-              <Button type="button" variant="soft" size="icon" className="size-12 text-2xl" onClick={() => setGifting(true)} aria-label="Send a gift">
-                <span aria-hidden>🎁</span>
-              </Button>
+              <>
+                <Button type="button" variant="soft" size="icon" className="size-12 text-2xl" onClick={() => setGifting(true)} aria-label="Send a gift">
+                  <span aria-hidden>🎁</span>
+                </Button>
+                <Button type="button" variant="soft" size="icon" className="size-12 text-2xl" onClick={() => setDashing(true)} aria-label="Dash SoftCash">
+                  <span aria-hidden>💸</span>
+                </Button>
+              </>
             ) : null}
             <Textarea
               id="message-box"
@@ -470,6 +477,7 @@ export default function ConversationPage() {
         )}
       </div>
 
+      {c.kind === "MATCH" && other ? <SoftCashSender open={dashing} onOpenChange={setDashing} recipient={{ id: other.id, name: other.displayName }} mode={c.matchMode ?? null} /> : null}
       {c.kind === "MATCH" && other ? <GiftPicker open={gifting} onOpenChange={setGifting} recipient={{ id: other.id, name: other.displayName }} mode={c.matchMode ?? null} celebrate={false} /> : null}
       <GiftBurst burst={burst} onDone={endBurst} />
 

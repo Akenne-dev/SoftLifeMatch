@@ -39,7 +39,7 @@ export const displayNameSchema = z
   .trim()
   .min(1, "Tell us what to call you")
   .max(40, "Keep it under 40 characters")
-  .regex(/^[\p{L}\p{M}' .-]+$/u, "Use letters, spaces, apostrophes or hyphens")
+  .regex(/^[\p{L}\p{M}\p{Extended_Pictographic}‍️\u{1F3FB}-\u{1F3FF}' .-]+$/u, "Use letters, emojis, spaces, apostrophes or hyphens")
   .transform(capitaliseFirst);
 
 export const registerSchema = z.object({

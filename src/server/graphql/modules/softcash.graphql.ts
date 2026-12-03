@@ -1,0 +1,57 @@
+export const softCashTypeDefs = /* GraphQL */ `
+  enum SoftCashStyle {
+    DASH
+    SPRAY
+    SHOWER
+  }
+
+  enum SoftCashBoard {
+    GENEROUS
+    ADORED
+  }
+
+  "Pretend money for fun. Not real money."
+  type SoftCashWallet {
+    balance: Float!
+    totalSent: Float!
+    totalReceived: Float!
+    title: String
+    startingAmount: Float!
+    minimumSend: Float!
+    dailyCapPerPerson: Float!
+    nextRefillAt: DateTime!
+  }
+
+  type SoftCashTransfer {
+    id: ID!
+    direction: String!
+    counterpart: Profile!
+    amount: Float!
+    style: SoftCashStyle!
+    note: String
+    createdAt: DateTime!
+  }
+
+  type SoftCashRanking {
+    rank: Int!
+    profile: Profile!
+    amount: Float!
+    title: String
+  }
+
+  extend type Profile {
+    "Total pretend money this person has received."
+    softCashReceived: Float!
+    softCashTitle: String
+  }
+
+  extend type Query {
+    mySoftCash: SoftCashWallet!
+    mySoftCashHistory: [SoftCashTransfer!]!
+    softCashLeaderboard(board: SoftCashBoard!): [SoftCashRanking!]!
+  }
+
+  extend type Mutation {
+    sendSoftCash(recipientId: ID!, amount: Float!, style: SoftCashStyle!, note: String): SoftCashWallet!
+  }
+`;

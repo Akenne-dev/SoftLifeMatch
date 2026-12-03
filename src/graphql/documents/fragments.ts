@@ -26,6 +26,8 @@ export const ProfileCardFields = graphql(`
 export const ProfileFullFields = graphql(`
   fragment ProfileFullFields on Profile {
     ...ProfileCardFields
+    softCashReceived
+    softCashTitle
     bio
     gender
     genderLabel

@@ -1126,6 +1126,7 @@ export type Mutation = {
   sendGift: GiftTransaction;
   sendLike: LikeResult;
   sendMessage: Message;
+  sendSoftCash: SoftCashWallet;
   /** Sends a notification to your own devices, to check that they arrive. */
   sendTestPush: Scalars['Boolean']['output'];
   setAnniversary: ConnectionJourney;
@@ -1534,6 +1535,14 @@ export type MutationSendMessageArgs = {
 };
 
 
+export type MutationSendSoftCashArgs = {
+  amount: Scalars['Float']['input'];
+  note?: InputMaybe<Scalars['String']['input']>;
+  recipientId: Scalars['ID']['input'];
+  style: SoftCashStyle;
+};
+
+
 export type MutationSetAnniversaryArgs = {
   date?: InputMaybe<Scalars['Date']['input']>;
   matchId: Scalars['ID']['input'];
@@ -1882,6 +1891,9 @@ export type Profile = {
   prompts: Array<ProfilePrompt>;
   pronouns?: Maybe<Scalars['String']['output']>;
   relationship?: Maybe<ProfileRelationship>;
+  /** Total pretend money this person has received. */
+  softCashReceived: Scalars['Float']['output'];
+  softCashTitle?: Maybe<Scalars['String']['output']>;
   vibeAnswers: Array<VibeAnswer>;
 };
 
@@ -2006,6 +2018,8 @@ export type Query = {
   myMatches: MatchConnection;
   myPhotoStrikes: PhotoStrikes;
   myReports: Array<Report>;
+  mySoftCash: SoftCashWallet;
+  mySoftCashHistory: Array<SoftCashTransfer>;
   myStreaks: Array<Streak>;
   myVerification: Array<VerificationStatus>;
   notifications: NotificationConnection;
@@ -2022,6 +2036,7 @@ export type Query = {
   safetyTips: Array<Scalars['String']['output']>;
   /** Every member you can see, whatever your preferences, most recently active first. */
   searchMembers: MemberSearchResult;
+  softCashLeaderboard: Array<SoftCashRanking>;
   subscriptionPlans: Array<SubscriptionPlan>;
   subscriptionStatus: SubscriptionStatus;
   unreadCounts: UnreadCounts;
@@ -2183,6 +2198,11 @@ export type QuerySearchMembersArgs = {
   search?: InputMaybe<Scalars['String']['input']>;
 };
 
+
+export type QuerySoftCashLeaderboardArgs = {
+  board: SoftCashBoard;
+};
+
 export type RegisterInput = {
   acceptTerms: Scalars['Boolean']['input'];
   dateOfBirth: Scalars['Date']['input'];
@@ -2312,6 +2332,47 @@ export type SignedUpload = {
   method: Scalars['String']['output'];
   token: Scalars['String']['output'];
   uploadUrl: Scalars['String']['output'];
+};
+
+export type SoftCashBoard =
+  | 'ADORED'
+  | 'GENEROUS';
+
+export type SoftCashRanking = {
+  __typename?: 'SoftCashRanking';
+  amount: Scalars['Float']['output'];
+  profile: Profile;
+  rank: Scalars['Int']['output'];
+  title?: Maybe<Scalars['String']['output']>;
+};
+
+export type SoftCashStyle =
+  | 'DASH'
+  | 'SHOWER'
+  | 'SPRAY';
+
+export type SoftCashTransfer = {
+  __typename?: 'SoftCashTransfer';
+  amount: Scalars['Float']['output'];
+  counterpart: Profile;
+  createdAt: Scalars['DateTime']['output'];
+  direction: Scalars['String']['output'];
+  id: Scalars['ID']['output'];
+  note?: Maybe<Scalars['String']['output']>;
+  style: SoftCashStyle;
+};
+
+/** Pretend money for fun. Not real money. */
+export type SoftCashWallet = {
+  __typename?: 'SoftCashWallet';
+  balance: Scalars['Float']['output'];
+  dailyCapPerPerson: Scalars['Float']['output'];
+  minimumSend: Scalars['Float']['output'];
+  nextRefillAt: Scalars['DateTime']['output'];
+  startingAmount: Scalars['Float']['output'];
+  title?: Maybe<Scalars['String']['output']>;
+  totalReceived: Scalars['Float']['output'];
+  totalSent: Scalars['Float']['output'];
 };
 
 export type Streak = {
@@ -2649,6 +2710,7 @@ export type ResolversTypes = {
   DoubleDateLikeResult: ResolverTypeWrapper<Omit<DoubleDateLikeResult, 'match'> & { match?: Maybe<ResolversTypes['DoubleDateMatch']> }>;
   DoubleDateMatch: ResolverTypeWrapper<DoubleDateMatchModel>;
   DoubleDateMember: ResolverTypeWrapper<Omit<DoubleDateMember, 'profile'> & { profile?: Maybe<ResolversTypes['Profile']> }>;
+  Float: ResolverTypeWrapper<Scalars['Float']['output']>;
   Gender: Gender;
   Gift: ResolverTypeWrapper<GiftModel>;
   GiftAudience: GiftAudience;
@@ -2738,6 +2800,11 @@ export type ResolversTypes = {
   SendLikeInput: SendLikeInput;
   SendMessageInput: SendMessageInput;
   SignedUpload: ResolverTypeWrapper<SignedUpload>;
+  SoftCashBoard: SoftCashBoard;
+  SoftCashRanking: ResolverTypeWrapper<Omit<SoftCashRanking, 'profile'> & { profile: ResolversTypes['Profile'] }>;
+  SoftCashStyle: SoftCashStyle;
+  SoftCashTransfer: ResolverTypeWrapper<Omit<SoftCashTransfer, 'counterpart'> & { counterpart: ResolversTypes['Profile'] }>;
+  SoftCashWallet: ResolverTypeWrapper<SoftCashWallet>;
   Streak: ResolverTypeWrapper<Streak>;
   StreakKind: StreakKind;
   String: ResolverTypeWrapper<Scalars['String']['output']>;
@@ -2824,6 +2891,7 @@ export type ResolversParentTypes = {
   DoubleDateLikeResult: Omit<DoubleDateLikeResult, 'match'> & { match?: Maybe<ResolversParentTypes['DoubleDateMatch']> };
   DoubleDateMatch: DoubleDateMatchModel;
   DoubleDateMember: Omit<DoubleDateMember, 'profile'> & { profile?: Maybe<ResolversParentTypes['Profile']> };
+  Float: Scalars['Float']['output'];
   Gift: GiftModel;
   GiftInventory: Omit<GiftInventory, 'items' | 'received'> & { items: Array<ResolversParentTypes['GiftInventoryItem']>, received: Array<ResolversParentTypes['GiftShowcaseItem']> };
   GiftInventoryItem: Omit<GiftInventoryItem, 'gift'> & { gift: ResolversParentTypes['Gift'] };
@@ -2890,6 +2958,9 @@ export type ResolversParentTypes = {
   SendLikeInput: SendLikeInput;
   SendMessageInput: SendMessageInput;
   SignedUpload: SignedUpload;
+  SoftCashRanking: Omit<SoftCashRanking, 'profile'> & { profile: ResolversParentTypes['Profile'] };
+  SoftCashTransfer: Omit<SoftCashTransfer, 'counterpart'> & { counterpart: ResolversParentTypes['Profile'] };
+  SoftCashWallet: SoftCashWallet;
   Streak: Streak;
   String: Scalars['String']['output'];
   Subscription: Record<PropertyKey, never>;
@@ -3665,6 +3736,7 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   sendGift?: Resolver<ResolversTypes['GiftTransaction'], ParentType, ContextType, RequireFields<MutationSendGiftArgs, 'input'>>;
   sendLike?: Resolver<ResolversTypes['LikeResult'], ParentType, ContextType, RequireFields<MutationSendLikeArgs, 'input'>>;
   sendMessage?: Resolver<ResolversTypes['Message'], ParentType, ContextType, RequireFields<MutationSendMessageArgs, 'input'>>;
+  sendSoftCash?: Resolver<ResolversTypes['SoftCashWallet'], ParentType, ContextType, RequireFields<MutationSendSoftCashArgs, 'amount' | 'recipientId' | 'style'>>;
   sendTestPush?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   setAnniversary?: Resolver<ResolversTypes['ConnectionJourney'], ParentType, ContextType, RequireFields<MutationSetAnniversaryArgs, 'matchId'>>;
   setIntentions?: Resolver<ResolversTypes['Profile'], ParentType, ContextType, RequireFields<MutationSetIntentionsArgs, 'energyLevels' | 'intentions'>>;
@@ -3818,6 +3890,8 @@ export type ProfileResolvers<ContextType = GraphQLContext, ParentType extends Re
   prompts?: Resolver<Array<ResolversTypes['ProfilePrompt']>, ParentType, ContextType>;
   pronouns?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   relationship?: Resolver<Maybe<ResolversTypes['ProfileRelationship']>, ParentType, ContextType>;
+  softCashReceived?: Resolver<ResolversTypes['Float'], ParentType, ContextType>;
+  softCashTitle?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   vibeAnswers?: Resolver<Array<ResolversTypes['VibeAnswer']>, ParentType, ContextType, RequireFields<ProfileVibeAnswersArgs, 'limit'>>;
 };
 
@@ -3906,6 +3980,8 @@ export type QueryResolvers<ContextType = GraphQLContext, ParentType extends Reso
   myMatches?: Resolver<ResolversTypes['MatchConnection'], ParentType, ContextType, RequireFields<QueryMyMatchesArgs, 'first'>>;
   myPhotoStrikes?: Resolver<ResolversTypes['PhotoStrikes'], ParentType, ContextType>;
   myReports?: Resolver<Array<ResolversTypes['Report']>, ParentType, ContextType>;
+  mySoftCash?: Resolver<ResolversTypes['SoftCashWallet'], ParentType, ContextType>;
+  mySoftCashHistory?: Resolver<Array<ResolversTypes['SoftCashTransfer']>, ParentType, ContextType>;
   myStreaks?: Resolver<Array<ResolversTypes['Streak']>, ParentType, ContextType>;
   myVerification?: Resolver<Array<ResolversTypes['VerificationStatus']>, ParentType, ContextType>;
   notifications?: Resolver<ResolversTypes['NotificationConnection'], ParentType, ContextType, RequireFields<QueryNotificationsArgs, 'first' | 'unreadOnly'>>;
@@ -3919,6 +3995,7 @@ export type QueryResolvers<ContextType = GraphQLContext, ParentType extends Reso
   safetyCheckins?: Resolver<Array<ResolversTypes['SafetyCheckin']>, ParentType, ContextType>;
   safetyTips?: Resolver<Array<ResolversTypes['String']>, ParentType, ContextType>;
   searchMembers?: Resolver<ResolversTypes['MemberSearchResult'], ParentType, ContextType, RequireFields<QuerySearchMembersArgs, 'first'>>;
+  softCashLeaderboard?: Resolver<Array<ResolversTypes['SoftCashRanking']>, ParentType, ContextType, RequireFields<QuerySoftCashLeaderboardArgs, 'board'>>;
   subscriptionPlans?: Resolver<Array<ResolversTypes['SubscriptionPlan']>, ParentType, ContextType>;
   subscriptionStatus?: Resolver<ResolversTypes['SubscriptionStatus'], ParentType, ContextType>;
   unreadCounts?: Resolver<ResolversTypes['UnreadCounts'], ParentType, ContextType>;
@@ -3952,6 +4029,34 @@ export type SignedUploadResolvers<ContextType = GraphQLContext, ParentType exten
   method?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   token?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   uploadUrl?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+};
+
+export type SoftCashRankingResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['SoftCashRanking'] = ResolversParentTypes['SoftCashRanking']> = {
+  amount?: Resolver<ResolversTypes['Float'], ParentType, ContextType>;
+  profile?: Resolver<ResolversTypes['Profile'], ParentType, ContextType>;
+  rank?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  title?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+};
+
+export type SoftCashTransferResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['SoftCashTransfer'] = ResolversParentTypes['SoftCashTransfer']> = {
+  amount?: Resolver<ResolversTypes['Float'], ParentType, ContextType>;
+  counterpart?: Resolver<ResolversTypes['Profile'], ParentType, ContextType>;
+  createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
+  direction?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  note?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  style?: Resolver<ResolversTypes['SoftCashStyle'], ParentType, ContextType>;
+};
+
+export type SoftCashWalletResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['SoftCashWallet'] = ResolversParentTypes['SoftCashWallet']> = {
+  balance?: Resolver<ResolversTypes['Float'], ParentType, ContextType>;
+  dailyCapPerPerson?: Resolver<ResolversTypes['Float'], ParentType, ContextType>;
+  minimumSend?: Resolver<ResolversTypes['Float'], ParentType, ContextType>;
+  nextRefillAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
+  startingAmount?: Resolver<ResolversTypes['Float'], ParentType, ContextType>;
+  title?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  totalReceived?: Resolver<ResolversTypes['Float'], ParentType, ContextType>;
+  totalSent?: Resolver<ResolversTypes['Float'], ParentType, ContextType>;
 };
 
 export type StreakResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Streak'] = ResolversParentTypes['Streak']> = {
@@ -4168,6 +4273,9 @@ export type Resolvers<ContextType = GraphQLContext> = {
   Report?: ReportResolvers<ContextType>;
   SafetyCheckin?: SafetyCheckinResolvers<ContextType>;
   SignedUpload?: SignedUploadResolvers<ContextType>;
+  SoftCashRanking?: SoftCashRankingResolvers<ContextType>;
+  SoftCashTransfer?: SoftCashTransferResolvers<ContextType>;
+  SoftCashWallet?: SoftCashWalletResolvers<ContextType>;
   Streak?: StreakResolvers<ContextType>;
   Subscription?: SubscriptionResolvers<ContextType>;
   SubscriptionPlan?: SubscriptionPlanResolvers<ContextType>;

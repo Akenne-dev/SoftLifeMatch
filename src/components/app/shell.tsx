@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Banknote,
   Bell,
   Bot,
   Compass,
@@ -67,6 +68,7 @@ const PRIMARY = [
   { href: "/app/messages", label: "Messages", icon: MessageCircle, badge: "messages" as const },
   { href: "/app/notifications", label: "Notifications", icon: Bell, badge: "notifications" as const },
   { href: "/app/gifts", label: "Gifts", icon: Gift },
+  { href: "/app/softcash", label: "SoftCash", icon: Banknote },
   { href: "/app/profile", label: "Profile", icon: User },
 ];
 

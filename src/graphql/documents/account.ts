@@ -202,6 +202,10 @@ export const HomeQuery = graphql(`
         isPhotoVerified
       }
     }
+    mySoftCash {
+      balance
+      title
+    }
     dailyVibeCheck {
       date
       completed

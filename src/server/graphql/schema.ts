@@ -22,6 +22,8 @@ import { profileResolvers } from "./modules/profile.resolvers";
 import { pushTypeDefs } from "./modules/push.graphql";
 import { pushResolvers } from "./modules/push.resolvers";
 import { safetyResolvers } from "./modules/safety.resolvers";
+import { softCashResolvers } from "./modules/softcash.resolvers";
+import { softCashTypeDefs } from "./modules/softcash.graphql";
 import { adminTypeDefs, doubleDateTypeDefs, paymentTypeDefs, safetyTypeDefs } from "./modules/trust.graphql";
 import { DateScalar, DateTimeScalar } from "./util";
 
@@ -44,6 +46,7 @@ export const typeDefs = [
   doubleDateTypeDefs,
   adminTypeDefs,
   pushTypeDefs,
+  softCashTypeDefs,
 ];
 
 const moduleResolvers = [
@@ -63,6 +66,7 @@ const moduleResolvers = [
   doubleDateResolvers,
   adminResolvers,
   pushResolvers,
+  softCashResolvers,
 ];
 
 export function buildSchema() {
