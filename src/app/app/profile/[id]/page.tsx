@@ -1,12 +1,13 @@
 "use client";
 
-import { Ban, Briefcase, Dna, Flag, Gift, Heart, Loader2, Mars, MapPin, MessageCircle, MessageSquareQuote, MoreHorizontal, NonBinary, Smile, Sparkles, Target, UserRound, Users, Venus, Zap } from "lucide-react";
+import { Banknote, Ban, Briefcase, Dna, Flag, Gift, Heart, Loader2, Mars, MapPin, MessageCircle, MessageSquareQuote, MoreHorizontal, NonBinary, Smile, Sparkles, Target, UserRound, Users, Venus, Zap } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useMutation, useQuery } from "urql";
 import { ReportDialog, TrustBadges, VerifiedTick } from "@/components/app/common";
+import { SoftCashSender } from "@/components/app/softcash-sender";
 import { ConnectionBadge, EndConnectionButton } from "@/components/app/connection-status";
 import { GiftPicker } from "@/components/app/gift-picker";
 import { ProfileTotals } from "@/components/app/profile-totals";
@@ -40,6 +41,7 @@ export default function ProfileViewPage() {
   const [confirmBlock, setConfirmBlock] = useState(false);
   const [reporting, setReporting] = useState(false);
   const [gifting, setGifting] = useState(false);
+  const [dashing, setDashing] = useState(false);
   const [complimenting, setComplimenting] = useState(false);
   const [complimentText, setComplimentText] = useState("");
   const [celebrate, setCelebrate] = useState<Parameters<typeof MatchCelebration>[0]["match"]>(null);
@@ -159,6 +161,8 @@ export default function ProfileViewPage() {
             <div className="flex flex-wrap items-center gap-2">
               <TrustBadges verified={p.isPhotoVerified} />
               {p.lastActiveLabel ? <Badge tone="mint">{p.lastActiveLabel}</Badge> : null}
+              {p.softCashTitle ? <Badge tone="accent">{p.softCashTitle}</Badge> : null}
+              {p.softCashReceived > 0 ? <Badge tone="neutral">Received ₦{Math.round(p.softCashReceived).toLocaleString("en-NG")} SoftCash</Badge> : null}
             </div>
             <h1 className="mt-2 font-display text-4xl font-extrabold text-ink">
               {p.displayName}
@@ -256,6 +260,9 @@ export default function ProfileViewPage() {
                   ),
                 )
               )}
+              <Button variant="soft" onClick={() => setDashing(true)}>
+                <Banknote /> Dash SoftCash
+              </Button>
               <div className="relative">
                 <Button variant="ghost" size="icon" onClick={() => setMenu((m) => !m)} aria-label="More options" aria-expanded={menu}>
                   <MoreHorizontal />
@@ -377,6 +384,7 @@ export default function ProfileViewPage() {
           }
         }}
       />
+      {!p.isMe ? <SoftCashSender open={dashing} onOpenChange={setDashing} recipient={{ id: p.id, name: p.displayName }} mode={rel?.matchMode ?? null} /> : null}
       {rel?.matchId ? <GiftPicker open={gifting} onOpenChange={setGifting} recipient={{ id: p.id, name: p.displayName }} mode={rel.matchMode ?? null} /> : null}
       <MatchCelebration match={celebrate} onClose={() => setCelebrate(null)} />
     </div>

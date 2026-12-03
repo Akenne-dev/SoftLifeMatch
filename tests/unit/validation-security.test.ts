@@ -36,6 +36,8 @@ describe("input validation", () => {
   it("rejects display names with markup", () => {
     expect(registerSchema.safeParse({ ...valid, displayName: "<script>" }).success).toBe(false);
     expect(registerSchema.safeParse({ ...valid, displayName: "Ọlá Adébáyọ̀" }).success).toBe(true);
+    expect(registerSchema.safeParse({ ...valid, displayName: "Ada 💖" }).success).toBe(true);
+    expect(registerSchema.safeParse({ ...valid, displayName: "Tunde 👨🏽‍🍳" }).success).toBe(true);
   });
 
   it("normalises Nigerian and international phone numbers", () => {
