@@ -578,6 +578,7 @@ export const SearchMembersQuery = graphql(`
         age
         city
         avatarSeed
+        isPhotoVerified
         photos {
           id
           url

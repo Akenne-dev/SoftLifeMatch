@@ -111,8 +111,8 @@ export default function ActivityDetailPage() {
                       <Avatar seed={r.profile.avatarSeed} name={r.profile.displayName} photoUrl={r.profile.photos[0]?.url} size={44} verified={r.profile.isPhotoVerified} />
                       <div className="min-w-0 flex-1">
                         <Link href={`/app/profile/${r.profile.id}`} className="font-semibold text-ink hover:underline">
-                          {r.profile.displayName} <VerifiedTick verified={r.profile.isPhotoVerified} />
-                          {r.profile.age ? `, ${r.profile.age}` : ""}
+                          {r.profile.displayName}
+                          {r.profile.age ? `, ${r.profile.age}` : ""} <VerifiedTick verified={r.profile.isPhotoVerified} />
                         </Link>
                         {r.message ? <p className="truncate text-sm text-ink-muted">“{r.message}”</p> : null}
                       </div>

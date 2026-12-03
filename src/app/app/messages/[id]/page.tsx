@@ -320,6 +320,7 @@ export default function ConversationPage() {
                       {!m.isMine && c.kind !== "MATCH" && !m.deleted ? (
                         <p className="mb-0.5 flex flex-wrap items-center gap-1.5 text-xs font-bold text-accent-ink">
                           {m.sender?.displayName}
+                          <VerifiedTick verified={m.sender?.isPhotoVerified} className="-ml-0.5" />
                           {c.hostId && m.senderId === c.hostId ? <AdminTag /> : null}
                         </p>
                       ) : null}

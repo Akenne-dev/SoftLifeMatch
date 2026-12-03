@@ -102,8 +102,8 @@ function MatchesContent() {
                       <div className="space-y-2 p-4">
                         <div className="flex flex-wrap items-center gap-2">
                           <p className="font-display text-lg font-bold text-ink">
-                            {l.profile.displayName} <VerifiedTick verified={l.profile.isPhotoVerified} />
-                            {l.profile.age ? `, ${l.profile.age}` : ""}
+                            {l.profile.displayName}
+                            {l.profile.age ? `, ${l.profile.age}` : ""} <VerifiedTick verified={l.profile.isPhotoVerified} />
                           </p>
                           <Badge tone={l.mode === "DATING" ? "coral" : "lavender"}>{l.mode === "DATING" ? "Interested in dating" : "Wants to be friends"}</Badge>
                         </div>

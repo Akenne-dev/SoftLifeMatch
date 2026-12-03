@@ -266,6 +266,7 @@ export const HomeQuery = graphql(`
         counterpart {
           id
           displayName
+          isPhotoVerified
           avatarSeed
           photos {
             id

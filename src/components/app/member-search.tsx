@@ -1,5 +1,6 @@
 "use client";
 
+import { VerifiedTick } from "@/components/app/common";
 import { Search, Users } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -48,7 +49,7 @@ export function MemberSearch({ countryCode }: { countryCode: string }) {
                 <span className="block p-3">
                   <span className="block truncate font-display font-bold text-ink">
                     {m.displayName}
-                    {m.age ? `, ${m.age}` : ""}
+                    {m.age ? `, ${m.age}` : ""} <VerifiedTick verified={m.isPhotoVerified} />
                   </span>
                   <span className="block truncate text-xs text-ink-muted">{m.city ?? "Location hidden"}</span>
                 </span>

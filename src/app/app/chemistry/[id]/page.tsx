@@ -129,8 +129,8 @@ export default function ChemistrySessionPage() {
                 <ProfileArt seed={s.partner.profile.avatarSeed} name={s.partner.profile.displayName} photoUrl={s.partner.profile.photos[0]?.url} className="size-20 text-xl" />
                 <div>
                   <p className="font-display text-xl font-bold text-ink">
-                    {s.partner.profile.displayName} <VerifiedTick verified={s.partner.profile.isPhotoVerified} />
-                    {s.partner.profile.age ? `, ${s.partner.profile.age}` : ""}
+                    {s.partner.profile.displayName}
+                    {s.partner.profile.age ? `, ${s.partner.profile.age}` : ""} <VerifiedTick verified={s.partner.profile.isPhotoVerified} />
                   </p>
                   <div className="mt-1 flex flex-wrap gap-1">
                     <TrustBadges verified={s.partner.profile.isPhotoVerified} />
