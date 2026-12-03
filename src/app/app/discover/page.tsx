@@ -228,8 +228,8 @@ export default function DiscoverPage() {
                 {upNext.map((c) => (
                   <li key={c.profile.id + c.mode} className="flex items-center justify-between gap-3 rounded-xl bg-canvas px-3 py-2 text-sm">
                     <span className="font-semibold text-ink">
-                      {c.profile.displayName} <VerifiedTick verified={c.profile.isPhotoVerified} />
-                      {c.profile.age ? `, ${c.profile.age}` : ""}
+                      {c.profile.displayName}
+                      {c.profile.age ? `, ${c.profile.age}` : ""} <VerifiedTick verified={c.profile.isPhotoVerified} />
                     </span>
                     <span className="truncate text-xs text-ink-muted">{c.reasons[0]?.label ?? c.strength}</span>
                   </li>

@@ -10,18 +10,18 @@ export interface Burst {
   title: string;
 }
 
-const DURATION_MS = 4000;
+const DURATION_MS = 2500;
 
 /** Fixed positions (percentages and timings), so every burst is lively but predictable. */
 const PIECES = Array.from({ length: 24 }, (_, i) => ({
   left: (i * 37 + 7) % 100,
-  delay: ((i * 13) % 24) / 14,
+  delay: ((i * 13) % 24) / 40,
   size: 1.6 + ((i * 7) % 5) * 0.45,
   drift: ((i % 7) - 3) * 14,
   spin: ((i % 5) - 2) * 25,
 }));
 
-/** A four-second celebration over the chat when a gift arrives: many of the gift floating up, and one large in the middle. */
+/** A 2.5-second celebration over the chat when a gift arrives: many of the gift floating up, and one large in the middle. */
 export function GiftBurst({ burst, onDone }: { burst: Burst | null; onDone: () => void }) {
   const reduce = useReducedMotion();
 
@@ -45,7 +45,7 @@ export function GiftBurst({ burst, onDone }: { burst: Burst | null; onDone: () =
                   style={{ left: `${p.left}%`, fontSize: `${p.size}rem` }}
                   initial={{ y: 60, x: 0, opacity: 0, rotate: 0 }}
                   animate={{ y: "-95vh", x: p.drift, opacity: [0, 1, 1, 0], rotate: p.spin }}
-                  transition={{ duration: 2.2, delay: p.delay, ease: "easeOut" }}
+                  transition={{ duration: 1.6, delay: p.delay, ease: "easeOut" }}
                 >
                   {burst.emoji}
                 </motion.span>

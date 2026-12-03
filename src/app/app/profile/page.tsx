@@ -6,7 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { useMutation, useQuery } from "urql";
-import { PageHeader, TrustBadges } from "@/components/app/common";
+import { PageHeader, VerifiedTick } from "@/components/app/common";
 import { GetVerifiedCard } from "@/components/app/get-verified";
 import { CityField, CountryField } from "@/components/app/location-fields";
 import { PhotoManager } from "@/components/app/photo-manager";
@@ -151,7 +151,7 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
     <div className="space-y-6">
       <PageHeader
         eyebrow="Your profile"
-        title={p.displayName}
+        title={<>{p.displayName} <VerifiedTick verified={p.isPhotoVerified} /></>}
         description="Choose what you share. Your email, phone, birthday and exact location are never shown."
         actions={
           <Button asChild variant="outline">
@@ -165,15 +165,10 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
         <Card className="space-y-3 p-5">
           <div className="flex flex-wrap items-center gap-3">
             <p className="font-display font-bold text-ink">{completion.percent}% complete</p>
-            <TrustBadges verified={p.isPhotoVerified} />
           </div>
           <Progress value={completion.percent} label="Profile completion" />
           <ProfileNext missing={completion.missing} />
         </Card>
-      ) : p.isPhotoVerified ? (
-        <div>
-          <TrustBadges verified />
-        </div>
       ) : null}
       {!p.isPhotoVerified ? <GetVerifiedCard compact /> : null}
 

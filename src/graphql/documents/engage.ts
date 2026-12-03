@@ -110,6 +110,7 @@ export const GiftsQuery = graphql(`
         counterpart {
           id
           displayName
+          isPhotoVerified
           avatarSeed
           photos {
             id
@@ -125,6 +126,7 @@ export const GiftsQuery = graphql(`
         otherProfile {
           id
           displayName
+          isPhotoVerified
           avatarSeed
           photos {
             id

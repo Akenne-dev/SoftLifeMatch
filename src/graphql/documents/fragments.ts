@@ -11,6 +11,7 @@ export const ProfileCardFields = graphql(`
     avatarSeed
     isPhotoVerified
     intentions
+    energyLevels
     datingEnabled
     friendshipEnabled
     lastActiveLabel
@@ -170,6 +171,7 @@ export const MessageFields = graphql(`
     sender {
       id
       displayName
+      isPhotoVerified
       avatarSeed
       photos {
         id

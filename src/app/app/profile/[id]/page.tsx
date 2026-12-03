@@ -161,8 +161,8 @@ export default function ProfileViewPage() {
               {p.lastActiveLabel ? <Badge tone="mint">{p.lastActiveLabel}</Badge> : null}
             </div>
             <h1 className="mt-2 font-display text-4xl font-extrabold text-ink">
-              {p.displayName} <VerifiedTick verified={p.isPhotoVerified} />
-              {p.age ? <span className="font-bold text-ink-muted">, {p.age}</span> : null}
+              {p.displayName}
+              {p.age ? <span className="font-bold text-ink-muted">, {p.age}</span> : null} <VerifiedTick verified={p.isPhotoVerified} />
             </h1>
             <p className="mt-1 flex flex-wrap items-center gap-x-3 text-ink-muted">
               {p.city ? (

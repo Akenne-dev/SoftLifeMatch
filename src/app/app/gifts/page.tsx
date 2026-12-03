@@ -70,7 +70,7 @@ export default function GiftsPage() {
               {data.myMatches.nodes.map((m) =>
                 m.otherProfile ? (
                   <option key={m.id} value={m.otherProfile.id}>
-                    {m.otherProfile.displayName} ({m.mode === "DATING" ? "dating" : "friends"})
+                    {m.otherProfile.displayName}{m.otherProfile.isPhotoVerified ? " ✔" : ""} ({m.mode === "DATING" ? "dating" : "friends"})
                   </option>
                 ) : null,
               )}
@@ -171,7 +171,7 @@ export default function GiftsPage() {
                       <span className={cn("grid size-11 place-items-center rounded-xl", TONE_CLASSES[g.gift.tone])}>
                         <span aria-hidden className="text-2xl leading-none">{g.gift.icon}</span>
                       </span>
-                      {g.counterpart ? <Avatar seed={g.counterpart.avatarSeed} name={g.counterpart.displayName} photoUrl={g.counterpart.photos[0]?.url} size={32} /> : null}
+                      {g.counterpart ? <Avatar seed={g.counterpart.avatarSeed} name={g.counterpart.displayName} photoUrl={g.counterpart.photos[0]?.url} size={32} verified={g.counterpart.isPhotoVerified} /> : null}
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-semibold text-ink">
                           {tab === "received" ? `${g.counterpart?.displayName ?? "Someone"} sent you ${g.gift.name}` : `You sent ${g.counterpart?.displayName ?? "someone"} ${g.gift.name}`}

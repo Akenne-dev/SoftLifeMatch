@@ -67,7 +67,7 @@ export default function HomePage() {
         <div className="relative max-w-xl">
           <p className="text-sm font-bold text-ink/70">{modeCopy}</p>
           <h1 className="mt-1 font-display text-3xl font-extrabold text-ink sm:text-4xl">
-            {greeting()}, {me.profile?.displayName}
+            {greeting()}, {me.profile?.displayName} <VerifiedTick verified={me.profile?.isPhotoVerified} />
           </h1>
           <p className="mt-2 text-ink/80">
             {data.unreadCounts.messages ? `${data.unreadCounts.messages} unread ${data.unreadCounts.messages === 1 ? "message" : "messages"}` : "No unread messages"}

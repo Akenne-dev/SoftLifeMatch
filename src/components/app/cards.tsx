@@ -35,8 +35,8 @@ export function DiscoveryCardView({
         <ProfileArt seed={p.avatarSeed} name={p.displayName} photoUrl={p.photos[0]?.url} className={cn("w-full text-5xl", compact ? "aspect-[4/3]" : "aspect-[4/5]")} rounded="rounded-none" />
         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent p-5 pt-20 text-white">
           <p className="font-display text-2xl font-extrabold">
-            {p.displayName} <VerifiedTick verified={p.isPhotoVerified} className="text-sky-300" />
-            {p.age ? `, ${p.age}` : ""}
+            {p.displayName}
+            {p.age ? `, ${p.age}` : ""} <VerifiedTick verified={p.isPhotoVerified} />
           </p>
           <p className="mt-0.5 flex flex-wrap items-center gap-x-3 text-sm text-white/85">
             {p.city ? (
@@ -58,7 +58,7 @@ export function DiscoveryCardView({
         <span className="absolute right-3 top-3 rounded-full bg-surface/90 px-2.5 py-1 text-xs font-bold text-ink">{card.strength}</span>
       </Link>
       <div className="space-y-4 p-5">
-        <IntentionBadges intentions={p.intentions} />
+        <IntentionBadges intentions={p.intentions} energy={p.energyLevels} />
         {card.reasons.length ? (
           <ul className="space-y-1.5" aria-label="Why you're seeing this profile">
             {card.reasons.map((r) => (
