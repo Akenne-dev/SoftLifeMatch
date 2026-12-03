@@ -260,6 +260,8 @@ export type AdminVerification = {
   id: Scalars['ID']['output'];
   kind: Scalars['String']['output'];
   poseHint?: Maybe<Scalars['String']['output']>;
+  /** True when the member is on a plan with priority verification review. */
+  priority: Scalars['Boolean']['output'];
   status: Scalars['String']['output'];
   user: AdminUserSummary;
 };
@@ -1155,6 +1157,8 @@ export type Mutation = {
   uploadProfilePhoto: Photo;
   upsertPrompts: Profile;
   verifyEmail: Viewer;
+  /** Checks with Paystack whether a payment went through when the member returns from checkout, and activates their plan if it did. */
+  verifyPayment: Scalars['String']['output'];
   verifyPhone: Viewer;
   withdrawActivityRequest: Activity;
 };
@@ -1679,6 +1683,11 @@ export type MutationUpsertPromptsArgs = {
 
 export type MutationVerifyEmailArgs = {
   token: Scalars['String']['input'];
+};
+
+
+export type MutationVerifyPaymentArgs = {
+  reference: Scalars['String']['input'];
 };
 
 
@@ -2428,6 +2437,8 @@ export type VerificationStatus = {
   kind: Scalars['String']['output'];
   poseHint?: Maybe<Scalars['String']['output']>;
   reviewNote?: Maybe<Scalars['String']['output']>;
+  /** True once the member has sent their selfie and it is waiting for a moderator. */
+  selfieSubmitted: Scalars['Boolean']['output'];
   status: Scalars['String']['output'];
 };
 
@@ -3069,6 +3080,7 @@ export type AdminVerificationResolvers<ContextType = GraphQLContext, ParentType 
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   kind?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   poseHint?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  priority?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   status?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   user?: Resolver<ResolversTypes['AdminUserSummary'], ParentType, ContextType>;
 };
@@ -3682,6 +3694,7 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   uploadProfilePhoto?: Resolver<ResolversTypes['Photo'], ParentType, ContextType, RequireFields<MutationUploadProfilePhotoArgs, 'uploadToken'>>;
   upsertPrompts?: Resolver<ResolversTypes['Profile'], ParentType, ContextType, RequireFields<MutationUpsertPromptsArgs, 'prompts'>>;
   verifyEmail?: Resolver<ResolversTypes['Viewer'], ParentType, ContextType, RequireFields<MutationVerifyEmailArgs, 'token'>>;
+  verifyPayment?: Resolver<ResolversTypes['String'], ParentType, ContextType, RequireFields<MutationVerifyPaymentArgs, 'reference'>>;
   verifyPhone?: Resolver<ResolversTypes['Viewer'], ParentType, ContextType, RequireFields<MutationVerifyPhoneArgs, 'code'>>;
   withdrawActivityRequest?: Resolver<ResolversTypes['Activity'], ParentType, ContextType, RequireFields<MutationWithdrawActivityRequestArgs, 'activityId'>>;
 };
@@ -4000,6 +4013,7 @@ export type VerificationStatusResolvers<ContextType = GraphQLContext, ParentType
   kind?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   poseHint?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   reviewNote?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  selfieSubmitted?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   status?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
 };
 

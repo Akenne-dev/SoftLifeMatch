@@ -60,6 +60,7 @@ export const SettingsQuery = graphql(`
     }
     myVerification {
       status
+      selfieSubmitted
       poseHint
       reviewNote
       createdAt
@@ -354,6 +355,7 @@ export const VerificationQueueQuery = graphql(`
       id
       kind
       status
+      priority
       poseHint
       evidenceUrl
       evidenceSeed

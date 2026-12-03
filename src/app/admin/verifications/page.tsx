@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { useMutation, useQuery } from "urql";
 import { Button } from "@/components/ui/button";
 import { ProfileArt } from "@/components/ui/profile-art";
-import { Card, EmptyState, ErrorNotice, Input, Skeleton } from "@/components/ui/primitives";
+import { Badge, Card, EmptyState, ErrorNotice, Input, Skeleton } from "@/components/ui/primitives";
 import { errorMessage } from "@/graphql/client";
 import { ReviewVerificationMutation, VerificationQueueQuery } from "@/graphql/documents/trust";
 import { timeAgo } from "@/lib/utils";
@@ -48,7 +48,10 @@ export default function VerificationsPage() {
                   <ProfileArt seed={v.evidenceSeed ?? v.id} name={v.user.displayName} className="size-32 text-xl" />
                 )}
                 <div className="min-w-0 text-sm">
-                  <p className="font-display text-lg font-bold text-ink">{v.user.displayName}</p>
+                  <p className="flex flex-wrap items-center gap-2 font-display text-lg font-bold text-ink">
+                    {v.user.displayName}
+                    {v.priority ? <Badge tone="accent">Priority (Premium)</Badge> : null}
+                  </p>
                   <p className="text-ink-muted">{v.user.email}</p>
                   <p className="mt-2 text-ink">
                     Requested pose: <strong>{v.poseHint}</strong>

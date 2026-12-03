@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { formatKobo } from "@/server/domain/gifts";
 import { audit } from "@/server/services/activityLog";
-import { initializePaystackTransaction } from "@/server/services/payments";
+import { processPaystackEvent } from "@/server/services/billing";
+import { initializePaystackTransaction, verifyPaystackTransaction } from "@/server/services/payments";
 import { requireViewer } from "../context";
 import { badInput, guard, notConfigured } from "../errors";
 import type { Resolvers } from "../generated/resolvers-types";
@@ -41,6 +42,21 @@ export const paymentResolvers: Resolvers = {
       }),
   },
   Mutation: {
+    verifyPayment: (_p, { reference }, ctx) =>
+      guard(async () => {
+        const viewer = requireViewer(ctx, { allowRestricted: true });
+        enforce("checkout", viewer.id);
+        const mine = await ctx.db.asService((q) => q.one<{ status: string }>(`select status from public.payments where reference = $1 and user_id = $2`, [reference, viewer.id]));
+        if (!mine) throw badInput("We couldn't find that payment.");
+        if (mine.status === "SUCCEEDED") return "SUCCEEDED";
+        const tx = await verifyPaystackTransaction(reference);
+        if (!tx) return "PENDING";
+        if (tx.status !== "success") return tx.status === "abandoned" || tx.status === "failed" ? "FAILED" : "PENDING";
+        // Same safe path as the webhook: amount and currency must match, and each payment is processed once.
+        await processPaystackEvent(ctx.db, { event: "charge.success", data: { id: tx.id, reference: tx.reference, amount: tx.amount, currency: tx.currency, status: tx.status } });
+        const after = await ctx.db.asService((q) => q.one<{ status: string }>(`select status from public.payments where reference = $1`, [reference]));
+        return after?.status ?? "PENDING";
+      }),
     createCheckout: (_p, { planCode }, ctx) =>
       guard(async () => {
         const viewer = requireViewer(ctx);

@@ -328,14 +328,14 @@ export const profileResolvers: Resolvers = {
     profilePromptCatalogue: () => PROFILE_PROMPTS,
     myVerification: async (_p, _a, ctx) => {
       const viewer = requireViewer(ctx, { allowRestricted: true });
-      const rows = await ctx.db.asUser(viewer.id, (q) =>
-        q.query<{ kind: string; status: string; pose_hint: string | null; review_note: string | null; created_at: Date }>(
-          `select kind, status, pose_hint, review_note, created_at from public.verification_records
+      const rows = await ctx.db.asService((q) =>
+        q.query<{ kind: string; status: string; pose_hint: string | null; review_note: string | null; created_at: Date; submitted: boolean }>(
+          `select kind, status, pose_hint, review_note, created_at, (evidence_path is not null) as submitted from public.verification_records
            where user_id = $1 and kind = 'PHOTO' order by created_at desc limit 5`,
           [viewer.id],
         ),
       );
-      return rows.map((r) => ({ kind: r.kind, status: r.status, poseHint: r.pose_hint, reviewNote: r.review_note, createdAt: r.created_at }));
+      return rows.map((r) => ({ kind: r.kind, status: r.status, poseHint: r.pose_hint, reviewNote: r.review_note, selfieSubmitted: r.submitted, createdAt: r.created_at }));
     },
     loveDnaQuestions: async (_p, _a, ctx) => {
       requireViewer(ctx);
@@ -648,20 +648,20 @@ export const profileResolvers: Resolvers = {
       guard(async () => {
         const viewer = requireViewer(ctx);
         const row = await ctx.db.asService(async (q) => {
-          const pending = await q.one<{ kind: string; status: string; pose_hint: string | null; review_note: string | null; created_at: Date }>(
-            `select kind, status, pose_hint, review_note, created_at from public.verification_records
+          const pending = await q.one<{ kind: string; status: string; pose_hint: string | null; review_note: string | null; created_at: Date; submitted: boolean }>(
+            `select kind, status, pose_hint, review_note, created_at, (evidence_path is not null) as submitted from public.verification_records
              where user_id = $1 and kind = 'PHOTO' and status = 'PENDING' order by created_at desc limit 1`,
             [viewer.id],
           );
           if (pending) return pending;
           const pose = POSE_HINTS[Math.floor(Math.random() * POSE_HINTS.length)];
-          return q.one<{ kind: string; status: string; pose_hint: string | null; review_note: string | null; created_at: Date }>(
+          return q.one<{ kind: string; status: string; pose_hint: string | null; review_note: string | null; created_at: Date; submitted: boolean }>(
             `insert into public.verification_records (user_id, kind, pose_hint) values ($1, 'PHOTO', $2)
-             returning kind, status, pose_hint, review_note, created_at`,
+             returning kind, status, pose_hint, review_note, created_at, false as submitted`,
             [viewer.id, pose],
           );
         });
-        return { kind: row!.kind, status: row!.status, poseHint: row!.pose_hint, reviewNote: row!.review_note, createdAt: row!.created_at };
+        return { kind: row!.kind, status: row!.status, poseHint: row!.pose_hint, reviewNote: row!.review_note, selfieSubmitted: row!.submitted, createdAt: row!.created_at };
       }),
 
     submitPhotoVerification: (_p, { uploadToken }, ctx) =>
@@ -695,7 +695,7 @@ export const profileResolvers: Resolvers = {
           return updated;
         });
         await publishNotificationsSince(ctx.db, ctx.pubsub, staffIds, since, viewer.id);
-        return { kind: row.kind, status: row.status, poseHint: row.pose_hint, reviewNote: row.review_note, createdAt: row.created_at };
+        return { kind: row.kind, status: row.status, poseHint: row.pose_hint, reviewNote: row.review_note, selfieSubmitted: true, createdAt: row.created_at };
       }),
 
     submitLoveDnaAnswers: (_p, { answers }, ctx) =>

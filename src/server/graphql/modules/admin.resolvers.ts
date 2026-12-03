@@ -348,9 +348,12 @@ export const adminResolvers: Resolvers = {
       guard(async () => {
         requireRole(ctx, "MODERATOR");
         const rows = await ctx.db.asService((q) =>
-          q.query<{ id: string; user_id: string; kind: string; status: string; pose_hint: string | null; evidence_path: string; created_at: Date }>(
-            `select id, user_id, kind, status, pose_hint, evidence_path, created_at from public.verification_records
-             where kind = 'PHOTO' and status = 'PENDING' and evidence_path is not null order by created_at`,
+          q.query<{ id: string; user_id: string; kind: string; status: string; pose_hint: string | null; evidence_path: string; created_at: Date; priority: boolean }>(
+            `select v.id, v.user_id, v.kind, v.status, v.pose_hint, v.evidence_path, v.created_at,
+                    exists (select 1 from public.subscriptions s join public.subscription_plans p on p.id = s.plan_id
+                            where s.user_id = v.user_id and s.status = 'ACTIVE' and p.code = 'PREMIUM' and (s.current_period_end is null or s.current_period_end > now())) as priority
+             from public.verification_records v
+             where v.kind = 'PHOTO' and v.status = 'PENDING' and v.evidence_path is not null order by priority desc, v.created_at`,
           ),
         );
         return Promise.all(
@@ -360,6 +363,7 @@ export const adminResolvers: Resolvers = {
             kind: r.kind,
             status: r.status,
             poseHint: r.pose_hint,
+            priority: r.priority,
             evidenceUrl: await mediaUrl(r.evidence_path),
             evidenceSeed: r.evidence_path.startsWith("generated:") ? r.evidence_path.slice(10) : null,
             createdAt: r.created_at,
@@ -616,6 +620,7 @@ export const adminResolvers: Resolvers = {
           kind: record.kind,
           status: approve ? "APPROVED" : "REJECTED",
           poseHint: record.pose_hint,
+          priority: false,
           evidenceUrl: await mediaUrl(record.evidence_path),
           evidenceSeed: record.evidence_path?.startsWith("generated:") ? record.evidence_path.slice(10) : null,
           createdAt: record.created_at,

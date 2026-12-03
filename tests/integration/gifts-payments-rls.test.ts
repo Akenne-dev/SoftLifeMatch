@@ -153,6 +153,23 @@ describe("payments: honest when unconfigured, idempotent webhooks", () => {
     expect(state).toEqual({ succeeded: 1, active: 1 });
   });
 
+  it("a paid plan credits premium gifts and ends after its 30 days", async () => {
+    const { id, client } = await registerAndOnboard(app, { name: "Subscriber" });
+    await app.db.asService(async (q) => {
+      const plan = await q.one<{ id: string }>(`select id from public.subscription_plans where code = 'PREMIUM'`);
+      await q.query(`insert into public.payments (user_id, plan_id, reference, amount_kobo) values ($1, $2, 'ref_perks', 500000)`, [id, plan!.id]);
+    });
+    expect(await processPaystackEvent(app.db, { event: "charge.success", data: { id: 993, reference: "ref_perks", amount: 500000, currency: "NGN", status: "success" } })).toBe("PROCESSED");
+    expect(await quantity(app, id, "luxury-bouquet")).toBe(3);
+    expect(await quantity(app, id, "fireworks")).toBe(3);
+    const now = await client.ok<{ subscriptionStatus: { isPaid: boolean; plan: { code: string } } }>(`{ subscriptionStatus { isPaid plan { code } } }`);
+    expect(now.subscriptionStatus).toMatchObject({ isPaid: true, plan: { code: "PREMIUM" } });
+    // Once the 30 days are up, they're back on the free plan.
+    await app.db.asService((q) => q.query(`update public.subscriptions set current_period_end = now() - interval '1 day' where user_id = $1`, [id]));
+    const later = await client.ok<{ subscriptionStatus: { isPaid: boolean; plan: { code: string } } }>(`{ subscriptionStatus { isPaid plan { code } } }`);
+    expect(later.subscriptionStatus).toMatchObject({ isPaid: false, plan: { code: "FREE" } });
+  });
+
   it("rejects a webhook whose amount doesn't match the order", async () => {
     const { id } = await registerAndOnboard(app, { name: "Tamper" });
     await app.db.asService(async (q) => {

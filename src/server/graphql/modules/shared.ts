@@ -94,7 +94,7 @@ export async function loadSubscriptionStatus(
     q.one<SubscriptionPlanModel & { status: string; current_period_end: Date | null }>(
       `select p.id, p.code, p.name, p.description, p.price_kobo, p.interval, p.features, p.provider_plan_code, s.status, s.current_period_end
        from public.subscriptions s join public.subscription_plans p on p.id = s.plan_id
-       where s.user_id = $1 and s.status = 'ACTIVE' limit 1`,
+       where s.user_id = $1 and s.status = 'ACTIVE' and (s.current_period_end is null or s.current_period_end > now()) order by s.created_at desc limit 1`,
       [userId],
     ),
   );
