@@ -144,6 +144,8 @@ export const paymentTypeDefs = /* GraphQL */ `
 
   extend type Mutation {
     createCheckout(planCode: PlanCode!): CheckoutSession!
+    "Checks with Paystack whether a payment went through when the member returns from checkout, and activates their plan if it did."
+    verifyPayment(reference: String!): String!
   }
 `;
 
@@ -285,6 +287,8 @@ export const adminTypeDefs = /* GraphQL */ `
     kind: String!
     status: String!
     poseHint: String
+    "True when the member is on a plan with priority verification review."
+    priority: Boolean!
     evidenceUrl: String
     evidenceSeed: String
     createdAt: DateTime!

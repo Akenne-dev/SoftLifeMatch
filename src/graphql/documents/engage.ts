@@ -535,6 +535,7 @@ export const MyProfileQuery = graphql(`
     }
     myVerification {
       status
+      selfieSubmitted
       poseHint
       reviewNote
       createdAt
@@ -669,6 +670,12 @@ export const PremiumQuery = graphql(`
       planName
       createdAt
     }
+  }
+`);
+
+export const VerifyPaymentMutation = graphql(`
+  mutation VerifyPayment($reference: String!) {
+    verifyPayment(reference: $reference)
   }
 `);
 

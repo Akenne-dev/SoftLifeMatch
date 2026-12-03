@@ -133,6 +133,8 @@ export const profileTypeDefs = /* GraphQL */ `
     status: String!
     poseHint: String
     reviewNote: String
+    "True once the member has sent their selfie and it is waiting for a moderator."
+    selfieSubmitted: Boolean!
     createdAt: DateTime
   }
 

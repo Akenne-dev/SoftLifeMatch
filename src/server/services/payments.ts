@@ -23,6 +23,16 @@ export function verifyPaystackSignature(rawBody: string, signature: string | nul
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
+/** Asks Paystack directly whether a payment went through. Used when the member comes back from checkout. */
+export async function verifyPaystackTransaction(reference: string): Promise<{ id: number | string; status: string; amount: number; currency: string; reference: string } | null> {
+  const e = env();
+  if (!e.PAYSTACK_SECRET_KEY) throw notConfigured("paystack", "Payments aren't available yet.");
+  const res = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, { headers: { Authorization: `Bearer ${e.PAYSTACK_SECRET_KEY}` } });
+  const json = (await res.json()) as { status?: boolean; data?: { id: number | string; status: string; amount: number; currency: string; reference: string } };
+  if (!res.ok || !json.status || !json.data) return null;
+  return json.data;
+}
+
 export async function initializePaystackTransaction(input: {
   email: string;
   amountKobo: number;

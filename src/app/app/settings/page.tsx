@@ -253,6 +253,11 @@ export default function SettingsPage() {
             </p>
             {me.profile?.isPhotoVerified ? (
               <p className="mt-1 text-sm text-success">You&apos;re photo verified.</p>
+            ) : verification?.status === "PENDING" && verification.selfieSubmitted ? (
+              <div role="status" className="mt-2 space-y-1 rounded-xl border border-success/30 bg-success/10 p-3 text-sm text-ink">
+                <p className="font-semibold">Verification sent ✔</p>
+                <p className="text-ink-muted">Your selfie is with our team. An admin will review it soon and you&apos;ll get a notification as soon as it&apos;s done. Nothing else to do for now.</p>
+              </div>
             ) : verification?.status === "PENDING" ? (
               <div className="mt-2 space-y-2 text-sm text-ink">
                 <p>
@@ -272,7 +277,7 @@ export default function SettingsPage() {
                       const token = await uploadFile(client, file, "VERIFICATION");
                       const res = await submitPhoto({ uploadToken: token });
                       if (res.error) throw new Error(errorMessage(res.error));
-                      toast.success("Submitted for review");
+                      toast.success("Verification sent. An admin will review your selfie soon.", { duration: 6000 });
                       reload();
                     } catch (err) {
                       toast.error((err as Error).message);
@@ -284,7 +289,7 @@ export default function SettingsPage() {
                 <Button size="sm" variant="accent" onClick={() => selfieRef.current?.click()} disabled={uploadingSelfie || photoState.fetching}>
                   {uploadingSelfie ? <Loader2 className="animate-spin" /> : <Camera />} Upload selfie
                 </Button>
-                <p className="text-xs text-ink-muted">If you&apos;ve already uploaded, it&apos;s waiting for a moderator. You&apos;ll be notified.</p>
+                <p className="text-xs text-ink-muted">After you upload, a moderator reviews it and you&apos;ll be notified.</p>
               </div>
             ) : (
               <div className="mt-2 text-sm text-ink">

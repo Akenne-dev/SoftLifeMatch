@@ -47,6 +47,19 @@ export async function processPaystackEvent(db: Database, evt: PaystackEvent): Pr
         [payment.user_id, payment.plan_id],
       );
     }
+    // The perks: premium gifts to send. Plus gets 2 of each everyday premium gift, Premium gets 3 of every premium gift.
+    if (payment.plan_id) {
+      const plan = await q.one<{ code: string }>(`select code from public.subscription_plans where id = $1`, [payment.plan_id]);
+      const each = plan?.code === "PREMIUM" ? 3 : plan?.code === "PLUS" ? 2 : 0;
+      if (each > 0) {
+        await q.query(
+          `insert into public.gift_inventory (user_id, gift_id, quantity)
+           select $1, id, $2 from public.gifts where is_premium and active and ($3 or not romantic)
+           on conflict (user_id, gift_id) do update set quantity = public.gift_inventory.quantity + excluded.quantity, updated_at = now()`,
+          [payment.user_id, each, plan?.code === "PREMIUM"],
+        );
+      }
+    }
     await audit(q, { actorId: payment.user_id, action: "billing.payment_succeeded", targetType: "payment", targetId: payment.id });
     await notify(q, { userId: payment.user_id, kind: "PAYMENT", title: "Payment confirmed", body: "Thank you! Your plan is now active.", link: "/app/premium" });
     return "PROCESSED";

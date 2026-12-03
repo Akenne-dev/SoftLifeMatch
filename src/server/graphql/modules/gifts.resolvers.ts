@@ -49,9 +49,9 @@ export const giftResolvers: Resolvers = {
     priceKobo: (g) => g.price_kobo,
     priceLabel: (g) => (g.price_kobo ? formatKobo(g.price_kobo) : null),
     weeklyAllowance: (g) => g.weekly_allowance,
-    // Premium gifts need verified payments, which are not live yet.
-    available: (g) => g.active && !g.is_premium,
-    availabilityNote: (g) => (!g.active ? "Coming soon with partner venues." : g.is_premium ? "Premium gifts open once secure payments launch." : null),
+    // Premium gifts come with a paid plan: they only show up in your collection after a verified payment.
+    available: (g) => g.active,
+    availabilityNote: (g) => (!g.active ? "Coming soon with partner venues." : g.is_premium ? "Comes with the Plus and Premium plans." : null),
   },
 
   GiftTransaction: {
