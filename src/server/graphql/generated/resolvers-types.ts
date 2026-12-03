@@ -1055,6 +1055,7 @@ export type Mutation = {
   /** Admins only. Sends a notification to every active member and returns how many received it. */
   adminSendAnnouncement: Scalars['Int']['output'];
   advanceChemistryStage: ChemistrySession;
+  answerSoftCashRequest: SoftCashWallet;
   answerVibeCheck: VibeAnswerResult;
   approveActivityRequest: Activity;
   banUser: AdminUserSummary;
@@ -1112,6 +1113,8 @@ export type Mutation = {
   requestPasswordReset: VerificationDispatch;
   requestPhoneVerification: VerificationDispatch;
   requestPhotoVerification: VerificationStatus;
+  /** Abeg: ask someone for pretend money. */
+  requestSoftCash: Scalars['Boolean']['output'];
   requestToJoinActivity: Activity;
   resetPassword: Scalars['Boolean']['output'];
   respondToDoubleDateInvite: DoubleDateGroup;
@@ -1204,6 +1207,12 @@ export type MutationAdminSendAnnouncementArgs = {
 
 export type MutationAdvanceChemistryStageArgs = {
   sessionId: Scalars['ID']['input'];
+};
+
+
+export type MutationAnswerSoftCashRequestArgs = {
+  accept: Scalars['Boolean']['input'];
+  id: Scalars['ID']['input'];
 };
 
 
@@ -1451,6 +1460,13 @@ export type MutationRequestPasswordResetArgs = {
 
 export type MutationRequestPhoneVerificationArgs = {
   phone: Scalars['String']['input'];
+};
+
+
+export type MutationRequestSoftCashArgs = {
+  amount: Scalars['Float']['input'];
+  note?: InputMaybe<Scalars['String']['input']>;
+  targetId: Scalars['ID']['input'];
 };
 
 
@@ -2020,6 +2036,7 @@ export type Query = {
   myReports: Array<Report>;
   mySoftCash: SoftCashWallet;
   mySoftCashHistory: Array<SoftCashTransfer>;
+  mySoftCashRequests: Array<SoftCashRequest>;
   myStreaks: Array<Streak>;
   myVerification: Array<VerificationStatus>;
   notifications: NotificationConnection;
@@ -2344,6 +2361,16 @@ export type SoftCashRanking = {
   profile: Profile;
   rank: Scalars['Int']['output'];
   title?: Maybe<Scalars['String']['output']>;
+};
+
+/** Someone asking you for pretend money. You can dash it or ignore it. */
+export type SoftCashRequest = {
+  __typename?: 'SoftCashRequest';
+  amount: Scalars['Float']['output'];
+  createdAt: Scalars['DateTime']['output'];
+  from: Profile;
+  id: Scalars['ID']['output'];
+  note?: Maybe<Scalars['String']['output']>;
 };
 
 export type SoftCashStyle =
@@ -2802,6 +2829,7 @@ export type ResolversTypes = {
   SignedUpload: ResolverTypeWrapper<SignedUpload>;
   SoftCashBoard: SoftCashBoard;
   SoftCashRanking: ResolverTypeWrapper<Omit<SoftCashRanking, 'profile'> & { profile: ResolversTypes['Profile'] }>;
+  SoftCashRequest: ResolverTypeWrapper<Omit<SoftCashRequest, 'from'> & { from: ResolversTypes['Profile'] }>;
   SoftCashStyle: SoftCashStyle;
   SoftCashTransfer: ResolverTypeWrapper<Omit<SoftCashTransfer, 'counterpart'> & { counterpart: ResolversTypes['Profile'] }>;
   SoftCashWallet: ResolverTypeWrapper<SoftCashWallet>;
@@ -2959,6 +2987,7 @@ export type ResolversParentTypes = {
   SendMessageInput: SendMessageInput;
   SignedUpload: SignedUpload;
   SoftCashRanking: Omit<SoftCashRanking, 'profile'> & { profile: ResolversParentTypes['Profile'] };
+  SoftCashRequest: Omit<SoftCashRequest, 'from'> & { from: ResolversParentTypes['Profile'] };
   SoftCashTransfer: Omit<SoftCashTransfer, 'counterpart'> & { counterpart: ResolversParentTypes['Profile'] };
   SoftCashWallet: SoftCashWallet;
   Streak: Streak;
@@ -3669,6 +3698,7 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   adminRemovePhoto?: Resolver<ResolversTypes['PhotoRemovalResult'], ParentType, ContextType, RequireFields<MutationAdminRemovePhotoArgs, 'category' | 'countsAsStrike' | 'photoId'>>;
   adminSendAnnouncement?: Resolver<ResolversTypes['Int'], ParentType, ContextType, RequireFields<MutationAdminSendAnnouncementArgs, 'body' | 'title'>>;
   advanceChemistryStage?: Resolver<ResolversTypes['ChemistrySession'], ParentType, ContextType, RequireFields<MutationAdvanceChemistryStageArgs, 'sessionId'>>;
+  answerSoftCashRequest?: Resolver<ResolversTypes['SoftCashWallet'], ParentType, ContextType, RequireFields<MutationAnswerSoftCashRequestArgs, 'accept' | 'id'>>;
   answerVibeCheck?: Resolver<ResolversTypes['VibeAnswerResult'], ParentType, ContextType, RequireFields<MutationAnswerVibeCheckArgs, 'choice' | 'questionId'>>;
   approveActivityRequest?: Resolver<ResolversTypes['Activity'], ParentType, ContextType, RequireFields<MutationApproveActivityRequestArgs, 'requestId'>>;
   banUser?: Resolver<ResolversTypes['AdminUserSummary'], ParentType, ContextType, RequireFields<MutationBanUserArgs, 'reason' | 'userId'>>;
@@ -3722,6 +3752,7 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   requestPasswordReset?: Resolver<ResolversTypes['VerificationDispatch'], ParentType, ContextType, RequireFields<MutationRequestPasswordResetArgs, 'email'>>;
   requestPhoneVerification?: Resolver<ResolversTypes['VerificationDispatch'], ParentType, ContextType, RequireFields<MutationRequestPhoneVerificationArgs, 'phone'>>;
   requestPhotoVerification?: Resolver<ResolversTypes['VerificationStatus'], ParentType, ContextType>;
+  requestSoftCash?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationRequestSoftCashArgs, 'amount' | 'targetId'>>;
   requestToJoinActivity?: Resolver<ResolversTypes['Activity'], ParentType, ContextType, RequireFields<MutationRequestToJoinActivityArgs, 'activityId'>>;
   resetPassword?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationResetPasswordArgs, 'newPassword' | 'token'>>;
   respondToDoubleDateInvite?: Resolver<ResolversTypes['DoubleDateGroup'], ParentType, ContextType, RequireFields<MutationRespondToDoubleDateInviteArgs, 'accept' | 'groupId'>>;
@@ -3982,6 +4013,7 @@ export type QueryResolvers<ContextType = GraphQLContext, ParentType extends Reso
   myReports?: Resolver<Array<ResolversTypes['Report']>, ParentType, ContextType>;
   mySoftCash?: Resolver<ResolversTypes['SoftCashWallet'], ParentType, ContextType>;
   mySoftCashHistory?: Resolver<Array<ResolversTypes['SoftCashTransfer']>, ParentType, ContextType>;
+  mySoftCashRequests?: Resolver<Array<ResolversTypes['SoftCashRequest']>, ParentType, ContextType>;
   myStreaks?: Resolver<Array<ResolversTypes['Streak']>, ParentType, ContextType>;
   myVerification?: Resolver<Array<ResolversTypes['VerificationStatus']>, ParentType, ContextType>;
   notifications?: Resolver<ResolversTypes['NotificationConnection'], ParentType, ContextType, RequireFields<QueryNotificationsArgs, 'first' | 'unreadOnly'>>;
@@ -4036,6 +4068,14 @@ export type SoftCashRankingResolvers<ContextType = GraphQLContext, ParentType ex
   profile?: Resolver<ResolversTypes['Profile'], ParentType, ContextType>;
   rank?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   title?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+};
+
+export type SoftCashRequestResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['SoftCashRequest'] = ResolversParentTypes['SoftCashRequest']> = {
+  amount?: Resolver<ResolversTypes['Float'], ParentType, ContextType>;
+  createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
+  from?: Resolver<ResolversTypes['Profile'], ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  note?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
 };
 
 export type SoftCashTransferResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['SoftCashTransfer'] = ResolversParentTypes['SoftCashTransfer']> = {
@@ -4274,6 +4314,7 @@ export type Resolvers<ContextType = GraphQLContext> = {
   SafetyCheckin?: SafetyCheckinResolvers<ContextType>;
   SignedUpload?: SignedUploadResolvers<ContextType>;
   SoftCashRanking?: SoftCashRankingResolvers<ContextType>;
+  SoftCashRequest?: SoftCashRequestResolvers<ContextType>;
   SoftCashTransfer?: SoftCashTransferResolvers<ContextType>;
   SoftCashWallet?: SoftCashWalletResolvers<ContextType>;
   Streak?: StreakResolvers<ContextType>;

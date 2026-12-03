@@ -25,6 +25,22 @@ export const SoftCashPageQuery = graphql(`
       startingAmount
       nextRefillAt
     }
+    mySoftCashRequests {
+      id
+      amount
+      note
+      createdAt
+      from {
+        id
+        displayName
+        avatarSeed
+        isPhotoVerified
+        photos {
+          id
+          url
+        }
+      }
+    }
     mySoftCashHistory {
       id
       direction
@@ -66,6 +82,20 @@ export const SoftCashRankingFields = graphql(`
         id
         url
       }
+    }
+  }
+`);
+
+export const RequestSoftCashMutation = graphql(`
+  mutation RequestSoftCash($targetId: ID!, $amount: Float!, $note: String) {
+    requestSoftCash(targetId: $targetId, amount: $amount, note: $note)
+  }
+`);
+
+export const AnswerSoftCashRequestMutation = graphql(`
+  mutation AnswerSoftCashRequest($id: ID!, $accept: Boolean!) {
+    answerSoftCashRequest(id: $id, accept: $accept) {
+      balance
     }
   }
 `);

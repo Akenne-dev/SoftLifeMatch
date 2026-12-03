@@ -158,6 +158,7 @@ export default function ConversationPage() {
   const [, editMessage] = useMutation(EditMessageMutation);
   const [gifting, setGifting] = useState(false);
   const [dashing, setDashing] = useState(false);
+  const [spraying, setSpraying] = useState(false);
   const [replyTo, setReplyTo] = useState<MessageFieldsFragment | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
 
@@ -244,6 +245,7 @@ export default function ConversationPage() {
   const c = data?.conversation;
   if (!c) return <ErrorNotice message="This conversation isn't available." />;
   const other = c.otherProfile;
+  const host = c.kind === "ACTIVITY" && c.hostId ? c.members.find((m) => m.userId === c.hostId && !m.isMe)?.profile : null;
   const headerLink = c.matchId ? `/app/matches/${c.matchId}` : c.activityId ? `/app/activities/${c.activityId}` : null;
 
   return (
@@ -267,6 +269,11 @@ export default function ConversationPage() {
             {typingName ? <span className="font-semibold text-accent-ink">{typingName} is typing…</span> : c.kind === "MATCH" ? (other?.lastActiveLabel ?? (c.matchMode === "DATING" ? "Dating match" : "Friend")) : `${c.members.length} members`}
           </p>
         </div>
+        {host ? (
+          <Button type="button" size="sm" variant="soft" onClick={() => setSpraying(true)}>
+            <span aria-hidden>🎉</span> Spray host
+          </Button>
+        ) : null}
       </div>
 
       <div className="flex-1 overflow-y-auto px-4 py-4 sm:px-6" aria-live="polite" aria-relevant="additions">
@@ -477,6 +484,7 @@ export default function ConversationPage() {
         )}
       </div>
 
+      {host ? <SoftCashSender open={spraying} onOpenChange={setSpraying} recipient={{ id: host.id, name: host.displayName }} defaultStyle="SPRAY" title={`Spray ${host.displayName} for organising this! 🎉`} /> : null}
       {c.kind === "MATCH" && other ? <SoftCashSender open={dashing} onOpenChange={setDashing} recipient={{ id: other.id, name: other.displayName }} mode={c.matchMode ?? null} /> : null}
       {c.kind === "MATCH" && other ? <GiftPicker open={gifting} onOpenChange={setGifting} recipient={{ id: other.id, name: other.displayName }} mode={c.matchMode ?? null} celebrate={false} /> : null}
       <GiftBurst burst={burst} onDone={endBurst} />

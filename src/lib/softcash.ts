@@ -9,6 +9,8 @@ export const STYLE_INFO: Record<SoftCashStyleKey, { label: string; emoji: string
   SHOWER: { label: "Shower with love", emoji: "💖", hint: "For that special person", verb: "showered love on" },
 };
 
+export const ASK_NOTE_CHIPS = ["Abeg, for transport 🚌", "Small chops money 🍢", "Fuel money ⛽", "Data money 📶", "Abeg o, sapa dey 😅", "Rent is calling 🏠"];
+
 export const AMOUNT_CHIPS = [100_000, 1_000_000, 5_000_000, 10_000_000];
 
 export const NOTE_CHIPS = ["For the jollof 🍚", "Chop life 🍗", "Abeg collect am 🙏", "Na you biggest 🔥", "Oya, enjoy 😎", "No wahala o 🤝", "Gbam! 💥", "Omo, you fine o 😍", "You be correct person 💖", "Shine on ✨"];

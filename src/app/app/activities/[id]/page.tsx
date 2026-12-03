@@ -7,6 +7,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { useMutation, useQuery } from "urql";
 import { ReportDialog, VerifiedTick } from "@/components/app/common";
+import { SoftCashSender } from "@/components/app/softcash-sender";
 import { useShell } from "@/components/app/shell";
 import { Button } from "@/components/ui/button";
 import { Icon, TONE_CLASSES } from "@/components/ui/icon";
@@ -39,6 +40,7 @@ export default function ActivityDetailPage() {
   const [cancelState, cancel] = useMutation(CancelActivityMutation);
   const [reportState, report] = useMutation(ReportActivityMutation);
   const [joinOpen, setJoinOpen] = useState(false);
+  const [spraying, setSpraying] = useState(false);
   const [joinNote, setJoinNote] = useState("");
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [confirmCancel, setConfirmCancel] = useState(false);
@@ -208,6 +210,14 @@ export default function ActivityDetailPage() {
                 <Avatar seed={a.host.avatarSeed} name={a.host.displayName} photoUrl={a.host.photos[0]?.url} size={44} verified={a.host.isPhotoVerified} />
                 <span className="font-semibold text-ink">{a.host.displayName} <VerifiedTick verified={a.host.isPhotoVerified} /></span>
               </Link>
+            ) : null}
+            {a.host && !a.isHost ? (
+              <>
+                <Button className="mt-3 w-full" variant="soft" onClick={() => setSpraying(true)}>
+                  <span aria-hidden>🎉</span> Spray the host
+                </Button>
+                <SoftCashSender open={spraying} onOpenChange={setSpraying} recipient={{ id: a.host.id, name: a.host.displayName }} defaultStyle="SPRAY" title={`Spray ${a.host.displayName} for organising this! 🎉`} />
+              </>
             ) : null}
             <p className="mt-4 text-sm font-bold text-ink-muted">Who&apos;s going</p>
             <ul className="mt-2 space-y-2">

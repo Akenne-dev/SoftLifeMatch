@@ -39,6 +39,15 @@ export const softCashTypeDefs = /* GraphQL */ `
     title: String
   }
 
+  "Someone asking you for pretend money. You can dash it or ignore it."
+  type SoftCashRequest {
+    id: ID!
+    from: Profile!
+    amount: Float!
+    note: String
+    createdAt: DateTime!
+  }
+
   extend type Profile {
     "Total pretend money this person has received."
     softCashReceived: Float!
@@ -48,10 +57,14 @@ export const softCashTypeDefs = /* GraphQL */ `
   extend type Query {
     mySoftCash: SoftCashWallet!
     mySoftCashHistory: [SoftCashTransfer!]!
+    mySoftCashRequests: [SoftCashRequest!]!
     softCashLeaderboard(board: SoftCashBoard!): [SoftCashRanking!]!
   }
 
   extend type Mutation {
     sendSoftCash(recipientId: ID!, amount: Float!, style: SoftCashStyle!, note: String): SoftCashWallet!
+    "Abeg: ask someone for pretend money."
+    requestSoftCash(targetId: ID!, amount: Float!, note: String): Boolean!
+    answerSoftCashRequest(id: ID!, accept: Boolean!): SoftCashWallet!
   }
 `;

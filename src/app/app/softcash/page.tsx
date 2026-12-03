@@ -2,13 +2,14 @@
 
 import { Banknote, Crown, HandCoins, Sparkles } from "lucide-react";
 import Link from "next/link";
-import { useQuery } from "urql";
+import { toast } from "sonner";
+import { useMutation, useQuery } from "urql";
 import { PageHeader, SectionTitle, VerifiedTick } from "@/components/app/common";
 import { Button } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/profile-art";
 import { Badge, Card, EmptyState, ErrorNotice, Skeleton, Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/primitives";
 import { errorMessage } from "@/graphql/client";
-import { SoftCashPageQuery } from "@/graphql/documents/softcash";
+import { AnswerSoftCashRequestMutation, SoftCashPageQuery } from "@/graphql/documents/softcash";
 import { naira, STYLE_INFO } from "@/lib/softcash";
 import { cn, timeAgo } from "@/lib/utils";
 
@@ -39,6 +40,16 @@ function Board({ rows, empty }: { rows: Row[]; empty: string }) {
 
 export default function SoftCashPage() {
   const [{ data, fetching, error }, refetch] = useQuery({ query: SoftCashPageQuery, requestPolicy: "cache-and-network" });
+  const [answering, answer] = useMutation(AnswerSoftCashRequestMutation);
+
+  async function respond(id: string, accept: boolean) {
+    const res = await answer({ id, accept });
+    if (res.error) toast.error(errorMessage(res.error));
+    else {
+      toast.success(accept ? "Dashed! You're a legend 💸" : "Request ignored");
+      refetch({ requestPolicy: "network-only" });
+    }
+  }
   if (error && !data) return <ErrorNotice message={errorMessage(error)} onRetry={() => refetch()} />;
   if (fetching && !data) return <Skeleton className="h-[60vh]" />;
   if (!data) return null;
@@ -80,6 +91,33 @@ export default function SoftCashPage() {
           </Button>
         </div>
       </Card>
+
+      {data.mySoftCashRequests.length ? (
+        <section>
+          <SectionTitle>Abeg! People are asking you 🙏</SectionTitle>
+          <ul className="space-y-2">
+            {data.mySoftCashRequests.map((r) => (
+              <li key={r.id} className="flex flex-wrap items-center gap-3 rounded-[var(--radius-card)] border border-ink/10 theme-ivory p-4">
+                <Avatar seed={r.from.avatarSeed} name={r.from.displayName} photoUrl={r.from.photos[0]?.url} size={44} verified={r.from.isPhotoVerified} />
+                <div className="min-w-0 flex-1 text-sm">
+                  <p className="text-ink">
+                    <Link href={`/app/profile/${r.from.id}`} className="font-semibold hover:underline">{r.from.displayName}</Link> <VerifiedTick verified={r.from.isPhotoVerified} /> is asking for <strong>{naira(r.amount)}</strong>
+                  </p>
+                  {r.note ? <p className="truncate text-ink-muted">“{r.note}”</p> : null}
+                </div>
+                <div className="flex gap-2">
+                  <Button size="sm" variant="accent" disabled={answering.fetching} onClick={() => respond(r.id, true)}>
+                    Dash am 💸
+                  </Button>
+                  <Button size="sm" variant="outline" disabled={answering.fetching} onClick={() => respond(r.id, false)}>
+                    Ignore
+                  </Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <section>
         <SectionTitle>This week&apos;s leaderboard</SectionTitle>
