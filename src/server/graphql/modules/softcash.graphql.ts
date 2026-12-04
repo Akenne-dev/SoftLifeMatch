@@ -20,6 +20,8 @@ export const softCashTypeDefs = /* GraphQL */ `
     minimumSend: Float!
     dailyCapPerPerson: Float!
     nextRefillAt: DateTime!
+    "Whether the member has seen the welcome message about their starting money."
+    welcomeSeen: Boolean!
   }
 
   type SoftCashTransfer {
@@ -64,6 +66,7 @@ export const softCashTypeDefs = /* GraphQL */ `
   extend type Mutation {
     sendSoftCash(recipientId: ID!, amount: Float!, style: SoftCashStyle!, note: String): SoftCashWallet!
     "Abeg: ask someone for pretend money."
+    markSoftCashWelcomeSeen: Boolean!
     requestSoftCash(targetId: ID!, amount: Float!, note: String): Boolean!
     answerSoftCashRequest(id: ID!, accept: Boolean!): SoftCashWallet!
   }

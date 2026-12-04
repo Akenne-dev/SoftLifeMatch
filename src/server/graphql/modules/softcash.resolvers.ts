@@ -20,25 +20,27 @@ import { enforce } from "../rateLimit";
 import { assertUuid } from "../util";
 
 interface WalletRow {
+  welcome_seen?: boolean;
   balance: string;
   total_sent: string;
   total_received: string;
 }
 
 /** Makes sure a wallet exists and has had this week's top-up. */
-async function wallet(q: Queryable, userId: string): Promise<{ balance: number; sent: number; received: number }> {
+async function wallet(q: Queryable, userId: string): Promise<{ balance: number; sent: number; received: number; welcomeSeen: boolean }> {
   const period = isoWeekPeriod(new Date());
   await q.query(`insert into public.softcash_wallets (user_id, balance, last_refill_period) values ($1, $2, $3) on conflict (user_id) do nothing`, [userId, SOFTCASH_START, period]);
   await q.query(
     `update public.softcash_wallets set balance = greatest(balance, $2), last_refill_period = $3, updated_at = now() where user_id = $1 and last_refill_period <> $3`,
     [userId, SOFTCASH_START, period],
   );
-  const row = await q.one<WalletRow>(`select balance, total_sent, total_received from public.softcash_wallets where user_id = $1`, [userId]);
-  return { balance: Number(row!.balance), sent: Number(row!.total_sent), received: Number(row!.total_received) };
+  const row = await q.one<WalletRow>(`select balance, total_sent, total_received, welcome_seen from public.softcash_wallets where user_id = $1`, [userId]);
+  return { balance: Number(row!.balance), sent: Number(row!.total_sent), received: Number(row!.total_received), welcomeSeen: Boolean(row!.welcome_seen) };
 }
 
-function shape(w: { balance: number; sent: number; received: number }) {
+function shape(w: { balance: number; sent: number; received: number; welcomeSeen: boolean }) {
   return {
+    welcomeSeen: w.welcomeSeen,
     balance: w.balance,
     totalSent: w.sent,
     totalReceived: w.received,
@@ -176,6 +178,13 @@ export const softCashResolvers: Resolvers = {
       }),
   },
   Mutation: {
+    markSoftCashWelcomeSeen: (_p, _a, ctx) =>
+      guard(async () => {
+        const viewer = requireViewer(ctx);
+        await ctx.db.asService((q) => q.query(`update public.softcash_wallets set welcome_seen = true where user_id = $1`, [viewer.id]));
+        return true;
+      }),
+
     sendSoftCash: (_p, { recipientId: rawRecipient, amount, style, note: rawNote }, ctx) =>
       guard(async () => {
         const viewer = requireOnboarded(ctx);

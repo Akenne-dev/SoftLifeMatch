@@ -11,14 +11,14 @@ describe("SoftCash: pretend money for fun", () => {
   });
   afterAll(() => app.close());
 
-  it("starts everyone with ₦15,000,000 and lets anyone dash anyone, matched or not", async () => {
+  it("starts everyone with ₦25,000,000 and lets anyone dash anyone, matched or not", async () => {
     const ada = await registerAndOnboard(app, { name: "Ada" });
     const bayo = await registerAndOnboard(app, { name: "Bayo" });
-    expect((await ada.client.ok<{ mySoftCash: { balance: number } }>(WALLET)).mySoftCash.balance).toBe(15_000_000);
+    expect((await ada.client.ok<{ mySoftCash: { balance: number } }>(WALLET)).mySoftCash.balance).toBe(25_000_000);
     const sent = await ada.client.ok<{ sendSoftCash: { balance: number; totalSent: number } }>(SEND, { to: bayo.id, amount: 2_500_000, style: "SPRAY", note: "For the jollof 🍚" });
-    expect(sent.sendSoftCash).toEqual({ balance: 12_500_000, totalSent: 2_500_000 });
+    expect(sent.sendSoftCash).toEqual({ balance: 22_500_000, totalSent: 2_500_000 });
     const b = await bayo.client.ok<{ mySoftCash: { balance: number; totalReceived: number } }>(WALLET);
-    expect(b.mySoftCash).toMatchObject({ balance: 17_500_000, totalReceived: 2_500_000 });
+    expect(b.mySoftCash).toMatchObject({ balance: 27_500_000, totalReceived: 2_500_000 });
     const alerts = await bayo.client.ok<{ notifications: { nodes: { kind: string; title: string; body: string | null }[] } }>(`{ notifications(first: 5) { nodes { kind title body } } }`);
     expect(alerts.notifications.nodes[0]).toMatchObject({ kind: "SOFTCASH", title: "Ada sprayed you ₦2,500,000 💸", body: "For the jollof 🍚" });
   });
@@ -31,8 +31,8 @@ describe("SoftCash: pretend money for fun", () => {
     expect(await code({ to: b.id, amount: 10, style: "DASH" })).toBe("BAD_USER_INPUT");
     expect(await code({ to: b.id, amount: 1500.5, style: "DASH" })).toBe("BAD_USER_INPUT");
     expect(await code({ to: b.id, amount: 60_000_000, style: "DASH" })).toBe("BAD_USER_INPUT"); // over the daily cap per person
-    expect(await code({ to: b.id, amount: 20_000_000, style: "DASH" })).toBe("BAD_USER_INPUT"); // more than the wallet holds
-    expect((await a.client.ok<{ mySoftCash: { balance: number } }>(WALLET)).mySoftCash.balance).toBe(15_000_000);
+    expect(await code({ to: b.id, amount: 30_000_000, style: "DASH" })).toBe("BAD_USER_INPUT"); // more than the wallet holds
+    expect((await a.client.ok<{ mySoftCash: { balance: number } }>(WALLET)).mySoftCash.balance).toBe(25_000_000);
   });
 
   it("won't send to someone who blocked you, and caps what one person gets in a day", async () => {
@@ -52,7 +52,7 @@ describe("SoftCash: pretend money for fun", () => {
     await a.client.ok(SEND, { to: b.id, amount: 9_000_000, style: "SHOWER" });
     await app.db.asService((q) => q.query(`update public.softcash_wallets set last_refill_period = '2000-W01' where user_id = $1`, [a.id]));
     const w = await a.client.ok<{ mySoftCash: { balance: number } }>(WALLET);
-    expect(w.mySoftCash.balance).toBe(15_000_000);
+    expect(w.mySoftCash.balance).toBe(25_000_000);
     const board = await a.client.ok<{ softCashLeaderboard: { rank: number; amount: number; profile: { displayName: string } }[] }>(
       `{ softCashLeaderboard(board: GENEROUS) { rank amount profile { displayName } } }`,
     );
@@ -74,13 +74,13 @@ describe("SoftCash: pretend money for fun", () => {
     expect(pending.mySoftCashRequests[0]).toMatchObject({ amount: 2_000_000, note: "Fuel money ⛽" });
     const ANSWER = `mutation($id: ID!, $accept: Boolean!) { answerSoftCashRequest(id: $id, accept: $accept) { balance } }`;
     const yes = await giver.client.ok<{ answerSoftCashRequest: { balance: number } }>(ANSWER, { id: pending.mySoftCashRequests[0]!.id, accept: true });
-    expect(yes.answerSoftCashRequest.balance).toBe(13_000_000);
-    expect((await asker.client.ok<{ mySoftCash: { balance: number } }>(WALLET)).mySoftCash.balance).toBe(17_000_000);
+    expect(yes.answerSoftCashRequest.balance).toBe(23_000_000);
+    expect((await asker.client.ok<{ mySoftCash: { balance: number } }>(WALLET)).mySoftCash.balance).toBe(27_000_000);
     expect((await giver.client.ok<{ mySoftCashRequests: unknown[] }>(`{ mySoftCashRequests { id } }`)).mySoftCashRequests).toHaveLength(0);
     // Ignoring costs nothing.
     await asker.client.ok(ASK, { to: giver.id, amount: 1_000_000 });
     const again = await giver.client.ok<{ mySoftCashRequests: { id: string }[] }>(`{ mySoftCashRequests { id } }`);
     await giver.client.ok(ANSWER, { id: again.mySoftCashRequests[0]!.id, accept: false });
-    expect((await giver.client.ok<{ mySoftCash: { balance: number } }>(WALLET)).mySoftCash.balance).toBe(13_000_000);
+    expect((await giver.client.ok<{ mySoftCash: { balance: number } }>(WALLET)).mySoftCash.balance).toBe(23_000_000);
   });
 });
