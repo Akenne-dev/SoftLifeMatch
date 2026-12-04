@@ -2,7 +2,7 @@
  * SoftCash: money for fun inside the app. It is not real money, cannot be bought,
  * cannot be cashed out and has nothing to do with the Paystack plans.
  */
-export const SOFTCASH_START = 15_000_000;
+export const SOFTCASH_START = 25_000_000;
 export const SOFTCASH_MIN = 1_000;
 /** The most one person can send to the same person in a day, so nobody drains a wallet in a minute. */
 export const SOFTCASH_DAILY_CAP_PER_PERSON = 50_000_000;

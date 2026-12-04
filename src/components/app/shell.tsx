@@ -27,6 +27,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useId, useState, type ReactNode } from "react";
 import { GiftBurst, type Burst } from "@/components/app/gift-burst";
+import { SoftCashWelcome } from "@/components/app/softcash-welcome";
 import { toast } from "sonner";
 import { useClient, useMutation, useQuery, useSubscription } from "urql";
 import { EmailBanner } from "@/components/app/email-banner";
@@ -378,6 +379,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         ) : null}
         <MatchCelebration match={celebrate} onClose={() => setCelebrate(null)} />
         <GiftBurst burst={cashBurst} onDone={endCashBurst} />
+        {viewer?.onboardingCompleted ? <SoftCashWelcome name={viewer.profile?.displayName ?? "friend"} /> : null}
       </div>
     </ShellContext.Provider>
   );

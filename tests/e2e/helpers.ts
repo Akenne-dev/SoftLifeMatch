@@ -50,12 +50,22 @@ export async function expectReadable(locator: Locator) {
   expect(ratio, `contrast of "${await locator.textContent()}"`).toBeGreaterThanOrEqual(4.5);
 }
 
+/** Every member sees a one-time "money credited" welcome the first time they reach the app. Close it. */
+export async function dismissWelcome(page: Page) {
+  const later = page.getByRole("button", { name: "Later" });
+  if (await later.waitFor({ state: "visible", timeout: 2500 }).then(() => true, () => false)) {
+    await later.click();
+    await expect(later).toBeHidden();
+  }
+}
+
 export async function logIn(page: Page, email: string, password = PASSWORD) {
   await page.goto("/login");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Log in" }).click();
   await page.waitForURL(/\/(app|admin|onboarding)$/);
+  if (page.url().endsWith("/app")) await dismissWelcome(page);
 }
 
 /** An image that is really shown, not a broken link. */
@@ -112,5 +122,6 @@ export async function signUp(page: Page, person: { name: string; email: string; 
   await next(page);
   await page.getByRole("button", { name: "Finish" }).click();
   await page.waitForURL(/\/app$/);
+  await dismissWelcome(page);
   await expect(page.getByRole("heading", { level: 1 })).toContainText(person.name);
 }

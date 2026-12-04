@@ -1097,6 +1097,8 @@ export type Mutation = {
   markMessageRead: Scalars['Boolean']['output'];
   /** Marks one notification read, or all when id is omitted. */
   markNotificationRead: Scalars['Boolean']['output'];
+  /** Abeg: ask someone for pretend money. */
+  markSoftCashWelcomeSeen: Scalars['Boolean']['output'];
   passProfile: Scalars['Boolean']['output'];
   /** Recipient acknowledges a gift and chooses whether it shows on their profile. */
   receiveGift: GiftTransaction;
@@ -1113,7 +1115,6 @@ export type Mutation = {
   requestPasswordReset: VerificationDispatch;
   requestPhoneVerification: VerificationDispatch;
   requestPhotoVerification: VerificationStatus;
-  /** Abeg: ask someone for pretend money. */
   requestSoftCash: Scalars['Boolean']['output'];
   requestToJoinActivity: Activity;
   resetPassword: Scalars['Boolean']['output'];
@@ -2400,6 +2401,8 @@ export type SoftCashWallet = {
   title?: Maybe<Scalars['String']['output']>;
   totalReceived: Scalars['Float']['output'];
   totalSent: Scalars['Float']['output'];
+  /** Whether the member has seen the welcome message about their starting money. */
+  welcomeSeen: Scalars['Boolean']['output'];
 };
 
 export type Streak = {
@@ -3737,6 +3740,7 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   logout?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   markMessageRead?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationMarkMessageReadArgs, 'conversationId'>>;
   markNotificationRead?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, Partial<MutationMarkNotificationReadArgs>>;
+  markSoftCashWelcomeSeen?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   passProfile?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationPassProfileArgs, 'mode' | 'profileId'>>;
   receiveGift?: Resolver<ResolversTypes['GiftTransaction'], ParentType, ContextType, RequireFields<MutationReceiveGiftArgs, 'showOnProfile' | 'transactionId'>>;
   refreshSession?: Resolver<ResolversTypes['AuthPayload'], ParentType, ContextType>;
@@ -4097,6 +4101,7 @@ export type SoftCashWalletResolvers<ContextType = GraphQLContext, ParentType ext
   title?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   totalReceived?: Resolver<ResolversTypes['Float'], ParentType, ContextType>;
   totalSent?: Resolver<ResolversTypes['Float'], ParentType, ContextType>;
+  welcomeSeen?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
 };
 
 export type StreakResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Streak'] = ResolversParentTypes['Streak']> = {

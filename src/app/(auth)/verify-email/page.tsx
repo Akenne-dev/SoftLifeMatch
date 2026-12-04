@@ -65,9 +65,14 @@ function Verify() {
           </Button>
         </>
       ) : (
-        <Button asChild className="mt-5 w-full" variant="coral">
-          <Link href="/login">« Sign in</Link>
-        </Button>
+        <>
+          <p className="mt-3 rounded-xl bg-success/15 px-3 py-2 text-sm text-ink">
+            Signed up in another browser, like Safari? Go back to it. It carries on by itself, nothing more to do there.
+          </p>
+          <Button asChild className="mt-4 w-full" variant="outline">
+            <Link href="/login">« Or sign in here</Link>
+          </Button>
+        </>
       )}
     </div>
   );

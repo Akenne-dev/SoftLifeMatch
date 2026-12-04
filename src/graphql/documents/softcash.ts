@@ -3,6 +3,7 @@ import { graphql } from "../generated";
 export const MySoftCashQuery = graphql(`
   query MySoftCash {
     mySoftCash {
+      welcomeSeen
       balance
       totalSent
       totalReceived
@@ -133,6 +134,12 @@ export const AnswerSoftCashRequestMutation = graphql(`
     answerSoftCashRequest(id: $id, accept: $accept) {
       balance
     }
+  }
+`);
+
+export const MarkSoftCashWelcomeSeenMutation = graphql(`
+  mutation MarkSoftCashWelcomeSeen {
+    markSoftCashWelcomeSeen
   }
 `);
 

@@ -4,14 +4,14 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { CheckCircle2, Loader2, MailCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { useMutation } from "urql";
+import { useClient, useMutation } from "urql";
 import { GoogleButton } from "@/components/app/google-button";
 import { Button } from "@/components/ui/button";
 import { ErrorNotice, Field, Input, PasswordInput } from "@/components/ui/primitives";
 import { errorMessage, fieldErrors } from "@/graphql/client";
-import { RegisterMutation } from "@/graphql/documents/account";
+import { AppShellQuery, RegisterMutation } from "@/graphql/documents/account";
 import { registerSchema, signupFormSchema, type SignupFormValues } from "@/lib/validation";
 
 export default function SignupPage() {
@@ -24,6 +24,31 @@ export default function SignupPage() {
     defaultValues: { email: "", password: "", confirmPassword: "", displayName: "", dateOfBirth: "", referralCode: "", acceptTerms: false as unknown as true },
   });
   const serverFields = fieldErrors(state.error);
+
+  // The confirmation link may open in a different browser (some email apps always use Chrome).
+  // So this page keeps watching, and carries on by itself as soon as the email is confirmed.
+  const client = useClient();
+  const [confirmed, setConfirmed] = useState(false);
+  const watching = Boolean(created?.signedIn);
+  useEffect(() => {
+    if (!watching) return;
+    let stop = false;
+    async function check() {
+      const res = await client.query(AppShellQuery, {}, { requestPolicy: "network-only" }).toPromise();
+      if (!stop && res.data?.me?.emailVerified) {
+        setConfirmed(true);
+        setTimeout(() => {
+          router.replace("/onboarding");
+          router.refresh();
+        }, 1800);
+      }
+    }
+    const timer = setInterval(() => void check(), 4000);
+    return () => {
+      stop = true;
+      clearInterval(timer);
+    };
+  }, [watching, client, router]);
 
   const onSubmit = form.handleSubmit(async (formValues) => {
     const values = registerSchema.parse(formValues); // drops confirmPassword
@@ -40,7 +65,13 @@ export default function SignupPage() {
         <p className="mt-3 text-ink">
           Your account has been created successfully. We have sent a confirmation email to your email address. Please follow the instructions in the confirmation email in order to activate your account.
         </p>
-        <p className="mt-2 text-sm text-ink-muted">Can&apos;t find it? Check your spam folder.</p>
+        {confirmed ? (
+          <p className="mt-3 rounded-xl bg-success/15 px-3 py-2 font-semibold text-ink">Email confirmed ✔ Taking you in…</p>
+        ) : (
+          <p className="mt-2 text-sm text-ink-muted">
+            Can&apos;t find it? Check your spam folder. If the link opens in another browser, just come back to this page. It continues by itself once your email is confirmed.
+          </p>
+        )}
         {created.signedIn ? (
           <Button
             className="mt-5 w-full"
