@@ -2,16 +2,18 @@
 
 import { Banknote, Crown, HandCoins, Sparkles } from "lucide-react";
 import Link from "next/link";
+import { useState } from "react";
 import { toast } from "sonner";
 import { useMutation, useQuery } from "urql";
 import { PageHeader, SectionTitle, VerifiedTick } from "@/components/app/common";
+import { SoftCashPicker } from "@/components/app/softcash-picker";
 import { Button } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/profile-art";
 import { Badge, Card, EmptyState, ErrorNotice, Skeleton, Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/primitives";
 import { errorMessage } from "@/graphql/client";
 import { AnswerSoftCashRequestMutation, SoftCashPageQuery } from "@/graphql/documents/softcash";
 import { naira, STYLE_INFO } from "@/lib/softcash";
-import { cn, timeAgo } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 type Row = { rank: number; amount: number; title?: string | null; profile: { id: string; displayName: string; avatarSeed: string; isPhotoVerified: boolean; photos: { id: string; url?: string | null }[] } };
 
@@ -41,6 +43,7 @@ function Board({ rows, empty }: { rows: Row[]; empty: string }) {
 export default function SoftCashPage() {
   const [{ data, fetching, error }, refetch] = useQuery({ query: SoftCashPageQuery, requestPolicy: "cache-and-network" });
   const [answering, answer] = useMutation(AnswerSoftCashRequestMutation);
+  const [picking, setPicking] = useState(false);
 
   async function respond(id: string, accept: boolean) {
     const res = await answer({ id, accept });
@@ -58,10 +61,11 @@ export default function SoftCashPage() {
 
   return (
     <div className="space-y-8">
-      <PageHeader eyebrow="SoftCash" title="Dash, spray, shine ✨" description="Pretend money, real fun. Send it to anybody, match or not. It's not real money: it can't be bought or cashed out." />
+      <SoftCashPicker open={picking} onOpenChange={setPicking} />
+      <PageHeader eyebrow="SoftCash" title="Dash, spray, shine" description="Send SoftCash to anybody, matched or not. Your dating matches and friends show first." />
 
       <Card className="theme-wine wine-wash overflow-hidden p-6 sm:p-8">
-        <p className="text-sm font-bold uppercase tracking-[0.16em] text-ink/70">Your wallet (pretend naira)</p>
+        <p className="text-sm font-bold uppercase tracking-[0.16em] text-ink/70">Your wallet</p>
         <p className="mt-1 font-display text-4xl font-extrabold text-ink sm:text-5xl">{naira(w.balance)}</p>
         {w.title ? <Badge tone="accent" className="mt-2">{w.title}</Badge> : null}
         <div className="mt-4 grid grid-cols-2 gap-3 text-sm sm:max-w-md">
@@ -79,10 +83,8 @@ export default function SoftCashPage() {
           {new Date(w.nextRefillAt).toLocaleDateString("en-NG", { weekday: "long", day: "numeric", month: "short" })}. Money people send you is yours to dash again.
         </p>
         <div className="mt-5 flex flex-wrap gap-2">
-          <Button asChild variant="accent">
-            <Link href="/app/discover">
-              <HandCoins /> Find someone to dash
-            </Link>
+          <Button variant="accent" onClick={() => setPicking(true)}>
+            <HandCoins /> Find someone to dash
           </Button>
           <Button asChild variant="outline">
             <Link href="/app/matches">
@@ -107,7 +109,7 @@ export default function SoftCashPage() {
                 </div>
                 <div className="flex gap-2">
                   <Button size="sm" variant="accent" disabled={answering.fetching} onClick={() => respond(r.id, true)}>
-                    Dash am 💸
+                    Dash {r.from.gender === "MAN" ? "him" : r.from.gender === "WOMAN" ? "her" : "them"} 💸
                   </Button>
                   <Button size="sm" variant="outline" disabled={answering.fetching} onClick={() => respond(r.id, false)}>
                     Ignore
@@ -136,31 +138,45 @@ export default function SoftCashPage() {
       </section>
 
       <section>
-        <SectionTitle>Your dashes</SectionTitle>
-        {data.mySoftCashHistory.length ? (
-          <ul className="divide-y divide-ink/8 overflow-hidden rounded-[var(--radius-card)] border border-ink/8 theme-ivory">
-            {data.mySoftCashHistory.map((t) => (
-              <li key={t.id}>
-                <Link href={`/app/profile/${t.counterpart.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-canvas">
-                  <Avatar seed={t.counterpart.avatarSeed} name={t.counterpart.displayName} photoUrl={t.counterpart.photos[0]?.url} size={40} verified={t.counterpart.isPhotoVerified} />
-                  <div className="min-w-0 flex-1 text-sm">
-                    <p className="text-ink">
-                      <strong>{t.direction === "SENT" ? "You" : t.counterpart.displayName}</strong> {STYLE_INFO[t.style].verb} <strong>{t.direction === "SENT" ? t.counterpart.displayName : "you"}</strong> {STYLE_INFO[t.style].emoji}
-                    </p>
-                    {t.note ? <p className="truncate text-ink-muted">“{t.note}”</p> : null}
-                    <p className="text-xs text-ink-muted">{timeAgo(t.createdAt)} ago</p>
-                  </div>
-                  <span className={cn("font-display font-bold", t.direction === "SENT" ? "text-ink" : "text-success")}>
-                    {t.direction === "SENT" ? "−" : "+"}
-                    {naira(t.amount)}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <EmptyState icon={<Banknote />} title="No dashes yet" body="Open anybody's profile and tap Dash SoftCash. It's pretend money, so be generous!" />
-        )}
+        <SectionTitle>Transactions</SectionTitle>
+        <Tabs defaultValue="ALL">
+          <TabsList>
+            <TabsTrigger value="ALL">All ({data.mySoftCashHistory.length})</TabsTrigger>
+            <TabsTrigger value="RECEIVED">Money in ({data.mySoftCashHistory.filter((t) => t.direction === "RECEIVED").length})</TabsTrigger>
+            <TabsTrigger value="SENT">Money out ({data.mySoftCashHistory.filter((t) => t.direction === "SENT").length})</TabsTrigger>
+          </TabsList>
+          {(["ALL", "RECEIVED", "SENT"] as const).map((tab) => {
+            const rows = data.mySoftCashHistory.filter((t) => tab === "ALL" || t.direction === tab);
+            return (
+              <TabsContent key={tab} value={tab}>
+                {rows.length ? (
+                  <ul className="divide-y divide-ink/8 overflow-hidden rounded-[var(--radius-card)] border border-ink/8 theme-ivory">
+                    {rows.map((t) => (
+                      <li key={t.id}>
+                        <Link href={`/app/profile/${t.counterpart.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-canvas">
+                          <Avatar seed={t.counterpart.avatarSeed} name={t.counterpart.displayName} photoUrl={t.counterpart.photos[0]?.url} size={40} verified={t.counterpart.isPhotoVerified} />
+                          <div className="min-w-0 flex-1 text-sm">
+                            <p className="text-ink">
+                              <strong>{t.direction === "SENT" ? "You" : t.counterpart.displayName}</strong> {STYLE_INFO[t.style].verb} <strong>{t.direction === "SENT" ? t.counterpart.displayName : "you"}</strong> {STYLE_INFO[t.style].emoji}
+                            </p>
+                            {t.note ? <p className="truncate text-ink-muted">“{t.note}”</p> : null}
+                            <p className="text-xs text-ink-muted">{new Date(t.createdAt).toLocaleString("en-NG", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}</p>
+                          </div>
+                          <span className={cn("font-display font-bold", t.direction === "SENT" ? "text-ink" : "text-success")}>
+                            {t.direction === "SENT" ? "−" : "+"}
+                            {naira(t.amount)}
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <EmptyState icon={<Banknote />} title={tab === "RECEIVED" ? "No money in yet" : tab === "SENT" ? "You haven't dashed anyone yet" : "No transactions yet"} body="Tap Find someone to dash, or open anybody's profile and tap Dash SoftCash." />
+                )}
+              </TabsContent>
+            );
+          })}
+        </Tabs>
       </section>
     </div>
   );

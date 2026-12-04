@@ -1,5 +1,5 @@
 /**
- * SoftCash: pretend money for fun. It is not real money, cannot be bought,
+ * SoftCash: money for fun inside the app. It is not real money, cannot be bought,
  * cannot be cashed out and has nothing to do with the Paystack plans.
  */
 export const SOFTCASH_START = 15_000_000;
@@ -46,7 +46,7 @@ export function nextRefillAt(now: Date): Date {
 }
 
 const VERB: Record<SoftCashStyle, string> = { DASH: "dashed you", SPRAY: "sprayed you", SHOWER: "showered you with" };
-const EMOJI: Record<SoftCashStyle, string> = { DASH: "💸", SPRAY: "🎉", SHOWER: "💖" };
+const EMOJI: Record<SoftCashStyle, string> = { DASH: "🫴💵", SPRAY: "💸", SHOWER: "💵💖💸" };
 export function softCashNotice(name: string, style: SoftCashStyle, amount: number): string {
   return `${name} ${VERB[style]} ${formatNaira(amount)} ${EMOJI[style]}`;
 }

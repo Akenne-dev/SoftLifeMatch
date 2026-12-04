@@ -32,6 +32,7 @@ export const SoftCashPageQuery = graphql(`
       createdAt
       from {
         id
+        gender
         displayName
         avatarSeed
         isPhotoVerified
@@ -81,6 +82,41 @@ export const SoftCashRankingFields = graphql(`
       photos {
         id
         url
+      }
+    }
+  }
+`);
+
+export const SoftCashPeopleQuery = graphql(`
+  query SoftCashPeople($search: String) {
+    myMatches(first: 50) {
+      nodes {
+        id
+        mode
+        otherProfile {
+          id
+          displayName
+          avatarSeed
+          isPhotoVerified
+          city
+          photos {
+            id
+            url
+          }
+        }
+      }
+    }
+    searchMembers(search: $search, first: 30) {
+      nodes {
+        id
+        displayName
+        avatarSeed
+        isPhotoVerified
+        city
+        photos {
+          id
+          url
+        }
       }
     }
   }

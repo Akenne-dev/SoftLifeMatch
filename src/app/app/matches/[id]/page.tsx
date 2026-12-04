@@ -1,6 +1,6 @@
 "use client";
 
-import { Bot, CalendarHeart, Check, Copy, EyeOff, Gift, HeartCrack, Loader2, MessageCircle, Pause, Play, ShieldCheck, Sparkles, Trophy } from "lucide-react";
+import { Banknote, Bot, CalendarHeart, Check, Copy, EyeOff, Gift, HeartCrack, Loader2, MessageCircle, Pause, Play, ShieldCheck, Sparkles, Trophy } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -10,6 +10,7 @@ import { ConnectionBadge, EndConnectionButton } from "@/components/app/connectio
 import { useShell } from "@/components/app/shell";
 import { IntentionBadges, SectionTitle } from "@/components/app/common";
 import { GiftPicker } from "@/components/app/gift-picker";
+import { SoftCashSender } from "@/components/app/softcash-sender";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Avatar } from "@/components/ui/profile-art";
@@ -90,6 +91,7 @@ export default function MatchDetailPage() {
   const [startersState, starters] = useMutation(ConversationStartersMutation);
   const [ideasState, ideas] = useMutation(DateIdeasMutation);
   const [gifting, setGifting] = useState(false);
+  const [dashing, setDashing] = useState(false);
   const [statusChoice, setStatusChoice] = useState<RelationshipStatus | "">("");
   const [cupid, setCupid] = useState<{ title: string; suggestions: string[]; notice?: string | null } | null>(null);
 
@@ -141,6 +143,9 @@ export default function MatchDetailPage() {
           ) : null}
           <Button variant="soft" onClick={() => setGifting(true)}>
             <Gift /> Gift
+          </Button>
+          <Button variant="soft" onClick={() => setDashing(true)}>
+            <Banknote /> Dash
           </Button>
           {other ? (
             <Button asChild variant="outline">
@@ -416,6 +421,7 @@ export default function MatchDetailPage() {
           </ul>
         </DialogContent>
       </Dialog>
+      {other ? <SoftCashSender open={dashing} onOpenChange={setDashing} recipient={{ id: other.id, name: other.displayName }} mode={m.mode} /> : null}
       {other ? <GiftPicker open={gifting} onOpenChange={setGifting} recipient={{ id: other.id, name: other.displayName }} mode={m.mode} /> : null}
     </div>
   );

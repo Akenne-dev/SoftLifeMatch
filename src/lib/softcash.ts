@@ -1,12 +1,12 @@
-/** Shared by the SoftCash screens. SoftCash is pretend money: it can't be bought or cashed out. */
+/** Shared by the SoftCash screens. */
 export type SoftCashStyleKey = "DASH" | "SPRAY" | "SHOWER";
 
 export const naira = (n: number) => `₦${Math.round(n).toLocaleString("en-NG")}`;
 
 export const STYLE_INFO: Record<SoftCashStyleKey, { label: string; emoji: string; hint: string; verb: string }> = {
-  DASH: { label: "Dash", emoji: "💸", hint: "A quick one for anybody", verb: "dashed" },
-  SPRAY: { label: "Spray", emoji: "🎉", hint: "Owambe style, throw it up", verb: "sprayed" },
-  SHOWER: { label: "Shower with love", emoji: "💖", hint: "For that special person", verb: "showered love on" },
+  DASH: { label: "Dash", emoji: "🫴💵", hint: "A quick one for anybody", verb: "dashed" },
+  SPRAY: { label: "Spray", emoji: "💸", hint: "Owambe style, throw it up", verb: "sprayed" },
+  SHOWER: { label: "Shower with love", emoji: "💵💖💸", hint: "For that special person", verb: "showered love on" },
 };
 
 export const ASK_NOTE_CHIPS = ["Abeg, for transport 🚌", "Small chops money 🍢", "Fuel money ⛽", "Data money 📶", "Abeg o, sapa dey 😅", "Rent is calling 🏠"];

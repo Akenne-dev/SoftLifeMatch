@@ -20,7 +20,7 @@ describe("SoftCash: pretend money for fun", () => {
     const b = await bayo.client.ok<{ mySoftCash: { balance: number; totalReceived: number } }>(WALLET);
     expect(b.mySoftCash).toMatchObject({ balance: 17_500_000, totalReceived: 2_500_000 });
     const alerts = await bayo.client.ok<{ notifications: { nodes: { kind: string; title: string; body: string | null }[] } }>(`{ notifications(first: 5) { nodes { kind title body } } }`);
-    expect(alerts.notifications.nodes[0]).toMatchObject({ kind: "SOFTCASH", title: "Ada sprayed you ₦2,500,000 🎉", body: "For the jollof 🍚" });
+    expect(alerts.notifications.nodes[0]).toMatchObject({ kind: "SOFTCASH", title: "Ada sprayed you ₦2,500,000 💸", body: "For the jollof 🍚" });
   });
 
   it("refuses bad sends with friendly reasons", async () => {

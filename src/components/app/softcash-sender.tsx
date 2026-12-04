@@ -12,7 +12,7 @@ import { MySoftCashQuery, RequestSoftCashMutation, SendSoftCashMutation } from "
 import { AMOUNT_CHIPS, ASK_NOTE_CHIPS, compactNaira, naira, NOTE_CHIPS, STYLE_INFO, type SoftCashStyleKey } from "@/lib/softcash";
 import { cn } from "@/lib/utils";
 
-/** Send pretend money to anybody. Not real money, can't be bought or cashed out. */
+/** Send SoftCash to anybody. */
 export function SoftCashSender({
   open,
   onOpenChange,
@@ -65,7 +65,7 @@ export function SoftCashSender({
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent title={title ?? (kind === "ASK" ? `Abeg ${recipient.name} for some SoftCash` : `Dash ${recipient.name} some SoftCash`)} description="This is pretend money for fun. It's not real money and can't be cashed out.">
+        <DialogContent title={title ?? (kind === "ASK" ? `Abeg ${recipient.name} for some SoftCash` : `Dash ${recipient.name} some SoftCash`)}>
           <div className="space-y-4">
             <div role="tablist" aria-label="Send or ask" className="grid grid-cols-2 gap-1 rounded-full bg-ink/8 p-1">
               {(["SEND", "ASK"] as const).map((k) => (
@@ -75,7 +75,7 @@ export function SoftCashSender({
               ))}
             </div>
             <p className="rounded-xl bg-accent-soft px-3 py-2 text-sm font-semibold text-ink">
-              Your wallet: {wallet ? naira(wallet.balance) : "…"} <span className="font-normal text-ink-muted">(pretend naira)</span>
+              Your wallet: {wallet ? naira(wallet.balance) : "…"}
             </p>
             {kind === "SEND" ? (
             <div role="radiogroup" aria-label="Style" className="grid grid-cols-3 gap-2">
@@ -122,7 +122,6 @@ export function SoftCashSender({
             <Button variant="accent" className="w-full" disabled={state.fetching || askState.fetching || value < (wallet?.minimumSend ?? 1000)} onClick={submit}>
               {state.fetching || askState.fetching ? <Loader2 className="animate-spin" /> : <Banknote />} {kind === "ASK" ? "Abeg send" : STYLE_INFO[style].label} {value ? naira(value) : ""}
             </Button>
-            <p className="text-center text-xs text-ink-muted">SoftCash is pretend money. It has no real value, can&apos;t be bought and can&apos;t be cashed out.</p>
           </div>
         </DialogContent>
       </Dialog>
