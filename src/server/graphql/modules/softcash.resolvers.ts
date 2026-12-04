@@ -123,7 +123,7 @@ export const softCashResolvers: Resolvers = {
         const rows = await ctx.db.asService((q) =>
           q.query<{ id: string; sender_id: string; recipient_id: string; amount: string; style: SoftCashStyle; note: string | null; created_at: Date }>(
             `select id, sender_id, recipient_id, amount, style, note, created_at from public.softcash_transfers
-             where sender_id = $1 or recipient_id = $1 order by created_at desc limit 40`,
+             where sender_id = $1 or recipient_id = $1 order by created_at desc limit 100`,
             [viewer.id],
           ),
         );

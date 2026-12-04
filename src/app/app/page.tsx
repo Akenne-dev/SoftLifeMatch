@@ -96,7 +96,7 @@ export default function HomePage() {
         <span aria-hidden className="text-4xl">💸</span>
         <div className="min-w-0 flex-1">
           <p className="font-display text-lg font-extrabold text-ink">Your SoftCash: ₦{Math.round(data.mySoftCash.balance).toLocaleString("en-NG")}</p>
-          <p className="text-sm text-ink/80">Pretend money, real fun. Dash anybody, spray at owambe, climb the weekly leaderboard.</p>
+          <p className="text-sm text-ink/80">Dash anybody, spray at owambe and climb the weekly leaderboard.</p>
         </div>
         <span className="rounded-full bg-coral px-4 py-2 text-sm font-bold text-ink">Dash someone</span>
       </Link>

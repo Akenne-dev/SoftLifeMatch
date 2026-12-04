@@ -25,7 +25,8 @@ import {
 import { motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { createContext, useContext, useEffect, useId, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useId, useState, type ReactNode } from "react";
+import { GiftBurst, type Burst } from "@/components/app/gift-burst";
 import { toast } from "sonner";
 import { useClient, useMutation, useQuery, useSubscription } from "urql";
 import { EmailBanner } from "@/components/app/email-banner";
@@ -153,6 +154,8 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   const client = useClient();
   const [celebrate, setCelebrate] = useState<CelebratedMatch | null>(null);
+  const [cashBurst, setCashBurst] = useState<Burst | null>(null);
+  const endCashBurst = useCallback(() => setCashBurst(null), []);
 
   /** The other person sees the match animation too, as it happens. */
   async function celebrateLive(matchId: string) {
@@ -174,6 +177,11 @@ export function AppShell({ children }: { children: ReactNode }) {
     const n = event.notificationReceived;
     const matchId = n.kind === "NEW_MATCH" ? n.link?.split("/").pop() : null;
     if (matchId) void celebrateLive(matchId);
+    // Somebody dashed, sprayed or showered you: a pop-out with the money emoji. The alert is still in your notifications.
+    else if (n.kind === "SOFTCASH") {
+      const at = n.title.lastIndexOf(" ");
+      setCashBurst({ id: n.id, emoji: n.title.slice(at + 1), title: n.title.slice(0, at) });
+    }
     // A new match gets the animation instead of a pop-up message.
     else toast(n.title, { description: n.body ?? undefined, action: n.link ? { label: "View", onClick: () => router.push(n.link!) } : undefined });
     refetch({ requestPolicy: "network-only" });
@@ -369,6 +377,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         ) : null}
         <MatchCelebration match={celebrate} onClose={() => setCelebrate(null)} />
+        <GiftBurst burst={cashBurst} onDone={endCashBurst} />
       </div>
     </ShellContext.Provider>
   );
