@@ -51,7 +51,7 @@ function Card({ card, x, y, turn, z, eager }: { card: SlideCard; x: number; y: n
   const person = card.kind === "person";
   return (
     <div className={shadow} style={frame}>
-      <Image src={`/images/landing/${card.photo}.webp`} alt="" fill sizes={person ? "25vw" : "50vw"} quality={90} loading={eager ? "eager" : "lazy"} draggable={false} className="object-cover" />
+      <Image src={`/images/landing/${card.photo}.webp`} alt="" fill sizes={person ? "25vw" : "50vw"} unoptimized loading={eager ? "eager" : "lazy"} draggable={false} className="object-cover" />
       <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/85 to-transparent" style={{ height: u(120) }} />
       <p className="absolute flex items-center whitespace-nowrap font-bold" style={{ left: u(14), bottom: u(36), ...type(person ? 22 : 19, 28), gap: u(6) }}>
         {card.title}
@@ -84,7 +84,7 @@ function Slide({ slide, index, active }: { slide: HeroSlide; index: number; acti
     >
       {/* The photo fades into the background on the left and underneath. */}
       <div style={{ ...at(405, 292, 427, 600), maskImage: "linear-gradient(90deg, transparent 0%, #000 36%), linear-gradient(180deg, transparent 0%, #000 14%, #000 68%, transparent 100%)", maskComposite: "intersect" }}>
-        <Image src={`/images/landing/${slide.photo.name}.webp`} alt={slide.photo.alt} fill sizes="60vw" quality={90} preload={index === 0} draggable={false} className="object-cover object-top" />
+        <Image src={`/images/landing/${slide.photo.name}.webp`} alt={slide.photo.alt} fill sizes="60vw" unoptimized preload={index === 0} draggable={false} className="object-cover object-top" />
       </div>
       <Card card={slide.cards[0]} x={424} y={748} turn={-5} z={2} eager={index === 0} />
       <Card card={slide.cards[1]} x={614} y={775} turn={7} z={1} eager={index === 0} />

@@ -2,12 +2,13 @@ import { activityInputSchema } from "@/lib/validation";
 import { screenText } from "@/server/domain/moderation";
 import { audit, notify, publishNotificationsSince } from "@/server/services/activityLog";
 import { recordMilestone, recordStreak } from "@/server/services/engagement";
+import { confirmUpload, deleteMedia, mediaUrl } from "@/server/services/storage";
 import type { Queryable } from "@/server/db";
 import { requireOnboarded, requireViewer, type GraphQLContext } from "../context";
 import { AppError, badInput, forbidden, guard, notFound } from "../errors";
 import type { ActivityInput, Resolvers } from "../generated/resolvers-types";
-import type { ActivityCategoryModel, ActivityModel, ActivityRequestModel } from "../models";
-import { ACTIVITY_COLUMNS } from "../models";
+import type { ActivityCategoryModel, ActivityModel, ActivityRequestModel, ExternalEventModel } from "../models";
+import { ACTIVITY_COLUMNS, EVENT_COLUMNS } from "../models";
 import { enforce } from "../rateLimit";
 import { assertUuid, clampFirst, decodeCursor, encodeCursor, parseInput } from "../util";
 
@@ -54,6 +55,11 @@ export const activityResolvers: Resolvers = {
       const c = await ctx.loaders.activityCategory.load(a.category_id);
       if (!c) throw notFound("Activity category");
       return c;
+    },
+    imageUrl: (a) => mediaUrl(a.image_path),
+    externalEvent: async (a, _x, ctx) => {
+      if (!a.external_event_id) return null;
+      return ctx.db.asService((q) => q.one<ExternalEventModel>(`select ${EVENT_COLUMNS} from public.external_events e where e.id = $1 and not e.hidden`, [a.external_event_id]));
     },
     startsAt: (a) => a.starts_at,
     endsAt: (a) => a.ends_at,
@@ -117,6 +123,7 @@ export const activityResolvers: Resolvers = {
                and ($4::text is null or lower(a.city) = lower($4))
                and ($5::text is null or a.intention = $5 or a.intention = 'OPEN')
                and ($6::timestamptz is null or (a.starts_at, a.id) > ($6::timestamptz, $7::uuid))
+               and ($9::uuid is null or a.external_event_id = $9::uuid)
              order by a.starts_at, a.id limit $8`,
             [
               filter?.from ?? null,
@@ -127,6 +134,7 @@ export const activityResolvers: Resolvers = {
               cursor?.createdAt ?? null,
               cursor?.id ?? null,
               n + 1,
+              filter?.externalEventId ? assertUuid(filter.externalEventId, "event id") : null,
             ],
           ),
         );
@@ -185,15 +193,24 @@ export const activityResolvers: Resolvers = {
         const viewer = requireOnboarded(ctx);
         enforce("activity", viewer.id);
         const v = validateInput(input);
+        // A Go Together plan must point at a real, visible, upcoming public event.
+        let eventId: string | null = null;
+        if (input.externalEventId) {
+          eventId = assertUuid(input.externalEventId, "event id");
+          const ev = await ctx.db.asService((q) =>
+            q.one(`select id from public.external_events e where e.id = $1 and not e.hidden and e.status = 'SCHEDULED' and coalesce(e.ends_at, e.starts_at + interval '3 hours') > now()`, [eventId]),
+          );
+          if (!ev) throw badInput("That event isn't available any more.");
+        }
         const id = await ctx.db.asUser(viewer.id, async (q) => {
           if (v.intention === "DATING") {
             const p = await q.one<{ dating_enabled: boolean }>(`select dating_enabled from public.profiles where user_id = $1`, [viewer.id]);
             if (!p?.dating_enabled) throw badInput("Switch on dating mode to host a dating activity, or choose friendship or open to both.");
           }
           const row = await q.one<{ id: string }>(
-            `insert into public.activities (host_id, category_id, title, description, starts_at, ends_at, area_label, city, max_participants, intention, country_code)
-             values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10, coalesce((select country_code from public.profiles where user_id = $1::uuid), 'NG')) returning id`,
-            [viewer.id, v.categoryId, v.title, v.description, v.startsAt, v.endsAt ?? null, v.areaLabel, v.city, v.maxParticipants, v.intention],
+            `insert into public.activities (host_id, category_id, title, description, starts_at, ends_at, area_label, city, max_participants, intention, country_code, external_event_id)
+             values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10, coalesce((select country_code from public.profiles where user_id = $1::uuid), 'NG'), $11) returning id`,
+            [viewer.id, v.categoryId, v.title, v.description, v.startsAt, v.endsAt ?? null, v.areaLabel, v.city, v.maxParticipants, v.intention, eventId],
           );
           return row!.id;
         });
@@ -368,6 +385,39 @@ export const activityResolvers: Resolvers = {
           await q.query(`update public.activities set status = 'OPEN' where id = $1 and status = 'FULL'`, [activity.id]);
         });
         return loadActivity(ctx, activity.id);
+      }),
+
+    setActivityImage: (_p, { activityId, uploadToken }, ctx) =>
+      guard(async () => {
+        const viewer = requireViewer(ctx);
+        const id = assertUuid(activityId, "activity id");
+        const { path } = await confirmUpload(uploadToken, viewer.id, ["ACTIVITY_IMAGE"]);
+        const { row, old } = await ctx.db.asService(async (q) => {
+          const a = await q.one<{ host_id: string; image_path: string | null }>(`select host_id, image_path from public.activities where id = $1`, [id]);
+          if (!a) throw notFound("Activity");
+          if (a.host_id !== viewer.id && viewer.role === "USER") throw forbidden("Only the host or staff can change the picture.");
+          await q.query(`update public.activities set image_path = $2 where id = $1`, [id, path]);
+          const updated = await q.one<ActivityModel>(`${selectActivity} where a.id = $1`, [id]);
+          return { row: updated!, old: a.image_path };
+        });
+        if (old) void deleteMedia([old]).catch(() => undefined);
+        return row;
+      }),
+
+    removeActivityImage: (_p, { activityId }, ctx) =>
+      guard(async () => {
+        const viewer = requireViewer(ctx);
+        const id = assertUuid(activityId, "activity id");
+        const { row, old } = await ctx.db.asService(async (q) => {
+          const a = await q.one<{ host_id: string; image_path: string | null }>(`select host_id, image_path from public.activities where id = $1`, [id]);
+          if (!a) throw notFound("Activity");
+          if (a.host_id !== viewer.id && viewer.role === "USER") throw forbidden("Only the host or staff can change the picture.");
+          await q.query(`update public.activities set image_path = null where id = $1`, [id]);
+          const updated = await q.one<ActivityModel>(`${selectActivity} where a.id = $1`, [id]);
+          return { row: updated!, old: a.image_path };
+        });
+        if (old) void deleteMedia([old]).catch(() => undefined);
+        return row;
       }),
 
     cancelActivity: (_p, { activityId, reason }, ctx) =>

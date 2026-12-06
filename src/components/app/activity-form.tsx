@@ -1,10 +1,10 @@
 "use client";
 
-import { Loader2, ShieldCheck } from "lucide-react";
+import { ImagePlus, Loader2, ShieldCheck, X } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { useMutation, useQuery } from "urql";
+import { useClient, useMutation, useQuery } from "urql";
 import { PageHeader } from "@/components/app/common";
 import { CityField } from "@/components/app/location-fields";
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,8 @@ import { Icon } from "@/components/ui/icon";
 import { Card, Chip, ErrorNotice, Field, Input, NativeSelect, Textarea } from "@/components/ui/primitives";
 import { errorMessage, fieldErrors } from "@/graphql/client";
 import { ActivityCategoriesQuery, CreateActivityMutation, UpdateActivityMutation } from "@/graphql/documents/connect";
+import { RemoveActivityImageMutation, SetActivityImageMutation } from "@/graphql/documents/events";
+import { uploadFile } from "@/lib/upload";
 import type { ActivityIntention } from "@/graphql/generated/graphql";
 import { activityInputSchema } from "@/lib/validation";
 
@@ -26,30 +28,42 @@ export interface ActivityFormValues {
   city: string;
   maxParticipants: number;
   intention: ActivityIntention;
+  imageUrl?: string | null;
 }
+
+/** Starting values for a new plan, e.g. when going together to a public event. */
+export type ActivityPrefill = Partial<Omit<ActivityFormValues, "id">>;
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const localDate = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const localTime = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 
 /** Post a new activity, or edit one you host. */
-export function ActivityForm({ activity }: { activity?: ActivityFormValues }) {
-  const start = activity ? new Date(activity.startsAt) : null;
+export function ActivityForm({ activity, prefill, event }: { activity?: ActivityFormValues; prefill?: ActivityPrefill; event?: { id: string; title: string } }) {
+  const seed = activity ?? prefill;
+  const start = seed?.startsAt ? new Date(seed.startsAt) : null;
   const router = useRouter();
+  const client = useClient();
+  const [, setImage] = useMutation(SetActivityImageMutation);
+  const [, removeImage] = useMutation(RemoveActivityImageMutation);
+  const [cover, setCover] = useState<File | null>(null);
+  const [dropCover, setDropCover] = useState(false);
+  const coverInput = useRef<HTMLInputElement>(null);
+  const coverPreview = useMemo(() => (cover ? URL.createObjectURL(cover) : null), [cover]);
   const [{ data }] = useQuery({ query: ActivityCategoriesQuery });
   const [createState, create] = useMutation(CreateActivityMutation);
   const [updateState, update] = useMutation(UpdateActivityMutation);
   const state = activity ? updateState : createState;
-  const [categoryId, setCategoryId] = useState(activity?.categoryId ?? "");
-  const [title, setTitle] = useState(activity?.title ?? "");
-  const [description, setDescription] = useState(activity?.description ?? "");
+  const [categoryId, setCategoryId] = useState(seed?.categoryId ?? "");
+  const [title, setTitle] = useState(seed?.title ?? "");
+  const [description, setDescription] = useState(seed?.description ?? "");
   const [date, setDate] = useState(start ? localDate(start) : "");
   const [time, setTime] = useState(start ? localTime(start) : "18:00");
-  const [hours, setHours] = useState(start && activity?.endsAt ? String(Math.max(1, Math.round((new Date(activity.endsAt).getTime() - start.getTime()) / 3_600_000))) : "3");
-  const [areaLabel, setAreaLabel] = useState(activity?.areaLabel ?? "");
-  const [cityChoice, setCity] = useState<string | null>(activity?.city ?? null);
-  const [max, setMax] = useState(String(activity?.maxParticipants ?? 8));
-  const [intention, setIntention] = useState<ActivityIntention>(activity?.intention ?? "FRIENDSHIP");
+  const [hours, setHours] = useState(start && seed?.endsAt ? String(Math.max(1, Math.round((new Date(seed.endsAt).getTime() - start.getTime()) / 3_600_000))) : "3");
+  const [areaLabel, setAreaLabel] = useState(seed?.areaLabel ?? "");
+  const [cityChoice, setCity] = useState<string | null>(seed?.city ?? null);
+  const [max, setMax] = useState(String(seed?.maxParticipants ?? 8));
+  const [intention, setIntention] = useState<ActivityIntention>(seed?.intention ?? "FRIENDSHIP");
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const city = cityChoice ?? data?.me?.profile?.city ?? "";
@@ -68,10 +82,23 @@ export function ActivityForm({ activity }: { activity?: ActivityFormValues }) {
       return;
     }
     setErrors({});
-    const res = activity ? await update({ id: activity.id, input }) : await create({ input });
+    const res = activity ? await update({ id: activity.id, input }) : await create({ input: { ...input, externalEventId: event?.id ?? null } });
     if (res.error) {
       setErrors(fieldErrors(res.error));
       return;
+    }
+    const savedId = "createActivity" in res.data! ? res.data.createActivity.id : res.data!.updateActivity.id;
+    // The plan is saved. A picture problem shouldn't lose it, so say so and carry on.
+    try {
+      if (cover) {
+        const token = await uploadFile(client, cover, "ACTIVITY_IMAGE");
+        const done = await setImage({ activityId: savedId, uploadToken: token });
+        if (done.error) throw new Error(errorMessage(done.error));
+      } else if (dropCover && activity?.imageUrl) {
+        await removeImage({ activityId: savedId });
+      }
+    } catch (e) {
+      toast.error(`Saved, but the cover picture didn't upload: ${(e as Error).message}`);
     }
     toast.success(activity ? "Activity updated. Guests have been notified." : "Activity created! People can now request to join.");
     if (!activity) {
@@ -83,13 +110,17 @@ export function ActivityForm({ activity }: { activity?: ActivityFormValues }) {
       setAreaLabel("");
       setCategoryId("");
     }
-    const saved = res.data!;
-    router.replace(`/app/activities/${"createActivity" in saved ? saved.createActivity.id : saved.updateActivity.id}`);
+    router.replace(`/app/activities/${savedId}`);
   }
 
   return (
     <div className="mx-auto max-w-3xl" data-mode="FRIENDSHIP">
-      <PageHeader eyebrow="Activities" title={activity ? "Edit activity" : "Post an activity"} description="Bring people together around something you love. You'll approve everyone who joins." />
+      <PageHeader eyebrow="Activities" title={activity ? "Edit activity" : event ? "Find people to go with" : "Post an activity"} description="Bring people together around something you love. You'll approve everyone who joins." />
+      {event ? (
+        <p className="mb-5 rounded-2xl bg-accent-soft p-4 text-sm text-ink">
+          You&apos;re planning to go together to <strong>{event.title}</strong>. This is your own group plan: the event stays with its organiser, and SoftLifeMatch doesn&apos;t sell tickets for it. Everyone you approve chooses to join.
+        </p>
+      ) : null}
       <form onSubmit={submit} className="space-y-5" noValidate>
         <Card className="space-y-4 p-5">
           <p className="font-semibold text-ink">Category</p>
@@ -133,6 +164,23 @@ export function ActivityForm({ activity }: { activity?: ActivityFormValues }) {
               </NativeSelect>
             )}
           </Field>
+        </Card>
+
+        <Card className="space-y-3 p-5">
+          <p className="font-semibold text-ink">Cover picture (optional)</p>
+          <input ref={coverInput} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => { setCover(e.target.files?.[0] ?? null); setDropCover(false); }} />
+          {coverPreview || (activity?.imageUrl && !dropCover) ? (
+            <div className="relative overflow-hidden rounded-2xl">
+              {/* eslint-disable-next-line @next/next/no-img-element -- a local preview, or a signed private URL */}
+              <img src={coverPreview ?? activity!.imageUrl!} alt="Cover picture preview" className="aspect-[16/7] w-full object-cover" />
+              <button type="button" aria-label="Remove the cover picture" onClick={() => { setCover(null); setDropCover(true); }} className="absolute right-2 top-2 grid size-8 place-items-center rounded-full bg-surface/90 text-ink shadow-soft">
+                <X className="size-4" />
+              </button>
+            </div>
+          ) : null}
+          <Button type="button" variant="soft" onClick={() => coverInput.current?.click()}>
+            <ImagePlus /> {coverPreview || (activity?.imageUrl && !dropCover) ? "Choose a different picture" : "Add a cover picture"}
+          </Button>
         </Card>
 
         <p className="flex items-start gap-2 rounded-2xl bg-mint p-4 text-sm text-mint-deep">

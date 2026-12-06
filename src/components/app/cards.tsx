@@ -119,12 +119,22 @@ const INTENTION_LABEL = { FRIENDSHIP: "Friendship", DATING: "Dating", OPEN: "Ope
 export function ActivityCard({ activity, className }: { activity: ActivityCardFieldsFragment; className?: string }) {
   const a = activity;
   const tone = TONE_CLASSES[a.category.tone] ?? TONE_CLASSES.lavender;
+  const cta = a.isHost || a.isParticipant ? "View activity" : a.myRequestStatus === "PENDING" ? "Request sent" : a.status === "FULL" ? "See details" : "Request to join";
   return (
-    <Link href={`/app/activities/${a.id}`} className={cn("group block overflow-hidden rounded-[var(--radius-card)] border border-ink/8 theme-ivory shadow-soft transition hover:-translate-y-0.5 hover:shadow-lift", className)}>
-      <div className={cn("relative flex h-28 items-center justify-center", tone)}>
-        <Icon name={a.category.icon} className="size-10 transition group-hover:scale-110" />
-        <span className="absolute left-3 top-3 rounded-full bg-surface/90 px-2.5 py-0.5 text-xs font-bold text-ink">{a.category.name}</span>
+    <Link href={`/app/activities/${a.id}`} className={cn("group flex flex-col overflow-hidden rounded-3xl border border-ink/8 theme-ivory shadow-soft transition hover:-translate-y-0.5 hover:shadow-lift", className)}>
+      <div className={cn("relative flex h-36 items-center justify-center overflow-hidden", !a.imageUrl && tone)}>
+        {a.imageUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element -- signed, private media URLs aren't compatible with the image optimiser
+          <img src={a.imageUrl} alt="" loading="lazy" className="size-full object-cover transition duration-300 group-hover:scale-105" />
+        ) : (
+          <Icon name={a.category.icon} className="size-10 transition group-hover:scale-110" />
+        )}
+        {a.imageUrl ? <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" /> : null}
+        <span className="absolute left-3 top-3 flex items-center gap-1 rounded-full bg-surface/90 px-2.5 py-0.5 text-xs font-bold text-ink">
+          <Icon name={a.category.icon} className="size-3.5" /> {a.category.name}
+        </span>
         <span className="absolute right-3 top-3 rounded-full bg-surface/90 px-2.5 py-0.5 text-xs font-bold text-ink">{INTENTION_LABEL[a.intention]}</span>
+        {a.externalEvent ? <span className="absolute bottom-3 right-3 rounded-full bg-ink/80 px-2.5 py-0.5 text-xs font-bold text-white">Go together</span> : null}
         {/* Only the host receives requests, so only the host ever sees this. */}
         {a.pendingRequests.length && (a.status === "OPEN" || a.status === "FULL") ? (
           <span className="absolute bottom-3 left-3 flex items-center gap-1.5 rounded-full bg-unread px-2.5 py-1 text-xs font-bold text-white shadow-soft">
@@ -133,20 +143,22 @@ export function ActivityCard({ activity, className }: { activity: ActivityCardFi
           </span>
         ) : null}
       </div>
-      <div className="p-4">
-        <h3 className="line-clamp-2 font-display font-bold text-ink">{a.title}</h3>
-        <p className="mt-1.5 flex items-center gap-1.5 text-sm text-ink-muted">
-          <CalendarDays className="size-4" /> {formatDateTime(a.startsAt)}
+      <div className="flex flex-1 flex-col p-4">
+        <h3 className="line-clamp-2 font-display text-lg font-extrabold leading-snug text-ink">{a.title}</h3>
+        {a.externalEvent ? <p className="mt-0.5 truncate text-xs font-semibold text-accent-ink">Going to {a.externalEvent.title}</p> : null}
+        <p className="mt-2 flex items-center gap-1.5 text-sm text-ink-muted">
+          <CalendarDays className="size-4 shrink-0" /> {formatDateTime(a.startsAt)}
         </p>
         <p className="mt-0.5 flex items-center gap-1.5 text-sm text-ink-muted">
-          <MapPin className="size-4" /> {a.areaLabel}, {a.city}
+          <MapPin className="size-4 shrink-0" /> <span className="truncate">{a.areaLabel}, {a.city}</span>
         </p>
-        <div className="mt-3 flex items-center justify-between">
+        <div className="mt-3 flex items-center justify-between gap-2">
           <span className="text-xs font-semibold text-ink">
             {a.participantCount} going · {a.spotsLeft > 0 ? `${a.spotsLeft} spots left` : "Full"}
           </span>
           {a.isHost ? <Badge tone="plum">Hosting</Badge> : a.isParticipant ? <Badge tone="mint">Going</Badge> : a.myRequestStatus === "PENDING" ? <Badge tone="warning">Requested</Badge> : a.status === "CANCELLED" ? <Badge tone="danger">Cancelled</Badge> : null}
         </div>
+        <span className="mt-3 flex items-center justify-center gap-1.5 rounded-full bg-accent-strong px-4 py-2 text-sm font-bold text-white">{cta} →</span>
       </div>
     </Link>
   );

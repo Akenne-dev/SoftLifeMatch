@@ -133,14 +133,14 @@ test.describe.serial("two members meet", () => {
 
     await expect(kofi.getByRole("main")).toContainText("Virtual hug · 4 left");
 
-    // It pops up for about two seconds when the chat is opened.
+    // It pops up for two and a half seconds when the chat is opened.
     await zuri.goto("/app/messages");
-    await zuri.getByRole("link", { name: /Kofi/ }).click();
+    await zuri.getByRole("link", { name: "Open chat: Kofi" }).click();
     const burst = zuri.getByTestId("gift-burst");
     await expect(burst).toContainText("Kofi sent you Virtual hug");
-    await zuri.waitForTimeout(3000); // still showing after three seconds
+    await zuri.waitForTimeout(1500); // still showing after a second and a half
     await expect(burst).toBeVisible();
-    await expect(burst).toHaveCount(0, { timeout: 9000 });
+    await expect(burst).toHaveCount(0, { timeout: 3000 }); // and gone by three seconds
     await expect(zuri.getByRole("main")).toContainText("🤗");
     await zuri.goto("/app/gifts");
     await expect(zuri.getByRole("region", { name: "Gifts you've received" })).toContainText("Virtual hug × 1");
@@ -152,7 +152,7 @@ test.describe.serial("two members meet", () => {
     await expect(kofi.getByTestId("couple").getByRole("img")).toHaveCount(2);
     await kofi.getByRole("button", { name: /Would You Rather/ }).click();
     await zuri.goto("/app/messages");
-    await zuri.getByRole("link", { name: /Kofi/ }).click();
+    await zuri.getByRole("link", { name: "Open chat: Kofi" }).click();
     // The chat list also mentions it, so pick the card inside the chat.
     await zuri.getByRole("link", { name: /Open the challenge/ }).click();
     await zuri.waitForURL(/\/app\/matches\/[0-9a-f-]{36}#challenges$/);
@@ -176,7 +176,7 @@ test.describe.serial("two members meet", () => {
     await expect(about.getByRole("button", { name: "Saved", exact: true })).toBeDisabled();
     await expect(about.getByRole("status")).toHaveCount(0);
     await zuri.goto("/app");
-    await zuri.getByRole("link", { name: "Discover your Love DNA" }).first().click();
+    await zuri.getByRole("link", { name: "Love DNA" }).filter({ visible: true }).first().click();
     await zuri.waitForURL(/\/app\/love-dna$/);
   });
 
@@ -229,13 +229,13 @@ test.describe.serial("two members meet", () => {
 
   test("a gift sent from the chat pops up for both people at once", async () => {
     await kofi.goto("/app/messages");
-    await kofi.getByRole("link", { name: /Zuri/ }).click();
+    await kofi.getByRole("link", { name: "Open chat: Zuri" }).click();
     // Opening the chat shows the earlier gift once; let it finish.
     await expect(kofi.getByTestId("gift-burst")).toContainText("You sent Virtual hug");
     await expect(kofi.getByTestId("gift-burst")).toHaveCount(0, { timeout: 9000 });
     // Zuri is in the same chat while Kofi sends.
     await zuri.goto("/app/messages");
-    await zuri.getByRole("link", { name: /Kofi/ }).click();
+    await zuri.getByRole("link", { name: "Open chat: Kofi" }).click();
     await expect(zuri.getByLabel("Message", { exact: true })).toBeVisible();
     await zuri.waitForTimeout(1500);
     await kofi.getByRole("button", { name: "Send a gift" }).click();
@@ -271,9 +271,9 @@ test.describe.serial("two members meet", () => {
 
   test("a message can be edited, and both see that it was", async () => {
     await kofi.goto("/app/messages");
-    await kofi.getByRole("link", { name: /Zuri/ }).click();
+    await kofi.getByRole("link", { name: "Open chat: Zuri" }).click();
     await zuri.goto("/app/messages");
-    await zuri.getByRole("link", { name: /Kofi/ }).click();
+    await zuri.getByRole("link", { name: "Open chat: Kofi" }).click();
     const original = "Hi! Which brunch spot should we try?";
     await expect(zuri.getByText(original)).toBeVisible();
     await kofi.getByText(original).hover();
@@ -290,7 +290,7 @@ test.describe.serial("two members meet", () => {
   test("on a phone the bottom bar is short and the message box sits just above it", async () => {
     await zuri.setViewportSize({ width: 390, height: 740 });
     await zuri.goto("/app/messages");
-    await zuri.getByRole("link", { name: /Kofi/ }).click();
+    await zuri.getByRole("link", { name: "Open chat: Kofi" }).click();
     const box = zuri.getByLabel("Message", { exact: true });
     await expect(box).toBeInViewport({ ratio: 1 });
     const nav = (await zuri.getByRole("navigation", { name: "Main" }).filter({ visible: true }).boundingBox())!;
@@ -303,7 +303,7 @@ test.describe.serial("two members meet", () => {
 
   test("very long messages never stretch a phone screen, and notifications are in both menus", async () => {
     await kofi.goto("/app/messages");
-    await kofi.getByRole("main").getByRole("link", { name: /Zuri/ }).click();
+    await kofi.getByRole("main").getByRole("link", { name: "Open chat: Zuri" }).click();
     for (const text of ["Averylongmessagewithoutasinglespace".repeat(12), "A long message with ordinary words in it. ".repeat(12)]) {
       await kofi.getByLabel("Message", { exact: true }).fill(text);
       await kofi.getByRole("button", { name: "Send", exact: true }).click();
@@ -317,8 +317,8 @@ test.describe.serial("two members meet", () => {
         await expectNoSidewaysScroll(zuri);
       }
     }
-    const bar = zuri.getByRole("navigation", { name: "Main" }).filter({ visible: true });
-    await bar.getByRole("link", { name: /Alerts/ }).click();
+    // On a phone the bell in the top bar opens the alerts (the bottom bar now carries Profile).
+    await zuri.getByRole("link", { name: /^Notifications/ }).filter({ visible: true }).first().click();
     await zuri.waitForURL(/\/app\/notifications$/);
     await zuri.screenshot({ path: "test-results/phone-alerts.png" });
     await zuri.setViewportSize({ width: 1280, height: 720 });

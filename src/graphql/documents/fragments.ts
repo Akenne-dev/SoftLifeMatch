@@ -213,6 +213,11 @@ export const ActivityCardFields = graphql(`
     maxParticipants
     participantCount
     spotsLeft
+    imageUrl
+    externalEvent {
+      id
+      title
+    }
     intention
     status
     isHost
