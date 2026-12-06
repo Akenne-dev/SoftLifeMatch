@@ -7,7 +7,7 @@ import { createTestApp, registerAndOnboard, type TestApp, type TestClient, signI
 
 /** Pulls every operation out of the client documents, with the fragments it needs. */
 function clientOperations() {
-  const sources = ["fragments", "account", "connect", "engage", "trust", "extras", "softcash"].map((f) =>
+  const sources = ["fragments", "account", "connect", "engage", "trust", "extras", "softcash", "events"].map((f) =>
     readFileSync(path.resolve(import.meta.dirname, `../../src/graphql/documents/${f}.ts`), "utf8"),
   );
   const defs: DefinitionNode[] = sources.flatMap((src) => [...src.matchAll(/graphql\(`([\s\S]*?)`\)/g)].flatMap((m) => parse(m[1]!, { noLocation: true }).definitions));
@@ -53,7 +53,7 @@ describe("every screen's queries work for existing accounts", () => {
     ["AppShell"], ["AppConfig"], ["Onboarding"], ["Home"], ["Notifications"], ["UnreadCounts"], ["Discover", { mode: "COMBINED", limit: 12 }],
     ["Matches"], ["Conversations"], ["Activities"], ["ActivityCategories"], ["Chemistry"], ["Gifts"], ["LoveDna"],
     ["VibeCheck"], ["Cupid"], ["DoubleDates"], ["MyProfile"], ["Premium"], ["Settings"],
-    ["Owambe"], ["GoldenHour"], ["Shop"], ["WeeklyWrapped"], ["SoftCashPage"], ["SoftCashPeople", { search: null }],
+    ["PublicEvents", {}], ["EventCities"], ["Owambe"], ["GoldenHour"], ["Shop"], ["WeeklyWrapped"], ["SoftCashPage"], ["SoftCashPeople", { search: null }],
   ];
   it.each(memberQueries)("%s", async (name, variables) => {
     await clients.member.ok(op(name), variables ?? {});

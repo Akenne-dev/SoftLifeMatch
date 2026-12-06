@@ -19,7 +19,7 @@ type Community = ActivitiesQuery["discoverCommunities"][number];
 type Category = ActivitiesQuery["activityCategories"][number];
 
 /** Communities that members create themselves, each with its own group chat. */
-export function Communities({ communities, categories, countryCode, onChanged }: { communities: Community[]; categories: Category[]; countryCode: string; onChanged: () => void }) {
+export function Communities({ communities, categories, countryCode, onChanged, narrow = false }: { communities: Community[]; categories: Category[]; countryCode: string; onChanged: () => void; narrow?: boolean }) {
   const [createState, create] = useMutation(CreateCommunityMutation);
   const [joinState, join] = useMutation(JoinCommunityMutation);
   const [, leave] = useMutation(LeaveCommunityMutation);
@@ -44,7 +44,7 @@ export function Communities({ communities, categories, countryCode, onChanged }:
       {communities.length === 0 ? (
         <EmptyState icon={<Users />} title="No communities yet" body="Start the first one and invite people who enjoy the same things." action={startButton} />
       ) : (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className={cn("grid grid-cols-1 gap-3", !narrow && "sm:grid-cols-2 lg:grid-cols-3")}>
           {communities.map((c) => (
             <Card key={c.id} className="flex flex-col p-4">
               <div className="flex items-start justify-between gap-2">

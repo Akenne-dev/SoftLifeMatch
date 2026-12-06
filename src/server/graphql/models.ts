@@ -169,11 +169,13 @@ export interface ActivityModel {
   status: "OPEN" | "FULL" | "CANCELLED" | "COMPLETED" | "REMOVED";
   conversation_id: string | null;
   cancel_reason: string | null;
+  image_path: string | null;
+  external_event_id: string | null;
   created_at: Ts;
 }
 
 export const ACTIVITY_COLUMNS = `a.id, a.host_id, a.category_id, a.title, a.description, a.starts_at, a.ends_at, a.area_label,
-  a.city, a.country_code, a.max_participants, a.intention, a.status, a.conversation_id, a.cancel_reason, a.created_at`;
+  a.city, a.country_code, a.max_participants, a.intention, a.status, a.conversation_id, a.cancel_reason, a.image_path, a.external_event_id, a.created_at`;
 
 export interface ActivityRequestModel {
   id: string;
@@ -380,3 +382,35 @@ export interface SubscriptionPlanModel {
   features: string[];
   provider_plan_code: string | null;
 }
+
+export interface ExternalEventModel {
+  id: string;
+  provider: string;
+  provider_event_id: string;
+  title: string;
+  description: string | null;
+  category_id: string | null;
+  image_url: string | null;
+  starts_at: Ts;
+  ends_at: Ts | null;
+  city: string;
+  state: string | null;
+  venue_name: string | null;
+  area_label: string | null;
+  is_free: boolean | null;
+  price_kobo: string | number | null;
+  currency: string;
+  event_url: string | null;
+  ticket_url: string | null;
+  organiser_name: string | null;
+  status: "SCHEDULED" | "CANCELLED";
+  hidden: boolean;
+  hidden_reason: string | null;
+  synced_at: Ts;
+  verified_at: Ts | null;
+  created_at: Ts;
+}
+
+export const EVENT_COLUMNS = `e.id, e.provider, e.provider_event_id, e.title, e.description, e.category_id, e.image_url, e.starts_at, e.ends_at, e.city, e.state,
+  e.venue_name, e.area_label, e.is_free, e.price_kobo, e.currency, e.event_url, e.ticket_url, e.organiser_name, e.status, e.hidden, e.hidden_reason,
+  e.synced_at, e.verified_at, e.created_at`;

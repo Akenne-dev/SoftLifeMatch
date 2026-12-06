@@ -610,3 +610,22 @@ export const SetProfileLikeMutation = graphql(`
     }
   }
 `);
+
+export const DiscoverInterestsQuery = graphql(`
+  query DiscoverInterests {
+    interests {
+      id
+      name
+      icon
+      category
+    }
+  }
+`);
+
+export const DiscoverActivitiesQuery = graphql(`
+  query DiscoverActivities {
+    discoverActivities(first: 3) {
+      ...ActivityCardFields
+    }
+  }
+`);

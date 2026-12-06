@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, BadgeCheck, Flag, Images, LayoutDashboard, ScrollText, Users } from "lucide-react";
+import { ArrowLeft, BadgeCheck, Flag, Images, LayoutDashboard, ScrollText, Users, CalendarHeart } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
@@ -19,6 +19,7 @@ const NAV: { href: string; label: string; icon: typeof Flag; adminOnly?: boolean
   { href: "/admin/verifications", label: "Verifications", icon: BadgeCheck, badge: "verifications" },
   { href: "/admin/users", label: "Users", icon: Users },
   { href: "/admin/content", label: "Content", icon: Images },
+  { href: "/admin/events", label: "Public events", icon: CalendarHeart },
   { href: "/admin/audit", label: "Audit log", icon: ScrollText, adminOnly: true },
 ];
 

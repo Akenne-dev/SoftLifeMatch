@@ -21,6 +21,7 @@ const mappers: Record<string, string> = {
   Message: "../models#MessageModel",
   ActivityCategory: "../models#ActivityCategoryModel",
   Activity: "../models#ActivityModel",
+  PublicEvent: "../models#ExternalEventModel",
   ActivityRequest: "../models#ActivityRequestModel",
   Community: "../models#CommunityModel",
   ChemistrySession: "../models#ChemistrySessionModel",

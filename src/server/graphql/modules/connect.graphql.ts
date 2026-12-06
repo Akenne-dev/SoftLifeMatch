@@ -335,6 +335,10 @@ export const activityTypeDefs = /* GraphQL */ `
     maxParticipants: Int!
     participantCount: Int!
     spotsLeft: Int!
+    "The cover picture, added by the host or by staff."
+    imageUrl: String
+    "The public event this plan is going to, if it is a Go Together."
+    externalEvent: PublicEvent
     intention: ActivityIntention!
     status: ActivityStatus!
     host: Profile
@@ -362,6 +366,8 @@ export const activityTypeDefs = /* GraphQL */ `
     intention: ActivityIntention
     from: DateTime
     to: DateTime
+    "Only plans that are going to this public event (Go Together)."
+    externalEventId: ID
   }
 
   input ActivityInput {
@@ -374,6 +380,8 @@ export const activityTypeDefs = /* GraphQL */ `
     city: String!
     maxParticipants: Int!
     intention: ActivityIntention!
+    "Set when this plan is a Go Together for a public event."
+    externalEventId: ID
   }
 
   extend type Query {
@@ -387,6 +395,9 @@ export const activityTypeDefs = /* GraphQL */ `
 
   extend type Mutation {
     createActivity(input: ActivityInput!): Activity!
+    "Set the cover picture. Only the host, or staff, can."
+    setActivityImage(activityId: ID!, uploadToken: String!): Activity!
+    removeActivityImage(activityId: ID!): Activity!
     updateActivity(id: ID!, input: ActivityInput!): Activity!
     requestToJoinActivity(activityId: ID!, message: String): Activity!
     withdrawActivityRequest(activityId: ID!): Activity!

@@ -21,6 +21,8 @@ import { loveDnaTypeDefs, profileTypeDefs, vibeTypeDefs } from "./modules/profil
 import { profileResolvers } from "./modules/profile.resolvers";
 import { pushTypeDefs } from "./modules/push.graphql";
 import { pushResolvers } from "./modules/push.resolvers";
+import { eventsResolvers } from "./modules/events.resolvers";
+import { eventsTypeDefs } from "./modules/events.graphql";
 import { extrasResolvers } from "./modules/extras.resolvers";
 import { extrasTypeDefs } from "./modules/extras.graphql";
 import { safetyResolvers } from "./modules/safety.resolvers";
@@ -50,6 +52,7 @@ export const typeDefs = [
   pushTypeDefs,
   softCashTypeDefs,
   extrasTypeDefs,
+  eventsTypeDefs,
 ];
 
 const moduleResolvers = [
@@ -71,6 +74,7 @@ const moduleResolvers = [
   pushResolvers,
   softCashResolvers,
   extrasResolvers,
+  eventsResolvers,
 ];
 
 export function buildSchema() {

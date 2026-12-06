@@ -1,11 +1,12 @@
 "use client";
 
-import { Activity, ArrowRight, Banknote, CalendarClock, CalendarHeart, Compass, Gift, Heart, MapPin, MessageCircle, Plus, SlidersHorizontal, Sparkles, Star, Trophy, Users } from "lucide-react";
+import { Activity, ArrowRight, CalendarClock, CalendarHeart, Compass, Gift, Heart, Loader2, MapPin, MessageCircle, Plus, SlidersHorizontal, Sparkles, Star, Trophy, Users } from "lucide-react";
 import Link from "next/link";
 import { ProfileNext } from "@/components/app/profile-next";
 import { PushPrompt } from "@/components/app/push-settings";
 import { useRef, useState, type ReactNode } from "react";
-import { useQuery } from "urql";
+import { toast } from "sonner";
+import { useClient, useMutation, useQuery } from "urql";
 import { IntentionBadges, SectionTitle, VerifiedTick } from "@/components/app/common";
 import { GetVerifiedCard } from "@/components/app/get-verified";
 import { GoldenHour } from "@/components/app/golden-hour";
@@ -20,6 +21,8 @@ import { Badge, Card, EmptyState, ErrorNotice, Progress, Skeleton } from "@/comp
 import { errorMessage } from "@/graphql/client";
 import { HomeQuery } from "@/graphql/documents/account";
 import { DiscoverQuery } from "@/graphql/documents/connect";
+import { ReorderProfilePhotosMutation, UploadProfilePhotoMutation } from "@/graphql/documents/engage";
+import { uploadFile } from "@/lib/upload";
 import { WeeklyWrappedQuery } from "@/graphql/documents/extras";
 import { frameClass } from "@/lib/softcash";
 import { cn, formatDateTime, msUntil, timeAgo } from "@/lib/utils";
@@ -70,6 +73,33 @@ export default function HomePage() {
   const [{ data, fetching, error }, refetch] = useQuery({ query: HomeQuery });
   const [{ data: discover }] = useQuery({ query: DiscoverQuery, variables: { mode: "COMBINED", limit: 3 }, requestPolicy: "cache-and-network" });
   const [{ data: week }] = useQuery({ query: WeeklyWrappedQuery, requestPolicy: "cache-and-network" });
+  const client = useClient();
+  const [, uploadPhoto] = useMutation(UploadProfilePhotoMutation);
+  const [, reorderPhotos] = useMutation(ReorderProfilePhotosMutation);
+  const [addingPhoto, setAddingPhoto] = useState(false);
+  const photoInput = useRef<HTMLInputElement>(null);
+
+  /** Adds a photo straight from Home and makes it the profile picture. */
+  async function addPhoto(file?: File) {
+    if (!file) return;
+    setAddingPhoto(true);
+    try {
+      const touches = { additionalTypenames: ["Profile", "Viewer", "Photo"] };
+      const token = await uploadFile(client, file, "PROFILE_PHOTO");
+      const res = await uploadPhoto({ uploadToken: token }, touches);
+      if (res.error) throw new Error(errorMessage(res.error));
+      const existing = data?.me?.profile?.photos.map((x) => x.id) ?? [];
+      const created = res.data!.uploadProfilePhoto.id;
+      if (existing.length) await reorderPhotos({ photoIds: [created, ...existing] }, touches);
+      toast.success("Profile picture saved");
+      refetch({ requestPolicy: "network-only" });
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setAddingPhoto(false);
+      if (photoInput.current) photoInput.current.value = "";
+    }
+  }
 
   if (error && !data) return <ErrorNotice message={errorMessage(error)} onRetry={() => refetch({ requestPolicy: "network-only" })} />;
   if (!data)
@@ -103,14 +133,21 @@ export default function HomePage() {
   return (
     <div className="space-y-6">
       <header className="flex flex-wrap items-center gap-4">
-        <Link href="/app/profile" className="relative shrink-0" aria-label={me.profile?.photos[0] ? "Your profile" : "Add your profile photo"}>
-          <Avatar seed={me.profile?.avatarSeed ?? me.id} name={me.profile?.displayName ?? "You"} photoUrl={me.profile?.photos[0]?.url} size={60} className="rounded-full ring-4 ring-surface" />
-          {!me.profile?.photos[0] ? (
-            <span className="absolute -bottom-1 -right-1 grid size-6 place-items-center rounded-full bg-accent-strong text-white ring-2 ring-surface">
-              <Plus className="size-4" aria-hidden />
-            </span>
-          ) : null}
-        </Link>
+        <div className="relative shrink-0">
+          <Link href="/app/profile" aria-label="Your profile" className="block rounded-full">
+            <Avatar seed={me.profile?.avatarSeed ?? me.id} name={me.profile?.displayName ?? "You"} photoUrl={me.profile?.photos[0]?.url} size={64} className="rounded-full ring-4 ring-surface" />
+          </Link>
+          <input ref={photoInput} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => void addPhoto(e.target.files?.[0])} />
+          <button
+            type="button"
+            aria-label={me.profile?.photos[0] ? "Add a new profile photo" : "Add your profile photo"}
+            disabled={addingPhoto}
+            onClick={() => photoInput.current?.click()}
+            className="absolute -bottom-1 -right-1 z-10 grid size-6 place-items-center rounded-full bg-accent-strong text-white ring-2 ring-surface transition hover:scale-110 disabled:opacity-70"
+          >
+            {addingPhoto ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : <Plus className="size-4" aria-hidden />}
+          </button>
+        </div>
         <div className="min-w-0 flex-1 basis-44">
           <h1 className="font-display text-2xl font-extrabold text-ink sm:text-3xl">
             {greeting()}, {me.profile?.displayName} <VerifiedTick verified={me.profile?.isPhotoVerified} />
@@ -137,7 +174,7 @@ export default function HomePage() {
       </header>
 
       <section aria-label="Your SoftCash wallet" className="theme-wine wine-wash flex flex-wrap items-center gap-x-6 gap-y-3 rounded-[var(--radius-card)] px-5 py-4">
-        <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-2xl bg-coral/90 text-3xl leading-none">
+        <span aria-hidden className="shrink-0 text-5xl leading-none">
           💵
         </span>
         <div className="min-w-0 flex-1">
@@ -148,7 +185,7 @@ export default function HomePage() {
         <div className="flex gap-2">
           <Button asChild variant="coral">
             <Link href="/app/softcash">
-              <Banknote /> Dash someone
+              <span aria-hidden className="text-lg leading-none">💵</span> Dash someone
             </Link>
           </Button>
           <Button asChild variant="outline">
@@ -228,7 +265,7 @@ export default function HomePage() {
             </span>
           </SectionTitle>
           {newestMatches.length ? (
-            <div className="flex gap-4 overflow-x-auto pb-1 scrollbar-none">
+            <div className="-mx-1 flex gap-4 overflow-x-auto px-1 pb-1 pt-3 scrollbar-none">
               {newestMatches.map((m) => (
                 <Link key={m.id} href={m.otherProfile ? `/app/profile/${m.otherProfile.id}` : `/app/matches/${m.id}`} className="w-[72px] shrink-0 text-center">
                   <span className="relative inline-block">

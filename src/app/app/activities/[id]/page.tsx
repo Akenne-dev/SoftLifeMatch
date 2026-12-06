@@ -7,6 +7,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { useMutation, useQuery } from "urql";
 import { ReportDialog, VerifiedTick } from "@/components/app/common";
+import { ActivityCoverEditor } from "@/components/app/activity-cover";
 import { SoftCashSender } from "@/components/app/softcash-sender";
 import { useShell } from "@/components/app/shell";
 import { Button } from "@/components/ui/button";
@@ -29,7 +30,7 @@ import { cn, formatDateTime } from "@/lib/utils";
 const INTENTION = { FRIENDSHIP: "Friendship", DATING: "Dating", OPEN: "Open to both" } as const;
 
 export default function ActivityDetailPage() {
-  const { refresh } = useShell();
+  const { refresh, viewer } = useShell();
   const { id } = useParams<{ id: string }>();
   const [{ data, fetching, error }, refetch] = useQuery({ query: ActivityDetailQuery, variables: { id } });
   const [joinState, requestJoin] = useMutation(RequestToJoinMutation);
@@ -67,6 +68,13 @@ export default function ActivityDetailPage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
+      {a.imageUrl ? (
+        <div className="overflow-hidden rounded-[var(--radius-panel)]">
+          {/* eslint-disable-next-line @next/next/no-img-element -- signed, private media URLs aren't compatible with the image optimiser */}
+          <img src={a.imageUrl} alt={`Cover picture for ${a.title}`} className="aspect-[16/7] w-full object-cover" />
+        </div>
+      ) : null}
+      {a.isHost || viewer.role !== "USER" ? <ActivityCoverEditor activityId={a.id} hasImage={Boolean(a.imageUrl)} onChanged={reload} /> : null}
       <div className={cn("relative overflow-hidden rounded-[var(--radius-panel)] p-6 sm:p-8", tone)}>
         <Icon name={a.category.icon} className="absolute -right-6 -top-6 size-40 opacity-15" />
         <div className="relative">
@@ -91,6 +99,18 @@ export default function ActivityDetailPage() {
           </div>
         </div>
       </div>
+
+      {a.externalEvent ? (
+        <Card className="p-4 text-sm">
+          <p className="font-semibold text-ink">
+            Going together to{" "}
+            <Link href={`/app/events/${a.externalEvent.id}`} className="text-accent-ink underline">
+              {a.externalEvent.title}
+            </Link>
+          </p>
+          <p className="mt-1 text-ink-muted">This is a group plan by a SoftLifeMatch member. It isn&apos;t run by the event&apos;s organiser, and SoftLifeMatch doesn&apos;t sell tickets for it.</p>
+        </Card>
+      ) : null}
 
       {a.status === "CANCELLED" && a.cancelReason ? <ErrorNotice message={`Cancelled by the host: ${a.cancelReason}`} /> : null}
 
