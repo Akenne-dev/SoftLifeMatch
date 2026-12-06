@@ -18,7 +18,7 @@ interface Question {
   stats?: { percentA: number; percentB: number; totalAnswers: number } | null;
 }
 
-export function VibeQuestionCard({ q, onAnswered }: { q: Question; onAnswered?: () => void }) {
+export function VibeQuestionCard({ q, onAnswered, stacked = false }: { q: Question; onAnswered?: () => void; stacked?: boolean }) {
   const [state, answer] = useMutation(AnswerVibeCheckMutation);
   const [changing, setChanging] = useState(false);
   // Show the answer the instant it's tapped. The server catches up in the background.
@@ -60,7 +60,7 @@ export function VibeQuestionCard({ q, onAnswered }: { q: Question; onAnswered?: 
   return (
     <div className="rounded-2xl border border-ink/8 theme-ivory p-4">
       <p className="font-display font-bold text-ink">{q.prompt}</p>
-      <div className="mt-3 grid grid-cols-2 gap-2">
+      <div className={cn("mt-3 grid gap-2", stacked ? "grid-cols-2 md:grid-cols-1" : "grid-cols-2")}>
         {(["A", "B"] as const).map((c) => {
           const label = c === "A" ? q.optionA : q.optionB;
           const pct = settled ? (c === "A" ? q.stats?.percentA : q.stats?.percentB) : undefined;

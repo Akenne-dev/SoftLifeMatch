@@ -86,7 +86,7 @@ const SECONDARY = [
 
 const item = (href: string) => PRIMARY.find((i) => i.href === href)!;
 /** The phone's bottom bar. "Alerts" is short enough to fit six items on a narrow screen. */
-const MOBILE = [item("/app"), item("/app/discover"), item("/app/activities"), item("/app/messages"), { ...item("/app/notifications"), label: "Alerts" }];
+const MOBILE = [item("/app"), item("/app/discover"), item("/app/activities"), item("/app/messages"), item("/app/profile")];
 
 /**
  * Publishes a bar's real height as a CSS variable, so the chat screen can fill

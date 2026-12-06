@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "motion/react";
-import { Loader2 } from "lucide-react";
+import { Loader2, PartyPopper } from "lucide-react";
 import Link from "next/link";
 import { useEffect } from "react";
 import { toast } from "sonner";
@@ -41,7 +41,7 @@ export function OwambeBanner() {
     const res = await doClaim({});
     if (res.error) toast.error(errorMessage(res.error));
     else {
-      toast.success("₦10,000,000 added to your wallet! 💸");
+      toast.success("₦10,000,000 added to your wallet!");
       refetch({ requestPolicy: "network-only" });
     }
   }
@@ -56,7 +56,7 @@ export function OwambeBanner() {
           ))
         : null}
       <div className="relative flex flex-wrap items-center gap-4">
-        <span aria-hidden className="text-4xl">🎉</span>
+        <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-coral/90 text-ink"><PartyPopper className="size-6" aria-hidden /></span>
         <div className="min-w-0 flex-1">
           <p className="font-display text-lg font-extrabold text-ink">{live ? "Owambe Hour is LIVE!" : "Owambe Hour is coming"}</p>
           <p className="text-sm text-ink/85">
