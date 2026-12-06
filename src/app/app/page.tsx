@@ -1,12 +1,12 @@
 "use client";
 
-import { ArrowRight, Bot, Plus, CalendarClock, CalendarHeart, Dna, Gift, Heart, MessageCircle, Sparkles, Trophy, Users } from "lucide-react";
+import { Activity, ArrowRight, Banknote, CalendarClock, CalendarHeart, Compass, Gift, Heart, MapPin, MessageCircle, Plus, SlidersHorizontal, Sparkles, Star, Trophy, Users } from "lucide-react";
 import Link from "next/link";
 import { ProfileNext } from "@/components/app/profile-next";
 import { PushPrompt } from "@/components/app/push-settings";
+import { useRef, useState, type ReactNode } from "react";
 import { useQuery } from "urql";
-import { ActivityCard, DiscoveryCardView } from "@/components/app/cards";
-import { SectionTitle, VerifiedTick } from "@/components/app/common";
+import { IntentionBadges, SectionTitle, VerifiedTick } from "@/components/app/common";
 import { GetVerifiedCard } from "@/components/app/get-verified";
 import { GoldenHour } from "@/components/app/golden-hour";
 import { MoodPicker } from "@/components/app/mood-picker";
@@ -15,10 +15,13 @@ import { useShell } from "@/components/app/shell";
 import { StreakPill, VibeQuestionCard } from "@/components/app/vibe-widget";
 import { Button } from "@/components/ui/button";
 import { TONE_CLASSES } from "@/components/ui/icon";
-import { Avatar } from "@/components/ui/profile-art";
+import { Avatar, ProfileArt } from "@/components/ui/profile-art";
 import { Badge, Card, EmptyState, ErrorNotice, Progress, Skeleton } from "@/components/ui/primitives";
 import { errorMessage } from "@/graphql/client";
 import { HomeQuery } from "@/graphql/documents/account";
+import { DiscoverQuery } from "@/graphql/documents/connect";
+import { WeeklyWrappedQuery } from "@/graphql/documents/extras";
+import { frameClass } from "@/lib/softcash";
 import { cn, formatDateTime, msUntil, timeAgo } from "@/lib/utils";
 
 /** "Starting now", "in 2 hours", "tomorrow", "in 3 days": how soon a plan starts. */
@@ -33,6 +36,30 @@ function startsIn(startsAt: string): string {
   return days === 1 ? "Tomorrow" : `In ${days} days`;
 }
 
+/** One question at a time on a phone (swipe, with dots); three across on a bigger screen. */
+function VibeCarousel({ count, children }: { count: number; children: ReactNode }) {
+  const [at, setAt] = useState(0);
+  const ref = useRef<HTMLDivElement>(null);
+  return (
+    <>
+      <div
+        ref={ref}
+        onScroll={(e) => setAt(Math.round(e.currentTarget.scrollLeft / Math.max(1, e.currentTarget.clientWidth)))}
+        className="flex snap-x snap-mandatory gap-3 overflow-x-auto scrollbar-none md:grid md:grid-cols-3 md:overflow-visible [&>*]:min-w-full [&>*]:snap-center md:[&>*]:min-w-0"
+      >
+        {children}
+      </div>
+      {count > 1 ? (
+        <div className="mt-3 flex justify-center gap-1.5 md:hidden" aria-hidden>
+          {Array.from({ length: count }, (_, i) => (
+            <span key={i} className={cn("size-1.5 rounded-full", i === at ? "bg-accent-strong" : "bg-ink/20")} />
+          ))}
+        </div>
+      ) : null}
+    </>
+  );
+}
+
 function greeting() {
   const h = new Date().getHours();
   return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
@@ -41,6 +68,8 @@ function greeting() {
 export default function HomePage() {
   const { mode } = useShell();
   const [{ data, fetching, error }, refetch] = useQuery({ query: HomeQuery });
+  const [{ data: discover }] = useQuery({ query: DiscoverQuery, variables: { mode: "COMBINED", limit: 3 }, requestPolicy: "cache-and-network" });
+  const [{ data: week }] = useQuery({ query: WeeklyWrappedQuery, requestPolicy: "cache-and-network" });
 
   if (error && !data) return <ErrorNotice message={errorMessage(error)} onRetry={() => refetch({ requestPolicy: "network-only" })} />;
   if (!data)
@@ -55,94 +84,178 @@ export default function HomePage() {
   const me = data.me!;
   const vibe = data.dailyVibeCheck;
   const matches = data.myMatches.nodes;
-  const newestMatches = matches.slice(0, 8);
+  const newestMatches = matches.slice(0, 6);
   // Plans the member is hosting or has been accepted into, soonest first.
   const comingUp = data.myActivities
     .filter((a) => (a.isHost || a.isParticipant) && (a.status === "OPEN" || a.status === "FULL") && msUntil(a.endsAt ?? new Date(a.startsAt).getTime() + 3 * 3_600_000) > 0)
     .sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime())
-    .slice(0, 3);
-
-  const modeCopy = mode === "DATING" ? "You're in Dating mode" : mode === "FRIENDSHIP" ? "You're in Friendship & activity mode" : "You're seeing both modes";
+    .slice(0, 2);
+  const w = week?.weeklyWrapped;
+  const goals = [
+    { text: "Send 10 messages", done: Math.min(w?.messagesSent ?? 0, 10), of: 10, href: "/app/messages" },
+    { text: "Make a new connection", done: Math.min(w?.matchesMade ?? 0, 1), of: 1, href: "/app/discover" },
+    { text: "Dash someone SoftCash", done: (w?.dashedOut ?? 0) > 0 ? 1 : 0, of: 1, href: "/app/softcash" },
+    { text: "Answer the Daily Vibe Check", done: Math.min(w?.vibeAnswers ?? 0, 3), of: 3, href: "#vibe-title" },
+  ];
+  const modeLabel = mode === "DATING" ? "Dating mode" : mode === "FRIENDSHIP" ? "Friendship mode" : "Both modes";
+  const daily = data.dailyConnection;
 
   return (
-    <div className="space-y-8">
-      <section className="relative overflow-hidden theme-ivory rounded-[var(--radius-panel)] p-6 sm:p-8">
-        <div className="relative max-w-xl">
-          <Link href="/app/profile" className="mb-3 inline-flex items-center gap-3" aria-label={me.profile?.photos[0] ? "Your profile" : "Add your profile photo"}>
-            <span className="relative inline-block">
-              <Avatar seed={me.profile?.avatarSeed ?? me.id} name={me.profile?.displayName ?? "You"} photoUrl={me.profile?.photos[0]?.url} size={64} className="rounded-full ring-4 ring-surface" />
-              {!me.profile?.photos[0] ? (
-                <span className="absolute -bottom-1 -right-1 grid size-6 place-items-center rounded-full bg-accent-strong text-white ring-2 ring-surface">
-                  <Plus className="size-4" aria-hidden />
-                </span>
-              ) : null}
+    <div className="space-y-6">
+      <header className="flex flex-wrap items-center gap-4">
+        <Link href="/app/profile" className="relative shrink-0" aria-label={me.profile?.photos[0] ? "Your profile" : "Add your profile photo"}>
+          <Avatar seed={me.profile?.avatarSeed ?? me.id} name={me.profile?.displayName ?? "You"} photoUrl={me.profile?.photos[0]?.url} size={60} className="rounded-full ring-4 ring-surface" />
+          {!me.profile?.photos[0] ? (
+            <span className="absolute -bottom-1 -right-1 grid size-6 place-items-center rounded-full bg-accent-strong text-white ring-2 ring-surface">
+              <Plus className="size-4" aria-hidden />
             </span>
-            {!me.profile?.photos[0] ? <span className="text-sm font-semibold text-ink">Add your photo</span> : null}
-          </Link>
-          <p className="text-sm font-bold text-ink/70">{modeCopy}</p>
-          <h1 className="mt-1 font-display text-3xl font-extrabold text-ink sm:text-4xl">
+          ) : null}
+        </Link>
+        <div className="min-w-0 flex-1 basis-44">
+          <h1 className="font-display text-2xl font-extrabold text-ink sm:text-3xl">
             {greeting()}, {me.profile?.displayName} <VerifiedTick verified={me.profile?.isPhotoVerified} />
           </h1>
-          <p className="mt-2 text-ink/80">
-            {data.unreadCounts.messages ? `${data.unreadCounts.messages} unread ${data.unreadCounts.messages === 1 ? "message" : "messages"}` : "No unread messages"}
-            {data.unreadCounts.likes ? ` · ${data.unreadCounts.likes} ${data.unreadCounts.likes === 1 ? "person likes" : "people like"} you` : ""}
+          <p className="text-ink-muted">
+            {data.unreadCounts.messages ? `${data.unreadCounts.messages} unread ${data.unreadCounts.messages === 1 ? "message" : "messages"}` : "Ready to discover, connect and make plans today?"}
+            {data.unreadCounts.likes ? ` · ${data.unreadCounts.likes} ${data.unreadCounts.likes === 1 ? "person likes" : "people like"} you` : ""} · {modeLabel}
           </p>
-          <div className="mt-5 flex flex-wrap gap-2">
-            <Button asChild variant="primary">
-              <Link href="/app/discover">
-                <Sparkles /> Discover people
+        </div>
+        <div className="flex w-full flex-wrap gap-2 sm:w-auto">
+          {data.unreadCounts.likes ? (
+            <Button asChild variant="light" size="sm" className="w-full sm:w-auto">
+              <Link href="/app/matches?tab=likes">
+                <Heart /> See who likes you
               </Link>
             </Button>
-            {data.unreadCounts.likes ? (
-              <Button asChild variant="light">
-                <Link href="/app/matches?tab=likes">
-                  <Heart /> See who likes you
-                </Link>
-              </Button>
-            ) : null}
-          </div>
+          ) : null}
+          <Button asChild variant="primary" className="hidden sm:inline-flex">
+            <Link href="/app/discover">
+              <Sparkles /> Discover people
+            </Link>
+          </Button>
+        </div>
+      </header>
+
+      <section aria-label="Your SoftCash wallet" className="theme-wine wine-wash flex flex-wrap items-center gap-x-6 gap-y-3 rounded-[var(--radius-card)] px-5 py-4">
+        <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-2xl bg-coral/90 text-3xl leading-none">
+          💵
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-semibold text-ink/80">Your SoftCash wallet</p>
+          <p className="font-display text-3xl font-extrabold text-ink">₦{Math.round(data.mySoftCash.balance).toLocaleString("en-NG")}</p>
+        </div>
+        <p className="hidden max-w-xs text-sm text-ink/80 lg:block">Dash friends, spray at owambe and climb the weekly leaderboard. Tops up every Monday.</p>
+        <div className="flex gap-2">
+          <Button asChild variant="coral">
+            <Link href="/app/softcash">
+              <Banknote /> Dash someone
+            </Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link href="/app/gifts">
+              <Gift /> Send a gift
+            </Link>
+          </Button>
         </div>
       </section>
 
       <OwambeBanner />
 
-      <div className="rounded-[var(--radius-card)] border border-ink/8 theme-ivory p-4">
-        <MoodPicker current={me.profile?.mood} />
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1.55fr_1fr]">
+        <Card className="p-4 sm:p-5" aria-labelledby="vibe-title">
+          <SectionTitle action={vibe.streak ? <StreakPill count={vibe.streak.currentCount} active={vibe.streak.activeToday} /> : null}>
+            <span id="vibe-title" className="flex items-center gap-2">
+              <Activity className="size-5 text-accent-ink" /> Daily Vibe Check
+            </span>
+          </SectionTitle>
+          <VibeCarousel count={vibe.questions.length}>
+            {vibe.questions.map((q) => (
+              <div key={q.id}>
+                <VibeQuestionCard q={q} stacked onAnswered={() => refetch({ requestPolicy: "network-only" })} />
+              </div>
+            ))}
+          </VibeCarousel>
+          {vibe.completed ? <p className="mt-3 text-sm font-semibold text-success">All done for today. See you tomorrow!</p> : null}
+        </Card>
+
+        <Card className="p-4 sm:p-5" aria-labelledby="daily-title">
+          <SectionTitle action={<Badge tone="accent">Featured for you</Badge>}>
+            <span id="daily-title" className="flex items-center gap-2">
+              <Star className="size-5 text-accent-ink" /> Today&apos;s connection
+            </span>
+          </SectionTitle>
+          <GoldenHour hasPick={Boolean(daily)}>
+            {daily ? (
+              <>
+              <div className="flex gap-4">
+                <Link href={`/app/profile/${daily.profile.id}`} className={cn("block w-28 shrink-0 overflow-hidden rounded-2xl sm:w-32", frameClass(daily.profile.frame))}>
+                  <ProfileArt seed={daily.profile.avatarSeed} name={daily.profile.displayName} photoUrl={daily.profile.photos[0]?.url} className="aspect-[3/4] w-full text-3xl" rounded="rounded-none" />
+                </Link>
+                <div className="min-w-0 flex-1">
+                  <p className="font-display text-xl font-extrabold text-ink">
+                    {daily.profile.displayName}
+                    {daily.profile.age ? `, ${daily.profile.age}` : ""} <VerifiedTick verified={daily.profile.isPhotoVerified} />
+                  </p>
+                  {daily.profile.city ? (
+                    <p className="flex items-center gap-1 text-sm text-ink-muted">
+                      <MapPin className="size-3.5" /> {daily.profile.city}
+                    </p>
+                  ) : null}
+                  <div className="mt-2">
+                    <IntentionBadges intentions={daily.profile.intentions} max={2} />
+                  </div>
+                  <p className="mt-2 line-clamp-3 text-sm text-ink-muted">{daily.profile.prompts[0]?.answer ?? daily.profile.bio ?? daily.reasons[0]?.label}</p>
+                </div>
+              </div>
+              <Button asChild variant="primary" className="mt-4 w-full">
+                <Link href={`/app/profile/${daily.profile.id}`}>
+                  View profile <ArrowRight />
+                </Link>
+              </Button>
+              </>
+            ) : (
+              <EmptyState icon={<Users />} title="No pick today" body="We'll suggest someone as soon as there's a great fit nearby. Try widening your preferences." />
+            )}
+          </GoldenHour>
+        </Card>
       </div>
 
-      {me.profile && !me.profile.isPhotoVerified ? <GetVerifiedCard /> : null}
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1.55fr_1fr]">
+        <Card className="p-4 sm:p-5" aria-labelledby="matches-title">
+          <SectionTitle action={<Link href="/app/matches" className="text-sm font-semibold text-accent-ink hover:underline">View all connections</Link>}>
+            <span id="matches-title" className="flex items-center gap-2">
+              <Users className="size-5 text-accent-ink" /> Your connections
+            </span>
+          </SectionTitle>
+          {newestMatches.length ? (
+            <div className="flex gap-4 overflow-x-auto pb-1 scrollbar-none">
+              {newestMatches.map((m) => (
+                <Link key={m.id} href={m.otherProfile ? `/app/profile/${m.otherProfile.id}` : `/app/matches/${m.id}`} className="w-[72px] shrink-0 text-center">
+                  <span className="relative inline-block">
+                    <Avatar seed={m.otherProfile?.avatarSeed ?? m.id} name={m.otherProfile?.displayName ?? "?"} photoUrl={m.otherProfile?.photos[0]?.url} size={64} className={cn("rounded-full ring-2", m.mode === "DATING" ? "ring-coral/60" : "ring-sage-soft")} />
+                    {m.unreadCount ? <span className="absolute -right-1 -top-1 grid size-5 place-items-center rounded-full bg-unread text-[10px] font-bold text-white">{m.unreadCount}</span> : null}
+                  </span>
+                  <span className="mt-1.5 block truncate text-xs font-semibold text-ink">
+                    {m.otherProfile?.displayName} <VerifiedTick verified={m.otherProfile?.isPhotoVerified} />
+                  </span>
+                </Link>
+              ))}
+              {matches.length > newestMatches.length ? (
+                <Link href="/app/matches" className="grid w-[72px] shrink-0 place-items-center text-center text-xs font-semibold text-ink-muted">
+                  <span className="grid size-16 place-items-center rounded-full bg-ink/6 text-lg font-bold text-ink">+{matches.length - newestMatches.length}</span>
+                  more
+                </Link>
+              ) : null}
+            </div>
+          ) : (
+            <EmptyState icon={<Heart />} title="No connections yet" body="Like someone in Discover or join an activity to meet people." />
+          )}
+        </Card>
 
-      <Link href="/app/wrapped" className="flex items-center gap-3 rounded-[var(--radius-card)] border border-ink/8 theme-ivory p-4 transition hover:-translate-y-0.5">
-        <span aria-hidden className="text-3xl">📊</span>
-        <span className="min-w-0 flex-1">
-          <span className="block font-display font-bold text-ink">Your week on SoftLifeMatch</span>
-          <span className="block text-sm text-ink-muted">See your likes, connections and streak, and share it.</span>
-        </span>
-        <ArrowRight className="size-5 text-ink-muted" />
-      </Link>
-
-      <Link href="/app/softcash" className="theme-wine wine-wash flex flex-wrap items-center gap-4 rounded-[var(--radius-card)] p-5 transition hover:-translate-y-0.5">
-        <span aria-hidden className="text-4xl">💸</span>
-        <div className="min-w-0 flex-1">
-          <p className="font-display text-lg font-extrabold text-ink">Your SoftCash: ₦{Math.round(data.mySoftCash.balance).toLocaleString("en-NG")}</p>
-          <p className="text-sm text-ink/80">Dash anybody, spray at owambe and climb the weekly leaderboard.</p>
-        </div>
-        <span className="rounded-full bg-coral px-4 py-2 text-sm font-bold text-ink">Dash someone</span>
-      </Link>
-
-      <PushPrompt />
-
-      <section aria-labelledby="coming-title">
-        <Card className="p-5">
-          <SectionTitle
-            action={
-              <Link href="/app/activities" className="text-sm font-semibold text-accent-ink hover:underline">
-                Your plans
-              </Link>
-            }
-          >
+        <Card className="p-4 sm:p-5" aria-labelledby="coming-title">
+          <SectionTitle action={<Link href="/app/activities" className="text-sm font-semibold text-accent-ink hover:underline">View full plans</Link>}>
             <span id="coming-title" className="flex items-center gap-2">
-              <CalendarClock className="size-5 text-accent-ink" /> Coming up
+              <CalendarClock className="size-5 text-accent-ink" /> Upcoming plans
             </span>
           </SectionTitle>
           {comingUp.length ? (
@@ -154,14 +267,11 @@ export default function HomePage() {
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-semibold text-ink">{a.title}</span>
                       <span className="block truncate text-sm text-ink-muted">
-                        {formatDateTime(a.startsAt)} · {a.areaLabel}, {a.city}
+                        {formatDateTime(a.startsAt)} · {a.areaLabel}
                       </span>
                     </span>
                     {a.pendingRequests.length ? (
-                      <span className="flex shrink-0 items-center gap-1.5 rounded-full bg-unread px-2.5 py-1 text-xs font-bold text-white">
-                        <span className="size-2 rounded-full bg-white" aria-hidden />
-                        {a.pendingRequests.length} {a.pendingRequests.length === 1 ? "wants" : "want"} to join
-                      </span>
+                      <span className="shrink-0 rounded-full bg-unread px-2.5 py-1 text-xs font-bold text-white">{a.pendingRequests.length} to review</span>
                     ) : (
                       <Badge tone={a.isHost ? "plum" : "mint"}>{a.isHost ? "Hosting" : "Going"}</Badge>
                     )}
@@ -183,112 +293,105 @@ export default function HomePage() {
             </p>
           )}
         </Card>
-      </section>
+      </div>
 
-      {me.profileCompletion.percent < 100 ? (
-        <Card className="p-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <p className="font-display font-bold text-ink">Your profile is {me.profileCompletion.percent}% complete</p>
-              <div className="mt-2">
-                <ProfileNext missing={me.profileCompletion.missing} max={3} />
-              </div>
-            </div>
-            <Button asChild size="sm" variant="soft">
-              <Link href="/app/profile">
-                Finish profile <ArrowRight />
+      <section aria-labelledby="next-title">
+        <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 id="next-title" className="font-display text-xl font-extrabold text-ink">
+              Discover your next vibe
+            </h2>
+            <p className="text-sm text-ink-muted">People who match your energy, interests and intentions.</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button asChild size="sm" variant="primary">
+              <Link href="/app/discover">For you</Link>
+            </Button>
+            <Button asChild size="sm" variant="outline">
+              <Link href="/app/discover">
+                <SlidersHorizontal /> Filters
               </Link>
             </Button>
           </div>
-          <Progress value={me.profileCompletion.percent} className="mt-4" label="Profile completion" />
-        </Card>
-      ) : null}
+        </div>
+        {discover?.discoverProfiles.cards.length ? (
+          <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 scrollbar-none sm:mx-0 sm:px-0 lg:grid lg:grid-cols-3 lg:overflow-visible">
+            {discover.discoverProfiles.cards.map((c) => (
+              <div key={c.profile.id} className="relative flex min-w-[86%] snap-start gap-3 rounded-[var(--radius-card)] border border-ink/8 theme-ivory p-3 shadow-soft sm:min-w-[60%] lg:min-w-0">
+                <Link href={`/app/profile/${c.profile.id}`} aria-label={`${c.profile.displayName}'s profile`} className="absolute inset-0 rounded-[var(--radius-card)]" />
+                <span className={cn("block w-28 shrink-0 overflow-hidden rounded-2xl", frameClass(c.profile.frame))}>
+                  <ProfileArt seed={c.profile.avatarSeed} name={c.profile.displayName} photoUrl={c.profile.photos[0]?.url} className="aspect-[3/4] w-full text-2xl" rounded="rounded-none" />
+                </span>
+                <div className="pointer-events-none min-w-0 flex-1">
+                  <p className="truncate font-display font-extrabold text-ink">
+                    {c.profile.displayName}
+                    {c.profile.age ? `, ${c.profile.age}` : ""} <VerifiedTick verified={c.profile.isPhotoVerified} />
+                  </p>
+                  {c.profile.city ? (
+                    <p className="flex items-center gap-1 text-xs text-ink-muted">
+                      <MapPin className="size-3" /> {c.profile.city}
+                    </p>
+                  ) : null}
+                  <div className="mt-1.5">
+                    <IntentionBadges intentions={c.profile.intentions} max={1} />
+                  </div>
+                  <p className="mt-1.5 line-clamp-2 text-xs text-ink-muted">{c.profile.bio ?? c.reasons[0]?.label}</p>
+                </div>
+                <div className="relative z-10 flex flex-col justify-between">
+                  <Button asChild size="icon-sm" variant="soft" aria-label={`Like ${c.profile.displayName}`}>
+                    <Link href={`/app/profile/${c.profile.id}`}>
+                      <Heart />
+                    </Link>
+                  </Button>
+                  <Button asChild size="icon-sm" variant="ghost" aria-label={`Open ${c.profile.displayName}'s profile`}>
+                    <Link href={`/app/profile/${c.profile.id}`}>
+                      <MessageCircle />
+                    </Link>
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <EmptyState icon={<Compass />} title="You're all caught up" body="Check back soon or browse everyone in Discover." action={<Button asChild variant="accent"><Link href="/app/discover">Open Discover</Link></Button>} />
+        )}
+      </section>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.4fr_1fr]">
-        <section aria-labelledby="vibe-title">
-          <SectionTitle action={vibe.streak ? <StreakPill count={vibe.streak.currentCount} active={vibe.streak.activeToday} /> : null}>
-            <span id="vibe-title" className="flex items-center gap-2">
-              <Sparkles className="size-5 text-accent-ink" /> Daily Vibe Check
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
+        <Card className="p-4 sm:p-5" aria-labelledby="activities-title">
+          <SectionTitle action={<Link href="/app/activities" className="text-sm font-semibold text-accent-ink hover:underline">View all</Link>}>
+            <span id="activities-title" className="flex items-center gap-2">
+              <CalendarHeart className="size-5 text-accent-ink" /> Upcoming activities
             </span>
           </SectionTitle>
-          <div className="space-y-3">
-            {vibe.questions.map((q) => (
-              <VibeQuestionCard key={q.id} q={q} onAnswered={() => refetch({ requestPolicy: "network-only" })} />
-            ))}
-          </div>
-          {vibe.completed ? <p className="mt-3 text-sm font-semibold text-success">All done for today. See you tomorrow!</p> : null}
-        </section>
+          {data.discoverActivities.length ? (
+            <ul className="space-y-2">
+              {data.discoverActivities.slice(0, 3).map((a) => (
+                <li key={a.id} className="flex items-center gap-3 rounded-2xl border border-ink/8 p-3">
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-semibold text-ink">{a.title}</span>
+                    <span className="block truncate text-xs text-ink-muted">
+                      {formatDateTime(a.startsAt)} · {a.areaLabel}
+                    </span>
+                    <span className="text-xs text-ink-muted">
+                      {a.participantCount} going
+                    </span>
+                  </span>
+                  <Button asChild size="sm" variant="primary">
+                    <Link href={`/app/activities/${a.id}`}>{a.isParticipant || a.isHost ? "View" : "Join"}</Link>
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <EmptyState icon={<CalendarHeart />} title="Nothing scheduled nearby" body="Be the first: host an activity." action={<Button asChild variant="accent"><Link href="/app/activities/new">Host an activity</Link></Button>} />
+          )}
+        </Card>
 
-        <section aria-labelledby="daily-title">
-          <SectionTitle>
-            <span id="daily-title">Today&apos;s connection</span>
-          </SectionTitle>
-          <GoldenHour hasPick={Boolean(data.dailyConnection)}>
-            {data.dailyConnection ? (
-              <DiscoveryCardView card={data.dailyConnection} compact />
-            ) : (
-              <EmptyState icon={<Users />} title="No pick today" body="We'll suggest someone as soon as there's a great fit nearby. Try widening your preferences." />
-            )}
-          </GoldenHour>
-        </section>
-      </div>
-
-      <section aria-labelledby="matches-title">
-        <SectionTitle
-          action={
-            <Link href="/app/matches" className="text-sm font-semibold text-accent-ink hover:underline">
-              All matches
-            </Link>
-          }
-        >
-          <span id="matches-title">Your connections</span>
-        </SectionTitle>
-        {newestMatches.length ? (
-          <div className="flex gap-4 overflow-x-auto pb-2 scrollbar-none">
-            {newestMatches.map((m) => (
-              <Link key={m.id} href={m.otherProfile ? `/app/profile/${m.otherProfile.id}` : `/app/matches/${m.id}`} className="w-20 shrink-0 text-center">
-                <span className="relative inline-block">
-                  <Avatar seed={m.otherProfile?.avatarSeed ?? m.id} name={m.otherProfile?.displayName ?? "?"} photoUrl={m.otherProfile?.photos[0]?.url} size={68} verified={m.otherProfile?.isPhotoVerified} className={cn("rounded-full ring-4", m.mode === "DATING" ? "ring-coral/40" : "ring-sage-soft")} />
-                  {m.unreadCount ? <span className="absolute -right-1 -top-1 grid size-5 place-items-center rounded-full bg-unread text-[10px] font-bold text-white">{m.unreadCount}</span> : null}
-                </span>
-                <span className="mt-1.5 block truncate text-xs font-semibold text-ink">{m.otherProfile?.displayName} <VerifiedTick verified={m.otherProfile?.isPhotoVerified} /></span>
-                <span className="block text-[11px] text-ink-muted">{m.mode === "DATING" ? "Dating" : "Friends"}</span>
-              </Link>
-            ))}
-          </div>
-        ) : (
-          <EmptyState icon={<Heart />} title="No connections yet" body="Like someone in Discover or join an activity to meet people." />
-        )}
-      </section>
-
-      <section aria-labelledby="activities-title">
-        <SectionTitle
-          action={
-            <Link href="/app/activities" className="text-sm font-semibold text-accent-ink hover:underline">
-              Explore activities
-            </Link>
-          }
-        >
-          <span id="activities-title" className="flex items-center gap-2">
-            <CalendarHeart className="size-5 text-accent-ink" /> Upcoming near you
-          </span>
-        </SectionTitle>
-        {data.discoverActivities.length ? (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {data.discoverActivities.map((a) => (
-              <ActivityCard key={a.id} activity={a} />
-            ))}
-          </div>
-        ) : (
-          <EmptyState icon={<CalendarHeart />} title="Nothing scheduled nearby" body="Be the first: host an activity and invite people who share your interests." action={<Button asChild variant="accent"><Link href="/app/activities/new">Host an activity</Link></Button>} />
-        )}
-      </section>
-
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-        <Card className="p-5">
-          <SectionTitle action={<Link href="/app/gifts" className="text-sm font-semibold text-accent-ink hover:underline">Gifts</Link>}>
+        <Card className="p-4 sm:p-5">
+          <SectionTitle action={<Link href="/app/gifts" className="text-sm font-semibold text-accent-ink hover:underline">View all</Link>}>
             <span className="flex items-center gap-2">
-              <Gift className="size-5 text-accent-ink" /> Gifts
+              <Gift className="size-5 text-accent-ink" /> Gifts received
             </span>
           </SectionTitle>
           {data.myGiftInventory.canClaimWeekly ? (
@@ -300,18 +403,15 @@ export default function HomePage() {
             </div>
           ) : null}
           {data.giftHistory.nodes.length ? (
-            <ul className="space-y-2">
+            <ul className="space-y-2.5">
               {data.giftHistory.nodes.map((g) => (
                 <li key={g.id} className="flex items-center gap-3">
                   <span className={cn("grid size-10 place-items-center rounded-xl", TONE_CLASSES[g.gift.tone])}>
-                    <span aria-hidden className="text-xl leading-none">{g.gift.icon}</span>
+                    <Gift className="size-5" aria-hidden />
                   </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-ink">
-                      {g.counterpart?.displayName ?? "Someone"} sent {g.gift.name}
-                    </p>
-                    {g.message ? <p className="truncate text-xs text-ink-muted">“{g.message}”</p> : null}
-                  </div>
+                  <p className="min-w-0 flex-1 truncate text-sm text-ink">
+                    <strong>{g.counterpart?.displayName ?? "Someone"}</strong> sent you {g.gift.name}
+                  </p>
                   <span className="text-xs text-ink-muted">{timeAgo(g.createdAt)}</span>
                 </li>
               ))}
@@ -320,32 +420,50 @@ export default function HomePage() {
             <p className="text-sm text-ink-muted">No gifts received yet.</p>
           )}
         </Card>
-        <Card className="p-5">
+
+        <Card className="p-4 sm:p-5">
           <SectionTitle>
             <span className="flex items-center gap-2">
-              <Trophy className="size-5 text-accent-ink" /> Try something new this week
+              <Trophy className="size-5 shrink-0 text-accent-ink" /> Try something new this week
             </span>
           </SectionTitle>
-          <div className="grid grid-cols-1 gap-2">
-            {[
-              { href: "/app/love-dna", icon: Dna, title: "Discover your Love DNA", body: "A playful look at how you connect." },
-              { href: "/app/chemistry", icon: Sparkles, title: "Play Chemistry Mode", body: "A blind intro, reveals only if you both agree." },
-              { href: "/app/matches", icon: MessageCircle, title: "Start a challenge", body: "“Would You Rather?” with a connection." },
-              { href: "/app/cupid", icon: Bot, title: "Ask Cupid AI", body: "Bio ideas and conversation starters." },
-            ].map(({ href, icon: I, title, body }) => (
-              <Link key={href} href={href} className="flex items-center gap-3 rounded-2xl p-2.5 transition hover:bg-canvas">
-                <span className="grid size-10 place-items-center rounded-xl bg-accent-soft text-accent-ink">
-                  <I className="size-5" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-sm font-semibold text-ink">{title}</span>
-                  <span className="block text-xs text-ink-muted">{body}</span>
-                </span>
-              </Link>
+          <ul className="space-y-3">
+            {goals.map((g) => (
+              <li key={g.text}>
+                <Link href={g.href} className="block">
+                  <span className="flex items-center justify-between gap-2 text-sm">
+                    <span className="font-semibold text-ink">{g.text}</span>
+                    <span className={cn("text-xs font-bold", g.done >= g.of ? "text-success" : "text-ink-muted")}>{g.done >= g.of ? "Done" : `${g.done}/${g.of}`}</span>
+                  </span>
+                  <Progress value={Math.round((g.done / g.of) * 100)} className="mt-1.5" label={g.text} />
+                </Link>
+              </li>
             ))}
-          </div>
+          </ul>
+          <Link href="/app/wrapped" className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-accent-ink hover:underline">
+            See your week <ArrowRight className="size-4" />
+          </Link>
         </Card>
       </div>
+
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <div className="rounded-[var(--radius-card)] border border-ink/8 theme-ivory p-4">
+          <MoodPicker current={me.profile?.mood} />
+        </div>
+        {me.profile && !me.profile.isPhotoVerified ? (
+          <GetVerifiedCard />
+        ) : me.profileCompletion.percent < 100 ? (
+          <Card className="p-4 sm:p-5">
+            <p className="font-display font-bold text-ink">Your profile is {me.profileCompletion.percent}% complete</p>
+            <div className="mt-2">
+              <ProfileNext missing={me.profileCompletion.missing} max={2} />
+            </div>
+            <Progress value={me.profileCompletion.percent} className="mt-3" label="Profile completion" />
+          </Card>
+        ) : null}
+      </div>
+
+      <PushPrompt />
       {fetching ? <span className="sr-only">Refreshing</span> : null}
     </div>
   );

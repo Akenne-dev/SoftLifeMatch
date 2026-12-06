@@ -29,7 +29,7 @@ export function MoodPicker({ current }: { current?: string | null }) {
       <div className="mt-2 flex flex-wrap gap-1.5">
         {MOODS.map((m) => (
           <button key={m} type="button" aria-pressed={mood === m} onClick={() => pick(mood === m ? null : m)} className={cn("rounded-full border px-3 py-1 text-sm font-semibold transition", mood === m ? "border-accent-strong bg-accent-soft text-ink" : "border-ink/15 text-ink-muted hover:text-ink")}>
-            {m}
+            {m.split(" ").slice(1).join(" ")}
           </button>
         ))}
       </div>
