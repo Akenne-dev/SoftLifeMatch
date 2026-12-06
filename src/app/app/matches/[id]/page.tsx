@@ -10,6 +10,7 @@ import { ConnectionBadge, EndConnectionButton } from "@/components/app/connectio
 import { useShell } from "@/components/app/shell";
 import { IntentionBadges, SectionTitle } from "@/components/app/common";
 import { GiftPicker } from "@/components/app/gift-picker";
+import { DatePlanner } from "@/components/app/date-planner";
 import { SoftCashSender } from "@/components/app/softcash-sender";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
@@ -119,8 +120,8 @@ export default function MatchDetailPage() {
     <div className="space-y-6" data-mode={m.mode}>
       <Card className="flex flex-wrap items-center gap-4 p-5">
         <div className="flex items-center" data-testid="couple">
-          <Avatar seed={viewer.profile?.avatarSeed ?? viewer.id} name={viewer.profile?.displayName ?? "You"} photoUrl={viewer.profile?.photos[0]?.url} size={72} className="rounded-full ring-4 ring-surface" />
-          <Avatar seed={other?.avatarSeed ?? m.id} name={other?.displayName ?? "?"} photoUrl={other?.photos[0]?.url} size={72} verified={other?.isPhotoVerified} className="-ml-5 rounded-full ring-4 ring-surface" />
+          <Avatar seed={viewer.profile?.avatarSeed ?? viewer.id} name={viewer.profile?.displayName ?? "You"} photoUrl={viewer.profile?.photos[0]?.url} size={72} className="rounded-full ring-4 ring-surface" href="/app/profile" />
+          <Avatar seed={other?.avatarSeed ?? m.id} name={other?.displayName ?? "?"} photoUrl={other?.photos[0]?.url} size={72} verified={other?.isPhotoVerified} className="-ml-5 rounded-full ring-4 ring-surface" href={other ? `/app/profile/${other.id}` : undefined} />
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
@@ -421,6 +422,7 @@ export default function MatchDetailPage() {
           </ul>
         </DialogContent>
       </Dialog>
+      {other ? <DatePlanner matchId={m.id} conversationId={m.conversationId ?? null} city={other.city} name={other.displayName} /> : null}
       {other ? <SoftCashSender open={dashing} onOpenChange={setDashing} recipient={{ id: other.id, name: other.displayName }} mode={m.mode} /> : null}
       {other ? <GiftPicker open={gifting} onOpenChange={setGifting} recipient={{ id: other.id, name: other.displayName }} mode={m.mode} /> : null}
     </div>

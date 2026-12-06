@@ -112,5 +112,6 @@ export const baseTypeDefs = /* GraphQL */ `
     PROFILE_PHOTO
     VERIFICATION
     MESSAGE_MEDIA
+    VOICE_INTRO
   }
 `;

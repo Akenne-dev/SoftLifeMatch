@@ -15,6 +15,8 @@ export const ProfileCardFields = graphql(`
     datingEnabled
     friendshipEnabled
     lastActiveLabel
+    mood
+    frame
     photos {
       id
       url
@@ -26,6 +28,23 @@ export const ProfileCardFields = graphql(`
 export const ProfileFullFields = graphql(`
   fragment ProfileFullFields on Profile {
     ...ProfileCardFields
+    voiceIntroUrl
+    vouchCount
+    vouches {
+      id
+      body
+      createdAt
+      author {
+        id
+        displayName
+        avatarSeed
+        isPhotoVerified
+        photos {
+          id
+          url
+        }
+      }
+    }
     softCashReceived
     softCashTitle
     bio

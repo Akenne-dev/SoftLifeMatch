@@ -18,6 +18,7 @@ import {
   ConfirmCheckinMutation,
   DeleteAccountMutation,
   RequestPhotoVerificationMutation,
+  SetEmailNotificationsMutation,
   ScheduleCheckinMutation,
   SettingsQuery,
   SubmitPhotoVerificationMutation,
@@ -105,6 +106,7 @@ export default function SettingsPage() {
   const client = useClient();
   const [{ data, fetching, error }, refetch] = useQuery({ query: SettingsQuery });
   const [, updatePrivacy] = useMutation(UpdatePrivacyMutation);
+  const [, setEmailNotifications] = useMutation(SetEmailNotificationsMutation);
   const [, unblock] = useMutation(UnblockUserMutation);
   const [delState, deleteAccount] = useMutation(DeleteAccountMutation);
   const { config } = useShell();
@@ -161,6 +163,24 @@ export default function SettingsPage() {
       />
 
       <PushSettings />
+
+      <Card>
+        <CardHeader title="Email notifications" description="We also send your notifications to your email, like when someone likes your profile or sends you SoftCash. We never send more than 15 a day." />
+        <CardBody>
+          <Switch
+            checked={me.emailNotifications}
+            onCheckedChange={async (on) => {
+              const res = await setEmailNotifications({ enabled: on });
+              if (res.error) toast.error(errorMessage(res.error));
+              else {
+                toast.success(on ? "Email notifications are on" : "Email notifications are off");
+                reload();
+              }
+            }}
+            label="Email me my notifications"
+          />
+        </CardBody>
+      </Card>
 
       <Card id="verification">
         <CardHeader title="Verification" description="Verified badges appear only after verification actually succeeds." />

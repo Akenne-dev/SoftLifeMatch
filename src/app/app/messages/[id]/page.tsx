@@ -13,10 +13,12 @@ import { Button } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/profile-art";
 import { ConfirmDialog, ErrorNotice, Skeleton, Textarea } from "@/components/ui/primitives";
 import { SoftCashSender } from "@/components/app/softcash-sender";
+import { TwoTruthsPanel } from "@/components/app/two-truths";
 import { GiftBurst, type Burst } from "@/components/app/gift-burst";
 import { GiftPicker } from "@/components/app/gift-picker";
 import { errorMessage } from "@/graphql/client";
 import { EditMessageMutation } from "@/graphql/documents/connect";
+import { SetSlowRevealMutation } from "@/graphql/documents/extras";
 import {
   ConversationQuery,
   DeleteMessageMutation,
@@ -159,6 +161,7 @@ export default function ConversationPage() {
   const [gifting, setGifting] = useState(false);
   const [dashing, setDashing] = useState(false);
   const [spraying, setSpraying] = useState(false);
+  const [, setSlowReveal] = useMutation(SetSlowRevealMutation);
   const [replyTo, setReplyTo] = useState<MessageFieldsFragment | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
 
@@ -246,7 +249,7 @@ export default function ConversationPage() {
   if (!c) return <ErrorNotice message="This conversation isn't available." />;
   const other = c.otherProfile;
   const host = c.kind === "ACTIVITY" && c.hostId ? c.members.find((m) => m.userId === c.hostId && !m.isMe)?.profile : null;
-  const headerLink = c.matchId ? `/app/matches/${c.matchId}` : c.activityId ? `/app/activities/${c.activityId}` : null;
+  const headerLink = c.matchId && other ? `/app/profile/${other.id}` : c.matchId ? `/app/matches/${c.matchId}` : c.activityId ? `/app/activities/${c.activityId}` : null;
 
   return (
     <div className="-mx-4 -mb-20 -mt-6 flex h-[calc(100dvh-var(--header-h,3.5rem)-var(--nav-h,3rem))] flex-col sm:-mx-6 lg:-mb-12" data-mode={c.matchMode ?? undefined}>
@@ -256,7 +259,11 @@ export default function ConversationPage() {
             <ArrowLeft />
           </Link>
         </Button>
-        {other ? <Avatar seed={other.avatarSeed} name={other.displayName} photoUrl={other.photos[0]?.url} size={40} verified={other.isPhotoVerified} /> : null}
+        {other ? (
+          <span className="inline-block overflow-hidden rounded-full" style={c.slowReveal ? { filter: `blur(${Math.round(10 * (1 - c.revealProgress))}px)`, transition: "filter 1s" } : undefined}>
+            <Avatar seed={other.avatarSeed} name={other.displayName} photoUrl={other.photos[0]?.url} size={40} verified={other.isPhotoVerified} href={`/app/profile/${other.id}`} />
+          </span>
+        ) : null}
         <div className="min-w-0 flex-1">
           {headerLink ? (
             <Link href={headerLink} className="block truncate font-display font-bold text-ink hover:underline">
@@ -269,12 +276,33 @@ export default function ConversationPage() {
             {typingName ? <span className="font-semibold text-accent-ink">{typingName} is typing…</span> : c.kind === "MATCH" ? (other?.lastActiveLabel ?? (c.matchMode === "DATING" ? "Dating match" : "Friend")) : `${c.members.length} members`}
           </p>
         </div>
+        {c.kind === "MATCH" && c.matchId ? (
+          <Button
+            type="button"
+            size="sm"
+            variant={c.slowReveal ? "accent" : "ghost"}
+            aria-pressed={c.slowReveal}
+            title="Photos start blurred and clear up as you two chat"
+            onClick={async () => {
+              const res = await setSlowReveal({ matchId: c.matchId!, enabled: !c.slowReveal });
+              if (res.error) toast.error(errorMessage(res.error));
+              else {
+                toast.success(!c.slowReveal ? "Slow reveal on: photos clear up as you chat 🫧" : "Slow reveal off");
+                refetch({ requestPolicy: "network-only" });
+              }
+            }}
+          >
+            🫧 {c.slowReveal ? `${Math.round(c.revealProgress * 100)}% clear` : "Slow reveal"}
+          </Button>
+        ) : null}
         {host ? (
           <Button type="button" size="sm" variant="soft" onClick={() => setSpraying(true)}>
             <span aria-hidden>🎉</span> Spray host
           </Button>
         ) : null}
       </div>
+
+      {c.kind === "MATCH" && c.canSend ? <TwoTruthsPanel game={c.twoTruths ?? null} conversationId={c.id} onChanged={() => refetch({ requestPolicy: "network-only" })} /> : null}
 
       <div className="flex-1 overflow-y-auto px-4 py-4 sm:px-6" aria-live="polite" aria-relevant="additions">
         {olderCursor ? (
@@ -312,7 +340,7 @@ export default function ConversationPage() {
               return (
                 <SwipeToReply key={m.id} onReply={() => startReply(m)} disabled={m.deleted || !c.canSend}>
                 <div id={`msg-${m.id}`} className={cn("group flex items-end gap-2 rounded-2xl transition-colors duration-500", m.isMine ? "flex-row-reverse" : "", flash === m.id && "bg-accent-soft/60")}>
-                  {!m.isMine && c.kind !== "MATCH" ? <Avatar seed={m.sender?.avatarSeed ?? m.senderId} name={m.sender?.displayName ?? "?"} photoUrl={m.sender?.photos[0]?.url} size={28} /> : null}
+                  {!m.isMine && c.kind !== "MATCH" ? <Avatar seed={m.sender?.avatarSeed ?? m.senderId} name={m.sender?.displayName ?? "?"} photoUrl={m.sender?.photos[0]?.url} size={28} href={`/app/profile/${m.senderId}`} /> : null}
                   <div className={cn("min-w-0 max-w-[78%] space-y-1 wrap-anywhere", m.isMine ? "items-end" : "items-start")}>
                     {m.safetyTip ? (
                       <p className="flex items-start gap-1.5 rounded-xl bg-notice px-3 py-2 text-xs text-notice-ink">
@@ -328,7 +356,7 @@ export default function ConversationPage() {
                     >
                       {!m.isMine && c.kind !== "MATCH" && !m.deleted ? (
                         <p className="mb-0.5 flex flex-wrap items-center gap-1.5 text-xs font-bold text-accent-ink">
-                          {m.sender?.displayName}
+                          <Link href={`/app/profile/${m.senderId}`} className="hover:underline">{m.sender?.displayName}</Link>
                           <VerifiedTick verified={m.sender?.isPhotoVerified} className="-ml-0.5" />
                           {c.hostId && m.senderId === c.hostId ? <AdminTag /> : null}
                         </p>

@@ -63,11 +63,12 @@ function MatchesContent() {
             <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {matches.map((m) => (
                 <li key={m.id}>
-                  <Link href={`/app/matches/${m.id}`} className="flex items-center gap-4 rounded-[var(--radius-card)] border border-ink/8 theme-ivory p-4 shadow-soft transition hover:shadow-lift" data-mode={m.mode}>
-                    <Avatar seed={m.otherProfile?.avatarSeed ?? m.id} name={m.otherProfile?.displayName ?? "?"} photoUrl={m.otherProfile?.photos[0]?.url} size={56} verified={m.otherProfile?.isPhotoVerified} />
-                    <div className="min-w-0 flex-1">
+                  <div className="relative flex items-center gap-4 rounded-[var(--radius-card)] border border-ink/8 theme-ivory p-4 shadow-soft transition hover:shadow-lift" data-mode={m.mode}>
+                    <Link href={`/app/matches/${m.id}`} aria-label={`Open your connection with ${m.otherProfile?.displayName ?? "them"}`} className="absolute inset-0 rounded-[var(--radius-card)]" />
+                    <Avatar seed={m.otherProfile?.avatarSeed ?? m.id} name={m.otherProfile?.displayName ?? "?"} photoUrl={m.otherProfile?.photos[0]?.url} size={56} verified={m.otherProfile?.isPhotoVerified} href={m.otherProfile ? `/app/profile/${m.otherProfile.id}` : undefined} />
+                    <div className="pointer-events-none min-w-0 flex-1">
                       <p className="flex items-center gap-2 font-display font-bold text-ink">
-                        {m.otherProfile?.displayName}
+                        {m.otherProfile ? <Link href={`/app/profile/${m.otherProfile.id}`} className="pointer-events-auto relative z-10 hover:underline">{m.otherProfile.displayName}</Link> : null}
                         <VerifiedTick verified={m.otherProfile?.isPhotoVerified} className="-ml-1" />
                         <ConnectionBadge mode={m.mode} />
                       </p>
@@ -79,8 +80,8 @@ function MatchesContent() {
                         </p>
                       ) : null}
                     </div>
-                    {m.unreadCount ? <span className="grid min-w-6 place-items-center rounded-full bg-unread px-1.5 text-xs font-bold text-white">{m.unreadCount}</span> : <MessageCircle className="size-5 text-ink-muted" />}
-                  </Link>
+                    {m.unreadCount ? <span className="grid min-w-6 place-items-center rounded-full bg-unread px-1.5 text-xs font-bold text-white">{m.unreadCount}</span> : <MessageCircle className="pointer-events-none size-5 text-ink-muted" />}
+                  </div>
                 </li>
               ))}
             </ul>
@@ -157,7 +158,7 @@ function MatchesContent() {
               {sent.map((l) =>
                 l.profile ? (
                   <li key={l.id} className="flex items-center gap-3 rounded-2xl theme-ivory p-3 shadow-soft">
-                    <Avatar seed={l.profile.avatarSeed} name={l.profile.displayName} photoUrl={l.profile.photos[0]?.url} size={44} />
+                    <Avatar seed={l.profile.avatarSeed} name={l.profile.displayName} photoUrl={l.profile.photos[0]?.url} size={44} href={`/app/profile/${l.profile.id}`} />
                     <Link href={`/app/profile/${l.profile.id}`} className="min-w-0 flex-1">
                       <p className="font-semibold text-ink">{l.profile.displayName} <VerifiedTick verified={l.profile.isPhotoVerified} /></p>
                       <p className="text-xs text-ink-muted">

@@ -171,7 +171,7 @@ export default function GiftsPage() {
                       <span className={cn("grid size-11 place-items-center rounded-xl", TONE_CLASSES[g.gift.tone])}>
                         <span aria-hidden className="text-2xl leading-none">{g.gift.icon}</span>
                       </span>
-                      {g.counterpart ? <Avatar seed={g.counterpart.avatarSeed} name={g.counterpart.displayName} photoUrl={g.counterpart.photos[0]?.url} size={32} verified={g.counterpart.isPhotoVerified} /> : null}
+                      {g.counterpart ? <Avatar seed={g.counterpart.avatarSeed} name={g.counterpart.displayName} photoUrl={g.counterpart.photos[0]?.url} size={32} verified={g.counterpart.isPhotoVerified} href={`/app/profile/${g.counterpart.id}`} /> : null}
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-semibold text-ink">
                           {tab === "received" ? `${g.counterpart?.displayName ?? "Someone"} sent you ${g.gift.name}` : `You sent ${g.counterpart?.displayName ?? "someone"} ${g.gift.name}`}

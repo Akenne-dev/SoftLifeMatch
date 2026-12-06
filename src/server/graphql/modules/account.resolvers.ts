@@ -169,6 +169,13 @@ export const accountResolvers: Resolvers = {
         return { viewer, requiresEmailConfirmation: false };
       }),
 
+    setEmailNotifications: (_p, { enabled }, ctx) =>
+      guard(async () => {
+        const viewer = requireViewer(ctx);
+        await ctx.db.asService((q) => q.query(`update public.users set email_notifications = $2 where id = $1`, [viewer.id, enabled]));
+        return enabled;
+      }),
+
     requestEmailVerification: (_p, _a, ctx) =>
       guard(async () => {
         const viewer = requireViewer(ctx, { allowRestricted: true });
@@ -294,6 +301,10 @@ export const accountResolvers: Resolvers = {
   },
 
   Viewer: {
+    emailNotifications: async (v, _a, ctx) => {
+      const row = await ctx.db.asService((q) => q.one<{ on: boolean }>(`select email_notifications as on from public.users where id = $1`, [v.id]));
+      return row?.on ?? true;
+    },
     emailVerified: (v) => Boolean(v.email_verified_at),
     phoneVerified: (v) => Boolean(v.phone_verified_at),
     statusReason: (v) => v.status_reason,

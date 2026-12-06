@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Bot, CalendarClock, CalendarHeart, Dna, Gift, Heart, MessageCircle, Sparkles, Trophy, Users } from "lucide-react";
+import { ArrowRight, Bot, Plus, CalendarClock, CalendarHeart, Dna, Gift, Heart, MessageCircle, Sparkles, Trophy, Users } from "lucide-react";
 import Link from "next/link";
 import { ProfileNext } from "@/components/app/profile-next";
 import { PushPrompt } from "@/components/app/push-settings";
@@ -8,6 +8,9 @@ import { useQuery } from "urql";
 import { ActivityCard, DiscoveryCardView } from "@/components/app/cards";
 import { SectionTitle, VerifiedTick } from "@/components/app/common";
 import { GetVerifiedCard } from "@/components/app/get-verified";
+import { GoldenHour } from "@/components/app/golden-hour";
+import { MoodPicker } from "@/components/app/mood-picker";
+import { OwambeBanner } from "@/components/app/owambe-banner";
 import { useShell } from "@/components/app/shell";
 import { StreakPill, VibeQuestionCard } from "@/components/app/vibe-widget";
 import { Button } from "@/components/ui/button";
@@ -65,6 +68,17 @@ export default function HomePage() {
     <div className="space-y-8">
       <section className="relative overflow-hidden theme-ivory rounded-[var(--radius-panel)] p-6 sm:p-8">
         <div className="relative max-w-xl">
+          <Link href="/app/profile" className="mb-3 inline-flex items-center gap-3" aria-label={me.profile?.photos[0] ? "Your profile" : "Add your profile photo"}>
+            <span className="relative inline-block">
+              <Avatar seed={me.profile?.avatarSeed ?? me.id} name={me.profile?.displayName ?? "You"} photoUrl={me.profile?.photos[0]?.url} size={64} className="rounded-full ring-4 ring-surface" />
+              {!me.profile?.photos[0] ? (
+                <span className="absolute -bottom-1 -right-1 grid size-6 place-items-center rounded-full bg-accent-strong text-white ring-2 ring-surface">
+                  <Plus className="size-4" aria-hidden />
+                </span>
+              ) : null}
+            </span>
+            {!me.profile?.photos[0] ? <span className="text-sm font-semibold text-ink">Add your photo</span> : null}
+          </Link>
           <p className="text-sm font-bold text-ink/70">{modeCopy}</p>
           <h1 className="mt-1 font-display text-3xl font-extrabold text-ink sm:text-4xl">
             {greeting()}, {me.profile?.displayName} <VerifiedTick verified={me.profile?.isPhotoVerified} />
@@ -90,7 +104,22 @@ export default function HomePage() {
         </div>
       </section>
 
+      <OwambeBanner />
+
+      <div className="rounded-[var(--radius-card)] border border-ink/8 theme-ivory p-4">
+        <MoodPicker current={me.profile?.mood} />
+      </div>
+
       {me.profile && !me.profile.isPhotoVerified ? <GetVerifiedCard /> : null}
+
+      <Link href="/app/wrapped" className="flex items-center gap-3 rounded-[var(--radius-card)] border border-ink/8 theme-ivory p-4 transition hover:-translate-y-0.5">
+        <span aria-hidden className="text-3xl">📊</span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-display font-bold text-ink">Your week on SoftLifeMatch</span>
+          <span className="block text-sm text-ink-muted">See your likes, connections and streak, and share it.</span>
+        </span>
+        <ArrowRight className="size-5 text-ink-muted" />
+      </Link>
 
       <Link href="/app/softcash" className="theme-wine wine-wash flex flex-wrap items-center gap-4 rounded-[var(--radius-card)] p-5 transition hover:-translate-y-0.5">
         <span aria-hidden className="text-4xl">💸</span>
@@ -194,11 +223,13 @@ export default function HomePage() {
           <SectionTitle>
             <span id="daily-title">Today&apos;s connection</span>
           </SectionTitle>
-          {data.dailyConnection ? (
-            <DiscoveryCardView card={data.dailyConnection} compact />
-          ) : (
-            <EmptyState icon={<Users />} title="No pick today" body="We'll suggest someone as soon as there's a great fit nearby. Try widening your preferences." />
-          )}
+          <GoldenHour hasPick={Boolean(data.dailyConnection)}>
+            {data.dailyConnection ? (
+              <DiscoveryCardView card={data.dailyConnection} compact />
+            ) : (
+              <EmptyState icon={<Users />} title="No pick today" body="We'll suggest someone as soon as there's a great fit nearby. Try widening your preferences." />
+            )}
+          </GoldenHour>
         </section>
       </div>
 
@@ -215,7 +246,7 @@ export default function HomePage() {
         {newestMatches.length ? (
           <div className="flex gap-4 overflow-x-auto pb-2 scrollbar-none">
             {newestMatches.map((m) => (
-              <Link key={m.id} href={`/app/matches/${m.id}`} className="w-20 shrink-0 text-center">
+              <Link key={m.id} href={m.otherProfile ? `/app/profile/${m.otherProfile.id}` : `/app/matches/${m.id}`} className="w-20 shrink-0 text-center">
                 <span className="relative inline-block">
                   <Avatar seed={m.otherProfile?.avatarSeed ?? m.id} name={m.otherProfile?.displayName ?? "?"} photoUrl={m.otherProfile?.photos[0]?.url} size={68} verified={m.otherProfile?.isPhotoVerified} className={cn("rounded-full ring-4", m.mode === "DATING" ? "ring-coral/40" : "ring-sage-soft")} />
                   {m.unreadCount ? <span className="absolute -right-1 -top-1 grid size-5 place-items-center rounded-full bg-unread text-[10px] font-bold text-white">{m.unreadCount}</span> : null}

@@ -1,4 +1,5 @@
 import { BadgeCheck } from "lucide-react";
+import Link from "next/link";
 import { cn, hashString, initials } from "@/lib/utils";
 
 /**
@@ -73,9 +74,10 @@ export function ProfileArt({
   );
 }
 
-export function Avatar({ seed, name, photoUrl, size = 44, verified, className }: { seed: string; name: string; photoUrl?: string | null; size?: number; verified?: boolean; className?: string }) {
-  return (
-    <span className={cn("relative inline-block shrink-0", className)} style={{ width: size, height: size }}>
+/** A round profile picture. Give it `href` (a profile link) and tapping the picture opens that profile. */
+export function Avatar({ seed, name, photoUrl, size = 44, verified, className, href }: { seed: string; name: string; photoUrl?: string | null; size?: number; verified?: boolean; className?: string; href?: string }) {
+  const picture = (
+    <span className={cn("relative inline-block shrink-0", !href && className)} style={{ width: size, height: size }}>
       <ProfileArt seed={seed} name={name} photoUrl={photoUrl} rounded="rounded-full" className="size-full text-sm" />
       {verified ? (
         <span className="absolute -bottom-0.5 -right-0.5 grid place-items-center rounded-full bg-surface p-0.5" title="Photo verified">
@@ -83,5 +85,12 @@ export function Avatar({ seed, name, photoUrl, size = 44, verified, className }:
         </span>
       ) : null}
     </span>
+  );
+  return href ? (
+    <Link href={href} aria-label={`${name}'s profile`} className={cn("relative z-10 inline-block shrink-0 rounded-full", className)}>
+      {picture}
+    </Link>
+  ) : (
+    picture
   );
 }

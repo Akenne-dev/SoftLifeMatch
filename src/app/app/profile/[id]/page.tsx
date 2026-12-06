@@ -8,6 +8,9 @@ import { toast } from "sonner";
 import { useMutation, useQuery } from "urql";
 import { ReportDialog, TrustBadges, VerifiedTick } from "@/components/app/common";
 import { SoftCashSender } from "@/components/app/softcash-sender";
+import { VoiceHelloPlayer } from "@/components/app/voice-hello";
+import { VouchBadge, Vouches } from "@/components/app/vouches";
+import { frameClass } from "@/lib/softcash";
 import { ConnectionBadge, EndConnectionButton } from "@/components/app/connection-status";
 import { GiftPicker } from "@/components/app/gift-picker";
 import { ProfileTotals } from "@/components/app/profile-totals";
@@ -73,7 +76,7 @@ export default function ProfileViewPage() {
       <div className="grid grid-cols-1 gap-5 md:grid-cols-[1fr_1.1fr] md:items-start md:gap-6">
         <div className="contents md:flex md:flex-col md:gap-5">
         <div className="order-1 space-y-3">
-          <ProfileArt seed={p.avatarSeed} name={p.displayName} photoUrl={p.photos[0]?.url} className="aspect-[4/5] w-full text-6xl" rounded="rounded-[var(--radius-panel)]" />
+          <ProfileArt seed={p.avatarSeed} name={p.displayName} photoUrl={p.photos[0]?.url} className={cn("aspect-[4/5] w-full text-6xl", frameClass(p.frame))} rounded="rounded-[var(--radius-panel)]" />
           {p.photos.length > 1 ? (
             <div className="grid grid-cols-3 gap-2">
               {p.photos.slice(1).map((ph) => (
@@ -162,6 +165,8 @@ export default function ProfileViewPage() {
               <TrustBadges verified={p.isPhotoVerified} />
               {p.lastActiveLabel ? <Badge tone="mint">{p.lastActiveLabel}</Badge> : null}
               {p.softCashTitle ? <Badge tone="accent">{p.softCashTitle}</Badge> : null}
+              <VouchBadge count={p.vouchCount} />
+              {p.mood ? <Badge tone="neutral">{p.mood}</Badge> : null}
               {p.softCashReceived > 0 ? <Badge tone="neutral">Received ₦{Math.round(p.softCashReceived).toLocaleString("en-NG")} SoftCash</Badge> : null}
             </div>
             <h1 className="mt-2 font-display text-4xl font-extrabold text-ink">
@@ -210,6 +215,7 @@ export default function ProfileViewPage() {
             }
           />
 
+          {p.voiceIntroUrl ? <VoiceHelloPlayer url={p.voiceIntroUrl} name={p.displayName} /> : null}
           <dl className="space-y-1.5 text-sm text-ink-muted">
             {p.intentions.length ? (
               <div className="flex flex-wrap items-center gap-1.5">
@@ -226,6 +232,8 @@ export default function ProfileViewPage() {
               </div>
             ) : null}
           </dl>
+
+          <Vouches vouches={p.vouches} name={p.displayName} subjectId={p.id} isMe={p.isMe} canVouch={Boolean(rel?.matchId) && !p.isMe} onChanged={() => refetch({ requestPolicy: "network-only" })} />
 
           {!p.isMe ? (
             <div className="flex flex-wrap gap-2">

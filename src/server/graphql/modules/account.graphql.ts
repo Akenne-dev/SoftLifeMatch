@@ -18,6 +18,8 @@ export const accountTypeDefs = /* GraphQL */ `
     subscription: SubscriptionStatus!
     profileCompletion: ProfileCompletion!
     referralCode: String
+    "Whether notifications are also sent to the member's email."
+    emailNotifications: Boolean!
     createdAt: DateTime!
   }
 
@@ -91,6 +93,7 @@ export const accountTypeDefs = /* GraphQL */ `
     logout: Boolean!
     refreshSession: AuthPayload!
     requestEmailVerification: VerificationDispatch!
+    setEmailNotifications(enabled: Boolean!): Boolean!
     verifyEmail(token: String!): Viewer!
     requestPhoneVerification(phone: String!): VerificationDispatch!
     verifyPhone(code: String!): Viewer!
