@@ -27,7 +27,7 @@ interface WalletRow {
 }
 
 /** Makes sure a wallet exists and has had this week's top-up. */
-async function wallet(q: Queryable, userId: string): Promise<{ balance: number; sent: number; received: number; welcomeSeen: boolean }> {
+export async function wallet(q: Queryable, userId: string): Promise<{ balance: number; sent: number; received: number; welcomeSeen: boolean }> {
   const period = isoWeekPeriod(new Date());
   await q.query(`insert into public.softcash_wallets (user_id, balance, last_refill_period) values ($1, $2, $3) on conflict (user_id) do nothing`, [userId, SOFTCASH_START, period]);
   await q.query(
@@ -58,7 +58,7 @@ async function totals(ctx: GraphQLContext, userId: string) {
 }
 
 /** Checks a person can be sent to or asked: an active member who hasn't blocked you and whom you haven't blocked. */
-async function reachable(q: Queryable, viewerId: string, otherId: string): Promise<string> {
+export async function reachable(q: Queryable, viewerId: string, otherId: string): Promise<string> {
   const target = await q.one<{ name: string }>(
     `select p.display_name as name from public.users u join public.profiles p on p.user_id = u.id where u.id = $1 and u.status = 'ACTIVE' and u.deleted_at is null`,
     [otherId],
@@ -69,7 +69,7 @@ async function reachable(q: Queryable, viewerId: string, otherId: string): Promi
   return target.name;
 }
 
-function checkAmount(amount: number) {
+export function checkAmount(amount: number) {
   if (!Number.isFinite(amount) || !Number.isInteger(amount)) throw badInput("Enter a whole amount in naira.");
   if (amount < SOFTCASH_MIN) throw badInput(`The smallest amount is ${formatNaira(SOFTCASH_MIN)}.`);
   if (amount > SOFTCASH_DAILY_CAP_PER_PERSON) throw badInput(`Easy now! The most for one person is ${formatNaira(SOFTCASH_DAILY_CAP_PER_PERSON)} a day.`);
@@ -83,7 +83,7 @@ function cleanNote(raw: string | null | undefined): string | null {
 }
 
 /** Moves pretend money from one wallet to another and tells the receiver. All in the caller's transaction. */
-async function transfer(q: Queryable, from: string, to: string, amount: number, style: SoftCashStyle, note: string | null) {
+export async function transfer(q: Queryable, from: string, to: string, amount: number, style: SoftCashStyle, note: string | null) {
   const mine = await wallet(q, from);
   await wallet(q, to);
   const today = await q.one<{ n: string }>(

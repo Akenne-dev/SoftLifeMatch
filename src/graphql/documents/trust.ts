@@ -4,6 +4,7 @@ export const SettingsQuery = graphql(`
   query Settings {
     me {
       ...ViewerFields
+      emailNotifications
       privacy {
         profileVisibility
         showAge
@@ -66,6 +67,12 @@ export const SettingsQuery = graphql(`
       createdAt
     }
     safetyTips
+  }
+`);
+
+export const SetEmailNotificationsMutation = graphql(`
+  mutation SetEmailNotifications($enabled: Boolean!) {
+    setEmailNotifications(enabled: $enabled)
   }
 `);
 

@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/primitives";
 import { ProfileArt } from "@/components/ui/profile-art";
 import type { ActivityCardFieldsFragment, ConnectionMode, DiscoveryCardFieldsFragment } from "@/graphql/generated/graphql";
 import { ENERGY_LEVELS } from "@/lib/constants";
+import { frameClass } from "@/lib/softcash";
 import { cn, formatDateTime } from "@/lib/utils";
 import { IntentionBadges, TrustBadges } from "./common";
 
@@ -33,6 +34,7 @@ export function DiscoveryCardView({
     <article className="overflow-hidden rounded-[var(--radius-panel)] border border-ink/8 theme-ivory shadow-soft" aria-label={`${p.displayName}'s profile`}>
       <Link href={`/app/profile/${p.id}`} className="relative block">
         <ProfileArt seed={p.avatarSeed} name={p.displayName} photoUrl={p.photos[0]?.url} className={cn("w-full text-5xl", compact ? "aspect-[4/3]" : "aspect-[4/5]")} rounded="rounded-none" />
+        {p.frame ? <span aria-hidden className={cn("pointer-events-none absolute inset-0 rounded-none ring-inset", frameClass(p.frame).replace("ring-4", "ring-8"))} /> : null}
         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent p-5 pt-20 text-white">
           <p className="font-display text-2xl font-extrabold">
             {p.displayName}
@@ -54,6 +56,7 @@ export function DiscoveryCardView({
         </div>
         <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
           <TrustBadges verified={p.isPhotoVerified} />
+          {p.mood ? <span className="rounded-full bg-black/55 px-2.5 py-1 text-xs font-bold text-white backdrop-blur">{p.mood}</span> : null}
         </div>
         <span className="absolute right-3 top-3 rounded-full bg-surface/90 px-2.5 py-1 text-xs font-bold text-ink">{card.strength}</span>
       </Link>

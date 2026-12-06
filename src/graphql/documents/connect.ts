@@ -264,6 +264,11 @@ export const ConversationQuery = graphql(`
       matchMode
       activityId
       hostId
+      slowReveal
+      revealProgress
+      twoTruths {
+        ...TwoTruthsFields
+      }
       otherProfile {
         ...ProfileCardFields
       }

@@ -2,11 +2,13 @@
 
 import { Banknote, Crown, HandCoins, Sparkles } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useMutation, useQuery } from "urql";
 import { PageHeader, SectionTitle, VerifiedTick } from "@/components/app/common";
+import { OwambeBanner } from "@/components/app/owambe-banner";
 import { SoftCashPicker } from "@/components/app/softcash-picker";
+import { SoftCashShop } from "@/components/app/softcash-shop";
 import { Button } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/profile-art";
 import { Badge, Card, EmptyState, ErrorNotice, Skeleton, Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/primitives";
@@ -44,6 +46,11 @@ export default function SoftCashPage() {
   const [{ data, fetching, error }, refetch] = useQuery({ query: SoftCashPageQuery, requestPolicy: "cache-and-network" });
   const [answering, answer] = useMutation(AnswerSoftCashRequestMutation);
   const [picking, setPicking] = useState(false);
+  // Keep the leaderboard fresh, especially during Owambe Hour.
+  useEffect(() => {
+    const id = setInterval(() => refetch({ requestPolicy: "network-only" }), 15_000);
+    return () => clearInterval(id);
+  }, [refetch]);
 
   async function respond(id: string, accept: boolean) {
     const res = await answer({ id, accept });
@@ -62,6 +69,7 @@ export default function SoftCashPage() {
   return (
     <div className="space-y-8">
       <SoftCashPicker open={picking} onOpenChange={setPicking} />
+      <OwambeBanner />
       <PageHeader eyebrow="SoftCash" title="Dash, spray, shine" description="Send SoftCash to anybody, matched or not. Your dating matches and friends show first." />
 
       <Card className="theme-wine wine-wash overflow-hidden p-6 sm:p-8">
@@ -136,6 +144,8 @@ export default function SoftCashPage() {
           </TabsContent>
         </Tabs>
       </section>
+
+      <SoftCashShop onSpent={() => refetch({ requestPolicy: "network-only" })} />
 
       <section>
         <SectionTitle>Transactions</SectionTitle>

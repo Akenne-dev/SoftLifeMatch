@@ -35,15 +35,20 @@ export default function MessagesPage() {
             const last = c.lastMessage;
             return (
               <li key={c.id}>
-                <Link href={`/app/messages/${c.id}`} className="flex items-center gap-4 px-4 py-3.5 transition hover:bg-canvas">
+                <div className="relative flex items-center gap-4 px-4 py-3.5 transition hover:bg-canvas">
+                  <Link href={`/app/messages/${c.id}`} aria-label={`Open chat: ${c.title}`} className="absolute inset-0" />
                   {other ? (
-                    <Avatar seed={other.avatarSeed} name={other.displayName} photoUrl={other.photos[0]?.url} size={52} verified={other.isPhotoVerified} />
+                    <Avatar seed={other.avatarSeed} name={other.displayName} photoUrl={other.photos[0]?.url} size={52} verified={other.isPhotoVerified} href={`/app/profile/${other.id}`} />
                   ) : (
                     <span className="grid size-[52px] place-items-center rounded-full bg-accent-soft text-accent-ink">{c.kind === "DOUBLE_DATE" ? <HeartHandshake /> : <CalendarHeart />}</span>
                   )}
-                  <div className="min-w-0 flex-1">
+                  <div className="pointer-events-none min-w-0 flex-1">
                     <p className="flex items-center gap-2">
-                      <span className={cn("truncate font-display font-bold", c.unreadCount ? "text-ink" : "text-ink/85")}>{c.title}</span>
+                      {other ? (
+                        <Link href={`/app/profile/${other.id}`} className={cn("pointer-events-auto relative z-10 truncate font-display font-bold hover:underline", c.unreadCount ? "text-ink" : "text-ink/85")}>{c.title}</Link>
+                      ) : (
+                        <span className={cn("truncate font-display font-bold", c.unreadCount ? "text-ink" : "text-ink/85")}>{c.title}</span>
+                      )}
                       <VerifiedTick verified={other?.isPhotoVerified} className="-ml-1" />
                       {c.kind === "COMMUNITY" ? <Badge tone="mint">Community</Badge> : c.kind === "ACTIVITY" ? <Badge tone="mint">Activity group</Badge> : c.kind === "DOUBLE_DATE" ? <Badge tone="accent">Double date</Badge> : c.matchMode ? <Badge tone={c.matchMode === "DATING" ? "coral" : "lavender"}>{c.matchMode === "DATING" ? "Dating" : "Friends"}</Badge> : null}
                       {c.closed ? <Badge>Closed</Badge> : null}
@@ -52,11 +57,11 @@ export default function MessagesPage() {
                       {last ? `${last.isMine ? "You: " : ""}${last.deleted ? "Message deleted" : last.body ?? (last.kind === "GIFT" ? "Sent a gift" : last.kind === "IMAGE" ? "Photo" : "")}` : "No messages yet. Say hi!"}
                     </p>
                   </div>
-                  <div className="flex flex-col items-end gap-1">
+                  <div className="pointer-events-none flex flex-col items-end gap-1">
                     <span className="text-xs text-ink-muted">{timeAgo(c.updatedAt)}</span>
                     {c.unreadCount ? <span className="grid min-w-5 place-items-center rounded-full bg-unread px-1.5 text-[11px] font-bold text-white">{c.unreadCount}</span> : null}
                   </div>
-                </Link>
+                </div>
               </li>
             );
           })}

@@ -58,8 +58,8 @@ export default function DoubleDatesPage() {
                   <div className="mt-3 flex gap-3">
                     {g.members.map((m) => (
                       <span key={m.profile?.id ?? m.status} className="flex items-center gap-2 text-sm text-ink">
-                        <Avatar seed={m.profile?.avatarSeed ?? "x"} name={m.profile?.displayName ?? "?"} photoUrl={m.profile?.photos[0]?.url} size={32} />
-                        {m.isMe ? "You" : m.profile?.displayName}
+                        <Avatar seed={m.profile?.avatarSeed ?? "x"} name={m.profile?.displayName ?? "?"} photoUrl={m.profile?.photos[0]?.url} size={32} href={m.profile && !m.isMe ? `/app/profile/${m.profile.id}` : undefined} />
+                        {m.isMe ? "You" : m.profile ? <Link href={`/app/profile/${m.profile.id}`} className="hover:underline">{m.profile.displayName}</Link> : "?"}
                         {m.status === "INVITED" ? <span className="text-xs text-ink-muted">(invited)</span> : null}
                       </span>
                     ))}
@@ -117,7 +117,7 @@ export default function DoubleDatesPage() {
             <Card key={g.id} className="p-5">
               <div className="flex -space-x-3">
                 {g.members.map((m) => (
-                  <Avatar key={m.profile?.id ?? m.status} seed={m.profile?.avatarSeed ?? "x"} name={m.profile?.displayName ?? "?"} photoUrl={m.profile?.photos[0]?.url} size={52} className="rounded-full ring-4 ring-surface" />
+                  <Avatar key={m.profile?.id ?? m.status} seed={m.profile?.avatarSeed ?? "x"} name={m.profile?.displayName ?? "?"} photoUrl={m.profile?.photos[0]?.url} size={52} className="rounded-full ring-4 ring-surface" href={m.profile ? `/app/profile/${m.profile.id}` : undefined} />
                 ))}
               </div>
               <p className="mt-3 font-display text-lg font-bold text-ink">{g.name}</p>

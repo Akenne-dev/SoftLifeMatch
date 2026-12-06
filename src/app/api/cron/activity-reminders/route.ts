@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 import { getDb } from "@/server/db";
 import { getPubSub } from "@/server/graphql/pubsub";
+import { sendTimedAnnouncements } from "@/server/services/dailyJobs";
 import { sendActivityReminders } from "@/server/services/reminders";
 
 /**
@@ -13,6 +14,8 @@ export async function GET(request: Request): Promise<Response> {
   if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
-  const sent = await sendActivityReminders(await getDb(), getPubSub());
-  return Response.json({ ok: true, sent });
+  const db = await getDb();
+  const sent = await sendActivityReminders(db, getPubSub());
+  const announced = await sendTimedAnnouncements(db, getPubSub());
+  return Response.json({ ok: true, sent, announced });
 }

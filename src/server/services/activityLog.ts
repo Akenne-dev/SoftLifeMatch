@@ -2,6 +2,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import type { Database, Queryable } from "@/server/db";
 import type { AppPubSub } from "@/server/graphql/pubsub";
+import { emailNotificationsLater } from "./notificationEmail";
 import { pushLater } from "./push";
 
 /**
@@ -57,6 +58,7 @@ export interface PublishedNotification {
 /** Sends saved notifications to open screens and to members' devices. */
 export function publishNotifications(db: Database, pubsub: AppPubSub, rows: PublishedNotification[], actorId?: string): void {
   for (const r of rows) pubsub.publish("NOTIFICATION", r.user_id, { notificationId: r.id });
+  emailNotificationsLater(db, rows.filter((r) => r.user_id !== actorId).map((r) => r.id));
   pushLater(
     db,
     rows.filter((r) => r.user_id !== actorId).map((r) => ({ userId: r.user_id, title: r.title, body: r.body, link: r.link, tag: r.id })),

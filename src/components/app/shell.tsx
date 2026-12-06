@@ -75,6 +75,7 @@ const PRIMARY = [
 ];
 
 const SECONDARY = [
+  { href: "/app/wrapped", label: "Weekly Wrapped", icon: Sparkles },
   { href: "/app/love-dna", label: "Love DNA", icon: Dna },
   { href: "/app/vibe-check", label: "Vibe Check", icon: Sparkles },
   { href: "/app/cupid", label: "Cupid AI", icon: Bot },

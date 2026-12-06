@@ -21,26 +21,33 @@ interface Question {
 export function VibeQuestionCard({ q, onAnswered }: { q: Question; onAnswered?: () => void }) {
   const [state, answer] = useMutation(AnswerVibeCheckMutation);
   const [changing, setChanging] = useState(false);
+  // Show the answer the instant it's tapped. The server catches up in the background.
+  const [local, setLocal] = useState<VibeChoice | null>(null);
   async function pick(choice: VibeChoice) {
+    setLocal(choice);
+    setChanging(false);
     const res = await answer({ questionId: q.id, choice });
-    if (res.error) toast.error(errorMessage(res.error));
-    else {
+    if (res.error) {
+      setLocal(null);
+      toast.error(errorMessage(res.error));
+    } else {
       if (res.data?.answerVibeCheck.reward) toast.success(res.data.answerVibeCheck.reward);
-      setChanging(false);
       onAnswered?.();
     }
   }
-  const answered = Boolean(q.myChoice);
+  const myChoice = local ?? q.myChoice;
+  const answered = Boolean(myChoice);
+  const settled = !local || local === q.myChoice;
 
   // Once answered it folds down to the question, your answer and how many agree.
   if (answered && !changing) {
-    const pct = q.myChoice === "A" ? q.stats?.percentA : q.stats?.percentB;
+    const pct = settled ? (myChoice === "A" ? q.stats?.percentA : q.stats?.percentB) : undefined;
     return (
       <div className="flex items-center justify-between gap-3 rounded-2xl border border-ink/8 theme-ivory px-4 py-2.5">
         <div className="min-w-0">
           <p className="text-xs text-ink-muted">{q.prompt}</p>
           <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-sm font-semibold text-ink">
-            <Check className="size-4 text-accent-ink" /> {q.myChoice === "A" ? q.optionA : q.optionB}
+            <Check className="size-4 text-accent-ink" /> {myChoice === "A" ? q.optionA : q.optionB}
             {pct !== undefined ? <span className="text-xs font-normal text-ink-muted">· {pct}% chose this</span> : null}
           </p>
         </div>
@@ -56,13 +63,13 @@ export function VibeQuestionCard({ q, onAnswered }: { q: Question; onAnswered?: 
       <div className="mt-3 grid grid-cols-2 gap-2">
         {(["A", "B"] as const).map((c) => {
           const label = c === "A" ? q.optionA : q.optionB;
-          const pct = c === "A" ? q.stats?.percentA : q.stats?.percentB;
-          const mine = q.myChoice === c;
+          const pct = settled ? (c === "A" ? q.stats?.percentA : q.stats?.percentB) : undefined;
+          const mine = myChoice === c;
           return (
             <button
               key={c}
               type="button"
-              disabled={state.fetching}
+              disabled={state.fetching && !changing && !answered}
               aria-pressed={mine}
               onClick={() => pick(c)}
               className={cn(

@@ -67,7 +67,7 @@ export default function ChemistrySessionPage() {
           <div className="mt-5 flex items-center justify-center gap-5">
             <div className="text-center">
               {s.partner.revealed && s.partner.profile ? (
-                <Avatar seed={s.partner.profile.avatarSeed} name={s.partner.profile.displayName} photoUrl={s.partner.profile.photos[0]?.url} size={72} />
+                <Avatar seed={s.partner.profile.avatarSeed} name={s.partner.profile.displayName} photoUrl={s.partner.profile.photos[0]?.url} size={72} href={`/app/profile/${s.partner.profile.id}`} />
               ) : (
                 <span className="grid size-[72px] place-items-center rounded-full bg-gradient-to-br from-[#e8b866] to-[#c77c82] text-3xl font-black text-plum">?</span>
               )}

@@ -200,6 +200,12 @@ export const HomeQuery = graphql(`
         currentMode
         intentions
         isPhotoVerified
+        avatarSeed
+        mood
+        photos {
+          id
+          url
+        }
       }
     }
     mySoftCash {

@@ -8,6 +8,8 @@ import { toast } from "sonner";
 import { useMutation, useQuery } from "urql";
 import { PageHeader, VerifiedTick } from "@/components/app/common";
 import { GetVerifiedCard } from "@/components/app/get-verified";
+import { VoiceHelloCard } from "@/components/app/voice-hello";
+import { Vouches } from "@/components/app/vouches";
 import { CityField, CountryField } from "@/components/app/location-fields";
 import { PhotoManager } from "@/components/app/photo-manager";
 import { PhotoStrikesNotice } from "@/components/app/photo-strikes";
@@ -171,6 +173,9 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
         </Card>
       ) : null}
       {!p.isPhotoVerified ? <GetVerifiedCard compact /> : null}
+
+      <VoiceHelloCard url={p.voiceIntroUrl} onChanged={refetch} />
+      <Vouches vouches={p.vouches} name={p.displayName} subjectId={p.id} isMe canVouch={false} onChanged={refetch} />
 
       <ProfileTotals likes={p.likeCount} gifts={p.giftsReceivedCount} />
 

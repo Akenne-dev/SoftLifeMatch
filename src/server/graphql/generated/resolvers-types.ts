@@ -540,7 +540,11 @@ export type Conversation = {
   matchMode?: Maybe<ConnectionMode>;
   members: Array<ConversationMember>;
   otherProfile?: Maybe<Profile>;
+  /** From 0 (fully blurred) to 1 (clear), growing as the two of you chat. */
+  revealProgress: Scalars['Float']['output'];
+  slowReveal: Scalars['Boolean']['output'];
   title: Scalars['String']['output'];
+  twoTruths?: Maybe<TwoTruthsGame>;
   unreadCount: Scalars['Int']['output'];
   updatedAt: Scalars['DateTime']['output'];
 };
@@ -585,11 +589,30 @@ export type DailyVibeCheck = {
   streak?: Maybe<Streak>;
 };
 
+export type DateBet = {
+  __typename?: 'DateBet';
+  amount: Scalars['Float']['output'];
+  /** Set once it was played: true if I'm the one who paid. */
+  iPaid?: Maybe<Scalars['Boolean']['output']>;
+  id: Scalars['ID']['output'];
+  matchId: Scalars['ID']['output'];
+  proposedByMe: Scalars['Boolean']['output'];
+  status: Scalars['String']['output'];
+};
+
 export type DateIdeasInput = {
   budget?: InputMaybe<Scalars['String']['input']>;
   city?: InputMaybe<Scalars['String']['input']>;
   matchId?: InputMaybe<Scalars['ID']['input']>;
   vibe?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type DateSpot = {
+  __typename?: 'DateSpot';
+  area: Scalars['String']['output'];
+  kind: Scalars['String']['output'];
+  name: Scalars['String']['output'];
+  note: Scalars['String']['output'];
 };
 
 /** A recommended person and an explanation of why they appear. */
@@ -774,6 +797,13 @@ export type GiftTransactionConnection = {
   __typename?: 'GiftTransactionConnection';
   nodes: Array<GiftTransaction>;
   pageInfo: PageInfo;
+};
+
+export type GoldenHour = {
+  __typename?: 'GoldenHour';
+  closesAt: Scalars['DateTime']['output'];
+  revealAt: Scalars['DateTime']['output'];
+  revealed: Scalars['Boolean']['output'];
 };
 
 export type GoogleSignupInput = {
@@ -1055,14 +1085,17 @@ export type Mutation = {
   /** Admins only. Sends a notification to every active member and returns how many received it. */
   adminSendAnnouncement: Scalars['Int']['output'];
   advanceChemistryStage: ChemistrySession;
+  answerDateBet: DateBet;
   answerSoftCashRequest: SoftCashWallet;
   answerVibeCheck: VibeAnswerResult;
   approveActivityRequest: Activity;
   banUser: AdminUserSummary;
   blockUser: Scalars['Boolean']['output'];
+  buyShopItem: Scalars['Boolean']['output'];
   calculateLoveDna: LoveDnaResult;
   cancelActivity: Activity;
   cancelSafetyCheckin: SafetyCheckin;
+  claimOwambeBonus: Scalars['Float']['output'];
   claimWeeklyGifts: GiftInventory;
   completeChallenge: ChallengeRun;
   completeGoogleSignup: AuthPayload;
@@ -1082,9 +1115,11 @@ export type Mutation = {
   /** Change the text of a message you sent. It is then marked as edited. */
   editMessage: Message;
   endChemistrySession: Scalars['Boolean']['output'];
+  equipShopItem: Scalars['Boolean']['output'];
   explainCompatibility: AiSuggestions;
   generateBioSuggestions: AiSuggestions;
   generateConversationStarters: AiSuggestions;
+  guessTwoTruths: TwoTruthsGame;
   hideCompliment: Scalars['Boolean']['output'];
   joinCommunity: Community;
   leaveActivity: Activity;
@@ -1100,12 +1135,15 @@ export type Mutation = {
   /** Abeg: ask someone for pretend money. */
   markSoftCashWelcomeSeen: Scalars['Boolean']['output'];
   passProfile: Scalars['Boolean']['output'];
+  proposeDateBet: DateBet;
   /** Recipient acknowledges a gift and chooses whether it shows on their profile. */
   receiveGift: GiftTransaction;
   refreshSession: AuthPayload;
   register: AuthPayload;
   removeProfilePhoto: Scalars['Boolean']['output'];
   removePushSubscription: Scalars['Boolean']['output'];
+  removeVoiceIntro: Scalars['Boolean']['output'];
+  removeVouch: Scalars['Boolean']['output'];
   reorderProfilePhotos: Array<Photo>;
   reportActivity: Report;
   reportCommunity: Report;
@@ -1125,6 +1163,7 @@ export type Mutation = {
   reviewReport: AdminReport;
   reviewVerification: AdminVerification;
   savePushSubscription: Scalars['Boolean']['output'];
+  saveVoiceIntro: Scalars['String']['output'];
   scheduleSafetyCheckin: SafetyCheckin;
   sendCompliment: Scalars['Boolean']['output'];
   sendGift: GiftTransaction;
@@ -1134,13 +1173,17 @@ export type Mutation = {
   /** Sends a notification to your own devices, to check that they arrive. */
   sendTestPush: Scalars['Boolean']['output'];
   setAnniversary: ConnectionJourney;
+  setEmailNotifications: Scalars['Boolean']['output'];
   setIntentions: Profile;
   setInterests: Profile;
+  setMood?: Maybe<Scalars['String']['output']>;
   setProfileLike: Profile;
+  setSlowReveal: Scalars['Boolean']['output'];
   setTyping: Scalars['Boolean']['output'];
   setUserRole: AdminUserSummary;
   startChallenge: ChallengeRun;
   startChemistrySession: ChemistryStartResult;
+  startTwoTruths: TwoTruthsGame;
   submitChemistryAnswer: ChemistrySession;
   submitLoveDnaAnswers: Array<LoveDnaAnswer>;
   submitPhotoVerification: VerificationStatus;
@@ -1166,6 +1209,7 @@ export type Mutation = {
   verifyPayment: Scalars['String']['output'];
   verifyPhone: Viewer;
   withdrawActivityRequest: Activity;
+  writeVouch: Vouch;
 };
 
 
@@ -1211,6 +1255,12 @@ export type MutationAdvanceChemistryStageArgs = {
 };
 
 
+export type MutationAnswerDateBetArgs = {
+  accept: Scalars['Boolean']['input'];
+  id: Scalars['ID']['input'];
+};
+
+
 export type MutationAnswerSoftCashRequestArgs = {
   accept: Scalars['Boolean']['input'];
   id: Scalars['ID']['input'];
@@ -1236,6 +1286,11 @@ export type MutationBanUserArgs = {
 
 export type MutationBlockUserArgs = {
   userId: Scalars['ID']['input'];
+};
+
+
+export type MutationBuyShopItemArgs = {
+  key: Scalars['String']['input'];
 };
 
 
@@ -1334,6 +1389,11 @@ export type MutationEndChemistrySessionArgs = {
 };
 
 
+export type MutationEquipShopItemArgs = {
+  key?: InputMaybe<Scalars['String']['input']>;
+};
+
+
 export type MutationExplainCompatibilityArgs = {
   profileId: Scalars['ID']['input'];
 };
@@ -1346,6 +1406,12 @@ export type MutationGenerateBioSuggestionsArgs = {
 
 export type MutationGenerateConversationStartersArgs = {
   matchId: Scalars['ID']['input'];
+};
+
+
+export type MutationGuessTwoTruthsArgs = {
+  guess: Scalars['Int']['input'];
+  id: Scalars['ID']['input'];
 };
 
 
@@ -1402,6 +1468,12 @@ export type MutationPassProfileArgs = {
 };
 
 
+export type MutationProposeDateBetArgs = {
+  amount: Scalars['Float']['input'];
+  matchId: Scalars['ID']['input'];
+};
+
+
 export type MutationReceiveGiftArgs = {
   showOnProfile: Scalars['Boolean']['input'];
   transactionId: Scalars['ID']['input'];
@@ -1420,6 +1492,11 @@ export type MutationRemoveProfilePhotoArgs = {
 
 export type MutationRemovePushSubscriptionArgs = {
   endpoint: Scalars['String']['input'];
+};
+
+
+export type MutationRemoveVouchArgs = {
+  id: Scalars['ID']['input'];
 };
 
 
@@ -1526,6 +1603,11 @@ export type MutationSavePushSubscriptionArgs = {
 };
 
 
+export type MutationSaveVoiceIntroArgs = {
+  uploadToken: Scalars['String']['input'];
+};
+
+
 export type MutationScheduleSafetyCheckinArgs = {
   input: SafetyCheckinInput;
 };
@@ -1566,6 +1648,11 @@ export type MutationSetAnniversaryArgs = {
 };
 
 
+export type MutationSetEmailNotificationsArgs = {
+  enabled: Scalars['Boolean']['input'];
+};
+
+
 export type MutationSetIntentionsArgs = {
   energyLevels: Array<Scalars['Int']['input']>;
   intentions: Array<Intention>;
@@ -1577,9 +1664,20 @@ export type MutationSetInterestsArgs = {
 };
 
 
+export type MutationSetMoodArgs = {
+  mood?: InputMaybe<Scalars['String']['input']>;
+};
+
+
 export type MutationSetProfileLikeArgs = {
   liked: Scalars['Boolean']['input'];
   profileId: Scalars['ID']['input'];
+};
+
+
+export type MutationSetSlowRevealArgs = {
+  enabled: Scalars['Boolean']['input'];
+  matchId: Scalars['ID']['input'];
 };
 
 
@@ -1599,6 +1697,13 @@ export type MutationSetUserRoleArgs = {
 export type MutationStartChallengeArgs = {
   challengeId: Scalars['ID']['input'];
   matchId: Scalars['ID']['input'];
+};
+
+
+export type MutationStartTwoTruthsArgs = {
+  conversationId: Scalars['ID']['input'];
+  lieIndex: Scalars['Int']['input'];
+  statements: Array<Scalars['String']['input']>;
 };
 
 
@@ -1726,6 +1831,12 @@ export type MutationWithdrawActivityRequestArgs = {
   activityId: Scalars['ID']['input'];
 };
 
+
+export type MutationWriteVouchArgs = {
+  body: Scalars['String']['input'];
+  subjectId: Scalars['ID']['input'];
+};
+
 export type MutualMilestoneKey =
   | 'FIRST_DATE_PLANNED'
   | 'INTENTIONS_ALIGNED'
@@ -1757,6 +1868,15 @@ export type OnboardingInput = {
   interestIds: Array<Scalars['ID']['input']>;
   profile: UpdateProfileInput;
   prompts: Array<PromptInput>;
+};
+
+export type OwambeStatus = {
+  __typename?: 'OwambeStatus';
+  bonusAmount: Scalars['Float']['output'];
+  canClaimBonus: Scalars['Boolean']['output'];
+  endsAt: Scalars['DateTime']['output'];
+  live: Scalars['Boolean']['output'];
+  startsAt: Scalars['DateTime']['output'];
 };
 
 export type PageInfo = {
@@ -1886,6 +2006,7 @@ export type Profile = {
   education?: Maybe<Scalars['String']['output']>;
   energyLevels: Array<Scalars['Int']['output']>;
   favouriteActivities: Array<Scalars['String']['output']>;
+  frame?: Maybe<Scalars['String']['output']>;
   friendshipEnabled: Scalars['Boolean']['output'];
   gender?: Maybe<Gender>;
   genderLabel?: Maybe<Scalars['String']['output']>;
@@ -1903,6 +2024,7 @@ export type Profile = {
   likedByViewer: Scalars['Boolean']['output'];
   loveDna?: Maybe<LoveDnaResult>;
   loveLanguages: Array<Scalars['String']['output']>;
+  mood?: Maybe<Scalars['String']['output']>;
   occupation?: Maybe<Scalars['String']['output']>;
   photos: Array<Photo>;
   prompts: Array<ProfilePrompt>;
@@ -1912,6 +2034,9 @@ export type Profile = {
   softCashReceived: Scalars['Float']['output'];
   softCashTitle?: Maybe<Scalars['String']['output']>;
   vibeAnswers: Array<VibeAnswer>;
+  voiceIntroUrl?: Maybe<Scalars['String']['output']>;
+  vouchCount: Scalars['Int']['output'];
+  vouches: Array<Vouch>;
 };
 
 
@@ -2005,6 +2130,8 @@ export type Query = {
   conversations: ConversationConnection;
   dailyConnection?: Maybe<DiscoveryCard>;
   dailyVibeCheck: DailyVibeCheck;
+  dateBet?: Maybe<DateBet>;
+  dateSpots: Array<DateSpot>;
   /** Personalised: your city and interests first. */
   discoverActivities: Array<Activity>;
   discoverCommunities: Array<Community>;
@@ -2015,6 +2142,7 @@ export type Query = {
   doubleDateMatches: Array<DoubleDateMatch>;
   giftCatalogue: Array<Gift>;
   giftHistory: GiftTransactionConnection;
+  goldenHour: GoldenHour;
   /** Liveness probe; also used by the PWA to detect connectivity. */
   health: Scalars['String']['output'];
   interests: Array<Interest>;
@@ -2041,6 +2169,7 @@ export type Query = {
   myStreaks: Array<Streak>;
   myVerification: Array<VerificationStatus>;
   notifications: NotificationConnection;
+  owambe: OwambeStatus;
   paymentHistory: Array<Payment>;
   pendingGoogleSignup?: Maybe<PendingGoogleSignup>;
   profile?: Maybe<Profile>;
@@ -2054,11 +2183,13 @@ export type Query = {
   safetyTips: Array<Scalars['String']['output']>;
   /** Every member you can see, whatever your preferences, most recently active first. */
   searchMembers: MemberSearchResult;
+  shopItems: Array<ShopItem>;
   softCashLeaderboard: Array<SoftCashRanking>;
   subscriptionPlans: Array<SubscriptionPlan>;
   subscriptionStatus: SubscriptionStatus;
   unreadCounts: UnreadCounts;
   verificationQueue: Array<AdminVerification>;
+  weeklyWrapped: WeeklyWrapped;
 };
 
 
@@ -2127,6 +2258,16 @@ export type QueryConversationArgs = {
 export type QueryConversationsArgs = {
   after?: InputMaybe<Scalars['String']['input']>;
   first?: InputMaybe<Scalars['Int']['input']>;
+};
+
+
+export type QueryDateBetArgs = {
+  matchId: Scalars['ID']['input'];
+};
+
+
+export type QueryDateSpotsArgs = {
+  city?: InputMaybe<Scalars['String']['input']>;
 };
 
 
@@ -2342,6 +2483,16 @@ export type SendMessageInput = {
   uploadToken?: InputMaybe<Scalars['String']['input']>;
 };
 
+export type ShopItem = {
+  __typename?: 'ShopItem';
+  description: Scalars['String']['output'];
+  equipped: Scalars['Boolean']['output'];
+  key: Scalars['String']['output'];
+  name: Scalars['String']['output'];
+  owned: Scalars['Boolean']['output'];
+  price: Scalars['Float']['output'];
+};
+
 export type SignedUpload = {
   __typename?: 'SignedUpload';
   expiresAt: Scalars['DateTime']['output'];
@@ -2461,6 +2612,19 @@ export type SubscriptionStatus = {
   status: Scalars['String']['output'];
 };
 
+export type TwoTruthsGame = {
+  __typename?: 'TwoTruthsGame';
+  authorIsMe: Scalars['Boolean']['output'];
+  authorName: Scalars['String']['output'];
+  done: Scalars['Boolean']['output'];
+  guessedRight?: Maybe<Scalars['Boolean']['output']>;
+  id: Scalars['ID']['output'];
+  /** The lie. Only shown to the author, and to the guesser after they've guessed. */
+  lieIndex?: Maybe<Scalars['Int']['output']>;
+  myGuess?: Maybe<Scalars['Int']['output']>;
+  statements: Array<Scalars['String']['output']>;
+};
+
 export type TypingEvent = {
   __typename?: 'TypingEvent';
   conversationId: Scalars['ID']['output'];
@@ -2500,7 +2664,8 @@ export type UpdateProfileInput = {
 export type UploadPurpose =
   | 'MESSAGE_MEDIA'
   | 'PROFILE_PHOTO'
-  | 'VERIFICATION';
+  | 'VERIFICATION'
+  | 'VOICE_INTRO';
 
 export type UploadRequestInput = {
   contentType: Scalars['String']['input'];
@@ -2577,6 +2742,8 @@ export type Viewer = {
   createdAt: Scalars['DateTime']['output'];
   deletionRequestedAt?: Maybe<Scalars['DateTime']['output']>;
   email: Scalars['String']['output'];
+  /** Whether notifications are also sent to the member's email. */
+  emailNotifications: Scalars['Boolean']['output'];
   emailVerified: Scalars['Boolean']['output'];
   id: Scalars['ID']['output'];
   onboardingCompleted: Scalars['Boolean']['output'];
@@ -2592,6 +2759,28 @@ export type Viewer = {
   statusReason?: Maybe<Scalars['String']['output']>;
   subscription: SubscriptionStatus;
   suspendedUntil?: Maybe<Scalars['DateTime']['output']>;
+};
+
+export type Vouch = {
+  __typename?: 'Vouch';
+  author: Profile;
+  body: Scalars['String']['output'];
+  createdAt: Scalars['DateTime']['output'];
+  id: Scalars['ID']['output'];
+};
+
+export type WeeklyWrapped = {
+  __typename?: 'WeeklyWrapped';
+  dashedIn: Scalars['Float']['output'];
+  dashedOut: Scalars['Float']['output'];
+  giftsReceived: Scalars['Int']['output'];
+  likesReceived: Scalars['Int']['output'];
+  matchesMade: Scalars['Int']['output'];
+  messagesSent: Scalars['Int']['output'];
+  name: Scalars['String']['output'];
+  streak: Scalars['Int']['output'];
+  title?: Maybe<Scalars['String']['output']>;
+  vibeAnswers: Scalars['Int']['output'];
 };
 
 
@@ -2728,7 +2917,9 @@ export type ResolversTypes = {
   DailyCount: ResolverTypeWrapper<DailyCount>;
   DailyVibeCheck: ResolverTypeWrapper<Omit<DailyVibeCheck, 'questions'> & { questions: Array<ResolversTypes['VibeQuestion']> }>;
   Date: ResolverTypeWrapper<Scalars['Date']['output']>;
+  DateBet: ResolverTypeWrapper<DateBet>;
   DateIdeasInput: DateIdeasInput;
+  DateSpot: ResolverTypeWrapper<DateSpot>;
   DateTime: ResolverTypeWrapper<Scalars['DateTime']['output']>;
   DiscoveryCard: ResolverTypeWrapper<DiscoveryCardModel>;
   DiscoveryFilters: DiscoveryFilters;
@@ -2753,6 +2944,7 @@ export type ResolversTypes = {
   GiftShowcaseItem: ResolverTypeWrapper<Omit<GiftShowcaseItem, 'gift'> & { gift: ResolversTypes['Gift'] }>;
   GiftTransaction: ResolverTypeWrapper<GiftTransactionModel>;
   GiftTransactionConnection: ResolverTypeWrapper<Omit<GiftTransactionConnection, 'nodes'> & { nodes: Array<ResolversTypes['GiftTransaction']> }>;
+  GoldenHour: ResolverTypeWrapper<GoldenHour>;
   GoogleSignupInput: GoogleSignupInput;
   HttpHeader: ResolverTypeWrapper<HttpHeader>;
   ID: ResolverTypeWrapper<Scalars['ID']['output']>;
@@ -2793,6 +2985,7 @@ export type ResolversTypes = {
   Notification: ResolverTypeWrapper<NotificationModel>;
   NotificationConnection: ResolverTypeWrapper<Omit<NotificationConnection, 'nodes'> & { nodes: Array<ResolversTypes['Notification']> }>;
   OnboardingInput: OnboardingInput;
+  OwambeStatus: ResolverTypeWrapper<OwambeStatus>;
   PageInfo: ResolverTypeWrapper<PageInfo>;
   Payment: ResolverTypeWrapper<Payment>;
   PendingGoogleSignup: ResolverTypeWrapper<PendingGoogleSignup>;
@@ -2829,6 +3022,7 @@ export type ResolversTypes = {
   SendGiftInput: SendGiftInput;
   SendLikeInput: SendLikeInput;
   SendMessageInput: SendMessageInput;
+  ShopItem: ResolverTypeWrapper<ShopItem>;
   SignedUpload: ResolverTypeWrapper<SignedUpload>;
   SoftCashBoard: SoftCashBoard;
   SoftCashRanking: ResolverTypeWrapper<Omit<SoftCashRanking, 'profile'> & { profile: ResolversTypes['Profile'] }>;
@@ -2842,6 +3036,7 @@ export type ResolversTypes = {
   Subscription: ResolverTypeWrapper<Record<PropertyKey, never>>;
   SubscriptionPlan: ResolverTypeWrapper<SubscriptionPlanModel>;
   SubscriptionStatus: ResolverTypeWrapper<Omit<SubscriptionStatus, 'plan'> & { plan: ResolversTypes['SubscriptionPlan'] }>;
+  TwoTruthsGame: ResolverTypeWrapper<TwoTruthsGame>;
   TypingEvent: ResolverTypeWrapper<Omit<TypingEvent, 'profile'> & { profile?: Maybe<ResolversTypes['Profile']> }>;
   UnreadCounts: ResolverTypeWrapper<UnreadCounts>;
   UpdateProfileInput: UpdateProfileInput;
@@ -2856,6 +3051,8 @@ export type ResolversTypes = {
   VibeQuestion: ResolverTypeWrapper<VibeQuestionModel>;
   VibeStats: ResolverTypeWrapper<VibeStats>;
   Viewer: ResolverTypeWrapper<ViewerModel>;
+  Vouch: ResolverTypeWrapper<Omit<Vouch, 'author'> & { author: ResolversTypes['Profile'] }>;
+  WeeklyWrapped: ResolverTypeWrapper<WeeklyWrapped>;
 };
 
 /** Mapping between all available schema types and the resolvers parents */
@@ -2911,7 +3108,9 @@ export type ResolversParentTypes = {
   DailyCount: DailyCount;
   DailyVibeCheck: Omit<DailyVibeCheck, 'questions'> & { questions: Array<ResolversParentTypes['VibeQuestion']> };
   Date: Scalars['Date']['output'];
+  DateBet: DateBet;
   DateIdeasInput: DateIdeasInput;
+  DateSpot: DateSpot;
   DateTime: Scalars['DateTime']['output'];
   DiscoveryCard: DiscoveryCardModel;
   DiscoveryFilters: DiscoveryFilters;
@@ -2930,6 +3129,7 @@ export type ResolversParentTypes = {
   GiftShowcaseItem: Omit<GiftShowcaseItem, 'gift'> & { gift: ResolversParentTypes['Gift'] };
   GiftTransaction: GiftTransactionModel;
   GiftTransactionConnection: Omit<GiftTransactionConnection, 'nodes'> & { nodes: Array<ResolversParentTypes['GiftTransaction']> };
+  GoldenHour: GoldenHour;
   GoogleSignupInput: GoogleSignupInput;
   HttpHeader: HttpHeader;
   ID: Scalars['ID']['output'];
@@ -2961,6 +3161,7 @@ export type ResolversParentTypes = {
   Notification: NotificationModel;
   NotificationConnection: Omit<NotificationConnection, 'nodes'> & { nodes: Array<ResolversParentTypes['Notification']> };
   OnboardingInput: OnboardingInput;
+  OwambeStatus: OwambeStatus;
   PageInfo: PageInfo;
   Payment: Payment;
   PendingGoogleSignup: PendingGoogleSignup;
@@ -2988,6 +3189,7 @@ export type ResolversParentTypes = {
   SendGiftInput: SendGiftInput;
   SendLikeInput: SendLikeInput;
   SendMessageInput: SendMessageInput;
+  ShopItem: ShopItem;
   SignedUpload: SignedUpload;
   SoftCashRanking: Omit<SoftCashRanking, 'profile'> & { profile: ResolversParentTypes['Profile'] };
   SoftCashRequest: Omit<SoftCashRequest, 'from'> & { from: ResolversParentTypes['Profile'] };
@@ -2998,6 +3200,7 @@ export type ResolversParentTypes = {
   Subscription: Record<PropertyKey, never>;
   SubscriptionPlan: SubscriptionPlanModel;
   SubscriptionStatus: Omit<SubscriptionStatus, 'plan'> & { plan: ResolversParentTypes['SubscriptionPlan'] };
+  TwoTruthsGame: TwoTruthsGame;
   TypingEvent: Omit<TypingEvent, 'profile'> & { profile?: Maybe<ResolversParentTypes['Profile']> };
   UnreadCounts: UnreadCounts;
   UpdateProfileInput: UpdateProfileInput;
@@ -3009,6 +3212,8 @@ export type ResolversParentTypes = {
   VibeQuestion: VibeQuestionModel;
   VibeStats: VibeStats;
   Viewer: ViewerModel;
+  Vouch: Omit<Vouch, 'author'> & { author: ResolversParentTypes['Profile'] };
+  WeeklyWrapped: WeeklyWrapped;
 };
 
 export type AchievementResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Achievement'] = ResolversParentTypes['Achievement']> = {
@@ -3383,7 +3588,10 @@ export type ConversationResolvers<ContextType = GraphQLContext, ParentType exten
   matchMode?: Resolver<Maybe<ResolversTypes['ConnectionMode']>, ParentType, ContextType>;
   members?: Resolver<Array<ResolversTypes['ConversationMember']>, ParentType, ContextType>;
   otherProfile?: Resolver<Maybe<ResolversTypes['Profile']>, ParentType, ContextType>;
+  revealProgress?: Resolver<ResolversTypes['Float'], ParentType, ContextType>;
+  slowReveal?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   title?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  twoTruths?: Resolver<Maybe<ResolversTypes['TwoTruthsGame']>, ParentType, ContextType>;
   unreadCount?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   updatedAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
 };
@@ -3414,6 +3622,22 @@ export type DailyVibeCheckResolvers<ContextType = GraphQLContext, ParentType ext
 export interface DateScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['Date'], any> {
   name: 'Date';
 }
+
+export type DateBetResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['DateBet'] = ResolversParentTypes['DateBet']> = {
+  amount?: Resolver<ResolversTypes['Float'], ParentType, ContextType>;
+  iPaid?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  matchId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  proposedByMe?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  status?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+};
+
+export type DateSpotResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['DateSpot'] = ResolversParentTypes['DateSpot']> = {
+  area?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  kind?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  note?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+};
 
 export interface DateTimeScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['DateTime'], any> {
   name: 'DateTime';
@@ -3532,6 +3756,12 @@ export type GiftTransactionResolvers<ContextType = GraphQLContext, ParentType ex
 export type GiftTransactionConnectionResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['GiftTransactionConnection'] = ResolversParentTypes['GiftTransactionConnection']> = {
   nodes?: Resolver<Array<ResolversTypes['GiftTransaction']>, ParentType, ContextType>;
   pageInfo?: Resolver<ResolversTypes['PageInfo'], ParentType, ContextType>;
+};
+
+export type GoldenHourResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['GoldenHour'] = ResolversParentTypes['GoldenHour']> = {
+  closesAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
+  revealAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
+  revealed?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
 };
 
 export type HttpHeaderResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['HttpHeader'] = ResolversParentTypes['HttpHeader']> = {
@@ -3701,14 +3931,17 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   adminRemovePhoto?: Resolver<ResolversTypes['PhotoRemovalResult'], ParentType, ContextType, RequireFields<MutationAdminRemovePhotoArgs, 'category' | 'countsAsStrike' | 'photoId'>>;
   adminSendAnnouncement?: Resolver<ResolversTypes['Int'], ParentType, ContextType, RequireFields<MutationAdminSendAnnouncementArgs, 'body' | 'title'>>;
   advanceChemistryStage?: Resolver<ResolversTypes['ChemistrySession'], ParentType, ContextType, RequireFields<MutationAdvanceChemistryStageArgs, 'sessionId'>>;
+  answerDateBet?: Resolver<ResolversTypes['DateBet'], ParentType, ContextType, RequireFields<MutationAnswerDateBetArgs, 'accept' | 'id'>>;
   answerSoftCashRequest?: Resolver<ResolversTypes['SoftCashWallet'], ParentType, ContextType, RequireFields<MutationAnswerSoftCashRequestArgs, 'accept' | 'id'>>;
   answerVibeCheck?: Resolver<ResolversTypes['VibeAnswerResult'], ParentType, ContextType, RequireFields<MutationAnswerVibeCheckArgs, 'choice' | 'questionId'>>;
   approveActivityRequest?: Resolver<ResolversTypes['Activity'], ParentType, ContextType, RequireFields<MutationApproveActivityRequestArgs, 'requestId'>>;
   banUser?: Resolver<ResolversTypes['AdminUserSummary'], ParentType, ContextType, RequireFields<MutationBanUserArgs, 'reason' | 'userId'>>;
   blockUser?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationBlockUserArgs, 'userId'>>;
+  buyShopItem?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationBuyShopItemArgs, 'key'>>;
   calculateLoveDna?: Resolver<ResolversTypes['LoveDnaResult'], ParentType, ContextType>;
   cancelActivity?: Resolver<ResolversTypes['Activity'], ParentType, ContextType, RequireFields<MutationCancelActivityArgs, 'activityId' | 'reason'>>;
   cancelSafetyCheckin?: Resolver<ResolversTypes['SafetyCheckin'], ParentType, ContextType, RequireFields<MutationCancelSafetyCheckinArgs, 'id'>>;
+  claimOwambeBonus?: Resolver<ResolversTypes['Float'], ParentType, ContextType>;
   claimWeeklyGifts?: Resolver<ResolversTypes['GiftInventory'], ParentType, ContextType>;
   completeChallenge?: Resolver<ResolversTypes['ChallengeRun'], ParentType, ContextType, RequireFields<MutationCompleteChallengeArgs, 'answers' | 'runId'>>;
   completeGoogleSignup?: Resolver<ResolversTypes['AuthPayload'], ParentType, ContextType, RequireFields<MutationCompleteGoogleSignupArgs, 'input'>>;
@@ -3726,9 +3959,11 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   deleteMessage?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationDeleteMessageArgs, 'messageId'>>;
   editMessage?: Resolver<ResolversTypes['Message'], ParentType, ContextType, RequireFields<MutationEditMessageArgs, 'body' | 'messageId'>>;
   endChemistrySession?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationEndChemistrySessionArgs, 'sessionId'>>;
+  equipShopItem?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, Partial<MutationEquipShopItemArgs>>;
   explainCompatibility?: Resolver<ResolversTypes['AiSuggestions'], ParentType, ContextType, RequireFields<MutationExplainCompatibilityArgs, 'profileId'>>;
   generateBioSuggestions?: Resolver<ResolversTypes['AiSuggestions'], ParentType, ContextType, RequireFields<MutationGenerateBioSuggestionsArgs, 'input'>>;
   generateConversationStarters?: Resolver<ResolversTypes['AiSuggestions'], ParentType, ContextType, RequireFields<MutationGenerateConversationStartersArgs, 'matchId'>>;
+  guessTwoTruths?: Resolver<ResolversTypes['TwoTruthsGame'], ParentType, ContextType, RequireFields<MutationGuessTwoTruthsArgs, 'guess' | 'id'>>;
   hideCompliment?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationHideComplimentArgs, 'id' | 'report'>>;
   joinCommunity?: Resolver<ResolversTypes['Community'], ParentType, ContextType, RequireFields<MutationJoinCommunityArgs, 'communityId'>>;
   leaveActivity?: Resolver<ResolversTypes['Activity'], ParentType, ContextType, RequireFields<MutationLeaveActivityArgs, 'activityId'>>;
@@ -3742,11 +3977,14 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   markNotificationRead?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, Partial<MutationMarkNotificationReadArgs>>;
   markSoftCashWelcomeSeen?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   passProfile?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationPassProfileArgs, 'mode' | 'profileId'>>;
+  proposeDateBet?: Resolver<ResolversTypes['DateBet'], ParentType, ContextType, RequireFields<MutationProposeDateBetArgs, 'amount' | 'matchId'>>;
   receiveGift?: Resolver<ResolversTypes['GiftTransaction'], ParentType, ContextType, RequireFields<MutationReceiveGiftArgs, 'showOnProfile' | 'transactionId'>>;
   refreshSession?: Resolver<ResolversTypes['AuthPayload'], ParentType, ContextType>;
   register?: Resolver<ResolversTypes['AuthPayload'], ParentType, ContextType, RequireFields<MutationRegisterArgs, 'input'>>;
   removeProfilePhoto?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationRemoveProfilePhotoArgs, 'photoId'>>;
   removePushSubscription?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationRemovePushSubscriptionArgs, 'endpoint'>>;
+  removeVoiceIntro?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  removeVouch?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationRemoveVouchArgs, 'id'>>;
   reorderProfilePhotos?: Resolver<Array<ResolversTypes['Photo']>, ParentType, ContextType, RequireFields<MutationReorderProfilePhotosArgs, 'photoIds'>>;
   reportActivity?: Resolver<ResolversTypes['Report'], ParentType, ContextType, RequireFields<MutationReportActivityArgs, 'activityId' | 'reason'>>;
   reportCommunity?: Resolver<ResolversTypes['Report'], ParentType, ContextType, RequireFields<MutationReportCommunityArgs, 'communityId' | 'reason'>>;
@@ -3766,6 +4004,7 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   reviewReport?: Resolver<ResolversTypes['AdminReport'], ParentType, ContextType, RequireFields<MutationReviewReportArgs, 'decision' | 'note' | 'reportId'>>;
   reviewVerification?: Resolver<ResolversTypes['AdminVerification'], ParentType, ContextType, RequireFields<MutationReviewVerificationArgs, 'approve' | 'note' | 'recordId'>>;
   savePushSubscription?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationSavePushSubscriptionArgs, 'input'>>;
+  saveVoiceIntro?: Resolver<ResolversTypes['String'], ParentType, ContextType, RequireFields<MutationSaveVoiceIntroArgs, 'uploadToken'>>;
   scheduleSafetyCheckin?: Resolver<ResolversTypes['SafetyCheckin'], ParentType, ContextType, RequireFields<MutationScheduleSafetyCheckinArgs, 'input'>>;
   sendCompliment?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationSendComplimentArgs, 'body' | 'profileId'>>;
   sendGift?: Resolver<ResolversTypes['GiftTransaction'], ParentType, ContextType, RequireFields<MutationSendGiftArgs, 'input'>>;
@@ -3774,13 +4013,17 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   sendSoftCash?: Resolver<ResolversTypes['SoftCashWallet'], ParentType, ContextType, RequireFields<MutationSendSoftCashArgs, 'amount' | 'recipientId' | 'style'>>;
   sendTestPush?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   setAnniversary?: Resolver<ResolversTypes['ConnectionJourney'], ParentType, ContextType, RequireFields<MutationSetAnniversaryArgs, 'matchId'>>;
+  setEmailNotifications?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationSetEmailNotificationsArgs, 'enabled'>>;
   setIntentions?: Resolver<ResolversTypes['Profile'], ParentType, ContextType, RequireFields<MutationSetIntentionsArgs, 'energyLevels' | 'intentions'>>;
   setInterests?: Resolver<ResolversTypes['Profile'], ParentType, ContextType, RequireFields<MutationSetInterestsArgs, 'interestIds'>>;
+  setMood?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType, Partial<MutationSetMoodArgs>>;
   setProfileLike?: Resolver<ResolversTypes['Profile'], ParentType, ContextType, RequireFields<MutationSetProfileLikeArgs, 'liked' | 'profileId'>>;
+  setSlowReveal?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationSetSlowRevealArgs, 'enabled' | 'matchId'>>;
   setTyping?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationSetTypingArgs, 'conversationId' | 'typing'>>;
   setUserRole?: Resolver<ResolversTypes['AdminUserSummary'], ParentType, ContextType, RequireFields<MutationSetUserRoleArgs, 'reason' | 'role' | 'userId'>>;
   startChallenge?: Resolver<ResolversTypes['ChallengeRun'], ParentType, ContextType, RequireFields<MutationStartChallengeArgs, 'challengeId' | 'matchId'>>;
   startChemistrySession?: Resolver<ResolversTypes['ChemistryStartResult'], ParentType, ContextType>;
+  startTwoTruths?: Resolver<ResolversTypes['TwoTruthsGame'], ParentType, ContextType, RequireFields<MutationStartTwoTruthsArgs, 'conversationId' | 'lieIndex' | 'statements'>>;
   submitChemistryAnswer?: Resolver<ResolversTypes['ChemistrySession'], ParentType, ContextType, RequireFields<MutationSubmitChemistryAnswerArgs, 'answer' | 'questionKey' | 'sessionId'>>;
   submitLoveDnaAnswers?: Resolver<Array<ResolversTypes['LoveDnaAnswer']>, ParentType, ContextType, RequireFields<MutationSubmitLoveDnaAnswersArgs, 'answers'>>;
   submitPhotoVerification?: Resolver<ResolversTypes['VerificationStatus'], ParentType, ContextType, RequireFields<MutationSubmitPhotoVerificationArgs, 'uploadToken'>>;
@@ -3804,6 +4047,7 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   verifyPayment?: Resolver<ResolversTypes['String'], ParentType, ContextType, RequireFields<MutationVerifyPaymentArgs, 'reference'>>;
   verifyPhone?: Resolver<ResolversTypes['Viewer'], ParentType, ContextType, RequireFields<MutationVerifyPhoneArgs, 'code'>>;
   withdrawActivityRequest?: Resolver<ResolversTypes['Activity'], ParentType, ContextType, RequireFields<MutationWithdrawActivityRequestArgs, 'activityId'>>;
+  writeVouch?: Resolver<ResolversTypes['Vouch'], ParentType, ContextType, RequireFields<MutationWriteVouchArgs, 'body' | 'subjectId'>>;
 };
 
 export type NotificationResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Notification'] = ResolversParentTypes['Notification']> = {
@@ -3819,6 +4063,14 @@ export type NotificationResolvers<ContextType = GraphQLContext, ParentType exten
 export type NotificationConnectionResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['NotificationConnection'] = ResolversParentTypes['NotificationConnection']> = {
   nodes?: Resolver<Array<ResolversTypes['Notification']>, ParentType, ContextType>;
   pageInfo?: Resolver<ResolversTypes['PageInfo'], ParentType, ContextType>;
+};
+
+export type OwambeStatusResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['OwambeStatus'] = ResolversParentTypes['OwambeStatus']> = {
+  bonusAmount?: Resolver<ResolversTypes['Float'], ParentType, ContextType>;
+  canClaimBonus?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  endsAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
+  live?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  startsAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
 };
 
 export type PageInfoResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['PageInfo'] = ResolversParentTypes['PageInfo']> = {
@@ -3905,6 +4157,7 @@ export type ProfileResolvers<ContextType = GraphQLContext, ParentType extends Re
   education?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   energyLevels?: Resolver<Array<ResolversTypes['Int']>, ParentType, ContextType>;
   favouriteActivities?: Resolver<Array<ResolversTypes['String']>, ParentType, ContextType>;
+  frame?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   friendshipEnabled?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   gender?: Resolver<Maybe<ResolversTypes['Gender']>, ParentType, ContextType>;
   genderLabel?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
@@ -3920,6 +4173,7 @@ export type ProfileResolvers<ContextType = GraphQLContext, ParentType extends Re
   likedByViewer?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   loveDna?: Resolver<Maybe<ResolversTypes['LoveDnaResult']>, ParentType, ContextType>;
   loveLanguages?: Resolver<Array<ResolversTypes['String']>, ParentType, ContextType>;
+  mood?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   occupation?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   photos?: Resolver<Array<ResolversTypes['Photo']>, ParentType, ContextType>;
   prompts?: Resolver<Array<ResolversTypes['ProfilePrompt']>, ParentType, ContextType>;
@@ -3928,6 +4182,9 @@ export type ProfileResolvers<ContextType = GraphQLContext, ParentType extends Re
   softCashReceived?: Resolver<ResolversTypes['Float'], ParentType, ContextType>;
   softCashTitle?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   vibeAnswers?: Resolver<Array<ResolversTypes['VibeAnswer']>, ParentType, ContextType, RequireFields<ProfileVibeAnswersArgs, 'limit'>>;
+  voiceIntroUrl?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  vouchCount?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  vouches?: Resolver<Array<ResolversTypes['Vouch']>, ParentType, ContextType>;
 };
 
 export type ProfileCompletionResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['ProfileCompletion'] = ResolversParentTypes['ProfileCompletion']> = {
@@ -3989,6 +4246,8 @@ export type QueryResolvers<ContextType = GraphQLContext, ParentType extends Reso
   conversations?: Resolver<ResolversTypes['ConversationConnection'], ParentType, ContextType, RequireFields<QueryConversationsArgs, 'first'>>;
   dailyConnection?: Resolver<Maybe<ResolversTypes['DiscoveryCard']>, ParentType, ContextType>;
   dailyVibeCheck?: Resolver<ResolversTypes['DailyVibeCheck'], ParentType, ContextType>;
+  dateBet?: Resolver<Maybe<ResolversTypes['DateBet']>, ParentType, ContextType, RequireFields<QueryDateBetArgs, 'matchId'>>;
+  dateSpots?: Resolver<Array<ResolversTypes['DateSpot']>, ParentType, ContextType, Partial<QueryDateSpotsArgs>>;
   discoverActivities?: Resolver<Array<ResolversTypes['Activity']>, ParentType, ContextType, RequireFields<QueryDiscoverActivitiesArgs, 'first'>>;
   discoverCommunities?: Resolver<Array<ResolversTypes['Community']>, ParentType, ContextType, Partial<QueryDiscoverCommunitiesArgs>>;
   discoverDoubleDateGroups?: Resolver<Array<ResolversTypes['DoubleDateGroup']>, ParentType, ContextType>;
@@ -3997,6 +4256,7 @@ export type QueryResolvers<ContextType = GraphQLContext, ParentType extends Reso
   doubleDateMatches?: Resolver<Array<ResolversTypes['DoubleDateMatch']>, ParentType, ContextType>;
   giftCatalogue?: Resolver<Array<ResolversTypes['Gift']>, ParentType, ContextType>;
   giftHistory?: Resolver<ResolversTypes['GiftTransactionConnection'], ParentType, ContextType, RequireFields<QueryGiftHistoryArgs, 'first'>>;
+  goldenHour?: Resolver<ResolversTypes['GoldenHour'], ParentType, ContextType>;
   health?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   interests?: Resolver<Array<ResolversTypes['Interest']>, ParentType, ContextType>;
   loveDnaQuestions?: Resolver<Array<ResolversTypes['LoveDnaQuestion']>, ParentType, ContextType>;
@@ -4021,6 +4281,7 @@ export type QueryResolvers<ContextType = GraphQLContext, ParentType extends Reso
   myStreaks?: Resolver<Array<ResolversTypes['Streak']>, ParentType, ContextType>;
   myVerification?: Resolver<Array<ResolversTypes['VerificationStatus']>, ParentType, ContextType>;
   notifications?: Resolver<ResolversTypes['NotificationConnection'], ParentType, ContextType, RequireFields<QueryNotificationsArgs, 'first' | 'unreadOnly'>>;
+  owambe?: Resolver<ResolversTypes['OwambeStatus'], ParentType, ContextType>;
   paymentHistory?: Resolver<Array<ResolversTypes['Payment']>, ParentType, ContextType>;
   pendingGoogleSignup?: Resolver<Maybe<ResolversTypes['PendingGoogleSignup']>, ParentType, ContextType>;
   profile?: Resolver<Maybe<ResolversTypes['Profile']>, ParentType, ContextType, RequireFields<QueryProfileArgs, 'id'>>;
@@ -4031,11 +4292,13 @@ export type QueryResolvers<ContextType = GraphQLContext, ParentType extends Reso
   safetyCheckins?: Resolver<Array<ResolversTypes['SafetyCheckin']>, ParentType, ContextType>;
   safetyTips?: Resolver<Array<ResolversTypes['String']>, ParentType, ContextType>;
   searchMembers?: Resolver<ResolversTypes['MemberSearchResult'], ParentType, ContextType, RequireFields<QuerySearchMembersArgs, 'first'>>;
+  shopItems?: Resolver<Array<ResolversTypes['ShopItem']>, ParentType, ContextType>;
   softCashLeaderboard?: Resolver<Array<ResolversTypes['SoftCashRanking']>, ParentType, ContextType, RequireFields<QuerySoftCashLeaderboardArgs, 'board'>>;
   subscriptionPlans?: Resolver<Array<ResolversTypes['SubscriptionPlan']>, ParentType, ContextType>;
   subscriptionStatus?: Resolver<ResolversTypes['SubscriptionStatus'], ParentType, ContextType>;
   unreadCounts?: Resolver<ResolversTypes['UnreadCounts'], ParentType, ContextType>;
   verificationQueue?: Resolver<Array<ResolversTypes['AdminVerification']>, ParentType, ContextType>;
+  weeklyWrapped?: Resolver<ResolversTypes['WeeklyWrapped'], ParentType, ContextType>;
 };
 
 export type ReportResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Report'] = ResolversParentTypes['Report']> = {
@@ -4056,6 +4319,15 @@ export type SafetyCheckinResolvers<ContextType = GraphQLContext, ParentType exte
   label?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   status?: Resolver<ResolversTypes['CheckinStatus'], ParentType, ContextType>;
   trustedContactName?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+};
+
+export type ShopItemResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['ShopItem'] = ResolversParentTypes['ShopItem']> = {
+  description?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  equipped?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  key?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  owned?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  price?: Resolver<ResolversTypes['Float'], ParentType, ContextType>;
 };
 
 export type SignedUploadResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['SignedUpload'] = ResolversParentTypes['SignedUpload']> = {
@@ -4138,6 +4410,17 @@ export type SubscriptionStatusResolvers<ContextType = GraphQLContext, ParentType
   status?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
 };
 
+export type TwoTruthsGameResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['TwoTruthsGame'] = ResolversParentTypes['TwoTruthsGame']> = {
+  authorIsMe?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  authorName?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  done?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  guessedRight?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  lieIndex?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  myGuess?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  statements?: Resolver<Array<ResolversTypes['String']>, ParentType, ContextType>;
+};
+
 export type TypingEventResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['TypingEvent'] = ResolversParentTypes['TypingEvent']> = {
   conversationId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   profile?: Resolver<Maybe<ResolversTypes['Profile']>, ParentType, ContextType>;
@@ -4199,6 +4482,7 @@ export type ViewerResolvers<ContextType = GraphQLContext, ParentType extends Res
   createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
   deletionRequestedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
   email?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  emailNotifications?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   emailVerified?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   onboardingCompleted?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
@@ -4214,6 +4498,26 @@ export type ViewerResolvers<ContextType = GraphQLContext, ParentType extends Res
   statusReason?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   subscription?: Resolver<ResolversTypes['SubscriptionStatus'], ParentType, ContextType>;
   suspendedUntil?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
+};
+
+export type VouchResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Vouch'] = ResolversParentTypes['Vouch']> = {
+  author?: Resolver<ResolversTypes['Profile'], ParentType, ContextType>;
+  body?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+};
+
+export type WeeklyWrappedResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['WeeklyWrapped'] = ResolversParentTypes['WeeklyWrapped']> = {
+  dashedIn?: Resolver<ResolversTypes['Float'], ParentType, ContextType>;
+  dashedOut?: Resolver<ResolversTypes['Float'], ParentType, ContextType>;
+  giftsReceived?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  likesReceived?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  matchesMade?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  messagesSent?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  streak?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  title?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  vibeAnswers?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
 };
 
 export type Resolvers<ContextType = GraphQLContext> = {
@@ -4261,6 +4565,8 @@ export type Resolvers<ContextType = GraphQLContext> = {
   DailyCount?: DailyCountResolvers<ContextType>;
   DailyVibeCheck?: DailyVibeCheckResolvers<ContextType>;
   Date?: GraphQLScalarType;
+  DateBet?: DateBetResolvers<ContextType>;
+  DateSpot?: DateSpotResolvers<ContextType>;
   DateTime?: GraphQLScalarType;
   DiscoveryCard?: DiscoveryCardResolvers<ContextType>;
   DiscoveryPreferences?: DiscoveryPreferencesResolvers<ContextType>;
@@ -4276,6 +4582,7 @@ export type Resolvers<ContextType = GraphQLContext> = {
   GiftShowcaseItem?: GiftShowcaseItemResolvers<ContextType>;
   GiftTransaction?: GiftTransactionResolvers<ContextType>;
   GiftTransactionConnection?: GiftTransactionConnectionResolvers<ContextType>;
+  GoldenHour?: GoldenHourResolvers<ContextType>;
   HttpHeader?: HttpHeaderResolvers<ContextType>;
   Interest?: InterestResolvers<ContextType>;
   JourneyStage?: JourneyStageResolvers<ContextType>;
@@ -4299,6 +4606,7 @@ export type Resolvers<ContextType = GraphQLContext> = {
   Mutation?: MutationResolvers<ContextType>;
   Notification?: NotificationResolvers<ContextType>;
   NotificationConnection?: NotificationConnectionResolvers<ContextType>;
+  OwambeStatus?: OwambeStatusResolvers<ContextType>;
   PageInfo?: PageInfoResolvers<ContextType>;
   Payment?: PaymentResolvers<ContextType>;
   PendingGoogleSignup?: PendingGoogleSignupResolvers<ContextType>;
@@ -4317,6 +4625,7 @@ export type Resolvers<ContextType = GraphQLContext> = {
   Query?: QueryResolvers<ContextType>;
   Report?: ReportResolvers<ContextType>;
   SafetyCheckin?: SafetyCheckinResolvers<ContextType>;
+  ShopItem?: ShopItemResolvers<ContextType>;
   SignedUpload?: SignedUploadResolvers<ContextType>;
   SoftCashRanking?: SoftCashRankingResolvers<ContextType>;
   SoftCashRequest?: SoftCashRequestResolvers<ContextType>;
@@ -4326,6 +4635,7 @@ export type Resolvers<ContextType = GraphQLContext> = {
   Subscription?: SubscriptionResolvers<ContextType>;
   SubscriptionPlan?: SubscriptionPlanResolvers<ContextType>;
   SubscriptionStatus?: SubscriptionStatusResolvers<ContextType>;
+  TwoTruthsGame?: TwoTruthsGameResolvers<ContextType>;
   TypingEvent?: TypingEventResolvers<ContextType>;
   UnreadCounts?: UnreadCountsResolvers<ContextType>;
   VerificationDispatch?: VerificationDispatchResolvers<ContextType>;
@@ -4335,5 +4645,7 @@ export type Resolvers<ContextType = GraphQLContext> = {
   VibeQuestion?: VibeQuestionResolvers<ContextType>;
   VibeStats?: VibeStatsResolvers<ContextType>;
   Viewer?: ViewerResolvers<ContextType>;
+  Vouch?: VouchResolvers<ContextType>;
+  WeeklyWrapped?: WeeklyWrappedResolvers<ContextType>;
 };
 
