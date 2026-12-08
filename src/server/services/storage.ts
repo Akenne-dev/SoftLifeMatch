@@ -24,12 +24,13 @@ import { reportError } from "./observability";
  * only issued by resolvers after RLS has confirmed the viewer may see the item.
  */
 
-export type UploadPurpose = "PROFILE_PHOTO" | "VERIFICATION" | "MESSAGE_MEDIA" | "VOICE_INTRO" | "ACTIVITY_IMAGE";
+export type UploadPurpose = "PROFILE_PHOTO" | "VERIFICATION" | "MESSAGE_MEDIA" | "VOICE_INTRO" | "ACTIVITY_IMAGE" | "COVER_PHOTO";
 
 const RULES: Record<UploadPurpose, { types: Record<string, string>; maxBytes: number }> = {
   PROFILE_PHOTO: { types: { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" }, maxBytes: 8 * 1024 * 1024 },
   VERIFICATION: { types: { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" }, maxBytes: 8 * 1024 * 1024 },
   ACTIVITY_IMAGE: { types: { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" }, maxBytes: 8 * 1024 * 1024 },
+  COVER_PHOTO: { types: { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" }, maxBytes: 8 * 1024 * 1024 },
   VOICE_INTRO: { types: { "audio/webm": "webm", "audio/mp4": "m4a", "audio/mpeg": "mp3" }, maxBytes: 1024 * 1024 },
   MESSAGE_MEDIA: {
     types: { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "audio/webm": "webm", "audio/mpeg": "mp3", "audio/mp4": "m4a" },

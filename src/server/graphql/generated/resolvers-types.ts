@@ -1214,6 +1214,7 @@ export type Mutation = {
   refreshSession: AuthPayload;
   register: AuthPayload;
   removeActivityImage: Activity;
+  removeCoverPhoto: Scalars['Boolean']['output'];
   removeProfilePhoto: Scalars['Boolean']['output'];
   removePushSubscription: Scalars['Boolean']['output'];
   removeVoiceIntro: Scalars['Boolean']['output'];
@@ -1236,6 +1237,8 @@ export type Mutation = {
   revealProfile: ChemistrySession;
   reviewReport: AdminReport;
   reviewVerification: AdminVerification;
+  /** Sets the cover picture above your profile. Returns its address. */
+  saveCoverPhoto: Scalars['String']['output'];
   savePushSubscription: Scalars['Boolean']['output'];
   saveVoiceIntro: Scalars['String']['output'];
   scheduleSafetyCheckin: SafetyCheckin;
@@ -1703,6 +1706,11 @@ export type MutationReviewVerificationArgs = {
 };
 
 
+export type MutationSaveCoverPhotoArgs = {
+  uploadToken: Scalars['String']['input'];
+};
+
+
 export type MutationSavePushSubscriptionArgs = {
   input: PushSubscriptionInput;
 };
@@ -2111,6 +2119,8 @@ export type Profile = {
   communicationStyle?: Maybe<CommunicationStyle>;
   coreValues: Array<Scalars['String']['output']>;
   countryCode: Scalars['String']['output'];
+  /** The cover picture above the profile, if one was added. */
+  coverUrl?: Maybe<Scalars['String']['output']>;
   currentMode: DiscoveryMode;
   datingEnabled: Scalars['Boolean']['output'];
   displayName: Scalars['String']['output'];
@@ -2848,6 +2858,7 @@ export type UpdateProfileInput = {
 
 export type UploadPurpose =
   | 'ACTIVITY_IMAGE'
+  | 'COVER_PHOTO'
   | 'MESSAGE_MEDIA'
   | 'PROFILE_PHOTO'
   | 'VERIFICATION'
@@ -4226,6 +4237,7 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   refreshSession?: Resolver<ResolversTypes['AuthPayload'], ParentType, ContextType>;
   register?: Resolver<ResolversTypes['AuthPayload'], ParentType, ContextType, RequireFields<MutationRegisterArgs, 'input'>>;
   removeActivityImage?: Resolver<ResolversTypes['Activity'], ParentType, ContextType, RequireFields<MutationRemoveActivityImageArgs, 'activityId'>>;
+  removeCoverPhoto?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   removeProfilePhoto?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationRemoveProfilePhotoArgs, 'photoId'>>;
   removePushSubscription?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationRemovePushSubscriptionArgs, 'endpoint'>>;
   removeVoiceIntro?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
@@ -4248,6 +4260,7 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   revealProfile?: Resolver<ResolversTypes['ChemistrySession'], ParentType, ContextType, RequireFields<MutationRevealProfileArgs, 'sessionId'>>;
   reviewReport?: Resolver<ResolversTypes['AdminReport'], ParentType, ContextType, RequireFields<MutationReviewReportArgs, 'decision' | 'note' | 'reportId'>>;
   reviewVerification?: Resolver<ResolversTypes['AdminVerification'], ParentType, ContextType, RequireFields<MutationReviewVerificationArgs, 'approve' | 'note' | 'recordId'>>;
+  saveCoverPhoto?: Resolver<ResolversTypes['String'], ParentType, ContextType, RequireFields<MutationSaveCoverPhotoArgs, 'uploadToken'>>;
   savePushSubscription?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationSavePushSubscriptionArgs, 'input'>>;
   saveVoiceIntro?: Resolver<ResolversTypes['String'], ParentType, ContextType, RequireFields<MutationSaveVoiceIntroArgs, 'uploadToken'>>;
   scheduleSafetyCheckin?: Resolver<ResolversTypes['SafetyCheckin'], ParentType, ContextType, RequireFields<MutationScheduleSafetyCheckinArgs, 'input'>>;
@@ -4397,6 +4410,7 @@ export type ProfileResolvers<ContextType = GraphQLContext, ParentType extends Re
   communicationStyle?: Resolver<Maybe<ResolversTypes['CommunicationStyle']>, ParentType, ContextType>;
   coreValues?: Resolver<Array<ResolversTypes['String']>, ParentType, ContextType>;
   countryCode?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  coverUrl?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   currentMode?: Resolver<ResolversTypes['DiscoveryMode'], ParentType, ContextType>;
   datingEnabled?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   displayName?: Resolver<ResolversTypes['String'], ParentType, ContextType>;

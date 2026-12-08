@@ -61,15 +61,15 @@ export function createLoaders(db: Database, viewerId: string | null) {
     }),
 
     /** Mood, frame and voice hello: shown on a profile once the profile itself was visible to the viewer. */
-    profileExtras: new DataLoader<string, { frame: string | null; mood: string | null; mood_set_at: Date | null; voice: string | null }>(async (ids) => {
+    profileExtras: new DataLoader<string, { frame: string | null; mood: string | null; mood_set_at: Date | null; voice: string | null; cover: string | null }>(async (ids) => {
       const rows = await db.asService((q) =>
-        q.query<{ user_id: string; frame: string | null; mood: string | null; mood_set_at: Date | null; voice: string | null }>(
-          `select user_id, frame, mood, mood_set_at, voice_intro_path as voice from public.profiles where user_id = any($1::uuid[])`,
+        q.query<{ user_id: string; frame: string | null; mood: string | null; mood_set_at: Date | null; voice: string | null; cover: string | null }>(
+          `select user_id, frame, mood, mood_set_at, voice_intro_path as voice, cover_path as cover from public.profiles where user_id = any($1::uuid[])`,
           [ids],
         ),
       );
       const map = new Map(rows.map((r) => [r.user_id, r]));
-      return ids.map((id) => map.get(id) ?? { frame: null, mood: null, mood_set_at: null, voice: null });
+      return ids.map((id) => map.get(id) ?? { frame: null, mood: null, mood_set_at: null, voice: null, cover: null });
     }),
 
     /** Non-sensitive facts (age, flags), only exposed after `profile` confirmed visibility. */

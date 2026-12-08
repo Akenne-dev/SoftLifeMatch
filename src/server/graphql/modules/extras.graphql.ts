@@ -81,6 +81,8 @@ export const extrasTypeDefs = /* GraphQL */ `
     mood: String
     frame: String
     voiceIntroUrl: String
+    "The cover picture above the profile, if one was added."
+    coverUrl: String
   }
 
   extend type Conversation {
@@ -109,6 +111,9 @@ export const extrasTypeDefs = /* GraphQL */ `
     equipShopItem(key: String): Boolean!
     setSlowReveal(matchId: ID!, enabled: Boolean!): Boolean!
     saveVoiceIntro(uploadToken: String!): String!
+    "Sets the cover picture above your profile. Returns its address."
+    saveCoverPhoto(uploadToken: String!): String!
+    removeCoverPhoto: Boolean!
     removeVoiceIntro: Boolean!
     proposeDateBet(matchId: ID!, amount: Float!): DateBet!
     answerDateBet(id: ID!, accept: Boolean!): DateBet!

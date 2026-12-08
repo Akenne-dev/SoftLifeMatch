@@ -96,6 +96,7 @@ export const extrasResolvers: Resolvers = {
     },
     frame: async (p, _a, ctx) => (await ctx.loaders.profileExtras.load(p.user_id)).frame,
     voiceIntroUrl: async (p, _a, ctx) => mediaUrl((await ctx.loaders.profileExtras.load(p.user_id)).voice),
+    coverUrl: async (p, _a, ctx) => mediaUrl((await ctx.loaders.profileExtras.load(p.user_id)).cover),
   },
 
   Conversation: {
@@ -311,6 +312,31 @@ export const extrasResolvers: Resolvers = {
         });
         if (old) void deleteMedia([old]).catch(() => undefined);
         return (await mediaUrl(path))!;
+      }),
+
+    saveCoverPhoto: (_p, { uploadToken }, ctx) =>
+      guard(async () => {
+        const viewer = requireViewer(ctx);
+        const { path } = await confirmUpload(uploadToken, viewer.id, ["COVER_PHOTO"]);
+        const old = await ctx.db.asService(async (q) => {
+          const prev = await q.one<{ p: string | null }>(`select cover_path as p from public.profiles where user_id = $1`, [viewer.id]);
+          await q.query(`update public.profiles set cover_path = $2 where user_id = $1`, [viewer.id, path]);
+          return prev?.p ?? null;
+        });
+        if (old) void deleteMedia([old]).catch(() => undefined);
+        return (await mediaUrl(path))!;
+      }),
+
+    removeCoverPhoto: (_p, _a, ctx) =>
+      guard(async () => {
+        const viewer = requireViewer(ctx);
+        const old = await ctx.db.asService(async (q) => {
+          const prev = await q.one<{ p: string | null }>(`select cover_path as p from public.profiles where user_id = $1`, [viewer.id]);
+          await q.query(`update public.profiles set cover_path = null where user_id = $1`, [viewer.id]);
+          return prev?.p ?? null;
+        });
+        if (old) void deleteMedia([old]).catch(() => undefined);
+        return true;
       }),
 
     removeVoiceIntro: (_p, _a, ctx) =>
