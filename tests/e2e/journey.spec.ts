@@ -270,18 +270,20 @@ test.describe.serial("two members meet", () => {
     await phone.context().close();
   });
 
-  test("an answered Vibe Check folds away and can still be changed", async () => {
+  test("a Vibe Check answer shows as chosen, with how many agree, and can be switched", async () => {
     await zuri.goto("/app/vibe-check");
     const main = zuri.getByRole("main");
     const options = main.locator("button[aria-pressed]");
     await expect(options).toHaveCount(6);
     await options.first().click();
-    await expect(options).toHaveCount(4);
-    await expect(main.getByText(/% chose this/)).toBeVisible();
-    await main.getByRole("button", { name: /^Change your answer/ }).click();
-    await expect(options).toHaveCount(6);
+    await expect(options.first()).toHaveAttribute("aria-pressed", "true");
+    await expect(options.first()).toContainText("%");
+    // Both answers stay on screen, so changing your mind is one tap.
     await options.nth(1).click();
-    await expect(options).toHaveCount(4);
+    await expect(options.nth(1)).toHaveAttribute("aria-pressed", "true");
+    await expect(options.first()).toHaveAttribute("aria-pressed", "false");
+    await expect(main.getByRole("heading", { name: "Your streaks" })).toBeVisible();
+    await zuri.screenshot({ path: "test-results/vibe-check-desktop.png", fullPage: true });
   });
 
   test("a gift sent from the chat pops up for both people at once", async () => {
@@ -541,6 +543,12 @@ test.describe.serial("two members meet", () => {
     await expect(zuri.getByRole("region", { name: "Profile boost" })).toContainText("Voice");
     await zuri.getByRole("tab", { name: /Write for me/ }).click();
     await zuri.screenshot({ path: "test-results/cupid-desktop.png", fullPage: true });
+    await zuri.goto("/app/wrapped");
+    await expect(zuri.getByRole("heading", { name: /Your week on SoftLifeMatch/ })).toBeVisible();
+    await expect(zuri.getByRole("heading", { name: "Your week at a glance" })).toBeVisible();
+    await expect(zuri.getByRole("button", { name: "Share my week" })).toBeVisible();
+    await expectLoadedImage(zuri, "Photo of Zuri");
+    await zuri.screenshot({ path: "test-results/wrapped-desktop.png", fullPage: true });
   });
 
 
@@ -627,6 +635,11 @@ test.describe.serial("two members meet", () => {
     await page.getByRole("button", { name: "Sign in" }).click();
     await page.waitForURL(/\/admin$/);
     await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
+    // The queue shows what's waiting (an open report was filed earlier in this journey).
+    await expect(page.getByRole("heading", { name: /Moderation queue \([1-9]/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Recent audit activity" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Review reports" })).toBeVisible();
+    await page.screenshot({ path: "test-results/admin-desktop.png", fullPage: true });
     await page.getByLabel("Title").fill("Welcome");
     await page.getByLabel("Message").fill("Thanks for joining SoftLifeMatch.");
     await page.getByRole("button", { name: "Send", exact: true }).click();
