@@ -29,6 +29,7 @@ function priceLabel(e: ExternalEventModel): string | null {
 function sourceLabel(provider: string): string {
   if (provider === "MANUAL") return "Added by SoftLifeMatch";
   if (provider === "GOOGLE_EVENTS") return "Listed on Google Events";
+  if (provider === "EVENTBRITE") return "Listed on Eventbrite";
   return provider.charAt(0) + provider.slice(1).toLowerCase();
 }
 

@@ -33,9 +33,9 @@ The app never creates sample people. Both new databases start empty.
 | `SMS_PROVIDER`, `TERMII_API_KEY`, `TERMII_SENDER_ID` | Phone verification |
 | `SENTRY_DSN` | Error reporting |
 | `POSTHOG_KEY`, `POSTHOG_HOST` | Reserved; no events are sent yet |
-| `SERPAPI_API_KEY` | Real public events from Google Events on the Activities page (free plan: 250 searches/month) |
+| `SERPAPI_API_KEY` | Real public events from Google Events and Eventbrite on the Activities page (free plan: 250 searches/month) |
 | `EVENTS_SYNC_HOURS` | How often public events refresh (default 24) |
-| `EVENTS_CITIES_PER_RUN` | Cities searched per refresh (default 8; raise on a paid SerpApi plan) |
+| `EVENTS_CITIES_PER_RUN` | Cities searched on Google Events per refresh (default 6; raise on a paid SerpApi plan) |
 | `CRON_SECRET` | Activity reminder and safety check-in jobs |
 | `GRAPHQL_MAX_DEPTH`, `GRAPHQL_MAX_COMPLEXITY`, `ALLOW_INTROSPECTION` | API limits |
 

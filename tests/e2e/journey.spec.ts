@@ -546,6 +546,12 @@ test.describe.serial("two members meet", () => {
     await page.getByRole("button", { name: "Confirm decision" }).click();
     await expect(page.getByText("Report resolved")).toBeVisible();
 
+    // Public events opens (it once crashed) and lists the event sources and every state's cities.
+    await page.goto("/admin/events");
+    await expect(page.getByRole("heading", { name: "Public events" })).toBeVisible();
+    await expect(page.getByText("Listed on Google Events")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Maiduguri, Borno" })).toBeVisible();
+
     await page.goto("/admin/content");
     await expect(page.getByText("Sunday small chops crawl")).toBeVisible();
     await page.getByRole("tab", { name: /Communities/ }).click();
