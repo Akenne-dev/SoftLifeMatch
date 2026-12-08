@@ -478,12 +478,29 @@ test.describe.serial("two members meet", () => {
     await zuri.goto("/app/love-dna");
     await expect(zuri.getByText("Question 1 of 6")).toBeVisible();
     await expect(zuri.getByRole("button", { name: "Next" })).toBeDisabled();
+    // Answer every question with its first option, then see the result card.
+    for (let i = 1; i <= 6; i++) {
+      await expect(zuri.getByText(`Question ${i} of 6`)).toBeVisible();
+      const radio = zuri.getByRole("main").getByRole("radio").first();
+      if (await radio.count()) await radio.click();
+      else await zuri.getByRole("main").locator("button[aria-pressed]").first().click();
+      if (i < 6) await zuri.getByRole("button", { name: "Next" }).click();
+    }
+    await zuri.getByRole("button", { name: "See my Love DNA" }).click();
+    await expect(zuri.getByRole("heading", { name: /Your Love DNA/ })).toBeVisible();
+    await expect(zuri.getByRole("list", { name: "Your Love DNA themes" }).getByRole("progressbar")).toHaveCount(7);
+    await expect(zuri.getByRole("heading", { name: "Your connection style" })).toBeVisible();
+    await expect(zuri.getByRole("heading", { name: "What makes you feel connected?" })).toBeVisible();
+    await expect(zuri.getByRole("heading", { name: "Compare Love DNA" })).toBeVisible();
+    await zuri.getByRole("switch", { name: "Shareable link" }).click();
+    await expect(zuri.getByRole("switch", { name: "Shareable link" })).toHaveAttribute("aria-checked", "true");
+    await zuri.screenshot({ path: "test-results/love-dna-desktop.png", fullPage: true });
   });
 
   test("Double Dates: the getting-started card, pairs to discover and creating a pair", async () => {
     await zuri.goto("/app/double-dates");
     await expect(zuri.getByRole("heading", { name: "Bring a friend, meet another pair" })).toBeVisible();
-    await expectLoadedImage(zuri, "Two friends laughing together");
+    await expectLoadedImage(zuri, "Two friends smiling and taking a selfie");
     await expect(zuri.getByRole("heading", { name: "Discover pairs" })).toBeVisible();
     await expect(zuri.getByRole("region", { name: "How Double Dates work" })).toBeVisible();
     await zuri.screenshot({ path: "test-results/double-dates-desktop.png", fullPage: true });

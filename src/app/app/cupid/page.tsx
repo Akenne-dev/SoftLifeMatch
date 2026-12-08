@@ -85,7 +85,7 @@ function Card({ icon: CardIcon, title, subtitle, children, className, collapsibl
     <>
       <CardIcon aria-hidden className="mt-0.5 size-6 shrink-0 text-accent-ink" />
       <span className="min-w-0 flex-1">
-        <span className="block font-display text-xl font-bold text-accent-ink">{title}</span>
+        <span className="section-title block">{title}</span>
         <span className="block text-sm text-ink-muted">{subtitle}</span>
       </span>
     </>

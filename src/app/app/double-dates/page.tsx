@@ -111,7 +111,7 @@ export default function DoubleDatesPage() {
                     </span>
                     <Badge tone={g.status === "ACTIVE" ? "mint" : "warning"}>{g.status === "ACTIVE" ? "Active" : meInvited ? "You're invited" : "Waiting for your friend"}</Badge>
                   </div>
-                  <p className="mt-3 font-display text-xl font-bold text-accent-ink">{g.name}</p>
+                  <p className="mt-3 font-display text-lg font-bold text-ink sm:text-xl">{g.name}</p>
                   <p className="text-sm text-ink-muted">
                     {g.members.map((m) => (m.isMe ? "You" : (m.profile?.displayName ?? "?")) + (m.status === "INVITED" ? " (invited)" : "")).join(" & ")}
                     {g.city ? ` · ${g.city}` : ""}
@@ -146,7 +146,7 @@ export default function DoubleDatesPage() {
               {/* eslint-disable-next-line @next/next/no-img-element -- a small, pre-sized photo (Unsplash, see public/images/landing/CREDITS.txt) */}
               <img
                 src="/images/double-dates-friends.webp"
-                alt="Two friends laughing together"
+                alt="Two friends smiling and taking a selfie"
                 width={600}
                 height={480}
                 decoding="async"
@@ -222,7 +222,7 @@ export default function DoubleDatesPage() {
                       <Users className="size-3.5" /> {g.members.length} friends
                     </span>
                   </div>
-                  <p className="mt-3 font-display text-xl font-bold text-accent-ink">{g.name}</p>
+                  <p className="mt-3 font-display text-lg font-bold text-ink sm:text-xl">{g.name}</p>
                   {g.city ? (
                     <p className="flex items-center gap-1 text-sm text-ink-muted">
                       <MapPin className="size-4 text-accent-strong" /> {g.city}

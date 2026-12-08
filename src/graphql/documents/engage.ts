@@ -48,3 +48,4 @@ export { PremiumDocument as PremiumQuery } from "../generated/docs/PremiumDocume
 export { VerifyPaymentDocument as VerifyPaymentMutation } from "../generated/docs/VerifyPaymentDocument";
 export { CreateCheckoutDocument as CreateCheckoutMutation } from "../generated/docs/CreateCheckoutDocument";
 export { ProfileBoostDocument as ProfileBoostQuery } from "../generated/docs/ProfileBoostDocument";
+export { LoveDnaCompareDocument as LoveDnaCompareQuery } from "../generated/docs/LoveDnaCompareDocument";

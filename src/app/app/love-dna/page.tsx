@@ -1,17 +1,15 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, Copy, Dna, Loader2, RefreshCw, Share2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Dna, Loader2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { useMutation, useQuery } from "urql";
 import { PageHeader } from "@/components/app/common";
+import { LoveDnaResult } from "@/components/app/love-dna-result";
 import { Button } from "@/components/ui/button";
-import { ProfileArt } from "@/components/ui/profile-art";
-import { Badge, Card, Chip, ErrorNotice, NativeSelect, Progress, Skeleton, Switch } from "@/components/ui/primitives";
+import { Card, Chip, ErrorNotice, Progress, Skeleton } from "@/components/ui/primitives";
 import { errorMessage } from "@/graphql/client";
 import { CalculateLoveDnaMutation, LoveDnaQuery, SubmitLoveDnaAnswersMutation, UpdateLoveDnaPrivacyMutation } from "@/graphql/documents/engage";
-import type { SectionVisibility } from "@/graphql/generated/graphql";
-import { COMMUNICATION_LABEL, LOVE_LANGUAGE_LABEL } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 type Answer = { value?: string | null; values?: string[] | null; scale?: number | null };
@@ -57,90 +55,17 @@ export default function LoveDnaPage() {
   }
 
   if (result && !retake) {
-    const dims = [...result.dimensions].sort((a, b) => b.score - a.score);
-    const privacy = data.me?.privacy;
     return (
-      <div className="mx-auto max-w-3xl space-y-6">
-        <PageHeader eyebrow="Love DNA" title="Your Love DNA" description="A playful self-portrait from your own answers. It's not a psychological test or a prediction." />
-        <Card className="overflow-hidden">
-          <div className="p-8 text-center" data-mode="DATING">
-            <ProfileArt seed={data.me?.profile?.avatarSeed ?? "me"} name={data.me?.profile?.displayName ?? "You"} photoUrl={data.me?.profile?.photos[0]?.url} width={80} className="mx-auto size-20 text-xl" rounded="rounded-full" />
-            <p className="mt-4 text-sm font-bold uppercase tracking-wider text-ink/70">{data.me?.profile?.displayName}&apos;s Love DNA</p>
-            <h2 className="section-title mt-1">{result.title}</h2>
-            <p className="mt-2 text-lg italic text-ink/80">“{result.tagline}”</p>
-          </div>
-          <div className="space-y-6 p-6">
-            <p className="leading-relaxed text-ink">{result.summary}</p>
-            <div className="space-y-3">
-              {dims.map((d) => (
-                <div key={d.key}>
-                  <div className="flex justify-between text-sm font-semibold text-ink">
-                    <span>{d.label}</span>
-                    <span>{d.score}</span>
-                  </div>
-                  <Progress value={d.score} className="mt-1" label={d.label} />
-                </div>
-              ))}
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {result.loveLanguages.map((l) => (
-                <Badge key={l} tone="coral">
-                  {LOVE_LANGUAGE_LABEL[l] ?? l}
-                </Badge>
-              ))}
-              {result.communicationStyle ? <Badge tone="lavender">{COMMUNICATION_LABEL[result.communicationStyle]}</Badge> : null}
-            </div>
-          </div>
-        </Card>
-
-        <Card className="space-y-4 p-6">
-          <p className="font-display text-lg font-bold text-ink">Who can see it</p>
-          <NativeSelect
-            aria-label="Love DNA visibility"
-            value={privacy?.loveDnaVisibility ?? "EVERYONE"}
-            onChange={async (e) => {
-              const res = await updatePrivacy({ visibility: e.target.value as SectionVisibility, sharePublicly: privacy?.shareLoveDnaPublicly ?? false });
-              if (res.error) toast.error(errorMessage(res.error));
-              else refetch({ requestPolicy: "network-only" });
-            }}
-          >
-            <option value="EVERYONE">Everyone who can see my profile</option>
-            <option value="CONNECTIONS">Only my connections</option>
-            <option value="NOBODY">Only me</option>
-          </NativeSelect>
-          <Switch
-            checked={privacy?.shareLoveDnaPublicly ?? false}
-            onCheckedChange={async (v) => {
-              const res = await updatePrivacy({ visibility: privacy?.loveDnaVisibility ?? "EVERYONE", sharePublicly: v });
-              if (res.error) toast.error(errorMessage(res.error));
-              else refetch({ requestPolicy: "network-only" });
-            }}
-            label="Shareable link"
-            description="Anyone with the link can see this card (your name and Love DNA only, nothing else)."
-          />
-          {privacy?.shareLoveDnaPublicly && result.shareUrl ? (
-            <div className="flex flex-wrap gap-2">
-              <Button
-                variant="soft"
-                onClick={() => {
-                  void navigator.clipboard.writeText(result.shareUrl!);
-                  toast.success("Link copied");
-                }}
-              >
-                <Copy /> Copy link
-              </Button>
-              {typeof navigator !== "undefined" && "share" in navigator ? (
-                <Button variant="outline" onClick={() => void navigator.share({ title: `My Love DNA: ${result.title}`, url: result.shareUrl! }).catch(() => undefined)}>
-                  <Share2 /> Share
-                </Button>
-              ) : null}
-            </div>
-          ) : null}
-        </Card>
-        <Button variant="ghost" onClick={() => { setRetake(true); setIndex(0); }}>
-          <RefreshCw /> Retake the quiz
-        </Button>
-      </div>
+      <LoveDnaResult
+        data={data}
+        result={result}
+        onChanged={() => refetch({ requestPolicy: "network-only" })}
+        onRetake={() => {
+          setRetake(true);
+          setIndex(0);
+        }}
+        updatePrivacy={updatePrivacy}
+      />
     );
   }
 
