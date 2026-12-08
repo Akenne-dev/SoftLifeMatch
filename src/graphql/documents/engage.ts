@@ -371,8 +371,8 @@ export const GenerateBioMutation = graphql(`
 `);
 
 export const ConversationStartersMutation = graphql(`
-  mutation ConversationStarters($matchId: ID!) {
-    generateConversationStarters(matchId: $matchId) {
+  mutation ConversationStarters($matchId: ID!, $tone: String) {
+    generateConversationStarters(matchId: $matchId, tone: $tone) {
       suggestions
       source
       notice
@@ -386,6 +386,12 @@ export const DateIdeasMutation = graphql(`
       suggestions
       source
       notice
+      verified {
+        kind
+        title
+        detail
+        link
+      }
     }
   }
 `);
@@ -411,6 +417,7 @@ export const CupidQuery = graphql(`
         id
         bio
         city
+        displayName
       }
     }
     myMatches(first: 50) {
@@ -427,6 +434,11 @@ export const CupidQuery = graphql(`
           }
         }
       }
+    }
+    eventCities {
+      slug
+      name
+      state
     }
   }
 `);
@@ -718,6 +730,19 @@ export const CreateCheckoutMutation = graphql(`
     createCheckout(planCode: $planCode) {
       authorizationUrl
       reference
+    }
+  }
+`);
+
+export const ProfileBoostQuery = graphql(`
+  query ProfileBoost {
+    profileBoost {
+      key
+      area
+      title
+      detail
+      href
+      done
     }
   }
 `);

@@ -41,7 +41,7 @@ export const LIMITS = {
   message: { limit: 40, windowMs: 60_000 },
   like: { limit: 120, windowMs: 60 * 60_000 },
   report: { limit: 20, windowMs: 60 * 60_000 },
-  ai: { limit: 20, windowMs: 60 * 60_000 },
+  ai: { limit: 40, windowMs: 60 * 60_000 },
   upload: { limit: 30, windowMs: 60 * 60_000 },
   comment: { limit: 60, windowMs: 60 * 60_000 },
   compliment: { limit: 5, windowMs: 24 * 60 * 60_000 },

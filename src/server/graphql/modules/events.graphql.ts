@@ -99,7 +99,8 @@ export const eventsTypeDefs = /* GraphQL */ `
   extend type Mutation {
     adminCreateExternalEvent(input: AdminEventInput!): PublicEvent!
     adminSetEventHidden(id: ID!, hidden: Boolean!, reason: String): PublicEvent!
-    adminRunEventSync: Int!
+    "everyState: search every active city at once (about 45 searches). Otherwise just today's turn."
+    adminRunEventSync(everyState: Boolean): Int!
     adminAddEventCity(name: String!, state: String): EventCity!
     adminSetEventCityActive(slug: String!, active: Boolean!): EventCity!
   }

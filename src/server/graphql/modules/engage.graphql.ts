@@ -264,6 +264,32 @@ export const aiTypeDefs = /* GraphQL */ `
     suggestions: [String!]!
     source: AiSource!
     notice: String
+    "Real places and upcoming events that back up date ideas. Never invented."
+    verified: [VerifiedIdea!]!
+  }
+
+  enum VerifiedIdeaKind {
+    PLACE
+    EVENT
+  }
+
+  type VerifiedIdea {
+    kind: VerifiedIdeaKind!
+    title: String!
+    detail: String!
+    "For events: the organiser's page."
+    link: String
+  }
+
+  "One concrete way to make your own profile clearer. Suggestions only: nothing is changed for you."
+  type ProfileBoostTip {
+    key: String!
+    area: String!
+    title: String!
+    detail: String!
+    "Where in the app to act on it."
+    href: String!
+    done: Boolean!
   }
 
   input BioSuggestionInput {
@@ -281,9 +307,15 @@ export const aiTypeDefs = /* GraphQL */ `
 
   extend type Mutation {
     generateBioSuggestions(input: BioSuggestionInput!): AiSuggestions!
-    generateConversationStarters(matchId: ID!): AiSuggestions!
+    "tone: playful, flirty (dating only), warm, deep or funny."
+    generateConversationStarters(matchId: ID!, tone: String): AiSuggestions!
     suggestDateIdeas(input: DateIdeasInput!): AiSuggestions!
     explainCompatibility(profileId: ID!): AiSuggestions!
+  }
+
+  extend type Query {
+    "Ways to strengthen your own profile, worked out from what it already has."
+    profileBoost: [ProfileBoostTip!]!
   }
 `;
 

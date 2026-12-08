@@ -503,3 +503,9 @@ export const AdminSendAnnouncementMutation = graphql(`
     adminSendAnnouncement(title: $title, body: $body)
   }
 `);
+
+export const MyDataExportQuery = graphql(`
+  query MyDataExport {
+    myDataExport
+  }
+`);
