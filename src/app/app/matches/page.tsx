@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { useMutation, useQuery } from "urql";
 import { IntentionBadges, TrustBadges, VerifiedTick } from "@/components/app/common";
 import { ConnectionBadge } from "@/components/app/connection-status";
+import { HeartArt } from "@/components/app/heart-art";
 import { MatchCelebration } from "@/components/app/match-celebration";
 import { Button } from "@/components/ui/button";
 import { Avatar, ProfileArt } from "@/components/ui/profile-art";
@@ -60,16 +61,7 @@ function MatchesContent() {
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent-ink">Connections</p>
         <h1 className="relative z-10 mt-1 font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl lg:text-5xl">Matches &amp; likes</h1>
         <p className="mt-2 max-w-[17rem] text-sm text-ink-muted sm:max-w-xl sm:text-base lg:max-w-2xl">Seeing who likes you is always free. Matches open a private chat; you can unmatch or unfriend anytime.</p>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/images/matches-hearts.png"
-          alt=""
-          aria-hidden
-          width={250}
-          height={145}
-          className="pointer-events-none absolute -top-2 right-0 z-0 mix-blend-multiply h-16 w-auto select-none sm:h-28 lg:right-6 lg:top-0 lg:h-40"
-          style={{ maskImage: "radial-gradient(closest-side, #000 50%, transparent 100%)", WebkitMaskImage: "radial-gradient(closest-side, #000 50%, transparent 100%)" }}
-        />
+        <HeartArt className="absolute -top-2 right-0 z-0 h-16 w-auto sm:h-28 lg:right-6 lg:top-0 lg:h-40" />
       </header>
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList className="w-full sm:w-auto">

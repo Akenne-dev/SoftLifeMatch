@@ -570,6 +570,8 @@ export type Conversation = {
   /** For an activity's group chat: the member who created the activity. */
   hostId?: Maybe<Scalars['ID']['output']>;
   id: Scalars['ID']['output'];
+  /** For an activity's group chat: its cover picture, if it has one. */
+  imageUrl?: Maybe<Scalars['String']['output']>;
   kind: ConversationKind;
   lastMessage?: Maybe<Message>;
   matchId?: Maybe<Scalars['ID']['output']>;
@@ -3792,6 +3794,7 @@ export type ConversationResolvers<ContextType = GraphQLContext, ParentType exten
   closed?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   hostId?: Resolver<Maybe<ResolversTypes['ID']>, ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  imageUrl?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   kind?: Resolver<ResolversTypes['ConversationKind'], ParentType, ContextType>;
   lastMessage?: Resolver<Maybe<ResolversTypes['Message']>, ParentType, ContextType>;
   matchId?: Resolver<Maybe<ResolversTypes['ID']>, ParentType, ContextType>;

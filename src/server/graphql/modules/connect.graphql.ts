@@ -197,6 +197,8 @@ export const messagingTypeDefs = /* GraphQL */ `
     activityId: ID
     "For an activity's group chat: the member who created the activity."
     hostId: ID
+    "For an activity's group chat: its cover picture, if it has one."
+    imageUrl: String
     updatedAt: DateTime!
   }
 

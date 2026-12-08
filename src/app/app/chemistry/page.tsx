@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useMutation, useQuery } from "urql";
 import { ChemistryWarmup } from "@/components/app/chemistry-warmup";
+import { HeartArt } from "@/components/app/heart-art";
 import { useShell } from "@/components/app/shell";
 import { Button } from "@/components/ui/button";
 import { Card, EmptyState, ErrorNotice, Skeleton, Tabs, TabsList, TabsTrigger } from "@/components/ui/primitives";
@@ -22,7 +23,6 @@ const STEPS = [
   { icon: Heart, title: "Chat if you both agree", body: "Once you both reveal, a chat opens and you can get to know each other.", short: "Chat if you both agree" },
 ];
 
-const maskHeart = "radial-gradient(closest-side, #000 45%, transparent 100%)";
 const maskSoft = "radial-gradient(ellipse 72% 78% at 50% 48%, #000 55%, transparent 100%)";
 
 function Sparkle({ className }: { className?: string }) {
@@ -254,16 +254,7 @@ export default function ChemistryPage() {
           <Sparkle className="ml-1 hidden size-7 -translate-y-3 align-top text-gold-text sm:inline-block lg:size-8" />
         </h1>
         <p className="relative z-10 mt-2 max-w-md text-sm text-ink-muted sm:max-w-xl sm:text-base lg:max-w-lg">A mutual blind introduction. Answer a few questions, discover your vibe, and reveal only if you both choose.</p>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/images/chemistry-heart.png"
-          alt=""
-          aria-hidden
-          width={180}
-          height={125}
-          className="pointer-events-none absolute -top-3 right-0 z-0 mix-blend-multiply h-20 w-auto select-none sm:h-28 lg:right-6 lg:h-36"
-          style={{ maskImage: maskHeart, WebkitMaskImage: maskHeart }}
-        />
+        <HeartArt variant="single" className="absolute -top-3 right-0 z-0 h-20 w-auto sm:h-28 lg:right-6 lg:h-36" />
       </header>
 
       {!dating ? (
