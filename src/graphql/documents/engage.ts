@@ -3,6 +3,12 @@ import { graphql } from "../generated";
 export const ChemistryQuery = graphql(`
   query Chemistry {
     chemistryQueued
+    chemistryQueue {
+      queued
+      paused
+      joinedAt
+      waitingSeconds
+    }
     chemistrySessions {
       ...ChemistryFields
     }
@@ -22,6 +28,12 @@ export const StartChemistryMutation = graphql(`
     startChemistrySession {
       queued
       message
+      status {
+        queued
+        paused
+        joinedAt
+        waitingSeconds
+      }
       session {
         id
       }
@@ -32,6 +44,28 @@ export const StartChemistryMutation = graphql(`
 export const LeaveChemistryQueueMutation = graphql(`
   mutation LeaveChemistryQueue {
     leaveChemistryQueue
+  }
+`);
+
+export const PauseChemistryQueueMutation = graphql(`
+  mutation PauseChemistryQueue {
+    pauseChemistryQueue {
+      queued
+      paused
+      joinedAt
+      waitingSeconds
+    }
+  }
+`);
+
+export const ChemistryQueueStatusQuery = graphql(`
+  query ChemistryQueueStatus {
+    chemistryQueue {
+      queued
+      paused
+      joinedAt
+      waitingSeconds
+    }
   }
 `);
 

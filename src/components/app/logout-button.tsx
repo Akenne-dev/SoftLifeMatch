@@ -8,6 +8,7 @@ import { errorMessage } from "@/graphql/client";
 import { LogoutMutation } from "@/graphql/documents/account";
 import { disablePush } from "@/lib/push";
 import { cn } from "@/lib/utils";
+import { forgetIdleClock } from "./idle-logout";
 
 /** Signs out and reloads the site, so nothing cached from this account stays in memory. */
 export function LogoutButton({ className, compact = false, to = "/" }: { className?: string; compact?: boolean; to?: string }) {
@@ -21,7 +22,10 @@ export function LogoutButton({ className, compact = false, to = "/" }: { classNa
     const res = await logout({});
     if (res.error) toast.error(errorMessage(res.error));
     // A full page load on purpose: it empties the data cache.
-    else window.location.assign(to);
+    else {
+      forgetIdleClock();
+      window.location.assign(to);
+    }
   }
 
   return (

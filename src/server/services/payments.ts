@@ -38,6 +38,8 @@ export async function initializePaystackTransaction(input: {
   amountKobo: number;
   reference: string;
   planCode?: string | null;
+  /** Where Paystack sends the member back to. Defaults to the Premium page. */
+  returnPath?: string;
   metadata: Record<string, string>;
 }): Promise<{ authorizationUrl: string; reference: string }> {
   const e = env();
@@ -52,7 +54,7 @@ export async function initializePaystackTransaction(input: {
       amount: input.amountKobo,
       currency: "NGN",
       reference: input.reference,
-      callback_url: `${e.APP_URL}/app/premium?reference=${encodeURIComponent(input.reference)}`,
+      callback_url: `${e.APP_URL}${input.returnPath ?? "/app/premium"}?reference=${encodeURIComponent(input.reference)}`,
       ...(input.planCode ? { plan: input.planCode } : {}),
       metadata: input.metadata,
     }),

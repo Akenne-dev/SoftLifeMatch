@@ -24,7 +24,11 @@ export const extrasTypeDefs = /* GraphQL */ `
     key: String!
     name: String!
     description: String!
-    price: Float!
+    "Real money, in kobo."
+    priceKobo: Int!
+    priceLabel: String!
+    "False until secure payments (Paystack) are switched on."
+    purchasable: Boolean!
     owned: Boolean!
     equipped: Boolean!
   }
@@ -100,7 +104,8 @@ export const extrasTypeDefs = /* GraphQL */ `
     writeVouch(subjectId: ID!, body: String!): Vouch!
     removeVouch(id: ID!): Boolean!
     setMood(mood: String): String
-    buyShopItem(key: String!): Boolean!
+    "Starts a Paystack checkout for a frame. The frame is unlocked only once the payment is verified."
+    buyShopItem(key: String!): CheckoutSession!
     equipShopItem(key: String): Boolean!
     setSlowReveal(matchId: ID!, enabled: Boolean!): Boolean!
     saveVoiceIntro(uploadToken: String!): String!

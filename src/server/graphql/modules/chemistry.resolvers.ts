@@ -2,6 +2,7 @@ import {
   applyAccept,
   applyAdvance,
   applyReveal,
+  CHEMISTRY_QUEUE,
   CHEMISTRY_STAGES,
   chemistryAlias,
   STAGE_PROMPTS,
@@ -101,6 +102,16 @@ async function connect(q: Queryable, s: ChemistrySessionModel): Promise<string> 
   return matchId;
 }
 
+async function queueStatus(db: GraphQLContext["db"], userId: string) {
+  const row = await db.asService((q) =>
+    q.one<{ paused: boolean; joined_at: Date; waiting: number }>(
+      `select paused, joined_at, floor(extract(epoch from (now() - joined_at)))::int as waiting from public.chemistry_queue where user_id = $1`,
+      [userId],
+    ),
+  );
+  return row ? { queued: true, paused: row.paused, joinedAt: row.joined_at, waitingSeconds: Math.max(0, row.waiting) } : { queued: false, paused: false, joinedAt: null, waitingSeconds: 0 };
+}
+
 export const chemistryResolvers: Resolvers = {
   ChemistrySession: {
     stageNumber: (s) => CHEMISTRY_STAGES.indexOf(s.stage) + 1,
@@ -197,6 +208,7 @@ export const chemistryResolvers: Resolvers = {
       const viewer = requireViewer(ctx);
       return Boolean(await ctx.db.asService((q) => q.one(`select 1 from public.chemistry_queue where user_id = $1`, [viewer.id])));
     },
+    chemistryQueue: async (_p, _a, ctx) => queueStatus(ctx.db, requireViewer(ctx).id),
   },
 
   Mutation: {
@@ -208,40 +220,79 @@ export const chemistryResolvers: Resolvers = {
         const active = await ctx.db.asUser(viewer.id, (q) =>
           q.one<ChemistrySessionModel>(`select ${SESSION_COLUMNS} from public.chemistry_sessions where stage not in ('ENDED', 'CONNECTED') order by created_at desc limit 1`),
         );
-        if (active) return { session: active, queued: false, message: "You already have a chemistry session in progress." };
+        if (active) {
+          await ctx.db.asService((q) => q.query(`delete from public.chemistry_queue where user_id = $1`, [viewer.id]));
+          return { session: active, queued: false, message: "You already have a chemistry session in progress.", status: await queueStatus(ctx.db, viewer.id) };
+        }
+        // Housekeeping: drop abandoned queue entries and sessions nobody is touching any more.
+        await ctx.db.asService(async (q) => {
+          await q.query(`delete from public.chemistry_queue where joined_at < now() - make_interval(hours => $1)`, [CHEMISTRY_QUEUE.expireHours]);
+          await q.query(
+            `update public.chemistry_sessions set stage = 'ENDED' where stage not in ('ENDED', 'CONNECTED') and updated_at < now() - make_interval(days => $1)`,
+            [CHEMISTRY_QUEUE.sessionIdleDays],
+          );
+        });
         const { ranked } = await discoverForMode(ctx.db, viewer.id, "DATING", { limit: 60 });
         const since = new Date(Date.now() - 1000);
         let partnerId: string | null = null;
         const sessionId = await ctx.db.asService(async (q) => {
-          const queued = await q.query<{ user_id: string }>(`select user_id from public.chemistry_queue where user_id <> $1 order by joined_at`, [viewer.id]);
+          // One entry per person. Joining again keeps the original place in line, resumes a pause and checks in.
+          await q.query(
+            `insert into public.chemistry_queue (user_id) values ($1)
+             on conflict (user_id) do update set paused = false, heartbeat_at = now()`,
+            [viewer.id],
+          );
+          const queued = await q.query<{ user_id: string }>(
+            `select user_id from public.chemistry_queue
+             where user_id <> $1 and not paused and heartbeat_at > now() - make_interval(mins => $2)
+             order by joined_at`,
+            [viewer.id, CHEMISTRY_QUEUE.staleMinutes],
+          );
           const queuedSet = new Set(queued.map((r) => r.user_id));
           const previous = new Set(
             (await q.query<{ other: string }>(`select case when user_a = $1 then user_b else user_a end as other from public.chemistry_sessions where user_a = $1 or user_b = $1`, [viewer.id])).map(
               (r) => r.other,
             ),
           );
-          const partner = ranked.find((r) => queuedSet.has(r.userId) && !previous.has(r.userId));
-          if (!partner) {
-            await q.query(`insert into public.chemistry_queue (user_id) values ($1) on conflict do nothing`, [viewer.id]);
-            return null;
+          // Try candidates in rank order; claiming deletes the row, so two people can never take the same partner.
+          for (const candidate of ranked.filter((r) => queuedSet.has(r.userId) && !previous.has(r.userId))) {
+            const claimed = await q.query<{ user_id: string }>(`delete from public.chemistry_queue where user_id = $1 and not paused returning user_id`, [candidate.userId]);
+            if (!claimed.length) continue;
+            const mine = await q.query<{ user_id: string }>(`delete from public.chemistry_queue where user_id = $1 returning user_id`, [viewer.id]);
+            if (!mine.length) {
+              // I left (or was matched) in the meantime: put the partner back untouched.
+              await q.query(`insert into public.chemistry_queue (user_id) values ($1) on conflict do nothing`, [candidate.userId]);
+              return null;
+            }
+            partnerId = candidate.userId;
+            const row = await q.one<{ id: string }>(`insert into public.chemistry_sessions (user_a, user_b) values ($1, $2) returning id`, [viewer.id, candidate.userId]);
+            await notify(q, { userId: candidate.userId, kind: "CHEMISTRY", title: "A blind introduction is waiting", body: "Someone compatible is ready to play Chemistry with you.", link: `/app/chemistry/${row!.id}` });
+            return row!.id;
           }
-          partnerId = partner.userId;
-          await q.query(`delete from public.chemistry_queue where user_id = any($1::uuid[])`, [[viewer.id, partner.userId]]);
-          const row = await q.one<{ id: string }>(`insert into public.chemistry_sessions (user_a, user_b) values ($1, $2) returning id`, [viewer.id, partner.userId]);
-          await notify(q, { userId: partner.userId, kind: "CHEMISTRY", title: "A blind introduction is waiting", body: "Someone compatible is ready to play Chemistry with you.", link: `/app/chemistry/${row!.id}` });
-          return row!.id;
+          return null;
         });
         if (!sessionId) {
-          return { session: null, queued: true, message: "You're in the queue. We'll introduce you as soon as someone compatible is ready." };
+          return {
+            session: null,
+            queued: true,
+            message: "You're in the queue. We'll introduce you as soon as someone compatible is ready.",
+            status: await queueStatus(ctx.db, viewer.id),
+          };
         }
         await publishNotificationsSince(ctx.db, ctx.pubsub, partnerId ? [partnerId] : [], since);
-        return { session: await reload(ctx, sessionId), queued: false, message: "You've been introduced. Say hello, anonymously." };
+        return { session: await reload(ctx, sessionId), queued: false, message: "You've been introduced. Say hello, anonymously.", status: await queueStatus(ctx.db, viewer.id) };
       }),
 
     leaveChemistryQueue: async (_p, _a, ctx) => {
       const viewer = requireViewer(ctx);
       await ctx.db.asService((q) => q.query(`delete from public.chemistry_queue where user_id = $1`, [viewer.id]));
       return true;
+    },
+
+    pauseChemistryQueue: async (_p, _a, ctx) => {
+      const viewer = requireViewer(ctx);
+      await ctx.db.asService((q) => q.query(`update public.chemistry_queue set paused = true where user_id = $1`, [viewer.id]));
+      return queueStatus(ctx.db, viewer.id);
     },
 
     submitChemistryAnswer: (_p, { sessionId, questionKey, answer }, ctx) =>

@@ -1,12 +1,12 @@
 "use client";
 
-import { Heart, MessageCircle, Users, X } from "lucide-react";
+import { Gift, Heart, MessageCircle, Users, X } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { toast } from "sonner";
 import { useMutation, useQuery } from "urql";
-import { IntentionBadges, PageHeader, TrustBadges, VerifiedTick } from "@/components/app/common";
+import { IntentionBadges, TrustBadges, VerifiedTick } from "@/components/app/common";
 import { ConnectionBadge } from "@/components/app/connection-status";
 import { MatchCelebration } from "@/components/app/match-celebration";
 import { Button } from "@/components/ui/button";
@@ -14,8 +14,28 @@ import { Avatar, ProfileArt } from "@/components/ui/profile-art";
 import { Badge, Card, EmptyState, ErrorNotice, Skeleton, Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/primitives";
 import { errorMessage } from "@/graphql/client";
 import { MatchesQuery, PassProfileMutation, SendLikeMutation, UndoLikeMutation } from "@/graphql/documents/connect";
-import { RELATIONSHIP_STATUS_LABEL } from "@/lib/constants";
+import { cn } from "@/lib/utils";
 import { timeAgo } from "@/lib/utils";
+
+/** The six real journey stages, in order (mirrors the server's journey definition). */
+const JOURNEY = [
+  { title: "The Spark", short: "A mutual yes" },
+  { title: "Breaking the Ice", short: "First messages" },
+  { title: "Getting Comfortable", short: "Shared interests" },
+  { title: "Growing Closer", short: "Things done together" },
+  { title: "Real Connection", short: "Plans to meet" },
+  { title: "Something Special", short: "Chosen together" },
+];
+
+function StageDots({ stage }: { stage: number }) {
+  return (
+    <span aria-hidden className="flex items-center gap-1.5">
+      {JOURNEY.map((_, i) => (
+        <span key={i} className={cn("size-2.5 rounded-full", i < stage ? "bg-accent-strong" : "bg-ink/15")} />
+      ))}
+    </span>
+  );
+}
 
 function MatchesContent() {
   const params = useSearchParams();
@@ -36,18 +56,32 @@ function MatchesContent() {
 
   return (
     <>
-      <PageHeader eyebrow="Connections" title="Matches & likes" description="Seeing who likes you is always free. Matches open a private chat; you can undate or unfriend anytime." />
+      <header className="relative mb-5 sm:mb-6">
+        <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent-ink">Connections</p>
+        <h1 className="relative z-10 mt-1 font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl lg:text-5xl">Matches &amp; likes</h1>
+        <p className="mt-2 max-w-[17rem] text-sm text-ink-muted sm:max-w-xl sm:text-base lg:max-w-2xl">Seeing who likes you is always free. Matches open a private chat; you can unmatch or unfriend anytime.</p>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/matches-hearts.png"
+          alt=""
+          aria-hidden
+          width={250}
+          height={145}
+          className="pointer-events-none absolute -top-2 right-0 z-0 mix-blend-multiply h-16 w-auto select-none sm:h-28 lg:right-6 lg:top-0 lg:h-40"
+          style={{ maskImage: "radial-gradient(closest-side, #000 50%, transparent 100%)", WebkitMaskImage: "radial-gradient(closest-side, #000 50%, transparent 100%)" }}
+        />
+      </header>
       <Tabs value={tab} onValueChange={setTab}>
-        <TabsList>
-          <TabsTrigger value="matches">Matches {data ? `(${data.myMatches.nodes.length})` : ""}</TabsTrigger>
-          <TabsTrigger value="likes">Likes you {received.length ? `(${received.length})` : ""}</TabsTrigger>
-          <TabsTrigger value="sent">Sent</TabsTrigger>
+        <TabsList className="w-full sm:w-auto">
+          <TabsTrigger value="matches" className="flex-1 sm:flex-none sm:px-8 sm:py-3 sm:text-lg">Matches {data ? `(${data.myMatches.nodes.length})` : ""}</TabsTrigger>
+          <TabsTrigger value="likes" className="flex-1 sm:flex-none sm:px-8 sm:py-3 sm:text-lg">Likes you {received.length ? `(${received.length})` : ""}</TabsTrigger>
+          <TabsTrigger value="sent" className="flex-1 sm:flex-none sm:px-8 sm:py-3 sm:text-lg">Sent</TabsTrigger>
         </TabsList>
 
         <TabsContent value="matches" className="mt-5">
-          <div className="mb-4 flex gap-2">
+          <div className="mb-5 flex gap-1.5 sm:gap-3">
             {(["ALL", "DATING", "FRIENDSHIP"] as const).map((f) => (
-              <Button key={f} size="sm" variant={filter === f ? "primary" : "outline"} onClick={() => setFilter(f)}>
+              <Button key={f} variant={filter === f ? "primary" : "outline"} className="h-11 min-w-0 rounded-full px-3.5 sm:h-12 sm:px-6 sm:text-base" onClick={() => setFilter(f)}>
                 {f === "ALL" ? "All" : f === "DATING" ? "Dating" : "Friends"}
                 {data ? (
                   <span className={`ml-1.5 grid min-w-5 place-items-center rounded-full px-1.5 text-xs font-bold leading-5 ${filter === f ? "bg-white/25 text-white" : "bg-ink/10 text-ink"}`}>{counts[f]}</span>
@@ -60,32 +94,74 @@ function MatchesContent() {
           ) : matches.length === 0 ? (
             <EmptyState icon={<Heart />} title="No matches yet" body="When you and someone both say yes, they'll appear here." action={<Button asChild variant="accent"><Link href="/app/discover">Discover people</Link></Button>} />
           ) : (
-            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {matches.map((m) => (
-                <li key={m.id}>
-                  <div className="relative flex items-center gap-4 rounded-[var(--radius-card)] border border-ink/8 theme-ivory p-4 shadow-soft transition hover:shadow-lift" data-mode={m.mode}>
-                    <Link href={`/app/matches/${m.id}`} aria-label={`Open your connection with ${m.otherProfile?.displayName ?? "them"}`} className="absolute inset-0 rounded-[var(--radius-card)]" />
-                    <Avatar seed={m.otherProfile?.avatarSeed ?? m.id} name={m.otherProfile?.displayName ?? "?"} photoUrl={m.otherProfile?.photos[0]?.url} size={56} verified={m.otherProfile?.isPhotoVerified} href={m.otherProfile ? `/app/profile/${m.otherProfile.id}` : undefined} />
-                    <div className="pointer-events-none min-w-0 flex-1">
-                      <p className="flex items-center gap-2 font-display font-bold text-ink">
-                        {m.otherProfile ? <Link href={`/app/profile/${m.otherProfile.id}`} className="pointer-events-auto relative z-10 hover:underline">{m.otherProfile.displayName}</Link> : null}
-                        <VerifiedTick verified={m.otherProfile?.isPhotoVerified} className="-ml-1" />
-                        <ConnectionBadge mode={m.mode} />
-                      </p>
-                      <p className="truncate text-sm text-ink-muted">{m.lastMessage ? `${m.lastMessage.isMine ? "You: " : ""}${m.lastMessage.body ?? (m.lastMessage.kind === "GIFT" ? "Sent a gift" : "…")}` : "Say hi!"}</p>
-                      {m.journey && !m.journey.hiddenByMe ? (
-                        <p className="mt-0.5 text-xs font-semibold text-accent-ink">
-                          Stage {m.journey.stage}
-                          {m.journey.relationshipStatus !== "NONE" ? ` · ${RELATIONSHIP_STATUS_LABEL[m.journey.relationshipStatus]}` : ""}
+            <ul className="grid min-w-0 grid-cols-1 gap-3 sm:gap-4 xl:grid-cols-2">
+              {matches.map((m) => {
+                const stage = m.journey && !m.journey.hiddenByMe ? m.journey.stage : null;
+                const gift = m.lastMessage?.kind === "GIFT";
+                const text = m.lastMessage ? `${m.lastMessage.isMine ? "You: " : ""}${m.lastMessage.body ?? (gift ? "Sent a gift" : "…")}` : "Say hi!";
+                return (
+                  <li key={m.id} className="min-w-0">
+                    <div className="relative flex items-center gap-3 rounded-[var(--radius-card)] border border-ink/8 theme-ivory p-4 shadow-soft transition hover:shadow-lift sm:gap-5 sm:p-5" data-mode={m.mode}>
+                      <Link href={`/app/matches/${m.id}`} aria-label={`Open your connection with ${m.otherProfile?.displayName ?? "them"}`} className="absolute inset-0 rounded-[var(--radius-card)]" />
+                      <Avatar seed={m.otherProfile?.avatarSeed ?? m.id} name={m.otherProfile?.displayName ?? "?"} photoUrl={m.otherProfile?.photos[0]?.url} size={72} className="shrink-0 sm:hidden" href={m.otherProfile ? `/app/profile/${m.otherProfile.id}` : undefined} />
+                      <Avatar seed={m.otherProfile?.avatarSeed ?? m.id} name={m.otherProfile?.displayName ?? "?"} photoUrl={m.otherProfile?.photos[0]?.url} size={92} className="hidden shrink-0 sm:block" href={m.otherProfile ? `/app/profile/${m.otherProfile.id}` : undefined} />
+                      <div className="pointer-events-none min-w-0 flex-1 self-stretch py-0.5">
+                        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-display text-lg font-extrabold text-ink sm:text-xl">
+                          {m.otherProfile ? <Link href={`/app/profile/${m.otherProfile.id}`} className="pointer-events-auto relative z-10 hover:underline">{m.otherProfile.displayName}</Link> : null}
+                          <VerifiedTick verified={m.otherProfile?.isPhotoVerified} className="-ml-1" />
+                          <ConnectionBadge mode={m.mode} className="font-sans" />
                         </p>
-                      ) : null}
+                        <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-sm text-ink-muted sm:text-base">
+                          {gift ? <Gift className="size-4 shrink-0" /> : null}
+                          <span className="truncate">{text}</span>
+                        </p>
+                        {stage ? (
+                          <div className="mt-2 space-y-1.5">
+                            <StageDots stage={stage} />
+                            <p className="text-xs font-semibold text-ink sm:text-sm">
+                              <span className="hidden sm:inline">{JOURNEY[stage - 1]?.title} · </span>Stage {stage}
+                            </p>
+                          </div>
+                        ) : null}
+                      </div>
+                      <div className="pointer-events-none flex shrink-0 flex-col items-end justify-between self-stretch">
+                        {m.unreadCount ? <span className="grid min-w-7 place-items-center rounded-full bg-unread px-1.5 text-sm font-bold leading-7 text-white">{m.unreadCount}</span> : <span className="size-7" />}
+                        <span className="grid size-11 place-items-center rounded-full bg-accent-soft text-accent-ink sm:size-14">
+                          <MessageCircle className="size-5 sm:size-6" />
+                        </span>
+                      </div>
                     </div>
-                    {m.unreadCount ? <span className="grid min-w-6 place-items-center rounded-full bg-unread px-1.5 text-xs font-bold text-white">{m.unreadCount}</span> : <MessageCircle className="pointer-events-none size-5 text-ink-muted" />}
-                  </div>
-                </li>
-              ))}
+                  </li>
+                );
+              })}
             </ul>
           )}
+          {matches.length ? (
+            <section aria-label="Your connection journey" className="mt-6 hidden items-center gap-6 rounded-[var(--radius-card)] border border-ink/8 theme-ivory p-5 shadow-soft lg:flex">
+              <div className="flex w-64 shrink-0 items-center gap-4">
+                <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-accent-soft text-accent-ink">
+                  <Heart className="size-7" />
+                </span>
+                <div>
+                  <p className="font-display text-lg font-extrabold text-ink">Your connection journey</p>
+                  <p className="text-sm text-ink-muted">Build a genuine connection at your own pace.</p>
+                </div>
+              </div>
+              <ol className="relative flex flex-1 justify-between border-l border-ink/12 pl-6">
+                <span aria-hidden className="absolute left-10 right-10 top-[7px] h-px bg-ink/15" />
+                {JOURNEY.map((j, i) => {
+                  const reached = everyMatch.some((m) => m.journey && !m.journey.hiddenByMe && m.journey.stage > i);
+                  return (
+                    <li key={j.title} className="relative flex flex-1 flex-col items-center text-center">
+                      <span className={cn("relative z-10 size-3.5 rounded-full", reached ? "bg-accent-strong" : "bg-ink/20")} />
+                      <span className="mt-3 text-sm font-semibold text-ink">Stage {i + 1}</span>
+                      <span className="text-xs text-ink-muted">{j.title}</span>
+                    </li>
+                  );
+                })}
+              </ol>
+            </section>
+          ) : null}
         </TabsContent>
 
         <TabsContent value="likes" className="mt-5">

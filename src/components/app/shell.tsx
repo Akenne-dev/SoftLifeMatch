@@ -34,6 +34,8 @@ import { EmailBanner } from "@/components/app/email-banner";
 import { LogoutButton } from "@/components/app/logout-button";
 import { celebratedMatches, MatchCelebration, type CelebratedMatch } from "@/components/app/match-celebration";
 import { Logo } from "@/components/marketing/logo";
+import { ChemistryQueueBanner } from "@/components/app/chemistry-queue-banner";
+import { IdleLogout } from "@/components/app/idle-logout";
 import { Button } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/profile-art";
 import { ErrorNotice, Spinner } from "@/components/ui/primitives";
@@ -329,6 +331,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           </header>
 
           <main id="app-main" className="mx-auto w-full max-w-6xl flex-1 px-4 pb-20 pt-6 sm:px-6 lg:pb-12">
+            <IdleLogout />
+            <ChemistryQueueBanner />
             {children}
           </main>
         </div>

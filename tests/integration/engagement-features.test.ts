@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { processPaystackEvent } from "@/server/services/billing";
 import { sendTimedAnnouncements } from "@/server/services/dailyJobs";
 import { getPubSub } from "@/server/graphql/pubsub";
 import { createTestApp, registerAndOnboard, type TestApp } from "../helpers/app";
@@ -35,16 +36,21 @@ describe("engagement features", () => {
     expect((await b.client.ok<{ me: { profile: { vouchCount: number } } }>(`{ me { profile { vouchCount } } }`)).me.profile.vouchCount).toBe(0);
   });
 
-  it("sets a mood and sells frames for SoftCash", async () => {
+  it("sets a mood and sells frames for real money through Paystack", async () => {
     const { a } = await connected(["Xena", "Yemi"]);
     await a.client.ok(`mutation { setMood(mood: "🎉 Owambe mood") }`);
     expect((await a.client.ok<{ me: { profile: { mood: string } } }>(`{ me { profile { mood } } }`)).me.profile.mood).toBe("🎉 Owambe mood");
     expect((await a.client.gql(`mutation { setMood(mood: "made up") }`)).errors?.[0]?.extensions?.code).toBe("BAD_USER_INPUT");
-    await a.client.ok(`mutation { buyShopItem(key: "gold") }`);
-    const w = await a.client.ok<{ mySoftCash: { balance: number } }>(`{ mySoftCash { balance } }`);
-    expect(w.mySoftCash.balance).toBe(20_000_000);
-    expect((await a.client.gql(`mutation { buyShopItem(key: "gold") }`)).errors?.[0]?.extensions?.code).toBe("BAD_USER_INPUT");
-    expect((await a.client.gql(`mutation { buyShopItem(key: "royal") }`)).errors, "royal costs 25M and the wallet then holds 20M").toBeTruthy();
+    // Frames cost real money. With Paystack switched off, buying is refused and nothing is unlocked.
+    const items = await a.client.ok<{ shopItems: { key: string; priceKobo: number; purchasable: boolean; owned: boolean }[] }>(`{ shopItems { key priceKobo purchasable owned } }`);
+    expect(items.shopItems.find((i) => i.key === "gold")).toMatchObject({ priceKobo: 100_000, purchasable: false, owned: false });
+    expect((await a.client.gql(`mutation { buyShopItem(key: "gold") { authorizationUrl } }`)).errors?.[0]?.extensions?.code).toBe("NOT_CONFIGURED");
+    expect((await a.client.ok<{ mySoftCash: { balance: number } }>(`{ mySoftCash { balance } }`)).mySoftCash.balance).toBe(25_000_000);
+    // A verified Paystack payment for a frame unlocks it.
+    await app.db.asService((q) => q.query(`insert into public.payments (user_id, item_key, reference, amount_kobo, currency) values ($1, 'gold', 'ref_frame_gold', 100000, 'NGN')`, [a.id]));
+    expect(await processPaystackEvent(app.db, { event: "charge.success", data: { id: 7001, reference: "ref_frame_gold", amount: 100000, currency: "NGN", status: "success" } })).toBe("PROCESSED");
+    expect((await a.client.ok<{ shopItems: { key: string; owned: boolean }[] }>(`{ shopItems { key owned } }`)).shopItems.find((i) => i.key === "gold")?.owned).toBe(true);
+    expect((await a.client.gql(`mutation { buyShopItem(key: "gold") { authorizationUrl } }`)).errors?.[0]?.extensions?.code).toBe("BAD_USER_INPUT");
     expect((await a.client.gql(`mutation { equipShopItem(key: "royal") }`)).errors?.[0]?.extensions?.code).toBe("FORBIDDEN");
     await a.client.ok(`mutation { equipShopItem(key: "gold") }`);
     expect((await a.client.ok<{ me: { profile: { frame: string } } }>(`{ me { profile { frame } } }`)).me.profile.frame).toBe("gold");

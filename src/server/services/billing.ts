@@ -27,8 +27,8 @@ export async function processPaystackEvent(db: Database, evt: PaystackEvent): Pr
     if (!inserted) return "DUPLICATE";
     if (evt.event !== "charge.success" || !reference) return "IGNORED";
 
-    const payment = await q.one<{ id: string; user_id: string; plan_id: string | null; amount_kobo: number; currency: string; status: string }>(
-      `select id, user_id, plan_id, amount_kobo, currency, status from public.payments where reference = $1 for update`,
+    const payment = await q.one<{ id: string; user_id: string; plan_id: string | null; item_key: string | null; amount_kobo: number; currency: string; status: string }>(
+      `select id, user_id, plan_id, item_key, amount_kobo, currency, status from public.payments where reference = $1 for update`,
       [reference],
     );
     if (!payment) return "UNKNOWN_REFERENCE";
@@ -60,8 +60,17 @@ export async function processPaystackEvent(db: Database, evt: PaystackEvent): Pr
         );
       }
     }
+    // A profile frame: it's theirs for good.
+    if (payment.item_key) {
+      await q.query(`insert into public.softcash_purchases (user_id, item_key) values ($1, $2) on conflict do nothing`, [payment.user_id, payment.item_key]);
+    }
     await audit(q, { actorId: payment.user_id, action: "billing.payment_succeeded", targetType: "payment", targetId: payment.id });
-    await notify(q, { userId: payment.user_id, kind: "PAYMENT", title: "Payment confirmed", body: "Thank you! Your plan is now active.", link: "/app/premium" });
+    await notify(
+      q,
+      payment.item_key
+        ? { userId: payment.user_id, kind: "PAYMENT", title: "Payment confirmed", body: "Your new frame is unlocked. Tap Wear it to show it off.", link: "/app/softcash" }
+        : { userId: payment.user_id, kind: "PAYMENT", title: "Payment confirmed", body: "Thank you! Your plan is now active.", link: "/app/premium" },
+    );
     return "PROCESSED";
   });
 }

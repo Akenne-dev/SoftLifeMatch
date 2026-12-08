@@ -18,14 +18,16 @@ interface Question {
   stats?: { percentA: number; percentB: number; totalAnswers: number } | null;
 }
 
-export function VibeQuestionCard({ q, onAnswered, stacked = false }: { q: Question; onAnswered?: () => void; stacked?: boolean }) {
+export function VibeQuestionCard({ q, onAnswered, onPicked, stacked = false }: { q: Question; onAnswered?: () => void; onPicked?: () => void; stacked?: boolean }) {
   const [state, answer] = useMutation(AnswerVibeCheckMutation);
   const [changing, setChanging] = useState(false);
   // Show the answer the instant it's tapped. The server catches up in the background.
   const [local, setLocal] = useState<VibeChoice | null>(null);
   async function pick(choice: VibeChoice) {
+    const first = !local && !q.myChoice;
     setLocal(choice);
     setChanging(false);
+    if (first) onPicked?.();
     const res = await answer({ questionId: q.id, choice });
     if (res.error) {
       setLocal(null);
