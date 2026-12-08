@@ -1,7 +1,8 @@
 "use client";
 
+import { celebratedMatches } from "@/lib/celebrations";
 import { Heart, MessageCircle, Users } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion, MotionConfig } from "motion/react";
 import Link from "next/link";
 import { useEffect } from "react";
 import { useQuery } from "urql";
@@ -19,13 +20,13 @@ export interface CelebratedMatch {
 }
 
 /** Matches already celebrated in this tab, so a live notification doesn't repeat one. */
-export const celebratedMatches = new Set<string>();
+export { celebratedMatches } from "@/lib/celebrations";
 
 /**
  * Shown when two people say yes: their pictures slide together and merge into one
  * circle, then their names join.
  */
-export function MatchCelebration({ match, onClose }: { match: CelebratedMatch | null; onClose: () => void }) {
+function MatchCelebrationInner({ match, onClose }: { match: CelebratedMatch | null; onClose: () => void }) {
   const reduce = useReducedMotion();
   const [{ data }] = useQuery({ query: AppShellQuery, requestPolicy: "cache-first", pause: !match });
   const me = data?.me?.profile;
@@ -51,10 +52,10 @@ export function MatchCelebration({ match, onClose }: { match: CelebratedMatch | 
               {reduce ? null : (
                 <motion.div className="absolute grid place-items-center" initial={{ opacity: 1 }} animate={{ opacity: 0 }} transition={{ delay: 1, duration: 0.3 }}>
                   <motion.div className="absolute" {...side(-1)}>
-                    <ProfileArt seed={me?.avatarSeed ?? "me"} name={myName} photoUrl={me?.photos[0]?.url} className="size-28 text-2xl ring-4 ring-surface" rounded="rounded-full" />
+                    <ProfileArt seed={me?.avatarSeed ?? "me"} name={myName} photoUrl={me?.photos[0]?.url} width={112} className="size-28 text-2xl ring-4 ring-surface" rounded="rounded-full" />
                   </motion.div>
                   <motion.div className="absolute" {...side(1)}>
-                    <ProfileArt seed={match.seed} name={match.name} photoUrl={match.photoUrl} className="size-28 text-2xl ring-4 ring-surface" rounded="rounded-full" />
+                    <ProfileArt seed={match.seed} name={match.name} photoUrl={match.photoUrl} width={112} className="size-28 text-2xl ring-4 ring-surface" rounded="rounded-full" />
                   </motion.div>
                 </motion.div>
               )}
@@ -113,5 +114,14 @@ export function MatchCelebration({ match, onClose }: { match: CelebratedMatch | 
         </motion.div>
       ) : null}
     </AnimatePresence>
+  );
+}
+
+/** Honours the device's "reduce motion" setting. */
+export function MatchCelebration(props: Parameters<typeof MatchCelebrationInner>[0]) {
+  return (
+    <MotionConfig reducedMotion="user">
+      <MatchCelebrationInner {...props} />
+    </MotionConfig>
   );
 }

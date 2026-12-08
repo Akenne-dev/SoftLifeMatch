@@ -59,6 +59,7 @@ import { uploadFile } from "@/lib/upload";
 import { COMMUNICATION_LABEL, CORE_VALUE_LABEL, ENERGY_LEVELS, GENDER_LABEL, INTENTION_INFO, LOVE_LANGUAGE_LABEL } from "@/lib/constants";
 import { frameClass } from "@/lib/softcash";
 import { cn } from "@/lib/utils";
+import { sized } from "@/lib/media";
 
 type FullProfile = NonNullable<ProfileData["profile"]>;
 export type ShowcaseProfile = Omit<FullProfile, "vibeAnswers"> & { vibeAnswers?: FullProfile["vibeAnswers"] };
@@ -265,7 +266,7 @@ export function ProfileShowcase({
         <div className="relative">
           {p.coverUrl ? (
             // eslint-disable-next-line @next/next/no-img-element -- signed, private media URLs aren't compatible with the image optimiser
-            <img src={p.coverUrl} alt={`${p.displayName}'s cover picture`} className="aspect-[3/1] w-full object-cover lg:aspect-[5/1]" />
+            <img src={sized(p.coverUrl, 1000)} alt={`${p.displayName}'s cover picture`} decoding="async" fetchPriority="high" className="aspect-[3/1] w-full object-cover lg:aspect-[5/1]" />
           ) : (
             <ProfileCover className="aspect-[3/1] w-full lg:aspect-[5/1]" />
           )}
@@ -273,7 +274,7 @@ export function ProfileShowcase({
         </div>
         <div className="relative px-4 pb-5 sm:px-6 lg:flex lg:items-start lg:gap-6">
           <div className="relative mx-auto -mt-20 w-fit shrink-0 sm:-mt-24 lg:mx-0 lg:-mt-24">
-            <ProfileArt seed={p.avatarSeed} name={p.displayName} photoUrl={p.photos[0]?.url} rounded="rounded-full" className={cn("size-36 border-4 border-surface text-4xl shadow-lift sm:size-44 lg:size-48", frameClass(p.frame))} />
+            <ProfileArt seed={p.avatarSeed} name={p.displayName} photoUrl={p.photos[0]?.url} width={192} priority rounded="rounded-full" className={cn("size-36 border-4 border-surface text-4xl shadow-lift sm:size-44 lg:size-48", frameClass(p.frame))} />
             {own ? (
               <Link href={editHref!("photos")} aria-label="Change profile picture" className="absolute bottom-2 right-2 grid size-10 place-items-center rounded-full border-2 border-surface bg-surface text-accent-ink shadow-soft transition hover:bg-accent-soft">
                 <Camera className="size-5" />
@@ -281,7 +282,7 @@ export function ProfileShowcase({
             ) : null}
           </div>
           <div className="mt-2 min-w-0 flex-1 text-center lg:mt-4 lg:text-left">
-            <h1 className="flex items-center justify-center gap-2 font-display text-3xl font-extrabold text-ink sm:text-4xl lg:justify-start">
+            <h1 className="page-title flex items-center justify-center gap-2 lg:justify-start">
               <span className="truncate">{p.displayName}</span> <VerifiedTick verified={p.isPhotoVerified} className="[&_svg]:size-6" />
             </h1>
             <p className="mt-1 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-ink-muted lg:justify-start">
@@ -349,7 +350,7 @@ export function ProfileShowcase({
               <ul className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 lg:grid lg:grid-cols-5 lg:overflow-visible">
                 {p.photos.map((ph, i) => (
                   <li key={ph.id} className={cn("relative w-28 shrink-0 sm:w-32 lg:w-auto", i >= 5 && "lg:hidden")}>
-                    <ProfileArt seed={ph.avatarSeed} name={p.displayName} photoUrl={ph.url} rounded="rounded-xl" className="aspect-[3/4] w-full text-xl" showInitials={false} />
+                    <ProfileArt seed={ph.avatarSeed} name={p.displayName} photoUrl={ph.url} width={160} rounded="rounded-xl" className="aspect-[3/4] w-full text-xl" showInitials={false} />
                     {i === 4 && p.photos.length > 5 ? (
                       <span aria-hidden className="absolute inset-0 hidden place-items-center rounded-xl bg-ink/45 font-display text-xl font-bold text-white lg:grid">+{p.photos.length - 5}</span>
                     ) : null}

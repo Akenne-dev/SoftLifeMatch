@@ -1,0 +1,538 @@
+query Discover($mode: DiscoveryMode, $limit: Int, $filters: DiscoveryFilters) {
+    discoverProfiles(mode: $mode, limit: $limit, filters: $filters) {
+      mode
+      poolExhausted
+      notice
+      cards {
+        ...DiscoveryCardFields
+      }
+    }
+  }
+
+mutation SendLike($input: SendLikeInput!) {
+    sendLike(input: $input) {
+      isNewMatch
+      like {
+        id
+        mode
+      }
+      match {
+        id
+        mode
+        conversationId
+        otherProfile {
+          id
+          displayName
+          avatarSeed
+          photos {
+            id
+            url
+          }
+        }
+      }
+    }
+  }
+
+mutation PassProfile($profileId: ID!, $mode: ConnectionMode!) {
+    passProfile(profileId: $profileId, mode: $mode)
+  }
+
+mutation UndoLike($profileId: ID!, $mode: ConnectionMode!) {
+    undoLike(profileId: $profileId, mode: $mode)
+  }
+
+query Compatibility($profileId: ID!, $mode: ConnectionMode) {
+    compatibilityExplanation(profileId: $profileId, mode: $mode) {
+      mode
+      intentionCompatible
+      intentionAlignment
+      highlights
+      differences
+      disclaimer
+      sharedInterests {
+        id
+        name
+        icon
+      }
+    }
+  }
+
+query Profile($id: ID!) {
+    profile(id: $id) {
+      ...ProfileFullFields
+      vibeAnswers(limit: 6) {
+        choice
+        answeredOn
+        question {
+          id
+          prompt
+          optionA
+          optionB
+          myChoice
+        }
+      }
+    }
+  }
+
+query Matches {
+    myMatches(first: 50) {
+      nodes {
+        id
+        mode
+        source
+        createdAt
+        unreadCount
+        conversationId
+        lastMessage {
+          id
+          body
+          kind
+          isMine
+          createdAt
+        }
+        otherProfile {
+          ...ProfileCardFields
+        }
+        journey {
+          stage
+          stageKey
+          hiddenByMe
+          relationshipStatus
+        }
+      }
+    }
+    received: myLikes(direction: RECEIVED, first: 50) {
+      nodes {
+        id
+        mode
+        comment
+        createdAt
+        profile {
+          ...ProfileCardFields
+          bio
+        }
+      }
+    }
+    sent: myLikes(direction: SENT, first: 50) {
+      nodes {
+        id
+        mode
+        createdAt
+        profile {
+          ...ProfileCardFields
+        }
+      }
+    }
+  }
+
+query MatchDetail($id: ID!) {
+    matchDetails(id: $id) {
+      id
+      mode
+      source
+      createdAt
+      endedAt
+      conversationId
+      otherProfile {
+        ...ProfileFullFields
+      }
+      journey {
+        ...JourneyFields
+      }
+    }
+    challengeRuns(matchId: $id) {
+      ...ChallengeRunFields
+    }
+    challenges {
+      id
+      slug
+      title
+      description
+      icon
+      audience
+    }
+  }
+
+mutation Unmatch($matchId: ID!, $reason: String) {
+    unmatch(matchId: $matchId, reason: $reason)
+  }
+
+mutation ConfirmMilestone($matchId: ID!, $key: MutualMilestoneKey!, $confirmed: Boolean!) {
+    confirmMilestone(matchId: $matchId, key: $key, confirmed: $confirmed) {
+      ...JourneyFields
+    }
+  }
+
+mutation UpdateRelationshipStatus($matchId: ID!, $status: RelationshipStatus!) {
+    updateRelationshipStatus(matchId: $matchId, status: $status) {
+      ...JourneyFields
+    }
+  }
+
+mutation RespondToRelationshipStatus($matchId: ID!, $accept: Boolean!) {
+    respondToRelationshipStatus(matchId: $matchId, accept: $accept) {
+      ...JourneyFields
+    }
+  }
+
+mutation UpdateConnectionProgress($matchId: ID!, $input: JourneySettingsInput!) {
+    updateConnectionProgress(matchId: $matchId, input: $input) {
+      ...JourneyFields
+    }
+  }
+
+mutation StartChallenge($challengeId: ID!, $matchId: ID!) {
+    startChallenge(challengeId: $challengeId, matchId: $matchId) {
+      ...ChallengeRunFields
+    }
+  }
+
+mutation CompleteChallenge($runId: ID!, $answers: [ChallengeAnswerInput!]!) {
+    completeChallenge(runId: $runId, answers: $answers) {
+      ...ChallengeRunFields
+    }
+  }
+
+query Conversations {
+    conversations(first: 50) {
+      nodes {
+        id
+        kind
+        title
+        unreadCount
+        closed
+        matchMode
+        imageUrl
+        updatedAt
+        otherProfile {
+          ...ProfileCardFields
+        }
+        lastMessage {
+          id
+          body
+          kind
+          isMine
+          createdAt
+          deleted
+        }
+      }
+    }
+  }
+
+query Conversation($id: ID!, $before: String) {
+    conversation(id: $id) {
+      id
+      kind
+      title
+      closed
+      canSend
+      matchId
+      matchMode
+      activityId
+      hostId
+      slowReveal
+      revealProgress
+      twoTruths {
+        ...TwoTruthsFields
+      }
+      otherProfile {
+        ...ProfileCardFields
+      }
+      members {
+        userId
+        isMe
+        profile {
+          id
+          displayName
+          avatarSeed
+          photos {
+            id
+            url
+          }
+        }
+      }
+    }
+    messages(conversationId: $id, first: 40, before: $before) {
+      nodes {
+        ...MessageFields
+      }
+      pageInfo {
+        hasNextPage
+        endCursor
+      }
+    }
+  }
+
+mutation SendMessage($input: SendMessageInput!) {
+    sendMessage(input: $input) {
+      ...MessageFields
+    }
+  }
+
+mutation MarkRead($conversationId: ID!) {
+    markMessageRead(conversationId: $conversationId)
+  }
+
+mutation DeleteMessage($messageId: ID!) {
+    deleteMessage(messageId: $messageId)
+  }
+
+mutation SetTyping($conversationId: ID!, $typing: Boolean!) {
+    setTyping(conversationId: $conversationId, typing: $typing)
+  }
+
+subscription MessageReceived($conversationId: ID) {
+    messageReceived(conversationId: $conversationId) {
+      ...MessageFields
+    }
+  }
+
+subscription TypingStatus($conversationId: ID!) {
+    typingStatus(conversationId: $conversationId) {
+      typing
+      profile {
+        id
+        displayName
+      }
+    }
+  }
+
+query Activities($filter: ActivityFilter, $after: String) {
+    activityCategories {
+      id
+      slug
+      name
+      icon
+      tone
+    }
+    activities(filter: $filter, first: 18, after: $after) {
+      nodes {
+        ...ActivityCardFields
+      }
+      pageInfo {
+        hasNextPage
+        endCursor
+      }
+    }
+    myActivities {
+      ...ActivityCardFields
+    }
+    discoverCommunities {
+      id
+      name
+      description
+      city
+      memberCount
+      isMember
+      isMine
+      conversationId
+      creator {
+        id
+        displayName
+      }
+      category {
+        icon
+        tone
+      }
+    }
+  }
+
+query ActivityDetail($id: ID!) {
+    activity(id: $id) {
+      ...ActivityCardFields
+      description
+      conversationId
+      safetyTips
+      cancelReason
+      participants {
+        ...ProfileCardFields
+      }
+      pendingRequests {
+        id
+        message
+        createdAt
+        profile {
+          ...ProfileCardFields
+        }
+      }
+    }
+  }
+
+query ActivityCategories {
+    activityCategories {
+      id
+      name
+      icon
+      tone
+    }
+    me {
+      id
+      profile {
+        id
+        city
+        countryCode
+        datingEnabled
+      }
+    }
+  }
+
+mutation CreateActivity($input: ActivityInput!) {
+    createActivity(input: $input) {
+      id
+    }
+  }
+
+mutation UpdateActivity($id: ID!, $input: ActivityInput!) {
+    updateActivity(id: $id, input: $input) {
+      id
+    }
+  }
+
+mutation SetAnniversary($matchId: ID!, $date: Date) {
+    setAnniversary(matchId: $matchId, date: $date) {
+      ...JourneyFields
+    }
+  }
+
+mutation RequestToJoin($activityId: ID!, $message: String) {
+    requestToJoinActivity(activityId: $activityId, message: $message) {
+      id
+      myRequestStatus
+    }
+  }
+
+mutation WithdrawRequest($activityId: ID!) {
+    withdrawActivityRequest(activityId: $activityId) {
+      id
+      myRequestStatus
+    }
+  }
+
+mutation ApproveRequest($requestId: ID!) {
+    approveActivityRequest(requestId: $requestId) {
+      id
+      participantCount
+      spotsLeft
+      status
+    }
+  }
+
+mutation DeclineRequest($requestId: ID!) {
+    declineActivityRequest(requestId: $requestId) {
+      id
+    }
+  }
+
+mutation LeaveActivity($activityId: ID!) {
+    leaveActivity(activityId: $activityId) {
+      id
+      isParticipant
+    }
+  }
+
+mutation CancelActivity($activityId: ID!, $reason: String!) {
+    cancelActivity(activityId: $activityId, reason: $reason) {
+      id
+      status
+    }
+  }
+
+mutation CreateCommunity($input: CommunityInput!) {
+    createCommunity(input: $input) {
+      id
+      name
+      conversationId
+    }
+  }
+
+mutation DeleteCommunity($communityId: ID!) {
+    deleteCommunity(communityId: $communityId)
+  }
+
+mutation ReportCommunity($communityId: ID!, $reason: ReportReason!, $details: String) {
+    reportCommunity(communityId: $communityId, reason: $reason, details: $details) {
+      id
+    }
+  }
+
+mutation JoinCommunity($communityId: ID!) {
+    joinCommunity(communityId: $communityId) {
+      id
+      isMember
+      memberCount
+      conversationId
+    }
+  }
+
+mutation LeaveCommunity($communityId: ID!) {
+    leaveCommunity(communityId: $communityId) {
+      id
+      isMember
+      memberCount
+      conversationId
+    }
+  }
+
+query MatchCelebration($id: ID!) {
+    matchDetails(id: $id) {
+      id
+      mode
+      conversationId
+      otherProfile {
+        id
+        displayName
+        avatarSeed
+        photos {
+          id
+          url
+        }
+      }
+    }
+  }
+
+query SearchMembers($search: String, $city: String, $first: Int) {
+    searchMembers(search: $search, city: $city, first: $first) {
+      hasMore
+      nodes {
+        id
+        displayName
+        age
+        city
+        avatarSeed
+        isPhotoVerified
+        photos {
+          id
+          url
+        }
+      }
+    }
+  }
+
+mutation EditMessage($messageId: ID!, $body: String!) {
+    editMessage(messageId: $messageId, body: $body) {
+      ...MessageFields
+    }
+  }
+
+mutation SetProfileLike($profileId: ID!, $liked: Boolean!) {
+    setProfileLike(profileId: $profileId, liked: $liked) {
+      id
+      likeCount
+      likedByViewer
+    }
+  }
+
+query DiscoverInterests {
+    interests {
+      id
+      name
+      icon
+      category
+    }
+  }
+
+query DiscoverActivities {
+    discoverActivities(first: 3) {
+      ...ActivityCardFields
+    }
+  }

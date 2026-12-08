@@ -248,13 +248,13 @@ export default function ChemistryPage() {
     <div data-mode="DATING" className="space-y-5 sm:space-y-6">
       {/* Header */}
       <header className="relative">
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent-ink">Chemistry Mode</p>
-        <h1 className="relative z-10 mt-1 max-w-md font-display text-[1.75rem] font-extrabold leading-[1.05] tracking-tight text-ink sm:max-w-none sm:text-4xl lg:text-[2.75rem]">
+        <p className="page-eyebrow">Chemistry Mode</p>
+        <h1 className="page-title relative z-10 mt-1 max-w-md sm:max-w-none">
           Meet someone before you see them.
           <Sparkle className="ml-1 hidden size-7 -translate-y-3 align-top text-gold-text sm:inline-block lg:size-8" />
         </h1>
         <p className="relative z-10 mt-2 max-w-md text-sm text-ink-muted sm:max-w-xl sm:text-base lg:max-w-lg">A mutual blind introduction. Answer a few questions, discover your vibe, and reveal only if you both choose.</p>
-        <HeartArt variant="single" className="absolute -top-3 right-0 z-0 h-20 w-auto sm:h-28 lg:right-6 lg:h-36" />
+        <HeartArt variant="single" className="absolute -top-2 right-0 z-0 h-16 w-auto sm:h-20 lg:right-6 lg:h-24" />
       </header>
 
       {!dating ? (

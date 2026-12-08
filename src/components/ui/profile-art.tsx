@@ -1,4 +1,5 @@
 import { BadgeCheck } from "lucide-react";
+import { sized } from "@/lib/media";
 import Link from "next/link";
 import { cn, hashString, initials } from "@/lib/utils";
 
@@ -26,6 +27,8 @@ export function ProfileArt({
   className,
   rounded = "rounded-[var(--radius-card)]",
   showInitials = true,
+  width = 320,
+  priority = false,
 }: {
   seed: string;
   name: string;
@@ -33,10 +36,23 @@ export function ProfileArt({
   className?: string;
   rounded?: string;
   showInitials?: boolean;
+  /** About how wide it is shown, in CSS pixels, so a right-sized copy is fetched. */
+  width?: number;
+  /** Load straight away (pictures at the top of the screen). */
+  priority?: boolean;
 }) {
   if (photoUrl) {
-    // eslint-disable-next-line @next/next/no-img-element -- signed, private media URLs aren't compatible with the image optimiser
-    return <img src={photoUrl} alt={`Photo of ${name}`} loading="lazy" className={cn("object-cover object-[50%_18%]", rounded, className)} />;
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- signed, private media URLs aren't compatible with the image optimiser
+      <img
+        src={sized(photoUrl, width)}
+        alt={`Photo of ${name}`}
+        loading={priority ? "eager" : "lazy"}
+        decoding="async"
+        fetchPriority={priority ? "high" : "auto"}
+        className={cn("object-cover object-[50%_18%]", rounded, className)}
+      />
+    );
   }
   const h = hashString(seed);
   const [a, b, c] = PALETTES[h % PALETTES.length]!;
@@ -78,7 +94,7 @@ export function ProfileArt({
 export function Avatar({ seed, name, photoUrl, size = 44, verified, className, href }: { seed: string; name: string; photoUrl?: string | null; size?: number; verified?: boolean; className?: string; href?: string }) {
   const picture = (
     <span className={cn("relative inline-block shrink-0", !href && className)} style={{ width: size, height: size }}>
-      <ProfileArt seed={seed} name={name} photoUrl={photoUrl} rounded="rounded-full" className="size-full text-sm" />
+      <ProfileArt seed={seed} name={name} photoUrl={photoUrl} rounded="rounded-full" className="size-full text-sm" width={size} />
       {verified ? (
         <span className="absolute -bottom-0.5 -right-0.5 grid place-items-center rounded-full bg-surface p-0.5" title="Photo verified">
           <BadgeCheck className="size-3.5 text-verified" aria-label="Photo verified" />

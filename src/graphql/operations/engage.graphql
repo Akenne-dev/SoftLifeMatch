@@ -1,0 +1,660 @@
+query Chemistry {
+    chemistryQueued
+    chemistryQueue {
+      queued
+      paused
+      joinedAt
+      waitingSeconds
+    }
+    chemistrySessions {
+      ...ChemistryFields
+    }
+  }
+
+query ChemistrySession($id: ID!) {
+    chemistrySession(id: $id) {
+      ...ChemistryFields
+    }
+  }
+
+mutation StartChemistry {
+    startChemistrySession {
+      queued
+      message
+      status {
+        queued
+        paused
+        joinedAt
+        waitingSeconds
+      }
+      session {
+        id
+      }
+    }
+  }
+
+mutation LeaveChemistryQueue {
+    leaveChemistryQueue
+  }
+
+mutation PauseChemistryQueue {
+    pauseChemistryQueue {
+      queued
+      paused
+      joinedAt
+      waitingSeconds
+    }
+  }
+
+query ChemistryQueueStatus {
+    chemistryQueue {
+      queued
+      paused
+      joinedAt
+      waitingSeconds
+    }
+  }
+
+mutation SubmitChemistryAnswer($sessionId: ID!, $questionKey: String!, $answer: String!) {
+    submitChemistryAnswer(sessionId: $sessionId, questionKey: $questionKey, answer: $answer) {
+      ...ChemistryFields
+    }
+  }
+
+mutation AdvanceChemistry($sessionId: ID!) {
+    advanceChemistryStage(sessionId: $sessionId) {
+      ...ChemistryFields
+    }
+  }
+
+mutation RevealProfile($sessionId: ID!) {
+    revealProfile(sessionId: $sessionId) {
+      ...ChemistryFields
+    }
+  }
+
+mutation AcceptChemistry($sessionId: ID!) {
+    acceptChemistryConnection(sessionId: $sessionId) {
+      ...ChemistryFields
+    }
+  }
+
+mutation EndChemistry($sessionId: ID!) {
+    endChemistrySession(sessionId: $sessionId)
+  }
+
+query Gifts {
+    giftCatalogue {
+      ...GiftFields
+    }
+    myGiftInventory {
+      canClaimWeekly
+      nextClaimAt
+      weeklyAllowanceTotal
+      items {
+        quantity
+        gift {
+          ...GiftFields
+        }
+      }
+      received {
+        count
+        gift {
+          id
+          name
+          icon
+          tone
+        }
+      }
+    }
+    giftHistory(first: 30) {
+      nodes {
+        id
+        message
+        direction
+        createdAt
+        gift {
+          ...GiftFields
+        }
+        counterpart {
+          id
+          displayName
+          isPhotoVerified
+          avatarSeed
+          photos {
+            id
+            url
+          }
+        }
+      }
+    }
+    myMatches(first: 50) {
+      nodes {
+        id
+        mode
+        otherProfile {
+          id
+          displayName
+          isPhotoVerified
+          avatarSeed
+          photos {
+            id
+            url
+          }
+        }
+      }
+    }
+  }
+
+mutation ClaimWeeklyGifts {
+    claimWeeklyGifts {
+      canClaimWeekly
+      nextClaimAt
+      items {
+        quantity
+        gift {
+          id
+        }
+      }
+    }
+  }
+
+mutation SendGift($input: SendGiftInput!) {
+    sendGift(input: $input) {
+      id
+      gift {
+        id
+        name
+        icon
+        tone
+        animation
+      }
+    }
+  }
+
+query LoveDna {
+    loveDnaQuestions {
+      id
+      key
+      section
+      prompt
+      kind
+      max
+      minLabel
+      maxLabel
+      choices {
+        value
+        label
+      }
+    }
+    myLoveDnaAnswers {
+      questionId
+      value
+      values
+      scale
+    }
+    myLoveDna {
+      archetype
+      title
+      tagline
+      summary
+      loveLanguages
+      communicationStyle
+      shareUrl
+      computedAt
+      dimensions {
+        key
+        label
+        score
+      }
+    }
+    me {
+      id
+      privacy {
+        loveDnaVisibility
+        shareLoveDnaPublicly
+      }
+      profile {
+        id
+        displayName
+        avatarSeed
+        photos {
+          id
+          url
+        }
+      }
+    }
+  }
+
+mutation SubmitLoveDnaAnswers($answers: [LoveDnaAnswerInput!]!) {
+    submitLoveDnaAnswers(answers: $answers) {
+      questionId
+    }
+  }
+
+mutation CalculateLoveDna {
+    calculateLoveDna {
+      archetype
+      title
+    }
+  }
+
+mutation UpdateLoveDnaPrivacy($visibility: SectionVisibility!, $sharePublicly: Boolean!) {
+    updateLoveDnaPrivacy(visibility: $visibility, sharePublicly: $sharePublicly) {
+      loveDnaVisibility
+      shareLoveDnaPublicly
+    }
+  }
+
+query PublicLoveDna($slug: String!) {
+    publicLoveDna(slug: $slug) {
+      displayName
+      avatarSeed
+      result {
+        archetype
+        title
+        tagline
+        summary
+        loveLanguages
+        dimensions {
+          key
+          label
+          score
+        }
+      }
+    }
+  }
+
+query VibeCheck {
+    dailyVibeCheck {
+      date
+      completed
+      questions {
+        id
+        prompt
+        optionA
+        optionB
+        category
+        myChoice
+        stats {
+          totalAnswers
+          percentA
+          percentB
+        }
+      }
+      streak {
+        currentCount
+        longestCount
+        activeToday
+      }
+    }
+    myStreaks {
+      kind
+      currentCount
+      longestCount
+      activeToday
+    }
+  }
+
+mutation AnswerVibeCheck($questionId: ID!, $choice: VibeChoice!) {
+    answerVibeCheck(questionId: $questionId, choice: $choice) {
+      reward
+      question {
+        id
+        myChoice
+        stats {
+          totalAnswers
+          percentA
+          percentB
+        }
+      }
+      streak {
+        currentCount
+        longestCount
+        activeToday
+      }
+    }
+  }
+
+mutation GenerateBio($input: BioSuggestionInput!) {
+    generateBioSuggestions(input: $input) {
+      suggestions
+      source
+      notice
+    }
+  }
+
+mutation ConversationStarters($matchId: ID!, $tone: String) {
+    generateConversationStarters(matchId: $matchId, tone: $tone) {
+      suggestions
+      source
+      notice
+    }
+  }
+
+mutation DateIdeas($input: DateIdeasInput!) {
+    suggestDateIdeas(input: $input) {
+      suggestions
+      source
+      notice
+      verified {
+        kind
+        title
+        detail
+        link
+      }
+    }
+  }
+
+mutation ExplainCompatibility($profileId: ID!) {
+    explainCompatibility(profileId: $profileId) {
+      suggestions
+      source
+      notice
+    }
+  }
+
+query Cupid {
+    appConfig {
+      aiConfigured
+    }
+    me {
+      id
+      profile {
+        id
+        bio
+        city
+        displayName
+      }
+    }
+    myMatches(first: 50) {
+      nodes {
+        id
+        mode
+        otherProfile {
+          id
+          displayName
+          avatarSeed
+          photos {
+            id
+            url
+          }
+        }
+      }
+    }
+    eventCities {
+      slug
+      name
+      state
+    }
+  }
+
+query DoubleDates {
+    myDoubleDateGroups {
+      id
+      name
+      bio
+      city
+      status
+      isMine
+      members {
+        status
+        isMe
+        profile {
+          id
+          displayName
+          avatarSeed
+          photos {
+            id
+            url
+          }
+        }
+      }
+    }
+    discoverDoubleDateGroups {
+      id
+      name
+      bio
+      city
+      likedByMyGroup
+      members {
+        status
+        profile {
+          id
+          displayName
+          avatarSeed
+          age
+          isPhotoVerified
+          interests {
+            id
+            name
+            icon
+          }
+          photos {
+            id
+            url
+          }
+        }
+      }
+    }
+    doubleDateMatches {
+      id
+      conversationId
+      createdAt
+      groups {
+        id
+        name
+      }
+    }
+    doubleDateFriendOptions {
+      id
+      displayName
+      avatarSeed
+      photos {
+        id
+        url
+      }
+    }
+  }
+
+mutation CreateDoubleDateGroup($input: CreateDoubleDateGroupInput!) {
+    createDoubleDateGroup(input: $input) {
+      id
+    }
+  }
+
+mutation RespondDoubleDate($groupId: ID!, $accept: Boolean!) {
+    respondToDoubleDateInvite(groupId: $groupId, accept: $accept) {
+      id
+      status
+    }
+  }
+
+mutation LikeDoubleDateGroup($fromGroupId: ID!, $toGroupId: ID!) {
+    likeDoubleDateGroup(fromGroupId: $fromGroupId, toGroupId: $toGroupId) {
+      matched
+      match {
+        id
+        conversationId
+      }
+    }
+  }
+
+mutation LeaveDoubleDateGroup($groupId: ID!) {
+    leaveDoubleDateGroup(groupId: $groupId)
+  }
+
+query MyProfile {
+    me {
+      id
+      profile {
+        ...ProfileFullFields
+      }
+      profileCompletion {
+        percent
+        missing
+      }
+    }
+    interests {
+      id
+      slug
+      name
+      category
+      icon
+    }
+    profilePromptCatalogue {
+      key
+      prompt
+    }
+    myAchievements {
+      key
+      title
+      description
+      icon
+      progress
+      target
+      earned
+    }
+    myCompliments {
+      id
+      body
+      createdAt
+    }
+    myVerification {
+      status
+      selfieSubmitted
+      poseHint
+      reviewNote
+      createdAt
+    }
+  }
+
+mutation UpdateProfile($input: UpdateProfileInput!) {
+    updateProfile(input: $input) {
+      ...ProfileFullFields
+    }
+  }
+
+mutation SetIntentions($intentions: [Intention!]!, $energyLevels: [Int!]!) {
+    setIntentions(intentions: $intentions, energyLevels: $energyLevels) {
+      id
+      intentions
+      energyLevels
+    }
+  }
+
+mutation SetInterests($interestIds: [ID!]!) {
+    setInterests(interestIds: $interestIds) {
+      id
+      interests {
+        id
+        name
+        icon
+      }
+    }
+  }
+
+mutation UpsertPrompts($prompts: [PromptInput!]!) {
+    upsertPrompts(prompts: $prompts) {
+      id
+      prompts {
+        key
+        prompt
+        answer
+      }
+    }
+  }
+
+mutation CreateUpload($input: UploadRequestInput!) {
+    createUpload(input: $input) {
+      uploadUrl
+      method
+      token
+      maxBytes
+      headers {
+        name
+        value
+      }
+    }
+  }
+
+mutation UploadProfilePhoto($uploadToken: String!) {
+    uploadProfilePhoto(uploadToken: $uploadToken) {
+      id
+      url
+    }
+  }
+
+mutation ReorderProfilePhotos($photoIds: [ID!]!) {
+    reorderProfilePhotos(photoIds: $photoIds) {
+      id
+      url
+    }
+  }
+
+mutation RemoveProfilePhoto($photoId: ID!) {
+    removeProfilePhoto(photoId: $photoId)
+  }
+
+mutation HideCompliment($id: ID!, $report: Boolean) {
+    hideCompliment(id: $id, report: $report)
+  }
+
+mutation SendCompliment($profileId: ID!, $body: String!) {
+    sendCompliment(profileId: $profileId, body: $body)
+  }
+
+query Premium {
+    appConfig {
+      paymentsConfigured
+    }
+    subscriptionPlans {
+      id
+      code
+      name
+      description
+      priceLabel
+      features
+      purchasable
+    }
+    subscriptionStatus {
+      status
+      isPaid
+      currentPeriodEnd
+      plan {
+        id
+        code
+        name
+      }
+    }
+    paymentHistory {
+      id
+      reference
+      amountLabel
+      status
+      planName
+      createdAt
+    }
+  }
+
+mutation VerifyPayment($reference: String!) {
+    verifyPayment(reference: $reference)
+  }
+
+mutation CreateCheckout($planCode: PlanCode!) {
+    createCheckout(planCode: $planCode) {
+      authorizationUrl
+      reference
+    }
+  }
+
+query ProfileBoost {
+    profileBoost {
+      key
+      area
+      title
+      detail
+      href
+      done
+    }
+  }

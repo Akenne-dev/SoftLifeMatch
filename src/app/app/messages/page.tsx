@@ -12,6 +12,7 @@ import { Badge, EmptyState, ErrorNotice, Skeleton } from "@/components/ui/primit
 import { errorMessage } from "@/graphql/client";
 import { ConversationsQuery, MessageReceivedSubscription } from "@/graphql/documents/connect";
 import { cn, timeAgo } from "@/lib/utils";
+import { sized } from "@/lib/media";
 
 type Filter = "ALL" | "UNREAD" | "DATING" | "FRIENDS" | "GROUPS";
 const GROUP_KINDS = new Set(["ACTIVITY", "COMMUNITY", "DOUBLE_DATE"]);
@@ -56,10 +57,10 @@ export default function MessagesPage() {
   return (
     <div>
       <header className="relative mb-5 sm:mb-7">
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent-ink sm:text-sm">Messages</p>
-        <h1 className="relative z-10 mt-1 font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-5xl">Conversations</h1>
+        <p className="page-eyebrow">Messages</p>
+        <h1 className="page-title relative z-10 mt-1">Conversations</h1>
         <p className="relative z-10 mt-2 max-w-sm text-sm text-ink-muted sm:max-w-2xl sm:text-base">Only your matches, activity groups you&apos;ve joined and your communities can message you.</p>
-        <HeartArt className="absolute -top-4 right-2 z-0 hidden h-28 w-auto sm:block lg:right-16 lg:h-36" />
+        <HeartArt className="absolute -top-2 right-2 z-0 hidden h-20 w-auto sm:block lg:right-16 lg:h-24" />
       </header>
 
       {conversations.length > 0 ? (
@@ -187,7 +188,7 @@ function ConversationPicture({ c, size }: { c: ConversationNode; size: number })
   if (c.imageUrl) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src={c.imageUrl} alt="" width={size} height={size} className="shrink-0 rounded-full object-cover" style={{ width: size, height: size }} />
+      <img src={sized(c.imageUrl, size)} alt="" width={size} height={size} loading="lazy" decoding="async" className="shrink-0 rounded-full object-cover" style={{ width: size, height: size }} />
     );
   }
   return (

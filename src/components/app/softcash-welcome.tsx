@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { motion, useReducedMotion, MotionConfig } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useMutation, useQuery } from "urql";
@@ -10,7 +10,7 @@ import { MarkSoftCashWelcomeSeenMutation, MySoftCashQuery } from "@/graphql/docu
 import { naira } from "@/lib/softcash";
 
 /** Shown once to every member: a big, happy "this money has landed in your wallet". */
-export function SoftCashWelcome({ name }: { name: string }) {
+function SoftCashWelcomeInner({ name }: { name: string }) {
   const router = useRouter();
   const reduce = useReducedMotion();
   const [{ data }] = useQuery({ query: MySoftCashQuery });
@@ -50,5 +50,14 @@ export function SoftCashWelcome({ name }: { name: string }) {
         </div>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** Honours the device's "reduce motion" setting. */
+export function SoftCashWelcome(props: Parameters<typeof SoftCashWelcomeInner>[0]) {
+  return (
+    <MotionConfig reducedMotion="user">
+      <SoftCashWelcomeInner {...props} />
+    </MotionConfig>
   );
 }

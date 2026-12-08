@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion, MotionConfig } from "motion/react";
 import { useEffect } from "react";
 
 export interface Burst {
@@ -22,7 +22,7 @@ const PIECES = Array.from({ length: 24 }, (_, i) => ({
 }));
 
 /** A 2.5-second celebration over the chat when a gift arrives: many of the gift floating up, and one large in the middle. */
-export function GiftBurst({ burst, onDone }: { burst: Burst | null; onDone: () => void }) {
+function GiftBurstInner({ burst, onDone }: { burst: Burst | null; onDone: () => void }) {
   const reduce = useReducedMotion();
 
   useEffect(() => {
@@ -67,5 +67,14 @@ export function GiftBurst({ burst, onDone }: { burst: Burst | null; onDone: () =
         </motion.div>
       ) : null}
     </AnimatePresence>
+  );
+}
+
+/** Honours the device's "reduce motion" setting. */
+export function GiftBurst(props: Parameters<typeof GiftBurstInner>[0]) {
+  return (
+    <MotionConfig reducedMotion="user">
+      <GiftBurstInner {...props} />
+    </MotionConfig>
   );
 }

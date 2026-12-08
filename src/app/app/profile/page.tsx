@@ -192,7 +192,7 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
         <button type="button" aria-label="Back to your profile" onClick={() => openTab(null)} className="grid size-10 place-items-center rounded-full text-ink hover:bg-ink/5">
           <ArrowLeft className="size-6" />
         </button>
-        <h1 className="flex-1 font-display text-2xl font-extrabold text-ink sm:text-3xl">Edit profile</h1>
+        <h1 className="page-title flex-1">Edit profile</h1>
         <Button asChild variant="outline" size="sm" className="rounded-full">
           <Link href={`/app/profile/${p.id}`}>
             <Eye /> Preview

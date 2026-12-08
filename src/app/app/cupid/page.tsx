@@ -458,16 +458,16 @@ export default function CupidPage() {
 
   return (
     <div className="space-y-5">
-      <header className="relative pr-28 sm:pr-64">
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent-ink sm:text-sm">Cupid AI</p>
-        <h1 className="mt-1 font-display text-3xl font-extrabold leading-[1.05] tracking-tight text-ink sm:text-5xl">
-          A little help, never a ghostwriter<SparkRays className="ml-1 inline-block h-7 w-6 -translate-y-3 text-[#E9A93F] sm:h-10 sm:w-8 sm:-translate-y-5" />
+      <header className="relative pr-24 sm:pr-48">
+        <p className="page-eyebrow">Cupid AI</p>
+        <h1 className="page-title mt-1">
+          A little help, never a ghostwriter<SparkRays className="ml-1 inline-block h-5 w-4 -translate-y-2 text-[#E9A93F] sm:h-6 sm:w-5 sm:-translate-y-3" />
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-ink-muted sm:text-base">
           Cupid suggests; you decide. It never sends messages for you<span className="hidden sm:inline">, and it only sees public profile details, never your email, phone, birthday, location or chats</span>
           <span className="sm:hidden">. It never sees your private info</span>.
         </p>
-        <CupidBotArt className="absolute -top-4 right-0 h-28 w-auto sm:-top-8 sm:h-44 lg:right-4" />
+        <CupidBotArt className="absolute -top-3 right-0 h-20 w-auto sm:-top-4 sm:h-28 lg:right-4" />
       </header>
 
       <section aria-label="Your privacy" className="flex items-center gap-3 rounded-[var(--radius-card)] border border-ink/8 theme-ivory px-4 py-3 shadow-soft sm:px-5 sm:py-4">

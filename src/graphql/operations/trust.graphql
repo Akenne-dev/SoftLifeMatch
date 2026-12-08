@@ -1,0 +1,435 @@
+query Settings {
+    me {
+      ...ViewerFields
+      emailNotifications
+      privacy {
+        profileVisibility
+        showAge
+        showCity
+        vibeAnswersVisibility
+        loveDnaVisibility
+        allowGiftsFrom
+        allowCompliments
+        streaksEnabled
+        readReceipts
+        showOnlineStatus
+        shareLoveDnaPublicly
+        analyticsConsent
+      }
+      preferences {
+        mode
+        discoverable
+        minAge
+        maxAge
+        genders
+        maxDistanceKm
+        sameCountryOnly
+        acceptableIntentions
+      }
+      profile {
+        id
+        intentions
+        energyLevels
+        datingEnabled
+        friendshipEnabled
+      }
+    }
+    blockedUsers {
+      userId
+      displayName
+      avatarSeed
+      blockedAt
+    }
+    myReports {
+      id
+      targetKind
+      reason
+      status
+      createdAt
+    }
+    safetyCheckins {
+      id
+      label
+      checkInAt
+      status
+      trustedContactName
+      hasTrustedContactEmail
+      confirmedAt
+    }
+    myVerification {
+      status
+      selfieSubmitted
+      poseHint
+      reviewNote
+      createdAt
+    }
+    safetyTips
+  }
+
+mutation SetEmailNotifications($enabled: Boolean!) {
+    setEmailNotifications(enabled: $enabled)
+  }
+
+mutation UpdatePrivacy($input: PrivacySettingsInput!) {
+    updatePrivacySettings(input: $input) {
+      profileVisibility
+      showAge
+      showCity
+      vibeAnswersVisibility
+      loveDnaVisibility
+      allowGiftsFrom
+      allowCompliments
+      streaksEnabled
+      readReceipts
+      showOnlineStatus
+      shareLoveDnaPublicly
+      analyticsConsent
+    }
+  }
+
+mutation UpdatePreferences($input: DiscoveryPreferencesInput!) {
+    updateDatingPreferences(input: $input) {
+      mode
+      discoverable
+      minAge
+      maxAge
+      genders
+      maxDistanceKm
+      sameCountryOnly
+      acceptableIntentions
+    }
+  }
+
+mutation BlockUser($userId: ID!) {
+    blockUser(userId: $userId)
+  }
+
+mutation UnblockUser($userId: ID!) {
+    unblockUser(userId: $userId)
+  }
+
+mutation ReportUser($input: ReportUserInput!) {
+    reportUser(input: $input) {
+      id
+      status
+    }
+  }
+
+mutation ReportActivity($activityId: ID!, $reason: ReportReason!, $details: String) {
+    reportActivity(activityId: $activityId, reason: $reason, details: $details) {
+      id
+    }
+  }
+
+mutation ReportMessage($messageId: ID!, $reason: ReportReason!, $details: String) {
+    reportMessage(messageId: $messageId, reason: $reason, details: $details) {
+      id
+    }
+  }
+
+mutation DeleteAccount($confirmation: String!) {
+    deleteAccount(confirmation: $confirmation)
+  }
+
+mutation ScheduleCheckin($input: SafetyCheckinInput!) {
+    scheduleSafetyCheckin(input: $input) {
+      id
+    }
+  }
+
+mutation ConfirmCheckin($id: ID!) {
+    confirmSafetyCheckin(id: $id) {
+      id
+      status
+    }
+  }
+
+mutation CancelCheckin($id: ID!) {
+    cancelSafetyCheckin(id: $id) {
+      id
+      status
+    }
+  }
+
+mutation RequestPhotoVerification {
+    requestPhotoVerification {
+      status
+      poseHint
+    }
+  }
+
+mutation SubmitPhotoVerification($uploadToken: String!) {
+    submitPhotoVerification(uploadToken: $uploadToken) {
+      status
+      poseHint
+    }
+  }
+
+query AdminDashboard {
+    me {
+      id
+      role
+    }
+    adminStats {
+      totalUsers
+      activeUsers7d
+      newUsers7d
+      photoVerifiedUsers
+      pendingVerifications
+      openReports
+      openActivityReports
+      suspendedUsers
+      bannedUsers
+      giftsSent7d
+      activeSubscriptions
+      matches7d
+      messages7d
+      signupsByDay {
+        date
+        count
+      }
+    }
+  }
+
+query AdminFinance {
+    adminGiftOverview {
+      totalSent
+      sent7d
+      topGifts {
+        count
+        gift {
+          id
+          name
+          icon
+          tone
+        }
+      }
+    }
+    adminSubscriptionOverview {
+      paymentsConfigured
+      paymentsSucceeded30d
+      revenueKobo30d
+      activeByPlan {
+        plan
+        count
+      }
+    }
+  }
+
+fragment AdminUserFields on AdminUserSummary {
+    id
+    displayName
+    email
+    role
+    status
+    statusReason
+    photoVerified
+    reportsAgainst
+    createdAt
+    lastActiveAt
+    photoStrikes
+  }
+
+query ModerationQueue($status: ReportStatus, $after: String) {
+    moderationQueue(status: $status, first: 20, after: $after) {
+      nodes {
+        id
+        targetKind
+        targetId
+        reason
+        details
+        status
+        createdAt
+        resolutionNote
+        contentPreview
+        priorReportsAgainstTarget
+        reporter {
+          ...AdminUserFields
+        }
+        targetUser {
+          ...AdminUserFields
+        }
+      }
+      pageInfo {
+        hasNextPage
+        endCursor
+      }
+    }
+  }
+
+mutation ReviewReport($reportId: ID!, $decision: ReportDecision!, $note: String!, $suspendDays: Int) {
+    reviewReport(reportId: $reportId, decision: $decision, note: $note, suspendDays: $suspendDays) {
+      id
+      status
+    }
+  }
+
+query AdminUsers($search: String, $status: AccountStatus, $after: String) {
+    me {
+      id
+      role
+    }
+    adminUsers(search: $search, status: $status, first: 25, after: $after) {
+      nodes {
+        ...AdminUserFields
+      }
+      pageInfo {
+        hasNextPage
+        endCursor
+      }
+    }
+  }
+
+mutation SuspendUser($userId: ID!, $days: Int!, $reason: String!) {
+    suspendUser(userId: $userId, days: $days, reason: $reason) {
+      ...AdminUserFields
+    }
+  }
+
+mutation BanUser($userId: ID!, $reason: String!) {
+    banUser(userId: $userId, reason: $reason) {
+      ...AdminUserFields
+    }
+  }
+
+mutation RestoreUser($userId: ID!, $reason: String!) {
+    restoreUser(userId: $userId, reason: $reason) {
+      ...AdminUserFields
+    }
+  }
+
+mutation SetUserRole($userId: ID!, $role: UserRole!, $reason: String!) {
+    setUserRole(userId: $userId, role: $role, reason: $reason) {
+      ...AdminUserFields
+    }
+  }
+
+query VerificationQueue {
+    verificationQueue {
+      id
+      kind
+      status
+      priority
+      poseHint
+      evidenceUrl
+      evidenceSeed
+      createdAt
+      user {
+        ...AdminUserFields
+      }
+    }
+  }
+
+mutation ReviewVerification($recordId: ID!, $approve: Boolean!, $note: String!) {
+    reviewVerification(recordId: $recordId, approve: $approve, note: $note) {
+      id
+      status
+    }
+  }
+
+query AuditLogs($after: String) {
+    auditLogs(first: 40, after: $after) {
+      nodes {
+        id
+        action
+        targetType
+        targetId
+        metadata
+        createdAt
+        actor {
+          id
+          displayName
+          role
+        }
+      }
+      pageInfo {
+        hasNextPage
+        endCursor
+      }
+    }
+  }
+
+query AdminContent {
+    adminActivities {
+      id
+      title
+      description
+      city
+      status
+      startsAt
+      participantCount
+      host {
+        ...AdminUserFields
+      }
+    }
+    adminCommunities {
+      id
+      name
+      description
+      city
+      memberCount
+      createdAt
+      creator {
+        ...AdminUserFields
+      }
+    }
+    adminPhotoAlbums {
+      user {
+        ...AdminUserFields
+      }
+      strikes
+      photos {
+        id
+        url
+        createdAt
+      }
+    }
+  }
+
+query AdminAttention {
+    adminAttention {
+      pendingVerifications
+      openReports
+    }
+  }
+
+query MyPhotoStrikes {
+    myPhotoStrikes {
+      count
+      limit
+      items {
+        id
+        label
+        note
+        createdAt
+      }
+    }
+  }
+
+mutation AdminRemoveActivity($activityId: ID!, $reason: String!) {
+    adminRemoveActivity(activityId: $activityId, reason: $reason)
+  }
+
+mutation AdminDeleteCommunity($communityId: ID!, $reason: String!) {
+    adminDeleteCommunity(communityId: $communityId, reason: $reason)
+  }
+
+mutation AdminRemovePhoto($photoId: ID!, $category: PhotoRemovalCategory!, $note: String, $countsAsStrike: Boolean!) {
+    adminRemovePhoto(photoId: $photoId, category: $category, note: $note, countsAsStrike: $countsAsStrike) {
+      strikes
+      strikeLimit
+      banned
+    }
+  }
+
+mutation AdminDeleteUser($userId: ID!, $reason: String!) {
+    adminDeleteUser(userId: $userId, reason: $reason)
+  }
+
+mutation AdminSendAnnouncement($title: String!, $body: String!) {
+    adminSendAnnouncement(title: $title, body: $body)
+  }
+
+query MyDataExport {
+    myDataExport
+  }

@@ -1,0 +1,15 @@
+query PushPublicKey {
+    pushPublicKey
+  }
+
+mutation SavePushSubscription($input: PushSubscriptionInput!) {
+    savePushSubscription(input: $input)
+  }
+
+mutation RemovePushSubscription($endpoint: String!) {
+    removePushSubscription(endpoint: $endpoint)
+  }
+
+mutation SendTestPush {
+    sendTestPush
+  }

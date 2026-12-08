@@ -22,17 +22,17 @@ import {
   CalendarHeart,
   X,
 } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { createContext, useCallback, useContext, useEffect, useId, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { GiftBurst, type Burst } from "@/components/app/gift-burst";
 import { SoftCashWelcome } from "@/components/app/softcash-welcome";
 import { toast } from "sonner";
 import { useClient, useMutation, useQuery, useSubscription } from "urql";
 import { EmailBanner } from "@/components/app/email-banner";
 import { LogoutButton } from "@/components/app/logout-button";
-import { celebratedMatches, MatchCelebration, type CelebratedMatch } from "@/components/app/match-celebration";
+import { MatchCelebration, type CelebratedMatch } from "@/components/app/match-celebration";
+import { celebratedMatches } from "@/lib/celebrations";
 import { Logo } from "@/components/marketing/logo";
 import { ChemistryQueueBanner } from "@/components/app/chemistry-queue-banner";
 import { IdleLogout } from "@/components/app/idle-logout";
@@ -112,8 +112,6 @@ function isActive(pathname: string, href: string) {
 }
 
 function ModeSwitcher({ mode, onChange, busy }: { mode: DiscoveryMode; onChange: (m: DiscoveryMode) => void; busy: boolean }) {
-  const reduce = useReducedMotion();
-  const pillId = useId(); // each switcher (sidebar, top bar) animates its own pill
   const options: { value: DiscoveryMode; label: string; icon: typeof Heart }[] = [
     { value: "DATING", label: "Dating", icon: Heart },
     { value: "COMBINED", label: "Both", icon: Sparkles },
@@ -133,7 +131,7 @@ function ModeSwitcher({ mode, onChange, busy }: { mode: DiscoveryMode; onChange:
             onClick={() => !active && onChange(o.value)}
             className={cn("relative flex flex-1 items-center justify-center gap-1.5 rounded-full px-2 py-1.5 text-xs font-bold transition-colors sm:px-3", active ? "text-white" : "text-ink-muted hover:text-ink")}
           >
-            {active ? <motion.span layoutId={pillId} className="absolute inset-0 rounded-full bg-accent-strong" transition={{ type: "spring", duration: reduce ? 0 : 0.45 }} /> : null}
+            <span aria-hidden className={cn("absolute inset-0 rounded-full bg-accent-strong transition-opacity duration-200", active ? "opacity-100" : "opacity-0")} />
             <span className="relative flex items-center gap-1.5">
               <I className="size-3.5 max-[430px]:hidden" /> {o.label}
             </span>
@@ -187,7 +185,8 @@ export function AppShell({ children }: { children: ReactNode }) {
       setCashBurst({ id: n.id, emoji: n.title.slice(at + 1), title: n.title.slice(0, at) });
     }
     // A new match gets the animation instead of a pop-up message.
-    else toast(n.title, { description: n.body ?? undefined, action: n.link ? { label: "View", onClick: () => router.push(n.link!) } : undefined });
+    // One pop-up per notification (its id), so a repeated delivery updates it instead of stacking a copy.
+    else toast(n.title, { id: n.id, description: n.body ?? undefined, action: n.link ? { label: "View", onClick: () => router.push(n.link!) } : undefined });
     refetch({ requestPolicy: "network-only" });
     return event;
   });

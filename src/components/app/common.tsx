@@ -12,9 +12,9 @@ export function PageHeader({ title, description, actions, eyebrow }: { title: Re
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        {eyebrow ? <p className="text-xs font-bold uppercase tracking-[0.16em] text-accent-ink">{eyebrow}</p> : null}
-        <h1 className="font-display text-3xl font-extrabold text-ink sm:text-4xl">{title}</h1>
-        {description ? <p className="mt-1.5 max-w-2xl text-ink-muted">{description}</p> : null}
+        {eyebrow ? <p className="page-eyebrow">{eyebrow}</p> : null}
+        <h1 className="page-title mt-1">{title}</h1>
+        {description ? <p className="page-lede mt-1.5 max-w-2xl">{description}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
     </div>
@@ -120,7 +120,7 @@ export function ReportDialog({
 export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
     <div className="mb-3 flex items-center justify-between gap-3">
-      <h2 className="font-display text-lg font-bold text-ink">{children}</h2>
+      <h2 className="section-title">{children}</h2>
       {action}
     </div>
   );

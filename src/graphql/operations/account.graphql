@@ -1,0 +1,290 @@
+query AppShell {
+    me {
+      ...ViewerFields
+    }
+    appConfig {
+      authProvider
+      aiConfigured
+      paymentsConfigured
+      emailConfigured
+      smsConfigured
+      googleConfigured
+    }
+    unreadCounts {
+      activityRequests
+      notifications
+      messages
+      likes
+    }
+  }
+
+query AppConfig {
+    appConfig {
+      authProvider
+      emailConfigured
+      googleConfigured
+    }
+  }
+
+query PendingGoogleSignup {
+    pendingGoogleSignup {
+      email
+      name
+    }
+  }
+
+mutation CompleteGoogleSignup($input: GoogleSignupInput!) {
+    completeGoogleSignup(input: $input) {
+      viewer {
+        id
+      }
+    }
+  }
+
+mutation Register($input: RegisterInput!) {
+    register(input: $input) {
+      requiresEmailConfirmation
+      viewer {
+        id
+        onboardingCompleted
+      }
+    }
+  }
+
+mutation Login($input: LoginInput!) {
+    login(input: $input) {
+      viewer {
+        id
+        onboardingCompleted
+        role
+      }
+    }
+  }
+
+mutation Logout {
+    logout
+  }
+
+mutation RequestPasswordReset($email: String!) {
+    requestPasswordReset(email: $email) {
+      delivered
+      deliveryConfigured
+      message
+    }
+  }
+
+mutation ResetPassword($token: String!, $newPassword: String!) {
+    resetPassword(token: $token, newPassword: $newPassword)
+  }
+
+mutation VerifyEmail($token: String!) {
+    verifyEmail(token: $token) {
+      id
+      emailVerified
+    }
+  }
+
+mutation RequestEmailVerification {
+    requestEmailVerification {
+      delivered
+      deliveryConfigured
+      message
+    }
+  }
+
+mutation RequestPhoneVerification($phone: String!) {
+    requestPhoneVerification(phone: $phone) {
+      delivered
+      deliveryConfigured
+      message
+    }
+  }
+
+mutation VerifyPhone($code: String!) {
+    verifyPhone(code: $code) {
+      id
+      phone
+      phoneVerified
+    }
+  }
+
+query Onboarding {
+    me {
+      ...ViewerFields
+      profile {
+        id
+        displayName
+        city
+        gender
+        bio
+      }
+    }
+    interests {
+      id
+      slug
+      name
+      category
+      icon
+    }
+    profilePromptCatalogue {
+      key
+      prompt
+    }
+  }
+
+mutation CompleteOnboarding($input: OnboardingInput!) {
+    completeOnboarding(input: $input) {
+      id
+      onboardingCompleted
+    }
+  }
+
+mutation SwitchMode($mode: DiscoveryMode!) {
+    switchMode(mode: $mode) {
+      id
+      profile {
+        id
+        currentMode
+        datingEnabled
+        friendshipEnabled
+      }
+    }
+  }
+
+query Home {
+    me {
+      id
+      emailVerified
+      profileCompletion {
+        percent
+        missing
+      }
+      profile {
+        id
+        displayName
+        currentMode
+        intentions
+        isPhotoVerified
+        avatarSeed
+        mood
+        photos {
+          id
+          url
+        }
+      }
+    }
+    mySoftCash {
+      balance
+      title
+    }
+    dailyVibeCheck {
+      date
+      completed
+      questions {
+        id
+        prompt
+        optionA
+        optionB
+        myChoice
+        stats {
+          percentA
+          percentB
+          totalAnswers
+        }
+      }
+      streak {
+        currentCount
+        activeToday
+      }
+    }
+    dailyConnection {
+      ...DiscoveryCardFields
+    }
+    discoverActivities(first: 4) {
+      ...ActivityCardFields
+    }
+    myActivities {
+      ...ActivityCardFields
+    }
+    myMatches(first: 8) {
+      nodes {
+        id
+        mode
+        createdAt
+        unreadCount
+        conversationId
+        otherProfile {
+          ...ProfileCardFields
+        }
+        journey {
+          stage
+          stageKey
+          hiddenByMe
+        }
+      }
+    }
+    myGiftInventory {
+      canClaimWeekly
+      weeklyAllowanceTotal
+    }
+    giftHistory(direction: RECEIVED, first: 3) {
+      nodes {
+        id
+        message
+        createdAt
+        gift {
+          id
+          name
+          icon
+          tone
+        }
+        counterpart {
+          id
+          displayName
+          isPhotoVerified
+          avatarSeed
+          photos {
+            id
+            url
+          }
+        }
+      }
+    }
+    unreadCounts {
+      activityRequests
+      messages
+      likes
+      notifications
+    }
+  }
+
+query Notifications($after: String) {
+    notifications(first: 30, after: $after) {
+      nodes {
+        ...NotificationFields
+      }
+      pageInfo {
+        hasNextPage
+        endCursor
+      }
+    }
+  }
+
+mutation MarkNotificationRead($id: ID) {
+    markNotificationRead(id: $id)
+  }
+
+subscription NotificationReceived {
+    notificationReceived {
+      ...NotificationFields
+    }
+  }
+
+query UnreadCounts {
+    unreadCounts {
+      activityRequests
+      notifications
+      messages
+      likes
+    }
+  }

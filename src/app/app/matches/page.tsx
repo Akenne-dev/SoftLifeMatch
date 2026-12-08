@@ -58,10 +58,10 @@ function MatchesContent() {
   return (
     <>
       <header className="relative mb-5 sm:mb-6">
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent-ink">Connections</p>
-        <h1 className="relative z-10 mt-1 font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl lg:text-5xl">Matches &amp; likes</h1>
+        <p className="page-eyebrow">Connections</p>
+        <h1 className="page-title relative z-10 mt-1">Matches &amp; likes</h1>
         <p className="mt-2 max-w-[17rem] text-sm text-ink-muted sm:max-w-xl sm:text-base lg:max-w-2xl">Seeing who likes you is always free. Matches open a private chat; you can unmatch or unfriend anytime.</p>
-        <HeartArt className="absolute -top-2 right-0 z-0 h-16 w-auto sm:h-28 lg:right-6 lg:top-0 lg:h-40" />
+        <HeartArt className="absolute -top-2 right-0 z-0 h-14 w-auto sm:h-20 lg:right-6 lg:top-0 lg:h-24" />
       </header>
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList className="w-full sm:w-auto">

@@ -31,6 +31,7 @@ import {
 import { ReportMessageMutation } from "@/graphql/documents/trust";
 import type { MessageFieldsFragment } from "@/graphql/generated/graphql";
 import { cn, randomId } from "@/lib/utils";
+import { sized } from "@/lib/media";
 
 function dayLabel(iso: string) {
   const d = new Date(iso);
@@ -385,7 +386,7 @@ export default function ConversationPage() {
                         </span>
                       ) : m.mediaUrl && m.kind === "IMAGE" ? (
                         // eslint-disable-next-line @next/next/no-img-element -- signed private media URL
-                        <img src={m.mediaUrl} alt="Shared photo" className="max-h-72 rounded-xl" />
+                        <img src={sized(m.mediaUrl, 320)} alt="Shared photo" loading="lazy" decoding="async" className="max-h-72 rounded-xl" />
                       ) : m.mediaUrl && m.kind === "VOICE" ? (
                         <audio controls src={m.mediaUrl} className="max-w-full" />
                       ) : (

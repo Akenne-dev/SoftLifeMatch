@@ -80,7 +80,7 @@ export function PhotoManager({ photos, name, seed, onChanged }: { photos: Photo[
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-5">
-        <ProfileArt seed={main?.avatarSeed ?? seed} name={name} photoUrl={main?.url} className="size-32 text-3xl" rounded="rounded-full" />
+        <ProfileArt seed={main?.avatarSeed ?? seed} name={name} photoUrl={main?.url} width={128} className="size-32 text-3xl" rounded="rounded-full" />
         <div className="space-y-2">
           <p className="font-display font-bold text-ink">Profile picture</p>
           <p className="max-w-xs text-sm text-ink-muted">{main ? "This is the picture people see first." : "You haven't added one yet. People are far more likely to reply when they can see you."}</p>
@@ -97,7 +97,7 @@ export function PhotoManager({ photos, name, seed, onChanged }: { photos: Photo[
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {photos.map((ph, i) => (
             <div key={ph.id} className="space-y-1.5">
-              <ProfileArt seed={ph.avatarSeed} name={name} photoUrl={ph.url} className="aspect-[3/4] w-full text-lg" />
+              <ProfileArt seed={ph.avatarSeed} name={name} photoUrl={ph.url} width={160} className="aspect-[3/4] w-full text-lg" />
               <div className="flex items-center justify-between gap-1">
                 {i === 0 ? (
                   <span className="text-xs font-bold text-accent-ink">Profile picture</span>

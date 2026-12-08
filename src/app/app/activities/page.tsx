@@ -18,6 +18,7 @@ import { ActivitiesQuery } from "@/graphql/documents/connect";
 import { EventCitiesQuery, PublicEventsQuery } from "@/graphql/documents/events";
 import type { ActivityIntention, PublicEventCardFieldsFragment } from "@/graphql/generated/graphql";
 import { cn } from "@/lib/utils";
+import { sized } from "@/lib/media";
 
 type When = "any" | "today" | "weekend" | "month";
 const DAY = 86_400_000;
@@ -328,7 +329,7 @@ export default function ActivitiesPage() {
                         <span className={cn("grid size-12 shrink-0 place-items-center overflow-hidden rounded-xl bg-accent-soft text-accent-ink")}>
                           {a.imageUrl ? (
                             // eslint-disable-next-line @next/next/no-img-element -- signed, private media URLs aren't compatible with the image optimiser
-                            <img src={a.imageUrl} alt="" className="size-full object-cover" />
+                            <img src={sized(a.imageUrl, 160)} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
                           ) : (
                             <Icon name={a.category.icon} className="size-5" />
                           )}

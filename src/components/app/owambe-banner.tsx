@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { motion, useReducedMotion, MotionConfig } from "motion/react";
 import { Loader2, PartyPopper } from "lucide-react";
 import Link from "next/link";
 import { useEffect } from "react";
@@ -15,7 +15,7 @@ import { countdown, useNow } from "@/lib/use-now";
 const DROPS = Array.from({ length: 14 }, (_, i) => ({ left: (i * 29 + 5) % 100, delay: (i % 7) * 0.45, size: 1.1 + ((i * 3) % 4) * 0.35 }));
 
 /** Every Saturday 8pm to 9pm (Nigerian time): a countdown all week, then cash rain, a free bonus and live leaderboards. */
-export function OwambeBanner() {
+function OwambeBannerInner() {
   const reduce = useReducedMotion();
   const now = useNow(1000);
   const [{ data }, refetch] = useQuery({ query: OwambeQuery, requestPolicy: "cache-and-network" });
@@ -79,5 +79,14 @@ export function OwambeBanner() {
         ) : null}
       </div>
     </section>
+  );
+}
+
+/** Honours the device's "reduce motion" setting. */
+export function OwambeBanner() {
+  return (
+    <MotionConfig reducedMotion="user">
+      <OwambeBannerInner />
+    </MotionConfig>
   );
 }

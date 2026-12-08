@@ -126,7 +126,7 @@ export default function ChemistrySessionPage() {
           {s.partner.revealed && s.partner.profile ? (
             <div className="rounded-[var(--radius-card)] border border-ink/8 p-4">
               <div className="flex items-center gap-4">
-                <ProfileArt seed={s.partner.profile.avatarSeed} name={s.partner.profile.displayName} photoUrl={s.partner.profile.photos[0]?.url} className="size-20 text-xl" />
+                <ProfileArt seed={s.partner.profile.avatarSeed} name={s.partner.profile.displayName} photoUrl={s.partner.profile.photos[0]?.url} className="size-20 text-xl" width={80} />
                 <div>
                   <p className="font-display text-xl font-bold text-ink">
                     {s.partner.profile.displayName}

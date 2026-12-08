@@ -162,7 +162,7 @@ export default function HomePage() {
           </button>
         </div>
         <div className="min-w-0 flex-1 basis-44">
-          <h1 className="font-display text-2xl font-extrabold text-ink sm:text-3xl">
+          <h1 className="page-title">
             {greeting()}, {me.profile?.displayName} <VerifiedTick verified={me.profile?.isPhotoVerified} />
           </h1>
           <p className="text-ink-muted">
