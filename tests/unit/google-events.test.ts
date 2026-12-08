@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseEventWhen, toNormalized } from "@/server/services/events/googleEvents";
+import { eventbriteCities, eventbriteToNormalized } from "@/server/services/events/eventbrite";
 
 // 8 December 2026, 10:00 in Lagos.
 const NOW = new Date("2026-12-08T09:00:00Z");
@@ -52,5 +53,42 @@ describe("Google Events listings", () => {
     )!;
     expect(e).toMatchObject({ provider: "GOOGLE_EVENTS", city: "Lagos", venueName: "Eko Convention Centre", areaLabel: "Victoria Island, Lagos", categorySlug: "concerts", ticketUrl: "https://tix.africa/e/1", organiserName: "tix.africa" });
     expect(toNormalized({ title: "Old show", date: { when: "Dec 1, 7 PM" } }, { name: "Lagos", state: "Lagos" }, NOW)).toBeNull();
+  });
+});
+
+describe("Eventbrite listings", () => {
+  it("reads date, time, naira price and category, and skips online or past events", () => {
+    const e = eventbriteToNormalized(
+      {
+        title: "Lagos Tech Mixer",
+        link: "https://www.eventbrite.com/e/lagos-tech-mixer-tickets-123",
+        event_id: "123",
+        start_date: "2026-12-19",
+        start_time: "18:30",
+        end_time: "21:00",
+        address: ["Landmark Centre", "Victoria Island, Lagos"],
+        venue: { name: "Landmark Centre" },
+        price: "5,000.00 NGN",
+        extracted_price: 5000,
+        currency: "NGN",
+        category: "Science & Technology",
+      },
+      { name: "Lagos", state: "Lagos" },
+      NOW,
+    )!;
+    expect(e).toMatchObject({ provider: "EVENTBRITE", providerEventId: "123", venueName: "Landmark Centre", categorySlug: "networking", priceKobo: 500_000, isFree: null });
+    expect(e.startsAt.toISOString()).toBe(lagos("2026-12-19T18:30:00"));
+    expect(e.endsAt!.toISOString()).toBe(lagos("2026-12-19T21:00:00"));
+    expect(eventbriteToNormalized({ title: "Webinar", online: true, start_date: "2026-12-19" }, { name: "Lagos", state: "Lagos" }, NOW)).toBeNull();
+    expect(eventbriteToNormalized({ title: "Old", start_date: "2026-12-01" }, { name: "Lagos", state: "Lagos" }, NOW)).toBeNull();
+    expect(eventbriteToNormalized({ title: "Free Yoga", start_date: "2026-12-20", price: "Free", extracted_price: 0 }, { name: "Lagos", state: "Lagos" }, NOW)).toMatchObject({ isFree: true, priceKobo: 0 });
+  });
+
+  it("searches Lagos every day and another big city in turn", () => {
+    const a = eventbriteCities(new Date("2026-12-08T09:00:00Z")).map((c) => c.name);
+    const b = eventbriteCities(new Date("2026-12-09T09:00:00Z")).map((c) => c.name);
+    expect(a[0]).toBe("Lagos");
+    expect(b[0]).toBe("Lagos");
+    expect(a[1]).not.toBe(b[1]);
   });
 });

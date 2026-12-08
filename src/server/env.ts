@@ -44,7 +44,7 @@ const schema = z.object({
 
   SERPAPI_API_KEY: optionalString,
   EVENTS_SYNC_HOURS: z.coerce.number().min(1).max(168).default(24),
-  EVENTS_CITIES_PER_RUN: z.coerce.number().int().min(1).max(60).default(8),
+  EVENTS_CITIES_PER_RUN: z.coerce.number().int().min(1).max(60).default(6),
 
   PAYSTACK_SECRET_KEY: optionalString,
 

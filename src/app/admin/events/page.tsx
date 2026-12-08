@@ -5,7 +5,6 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { useMutation, useQuery } from "urql";
 import { PageHeader } from "@/components/app/common";
-import { useShell } from "@/components/app/shell";
 import { Button } from "@/components/ui/button";
 import { Badge, Card, CardBody, CardHeader, EmptyState, ErrorNotice, Field, Input, NativeSelect, Skeleton, Textarea } from "@/components/ui/primitives";
 import { errorMessage } from "@/graphql/client";
@@ -22,9 +21,9 @@ import { formatDateTime, timeAgo } from "@/lib/utils";
 const EMPTY = { title: "", description: "", categoryId: "", imageUrl: "", date: "", time: "18:00", city: "", state: "", venueName: "", free: false, price: "", eventUrl: "", ticketUrl: "", organiserName: "" };
 
 export default function AdminEventsPage() {
-  const { viewer } = useShell();
-  const isAdmin = viewer.role === "ADMIN";
+  // Admin pages sit outside the member app, so the role comes with the page's own query.
   const [{ data, fetching, error }, refetch] = useQuery({ query: AdminEventsPageQuery, requestPolicy: "cache-and-network" });
+  const isAdmin = data?.me?.role === "ADMIN";
   const [createState, create] = useMutation(AdminCreateExternalEventMutation);
   const [, setHidden] = useMutation(AdminSetEventHiddenMutation);
   const [syncState, runSync] = useMutation(AdminRunEventSyncMutation);

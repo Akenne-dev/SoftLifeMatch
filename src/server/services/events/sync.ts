@@ -2,6 +2,7 @@ import "server-only";
 import type { Database, Queryable } from "@/server/db";
 import { reportError } from "../observability";
 import { cleanEvent, type CleanEvent } from "./sanitize";
+import { eventbriteProvider } from "./eventbrite";
 import { googleEventsProvider } from "./googleEvents";
 import type { EventProvider, NormalizedEvent } from "./types";
 
@@ -10,7 +11,7 @@ import type { EventProvider, NormalizedEvent } from "./types";
  * AllEvents does not publish API documentation: access, endpoints and terms come from a written agreement
  * (see docs/EVENTS.md), so nothing here pretends to call it. Staff add events by hand until one is connected.
  */
-export const PROVIDERS: EventProvider[] = [googleEventsProvider];
+export const PROVIDERS: EventProvider[] = [googleEventsProvider, eventbriteProvider];
 
 /** Inserts or updates one validated event. Returns true if a row was written. Duplicates are never created. */
 export async function upsertEvent(q: Queryable, e: CleanEvent, opts: { createdBy?: string | null } = {}): Promise<boolean> {
@@ -94,10 +95,11 @@ export async function nextCities(db: Database, perRun: number): Promise<City[]> 
 /**
  * Called by the frequent scheduled job: syncs when the last successful run of any configured provider
  * is older than EVENTS_SYNC_HOURS (a day by default), covering EVENTS_CITIES_PER_RUN cities (8 by default).
- * With one search per city that is about 240 searches a month, inside SerpApi's free 250.
+ * Google: one search per city, 6 cities a run (180 a month). Eventbrite: two searches a run (60 a month).
+ * About 240 a month together, inside SerpApi's free 250.
  */
 let syncing = false;
-export async function maybeSyncEvents(db: Database, everyHours: number, providers: EventProvider[] = PROVIDERS, perRun = 8): Promise<number | null> {
+export async function maybeSyncEvents(db: Database, everyHours: number, providers: EventProvider[] = PROVIDERS, perRun = 6): Promise<number | null> {
   const live = providers.filter((p) => p.configured());
   if (!live.length || syncing) return null;
   const last = await db.asService((q) =>

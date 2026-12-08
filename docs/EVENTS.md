@@ -10,9 +10,12 @@ notifications and moderation.
 * **Google Events (via SerpApi)** lists real public events in every state: the 36 state capitals, Abuja and a few
   big cities (`event_cities`). Set `SERPAPI_API_KEY` on Render (free account at https://serpapi.com: 250 searches a
   month). Each run makes one search per city ("Events in <city>, <state>, Nigeria") for `EVENTS_CITIES_PER_RUN` cities
-  (8 by default): Lagos, Ibadan and Abuja every run, the rest in turn, so every state refreshes about once a week.
+  (6 by default): Lagos, Ibadan and Abuja every run, the rest in turn, so every state refreshes about once a week and a half.
   The scheduled job `/api/cron/activity-reminders` starts a run when the last is older than `EVENTS_SYNC_HOURS`
-  (24 by default): about 240 searches a month. On a paid plan, raise `EVENTS_CITIES_PER_RUN` to refresh more often.
+  (24 by default): about 180 searches a month.
+* **Eventbrite (via SerpApi)** uses the same key: two searches a run, Lagos every day plus Abuja, Port Harcourt,
+  Ibadan, Benin City or Enugu in turn (about 60 a month). Code: `src/server/services/events/eventbrite.ts`.
+  Together the two stay at about 240 searches a month, inside the free plan. On a paid plan, raise `EVENTS_CITIES_PER_RUN` to refresh more often.
   Admins can press **Sync now**. Each card says "Listed on Google Events" and links to the organiser's or ticket page.
   Members see city chips with counts, and under "All of Nigeria" events are grouped by city.
   Code: `src/server/services/events/googleEvents.ts`.

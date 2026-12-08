@@ -87,6 +87,10 @@ export const RemoveActivityImageMutation = graphql(`
 
 export const AdminEventsPageQuery = graphql(`
   query AdminEventsPage($after: String) {
+    me {
+      id
+      role
+    }
     adminEventSyncStatus {
       total
       hidden
