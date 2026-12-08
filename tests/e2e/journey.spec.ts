@@ -37,7 +37,7 @@ test.describe.serial("two members meet", () => {
     await logIn(phone, "zuri.e2e@example.com");
     await phone.goto("/app/profile");
     await expectLoadedImage(phone, "Photo of Zuri");
-    await expect(phone.getByRole("button", { name: "Change profile picture" })).toBeVisible();
+    await expect(phone.getByRole("link", { name: "Change profile picture" })).toBeVisible();
     await expectNoSidewaysScroll(phone);
     await phone.context().close();
   });
@@ -91,7 +91,7 @@ test.describe.serial("two members meet", () => {
     await expectLoadedImage(zuri, "Photo of Kofi");
     // Already friends: the profile says so, offers to end it, and asks for nothing else.
     const body = zuri.getByRole("main");
-    await expect(body.getByText("Friends", { exact: true }).and(body.locator("span")).filter({ visible: true })).toBeVisible();
+    await expect(body.getByText("Friends", { exact: true }).and(body.locator("span")).filter({ visible: true }).first()).toBeVisible();
     await expect(body.getByRole("button", { name: /^(Be friends|Accept friend|Interested|Like back)$/ })).toHaveCount(0);
     await body.getByRole("button", { name: "Unfriend" }).click();
     await expect(zuri.getByRole("dialog", { name: "Unfriend Kofi?" })).toBeVisible();
@@ -164,7 +164,9 @@ test.describe.serial("two members meet", () => {
     await zuri.goto("/app/profile");
     const steps = zuri.getByRole("list", { name: "Next steps" });
     await steps.getByRole("link", { name: "Share how you like to communicate" }).click();
-    await expect(zuri.locator("#about")).toBeInViewport();
+    await expect(zuri.locator("#preferences")).toBeInViewport();
+    await zuri.getByRole("tab", { name: "Basics" }).click();
+    await expect(zuri.locator("#about")).toBeVisible();
     await zuri.getByLabel("Work", { exact: true }).fill("");
     await zuri.getByLabel("Work", { exact: true }).pressSequentially("designer");
     await expect(zuri.getByLabel("Work", { exact: true })).toHaveValue("Designer");
@@ -183,6 +185,8 @@ test.describe.serial("two members meet", () => {
 
   test("each profile section says whether it is saved, and details carry icons", async () => {
     await zuri.goto("/app/profile");
+    await zuri.getByRole("button", { name: "Edit profile" }).click();
+    await zuri.getByRole("tab", { name: "Prompts" }).click();
     const prompts = zuri.locator("#prompts");
     await expect(prompts.getByRole("button", { name: "Saved", exact: true })).toBeDisabled();
     const first = prompts.getByRole("textbox").first();
@@ -193,7 +197,7 @@ test.describe.serial("two members meet", () => {
     await expect(prompts.getByRole("button", { name: "Saved", exact: true })).toBeDisabled();
     await zuri.getByRole("main").getByRole("link", { name: "Preview" }).click();
     await zuri.waitForURL(/\/app\/profile\/[0-9a-f-]{36}$/);
-    await expect(zuri.getByRole("main").locator("dl:visible", { hasText: "Connection energy" })).toContainText("Intention:Slow dating");
+    await expect(zuri.getByRole("region", { name: "What I'm looking for" })).toContainText("Slow dating");
     for (const detail of ["Lagos", "Woman", "Designer"]) {
       await expect(zuri.getByRole("main").locator("span:visible", { hasText: new RegExp(`^\\s*${detail}$`) }).first().locator("svg")).toBeVisible();
     }
@@ -201,6 +205,7 @@ test.describe.serial("two members meet", () => {
 
   test("several photos can be chosen at once, up to six", async () => {
     await zuri.goto("/app/profile");
+    await zuri.getByRole("main").getByRole("link", { name: "Add photos" }).click();
     const photos = zuri.locator("#photos");
     const remove = photos.getByRole("button", { name: "Remove photo" });
     await expect(remove).toHaveCount(1);
@@ -212,6 +217,34 @@ test.describe.serial("two members meet", () => {
     await expect(remove).toHaveCount(6, { timeout: 20000 });
     await expect(photos.getByRole("button", { name: "Change profile picture" })).toBeDisabled();
     await expect(photos.getByRole("button", { name: "Add photos" })).toHaveCount(0);
+  });
+
+  test("the profile looks right on a computer and a phone, in view, preview and edit", async ({ browser }) => {
+    await zuri.goto("/app/profile");
+    await expect(zuri.getByRole("heading", { name: "Zuri" })).toBeVisible();
+    await expectLoadedImage(zuri, "Photo of Zuri");
+    await zuri.screenshot({ path: "test-results/profile-desktop.png", fullPage: true });
+    await zuri.getByRole("main").getByRole("link", { name: "Preview" }).click();
+    await zuri.waitForURL(/\/app\/profile\/[0-9a-f-]{36}$/);
+    await expectLoadedImage(zuri, "Photo of Zuri");
+    await zuri.screenshot({ path: "test-results/profile-preview-desktop.png", fullPage: true });
+    await kofi.goto(zuri.url());
+    await expect(kofi.getByRole("heading", { name: "Zuri" })).toBeVisible();
+    await kofi.screenshot({ path: "test-results/profile-other-desktop.png", fullPage: true });
+
+    const phone = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
+    await logIn(phone, "zuri.e2e@example.com");
+    await phone.goto("/app/profile");
+    await expectLoadedImage(phone, "Photo of Zuri");
+    await expectNoSidewaysScroll(phone);
+    await phone.screenshot({ path: "test-results/profile-phone.png", fullPage: true });
+    await phone.getByRole("button", { name: "Show About me" }).click();
+    await expect(phone.getByRole("region", { name: "About me" })).toContainText("Hello from me");
+    await phone.getByRole("button", { name: "Edit profile" }).click();
+    await expect(phone.getByLabel("Display name")).toBeVisible();
+    await expectNoSidewaysScroll(phone);
+    await phone.screenshot({ path: "test-results/profile-edit-phone.png", fullPage: true });
+    await phone.context().close();
   });
 
   test("an answered Vibe Check folds away and can still be changed", async () => {

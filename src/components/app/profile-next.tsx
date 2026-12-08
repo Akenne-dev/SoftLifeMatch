@@ -3,13 +3,13 @@ import Link from "next/link";
 
 /** Where each unfinished profile step is completed (the labels come from the server). */
 const WHERE: Record<string, string> = {
-  "Add a photo": "/app/profile#photos",
-  "Write a short bio": "/app/profile#about",
-  "Pick at least 3 interests": "/app/profile#interests",
-  "Share what you're looking for": "/app/profile#intentions",
-  "Answer 2 profile prompts": "/app/profile#prompts",
-  "Add your city": "/app/profile#about",
-  "Share how you like to communicate": "/app/profile#about",
+  "Add a photo": "/app/profile?edit=photos#photos",
+  "Write a short bio": "/app/profile?edit=basics#about",
+  "Pick at least 3 interests": "/app/profile?edit=interests#interests",
+  "Share what you're looking for": "/app/profile?edit=preferences#intentions",
+  "Answer 2 profile prompts": "/app/profile?edit=prompts#prompts",
+  "Add your city": "/app/profile?edit=basics#about",
+  "Share how you like to communicate": "/app/profile?edit=preferences#preferences",
   "Discover your Love DNA": "/app/love-dna",
 };
 

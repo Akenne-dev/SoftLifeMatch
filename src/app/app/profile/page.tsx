@@ -1,24 +1,21 @@
 "use client";
 
-import { Bot, Eye, Flag, Loader2, Smile, Trophy } from "lucide-react";
+import { ArrowLeft, Bot, Eye, Flag, Loader2, Pencil, Smile, Trophy } from "lucide-react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { useMutation, useQuery } from "urql";
-import { PageHeader, VerifiedTick } from "@/components/app/common";
 import { GetVerifiedCard } from "@/components/app/get-verified";
 import { VoiceHelloCard } from "@/components/app/voice-hello";
-import { Vouches } from "@/components/app/vouches";
 import { CityField, CountryField } from "@/components/app/location-fields";
 import { PhotoManager } from "@/components/app/photo-manager";
 import { PhotoStrikesNotice } from "@/components/app/photo-strikes";
-import { ProfileNext } from "@/components/app/profile-next";
-import { ProfileTotals } from "@/components/app/profile-totals";
+import { ProfileShowcase } from "@/components/app/profile-showcase";
 import { SaveRow } from "@/components/app/save-row";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
-import { Badge, Card, CardBody, CardHeader, Chip, ErrorNotice, Field, Input, NativeSelect, Progress, Skeleton, Tabs, TabsContent, TabsList, TabsTrigger, Textarea } from "@/components/ui/primitives";
+import { Badge, Card, CardBody, CardHeader, Chip, ErrorNotice, Field, Input, NativeSelect, Progress, Skeleton, Textarea } from "@/components/ui/primitives";
 import { errorMessage } from "@/graphql/client";
 import {
   GenerateBioMutation,
@@ -47,6 +44,16 @@ import {
 } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
+const EDIT_TABS = [
+  { key: "basics", label: "Basics" },
+  { key: "photos", label: "Photos" },
+  { key: "preferences", label: "Preferences" },
+  { key: "interests", label: "Interests" },
+  { key: "prompts", label: "Prompts" },
+  { key: "achievements", label: "Achievements" },
+  { key: "compliments", label: "Compliments" },
+] as const;
+
 export default function MyProfilePage() {
   const [{ data, fetching, error }, refetch] = useQuery({ query: MyProfileQuery });
   if (error && !data) return <ErrorNotice message={errorMessage(error)} onRetry={() => refetch()} />;
@@ -71,9 +78,13 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
   const [bioState, genBio] = useMutation(GenerateBioMutation);
   const [, hideCompliment] = useMutation(HideComplimentMutation);
   const [bioIdeas, setBioIdeas] = useState<string[]>([]);
-  // Notifications deep-link here with ?tab=compliments.
-  const requestedTab = useSearchParams().get("tab");
-  const [tab, setTab] = useState(requestedTab === "compliments" || requestedTab === "achievements" ? requestedTab : "edit");
+  // The open editor tab lives in the address (?edit=photos), so links and the back button work.
+  // Older links used ?tab=compliments.
+  const params = useSearchParams();
+  const router = useRouter();
+  const legacy = params.get("tab");
+  const tab = params.get("edit") ?? (legacy === "compliments" || legacy === "achievements" ? legacy : null);
+  const openTab = (t: string | null) => router.replace(t ? `/app/profile?edit=${t}` : "/app/profile", { scroll: false });
   const [form, setForm] = useState(() => ({
     displayName: p.displayName,
     bio: p.bio ?? "",
@@ -118,7 +129,7 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
   // Arriving from a "next step" link: bring that section into view once it exists.
   useEffect(() => {
     if (window.location.hash) document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ block: "start" });
-  }, []);
+  }, [tab]);
 
   const toggle = <T,>(list: T[], item: T, max = Number.POSITIVE_INFINITY) => (list.includes(item) ? list.filter((x) => x !== item) : list.length >= max ? list : [...list, item]);
 
@@ -149,54 +160,67 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
     }
   }
 
+  if (!tab) {
+    return (
+      <div className="space-y-4">
+        {!p.isPhotoVerified ? <GetVerifiedCard compact /> : null}
+        <ProfileShowcase
+          p={p}
+          editHref={(t) => `/app/profile?edit=${t}`}
+          completion={completion.percent < 100 ? completion : undefined}
+          onChanged={refetch}
+          actions={
+            <div className="flex flex-col gap-2 sm:flex-row lg:flex-col">
+              <Button variant="accent" className="w-full rounded-full" onClick={() => openTab("basics")}>
+                <Pencil /> Edit profile
+              </Button>
+              <Button asChild variant="outline" className="w-full rounded-full">
+                <Link href={`/app/profile/${p.id}`}>
+                  <Eye /> Preview
+                </Link>
+              </Button>
+            </div>
+          }
+        />
+      </div>
+    );
+  }
+
   return (
-    <div className="space-y-6">
-      <PageHeader
-        eyebrow="Your profile"
-        title={<>{p.displayName} <VerifiedTick verified={p.isPhotoVerified} /></>}
-        description="Choose what you share. Your email, phone, birthday and exact location are never shown."
-        actions={
-          <Button asChild variant="outline">
-            <Link href={`/app/profile/${p.id}`}>
-              <Eye /> Preview
-            </Link>
-          </Button>
-        }
-      />
-      {completion.percent < 100 ? (
-        <Card className="space-y-3 p-5">
-          <div className="flex flex-wrap items-center gap-3">
-            <p className="font-display font-bold text-ink">{completion.percent}% complete</p>
-          </div>
-          <Progress value={completion.percent} label="Profile completion" />
-          <ProfileNext missing={completion.missing} />
-        </Card>
-      ) : null}
-      {!p.isPhotoVerified ? <GetVerifiedCard compact /> : null}
+    <div className="mx-auto max-w-3xl space-y-5">
+      <header className="flex items-center gap-3">
+        <button type="button" aria-label="Back to your profile" onClick={() => openTab(null)} className="grid size-10 place-items-center rounded-full text-ink hover:bg-ink/5">
+          <ArrowLeft className="size-6" />
+        </button>
+        <h1 className="flex-1 font-display text-2xl font-extrabold text-ink sm:text-3xl">Edit profile</h1>
+        <Button asChild variant="outline" size="sm" className="rounded-full">
+          <Link href={`/app/profile/${p.id}`}>
+            <Eye /> Preview
+          </Link>
+        </Button>
+      </header>
+      <div role="tablist" aria-label="Profile sections" className="flex flex-wrap gap-2">
+        {EDIT_TABS.map((t) => (
+          <button
+            key={t.key}
+            type="button"
+            role="tab"
+            aria-selected={tab === t.key}
+            onClick={() => openTab(t.key)}
+            className={cn(
+              "h-10 rounded-full border px-5 text-sm font-semibold transition",
+              tab === t.key ? "border-accent-strong bg-accent-strong text-white shadow-soft" : "border-ink/15 bg-surface/70 text-ink hover:border-accent-strong/50",
+            )}
+          >
+            {t.key === "compliments" ? `Compliments (${data.myCompliments.length})` : t.label}
+          </button>
+        ))}
+      </div>
 
-      <VoiceHelloCard url={p.voiceIntroUrl} onChanged={refetch} />
-      <Vouches vouches={p.vouches} name={p.displayName} subjectId={p.id} isMe canVouch={false} onChanged={refetch} />
-
-      <ProfileTotals likes={p.likeCount} gifts={p.giftsReceivedCount} />
-
-      <Tabs value={tab} onValueChange={setTab}>
-        <TabsList>
-          <TabsTrigger value="edit">Edit</TabsTrigger>
-          <TabsTrigger value="achievements">Achievements</TabsTrigger>
-          <TabsTrigger value="compliments">Compliments ({data.myCompliments.length})</TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="edit" className="mt-5 space-y-6">
-          <PhotoStrikesNotice />
-          <Card id="photos">
-            <CardHeader title="Photos" description="Your profile picture and up to 5 more; you can choose several at once. JPG, PNG or WebP. Photos can be reported and removed by moderators." />
-            <CardBody>
-              <PhotoManager photos={p.photos} name={p.displayName} seed={p.avatarSeed} onChanged={refetch} />
-            </CardBody>
-          </Card>
-
+      {tab === "basics" ? (
+        <>
           <Card id="about">
-            <CardHeader title="About you" />
+            <CardHeader title="Basic details" description="Your core info helps people get to know you." />
             <CardBody className="space-y-4">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field label="Display name">{(f) => <Input {...f} maxLength={40} value={form.displayName} onChange={(e) => setForm({ ...form, displayName: e.target.value })} />}</Field>
@@ -244,6 +268,62 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
                   </div>
                 ) : null}
               </div>
+              <SaveRow dirty={dirty("basics")} saving={saveState.fetching} onSave={saveBasics} />
+            </CardBody>
+          </Card>
+        </>
+      ) : null}
+      {tab === "photos" ? (
+        <>
+          <PhotoStrikesNotice />
+          <Card id="photos">
+            <CardHeader title="Photos" description="Your profile picture and up to 5 more; you can choose several at once. JPG, PNG or WebP. Photos can be reported and removed by moderators." />
+            <CardBody>
+              <PhotoManager photos={p.photos} name={p.displayName} seed={p.avatarSeed} onChanged={refetch} />
+            </CardBody>
+          </Card>
+          <VoiceHelloCard url={p.voiceIntroUrl} onChanged={refetch} />
+        </>
+      ) : null}
+      {tab === "preferences" ? (
+        <>
+          <Card id="intentions">
+            <CardHeader title="Intention & connection" description="What you're looking for is shown on your profile, so people know your intention up front." />
+            <CardBody className="space-y-4">
+              <div className="flex flex-wrap gap-2">
+                {INTENTIONS.map((i) => (
+                  <Chip key={i} selected={intentions.includes(i)} onClick={() => setIntentionList([i])}>
+                    {INTENTION_INFO[i].label}
+                  </Chip>
+                ))}
+              </div>
+              <p className="text-sm font-semibold text-ink">Connection energy (pick one)</p>
+              <div className="flex flex-wrap gap-2">
+                {ENERGY_LEVELS.map((e) => (
+                  <Chip key={e.level} selected={energy.includes(e.level)} onClick={() => setEnergy([e.level])} title={e.description}>
+                    {e.level}. {e.label}
+                  </Chip>
+                ))}
+              </div>
+              <SaveRow
+                label="Save intention"
+                dirty={dirty("intention")}
+                saving={intentState.fetching}
+                blocked={intentions.length === 0 ? "Choose what you're looking for to save." : null}
+                onSave={async () => {
+                  const res = await setIntentions({ intentions, energyLevels: energy });
+                  if (res.error) toast.error(errorMessage(res.error));
+                  else {
+                    markSaved("intention");
+                    toast.success("Intention updated");
+                  }
+                }}
+              />
+            </CardBody>
+          </Card>
+          <Card id="preferences">
+            <CardHeader title="Lifestyle & preferences" description="How you like to connect, what you value and how you live." />
+            <CardBody className="space-y-4">
               <Field label="Preferred way to keep in touch">
                 {(f) => (
                   <NativeSelect {...f} value={form.communicationStyle} onChange={(e) => setForm({ ...form, communicationStyle: e.target.value as CommunicationStyle | "" })}>
@@ -293,42 +373,10 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
               <SaveRow dirty={dirty("basics")} saving={saveState.fetching} onSave={saveBasics} />
             </CardBody>
           </Card>
-
-          <Card id="intentions">
-            <CardHeader title="What you're looking for" description="Choose one. It's shown on your profile so people know your intention up front." />
-            <CardBody className="space-y-4">
-              <div className="flex flex-wrap gap-2">
-                {INTENTIONS.map((i) => (
-                  <Chip key={i} selected={intentions.includes(i)} onClick={() => setIntentionList([i])}>
-                    {INTENTION_INFO[i].label}
-                  </Chip>
-                ))}
-              </div>
-              <p className="text-sm font-semibold text-ink">Connection energy (pick one)</p>
-              <div className="flex flex-wrap gap-2">
-                {ENERGY_LEVELS.map((e) => (
-                  <Chip key={e.level} selected={energy.includes(e.level)} onClick={() => setEnergy([e.level])} title={e.description}>
-                    {e.level}. {e.label}
-                  </Chip>
-                ))}
-              </div>
-              <SaveRow
-                label="Save intention"
-                dirty={dirty("intention")}
-                saving={intentState.fetching}
-                blocked={intentions.length === 0 ? "Choose what you're looking for to save." : null}
-                onSave={async () => {
-                  const res = await setIntentions({ intentions, energyLevels: energy });
-                  if (res.error) toast.error(errorMessage(res.error));
-                  else {
-                    markSaved("intention");
-                    toast.success("Intention updated");
-                  }
-                }}
-              />
-            </CardBody>
-          </Card>
-
+        </>
+      ) : null}
+      {tab === "interests" ? (
+        <>
           <Card id="interests">
             <CardHeader title="Interests" description={`${interestIds.length} selected. Up to ${MAX_INTERESTS_PER_TOPIC} in each topic, at least ${MIN_INTERESTS} altogether.`} />
             <CardBody className="space-y-4">
@@ -365,7 +413,10 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
               />
             </CardBody>
           </Card>
-
+        </>
+      ) : null}
+      {tab === "prompts" ? (
+        <>
           <Card id="prompts">
             <CardHeader title="Prompts" description="Answer as many as you like." />
             <CardBody className="space-y-3">
@@ -391,9 +442,11 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
               />
             </CardBody>
           </Card>
-        </TabsContent>
+        </>
+      ) : null}
 
-        <TabsContent value="achievements" className="mt-5">
+        {tab === "achievements" ? (
+        <div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {data.myAchievements.map((a) => (
               <Card key={a.key} className={cn("p-4", !a.earned && "opacity-80")}>
@@ -414,9 +467,11 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
           <p className="mt-4 flex items-center gap-2 text-sm text-ink-muted">
             <Trophy className="size-4" /> Achievements are just for fun. They never unlock access to people.
           </p>
-        </TabsContent>
+        </div>
+        ) : null}
 
-        <TabsContent value="compliments" className="mt-5">
+        {tab === "compliments" ? (
+        <div>
           {data.myCompliments.length ? (
             <ul className="space-y-2">
               {data.myCompliments.map((c) => (
@@ -437,8 +492,8 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
           ) : (
             <p className="text-sm text-ink-muted">No compliments yet. They&apos;re anonymous to you, but not to our safety team.</p>
           )}
-        </TabsContent>
-      </Tabs>
+        </div>
+        ) : null}
     </div>
   );
 }
