@@ -128,7 +128,7 @@ type Documents = {
     "\n  mutation CreateCheckout($planCode: PlanCode!) {\n    createCheckout(planCode: $planCode) {\n      authorizationUrl\n      reference\n    }\n  }\n": typeof types.CreateCheckoutDocument,
     "\n  fragment PublicEventCardFields on PublicEvent {\n    id\n    title\n    imageUrl\n    startsAt\n    endsAt\n    city\n    state\n    venueName\n    areaLabel\n    isFree\n    priceLabel\n    eventUrl\n    ticketUrl\n    organiserName\n    sourceLabel\n    planCount\n    category {\n      id\n      name\n      icon\n      tone\n    }\n  }\n": typeof types.PublicEventCardFieldsFragmentDoc,
     "\n  query PublicEvents($filter: PublicEventFilter, $after: String) {\n    publicEvents(filter: $filter, first: 12, after: $after) {\n      nodes {\n        ...PublicEventCardFields\n      }\n      pageInfo {\n        hasNextPage\n        endCursor\n      }\n    }\n  }\n": typeof types.PublicEventsDocument,
-    "\n  query EventCities {\n    eventCities {\n      slug\n      name\n      state\n      active\n    }\n  }\n": typeof types.EventCitiesDocument,
+    "\n  query EventCities {\n    eventCities {\n      slug\n      name\n      state\n      active\n      upcomingCount\n    }\n  }\n": typeof types.EventCitiesDocument,
     "\n  query PublicEventDetail($id: ID!) {\n    publicEvent(id: $id) {\n      ...PublicEventCardFields\n      description\n      status\n      hidden\n      plans {\n        ...ActivityCardFields\n      }\n    }\n  }\n": typeof types.PublicEventDetailDocument,
     "\n  mutation SetActivityImage($activityId: ID!, $uploadToken: String!) {\n    setActivityImage(activityId: $activityId, uploadToken: $uploadToken) {\n      id\n      imageUrl\n    }\n  }\n": typeof types.SetActivityImageDocument,
     "\n  mutation RemoveActivityImage($activityId: ID!) {\n    removeActivityImage(activityId: $activityId) {\n      id\n      imageUrl\n    }\n  }\n": typeof types.RemoveActivityImageDocument,
@@ -335,7 +335,7 @@ const documents: Documents = {
     "\n  mutation CreateCheckout($planCode: PlanCode!) {\n    createCheckout(planCode: $planCode) {\n      authorizationUrl\n      reference\n    }\n  }\n": types.CreateCheckoutDocument,
     "\n  fragment PublicEventCardFields on PublicEvent {\n    id\n    title\n    imageUrl\n    startsAt\n    endsAt\n    city\n    state\n    venueName\n    areaLabel\n    isFree\n    priceLabel\n    eventUrl\n    ticketUrl\n    organiserName\n    sourceLabel\n    planCount\n    category {\n      id\n      name\n      icon\n      tone\n    }\n  }\n": types.PublicEventCardFieldsFragmentDoc,
     "\n  query PublicEvents($filter: PublicEventFilter, $after: String) {\n    publicEvents(filter: $filter, first: 12, after: $after) {\n      nodes {\n        ...PublicEventCardFields\n      }\n      pageInfo {\n        hasNextPage\n        endCursor\n      }\n    }\n  }\n": types.PublicEventsDocument,
-    "\n  query EventCities {\n    eventCities {\n      slug\n      name\n      state\n      active\n    }\n  }\n": types.EventCitiesDocument,
+    "\n  query EventCities {\n    eventCities {\n      slug\n      name\n      state\n      active\n      upcomingCount\n    }\n  }\n": types.EventCitiesDocument,
     "\n  query PublicEventDetail($id: ID!) {\n    publicEvent(id: $id) {\n      ...PublicEventCardFields\n      description\n      status\n      hidden\n      plans {\n        ...ActivityCardFields\n      }\n    }\n  }\n": types.PublicEventDetailDocument,
     "\n  mutation SetActivityImage($activityId: ID!, $uploadToken: String!) {\n    setActivityImage(activityId: $activityId, uploadToken: $uploadToken) {\n      id\n      imageUrl\n    }\n  }\n": types.SetActivityImageDocument,
     "\n  mutation RemoveActivityImage($activityId: ID!) {\n    removeActivityImage(activityId: $activityId) {\n      id\n      imageUrl\n    }\n  }\n": types.RemoveActivityImageDocument,
@@ -901,7 +901,7 @@ export function graphql(source: "\n  query PublicEvents($filter: PublicEventFilt
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  query EventCities {\n    eventCities {\n      slug\n      name\n      state\n      active\n    }\n  }\n"): (typeof documents)["\n  query EventCities {\n    eventCities {\n      slug\n      name\n      state\n      active\n    }\n  }\n"];
+export function graphql(source: "\n  query EventCities {\n    eventCities {\n      slug\n      name\n      state\n      active\n      upcomingCount\n    }\n  }\n"): (typeof documents)["\n  query EventCities {\n    eventCities {\n      slug\n      name\n      state\n      active\n      upcomingCount\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

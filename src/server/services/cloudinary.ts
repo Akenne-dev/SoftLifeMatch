@@ -29,8 +29,9 @@ export function signParams(params: Record<string, string>, apiSecret: string): s
   return createHash("sha1").update(payload + apiSecret).digest("hex");
 }
 
-export function deliveryUrl(config: CloudinaryConfig, objectPath: string): string {
-  const file = `softlifematch/${objectPath}`;
+/** `as` asks Cloudinary for another format (it converts audio on the fly), e.g. "mp3" so every phone can play a voice note. */
+export function deliveryUrl(config: CloudinaryConfig, objectPath: string, as?: string): string {
+  const file = `softlifematch/${as ? objectPath.replace(/\.[a-z0-9]+$/, `.${as}`) : objectPath}`;
   const signature = createHash("sha1").update(file + config.apiSecret).digest("base64url").slice(0, 8);
   return `https://res.cloudinary.com/${config.cloudName}/${resourceType(objectPath)}/authenticated/s--${signature}--/${file}`;
 }

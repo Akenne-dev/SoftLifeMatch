@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarHeart, Loader2, Plus, Search, Ticket } from "lucide-react";
+import { ArrowRight, CalendarHeart, Loader2, MapPin, Plus, Search, Ticket } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useClient, useQuery } from "urql";
@@ -86,6 +86,9 @@ function PublicEvents({ categories, myCity }: { categories: { id: string; name: 
   const weekend = range("weekend");
   const thisWeekend = when === "any" ? events.filter((e) => new Date(e.startsAt) >= new Date(weekend.from!) && new Date(e.startsAt) < new Date(weekend.to!)) : [];
   const rest = events.filter((e) => !thisWeekend.includes(e));
+  const byCity = [...events.reduce((m, e) => m.set(e.city, [...(m.get(e.city) ?? []), e]), new Map<string, PublicEventCardFieldsFragment[]>()).entries()].sort(
+    (a, b) => (cities.find((c) => c.name === b[0])?.upcomingCount ?? b[1].length) - (cities.find((c) => c.name === a[0])?.upcomingCount ?? a[1].length),
+  );
   const grid = (list: PublicEventCardFieldsFragment[]) => (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {list.map((e) => (
@@ -112,6 +115,21 @@ function PublicEvents({ categories, myCity }: { categories: { id: string; name: 
           ))}
         </NativeSelect>
       </div>
+      {cities.some((c) => c.upcomingCount > 0) ? (
+        <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none" role="group" aria-label="Events by city">
+          <Chip selected={!chosen} onClick={() => setCity("")} className="shrink-0">
+            All of Nigeria
+          </Chip>
+          {[...cities]
+            .filter((c) => c.upcomingCount > 0 || c.name === chosen)
+            .sort((a, b) => b.upcomingCount - a.upcomingCount)
+            .map((c) => (
+              <Chip key={c.slug} selected={chosen === c.name} onClick={() => setCity(c.name)} className="shrink-0">
+                <MapPin /> {c.name} <span className="opacity-70">({c.upcomingCount})</span>
+              </Chip>
+            ))}
+        </div>
+      ) : null}
       <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none" role="group" aria-label="Filter events by category">
         <Chip selected={!categoryId} onClick={() => setCategoryId(null)}>
           All
@@ -149,13 +167,32 @@ function PublicEvents({ categories, myCity }: { categories: { id: string; name: 
         />
       ) : (
         <div className="space-y-8">
-          {thisWeekend.length ? (
+          {!chosen ? (
+            // All of Nigeria: one section per city, busiest first.
+            byCity.map(([name, list]) => {
+              const total = cities.find((c) => c.name.toLowerCase() === name.toLowerCase())?.upcomingCount ?? list.length;
+              return (
+                <section key={name} aria-label={`Events in ${name}`}>
+                  <div className="mb-3 flex items-center justify-between gap-3">
+                    <SectionTitle>Events in {name}</SectionTitle>
+                    {total > Math.min(list.length, 6) ? (
+                      <Button variant="ghost" size="sm" onClick={() => setCity(name)}>
+                        See all {total} <ArrowRight />
+                      </Button>
+                    ) : null}
+                  </div>
+                  {grid(list.slice(0, 6))}
+                </section>
+              );
+            })
+          ) : null}
+          {chosen && thisWeekend.length ? (
             <div>
               <SectionTitle>Happening this weekend</SectionTitle>
               {grid(thisWeekend)}
             </div>
           ) : null}
-          {rest.length ? (
+          {chosen && rest.length ? (
             <div>
               {thisWeekend.length ? <SectionTitle>Coming up</SectionTitle> : null}
               {grid(rest)}
@@ -170,7 +207,7 @@ function PublicEvents({ categories, myCity }: { categories: { id: string; name: 
           ) : null}
         </div>
       )}
-      <p className="text-xs text-ink-muted">Events are listed by their organisers. SoftLifeMatch doesn&apos;t organise them or sell their tickets. Details can change, so check the organiser&apos;s page before you go.</p>
+      <p className="text-xs text-ink-muted">Events come from public listings (such as Google Events) and their organisers. SoftLifeMatch doesn&apos;t organise them or sell their tickets. Details can change, so check the organiser&apos;s page before you go.</p>
     </div>
   );
 }

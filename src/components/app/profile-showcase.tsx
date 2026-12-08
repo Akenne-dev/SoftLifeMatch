@@ -44,6 +44,7 @@ import { useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { useClient, useMutation } from "urql";
 import { VerifiedTick } from "@/components/app/common";
+import { CoverCropper } from "@/components/app/cover-cropper";
 import { ProfileCover } from "@/components/app/profile-cover";
 import { ProfileNext } from "@/components/app/profile-next";
 import { ProfileTotals } from "@/components/app/profile-totals";
@@ -78,26 +79,32 @@ function CoverControls({ hasCover, onChanged }: { hasCover: boolean; onChanged: 
   const [busy, setBusy] = useState(false);
   const input = useRef<HTMLInputElement>(null);
 
-  async function choose(file: File | undefined) {
-    if (!file) return;
+  const [picked, setPicked] = useState<File | null>(null);
+
+  async function upload(file: File) {
     setBusy(true);
     try {
       const token = await uploadFile(client, file, "COVER_PHOTO");
       const res = await save({ uploadToken: token });
       if (res.error) throw new Error(errorMessage(res.error));
       toast.success("Cover picture updated");
+      setPicked(null);
       onChanged();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Couldn't upload that picture.");
     } finally {
       setBusy(false);
-      if (input.current) input.current.value = "";
     }
   }
 
   return (
     <div className="absolute right-3 top-3 flex gap-2">
-      <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" aria-label="Choose a cover picture" onChange={(e) => void choose(e.target.files?.[0])} />
+      <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" aria-label="Choose a cover picture" onChange={(e) => {
+          const file = e.target.files?.[0];
+          if (file) setPicked(file);
+          e.target.value = "";
+        }} />
+      {picked ? <CoverCropper file={picked} onCancel={() => setPicked(null)} onSave={upload} /> : null}
       <button type="button" disabled={busy} onClick={() => input.current?.click()} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-black/45 px-3.5 text-xs font-semibold text-white backdrop-blur transition hover:bg-black/60 disabled:opacity-70 sm:text-sm">
         {busy ? <Loader2 className="size-4 animate-spin" /> : <Camera className="size-4" />} {hasCover ? "Change cover" : "Add cover photo"}
       </button>
@@ -258,9 +265,9 @@ export function ProfileShowcase({
         <div className="relative">
           {p.coverUrl ? (
             // eslint-disable-next-line @next/next/no-img-element -- signed, private media URLs aren't compatible with the image optimiser
-            <img src={p.coverUrl} alt={`${p.displayName}'s cover picture`} className="h-32 w-full object-cover sm:h-44 lg:h-48" />
+            <img src={p.coverUrl} alt={`${p.displayName}'s cover picture`} className="aspect-[3/1] w-full object-cover lg:aspect-[5/1]" />
           ) : (
-            <ProfileCover className="h-32 w-full sm:h-44 lg:h-48" />
+            <ProfileCover className="aspect-[3/1] w-full lg:aspect-[5/1]" />
           )}
           {own ? <CoverControls hasCover={Boolean(p.coverUrl)} onChanged={onChanged} /> : null}
         </div>
@@ -360,6 +367,11 @@ export function ProfileShowcase({
                 <>
                   <p className="-mt-1 mb-2 text-xs text-ink-muted">Hear a quick intro from {own ? "you" : p.displayName}.</p>
                   <VoicePlayer url={p.voiceIntroUrl} name={p.displayName} />
+                  {own ? (
+                    <Link href={editHref!("photos") + "#voice"} className="mt-2 inline-block text-xs font-semibold text-accent-ink hover:underline">
+                      Record again or delete it
+                    </Link>
+                  ) : null}
                 </>
               ) : (
                 <p className="text-sm text-ink-muted">

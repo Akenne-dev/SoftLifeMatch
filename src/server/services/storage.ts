@@ -189,10 +189,10 @@ export async function mediaUrl(objectPath: string | null | undefined): Promise<s
   return `/api/media/${objectPath}?t=${token}`;
 }
 
-export async function readMedia(objectPath: string): Promise<Uint8Array<ArrayBuffer>> {
+export async function readMedia(objectPath: string, as?: string): Promise<Uint8Array<ArrayBuffer>> {
   const { storageProvider, cloudinary } = env();
   if (storageProvider === "cloudinary" && cloudinary) {
-    const res = await fetch(deliveryUrl(cloudinary, objectPath));
+    const res = await fetch(deliveryUrl(cloudinary, objectPath, as));
     if (!res.ok) throw new Error(`Cloudinary download failed (${res.status})`);
     return new Uint8Array(await res.arrayBuffer());
   }

@@ -7,6 +7,16 @@ notifications and moderation.
 
 ## What is live today
 
+* **Google Events (via SerpApi)** lists real public events in every state: the 36 state capitals, Abuja and a few
+  big cities (`event_cities`). Set `SERPAPI_API_KEY` on Render (free account at https://serpapi.com: 250 searches a
+  month). Each run makes one search per city ("Events in <city>, <state>, Nigeria") for `EVENTS_CITIES_PER_RUN` cities
+  (8 by default): Lagos, Ibadan and Abuja every run, the rest in turn, so every state refreshes about once a week.
+  The scheduled job `/api/cron/activity-reminders` starts a run when the last is older than `EVENTS_SYNC_HOURS`
+  (24 by default): about 240 searches a month. On a paid plan, raise `EVENTS_CITIES_PER_RUN` to refresh more often.
+  Admins can press **Sync now**. Each card says "Listed on Google Events" and links to the organiser's or ticket page.
+  Members see city chips with counts, and under "All of Nigeria" events are grouped by city.
+  Code: `src/server/services/events/googleEvents.ts`.
+
 * Staff add events by hand at **Admin → Public events** (organiser details only, linking to the organiser's own page).
 * Hidden events disappear for members; hiding, adding and city changes are written to the audit log.
 * Supported cities live in the `event_cities` table (Lagos, Ibadan and Abuja to start). Admins add more on that page.

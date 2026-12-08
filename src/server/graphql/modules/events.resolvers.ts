@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { audit } from "@/server/services/activityLog";
 import { cleanEvent } from "@/server/services/events/sanitize";
-import { PROVIDERS, syncEvents, upsertEvent } from "@/server/services/events/sync";
+import { env } from "@/server/env";
+import { nextCities, PROVIDERS, syncEvents, upsertEvent } from "@/server/services/events/sync";
 import { requireRole, requireViewer } from "../context";
 import { badInput, guard, notFound } from "../errors";
 import type { Resolvers } from "../generated/resolvers-types";
@@ -14,6 +15,9 @@ const SELECT_EVENT = `select ${EVENT_COLUMNS} from public.external_events e`;
 /** An event still counts as upcoming until it has finished (or three hours after it began, if no end is known). */
 const UPCOMING = `coalesce(e.ends_at, e.starts_at + interval '3 hours') > now() and e.status = 'SCHEDULED'`;
 
+/** Upcoming, visible events listed in a city (used beside each city's name). */
+const CITY_COUNT = `(select count(*) from public.external_events e where lower(e.city) = lower(c.name) and not e.hidden and ${UPCOMING})::int`;
+
 function priceLabel(e: ExternalEventModel): string | null {
   if (e.is_free) return "Free entry";
   if (e.price_kobo === null || e.price_kobo === undefined) return null;
@@ -24,6 +28,7 @@ function priceLabel(e: ExternalEventModel): string | null {
 
 function sourceLabel(provider: string): string {
   if (provider === "MANUAL") return "Added by SoftLifeMatch";
+  if (provider === "GOOGLE_EVENTS") return "Listed on Google Events";
   return provider.charAt(0) + provider.slice(1).toLowerCase();
 }
 
@@ -112,7 +117,12 @@ export const eventsResolvers: Resolvers = {
     eventCities: (_p, _a, ctx) =>
       guard(async () => {
         requireViewer(ctx);
-        return ctx.db.asService((q) => q.query<{ slug: string; name: string; state: string | null; active: boolean }>(`select slug, name, state, active from public.event_cities where active order by position, name`));
+        return ctx.db.asService((q) =>
+          q.query<{ slug: string; name: string; state: string | null; active: boolean; upcomingCount: number }>(
+            `select c.slug, c.name, c.state, c.active, ${CITY_COUNT} as "upcomingCount"
+               from public.event_cities c where c.active order by c.position, c.name`,
+          ),
+        );
       }),
 
     adminExternalEvents: (_p, { first, after }, ctx) =>
@@ -154,7 +164,9 @@ export const eventsResolvers: Resolvers = {
     adminEventCities: (_p, _a, ctx) =>
       guard(async () => {
         requireRole(ctx, "MODERATOR");
-        return ctx.db.asService((q) => q.query<{ slug: string; name: string; state: string | null; active: boolean }>(`select slug, name, state, active from public.event_cities order by position, name`));
+        return ctx.db.asService((q) =>
+          q.query<{ slug: string; name: string; state: string | null; active: boolean; upcomingCount: number }>(`select c.slug, c.name, c.state, c.active, ${CITY_COUNT} as "upcomingCount" from public.event_cities c order by c.position, c.name`),
+        );
       }),
   },
 
@@ -215,7 +227,7 @@ export const eventsResolvers: Resolvers = {
       guard(async () => {
         const actor = requireRole(ctx, "ADMIN");
         enforce("checkout", actor.id);
-        const n = await syncEvents(ctx.db);
+        const n = await syncEvents(ctx.db, PROVIDERS, await nextCities(ctx.db, env().EVENTS_CITIES_PER_RUN));
         await ctx.db.asService((q) => audit(q, { actorId: actor.id, action: "events.sync_run", metadata: { upserted: n }, ip: ctx.ip }));
         return n;
       }),
@@ -228,9 +240,9 @@ export const eventsResolvers: Resolvers = {
         const slug = clean.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
         if (!slug) throw badInput("Enter a city name.");
         return ctx.db.asService(async (q) => {
-          const row = await q.one<{ slug: string; name: string; state: string | null; active: boolean }>(
+          const row = await q.one<{ slug: string; name: string; state: string | null; active: boolean; upcomingCount: number }>(
             `insert into public.event_cities (slug, name, state, position) values ($1, $2, $3, (select coalesce(max(position), 0) + 1 from public.event_cities))
-             on conflict (slug) do update set active = true returning slug, name, state, active`,
+             on conflict (slug) do update set active = true returning slug, name, state, active, 0 as "upcomingCount"`,
             [slug, clean, state?.trim().slice(0, 60) || null],
           );
           await audit(q, { actorId: actor.id, action: "events.city_added", metadata: { slug }, ip: ctx.ip });
@@ -242,7 +254,7 @@ export const eventsResolvers: Resolvers = {
       guard(async () => {
         const actor = requireRole(ctx, "ADMIN");
         return ctx.db.asService(async (q) => {
-          const row = await q.one<{ slug: string; name: string; state: string | null; active: boolean }>(`update public.event_cities set active = $2 where slug = $1 returning slug, name, state, active`, [slug, active]);
+          const row = await q.one<{ slug: string; name: string; state: string | null; active: boolean; upcomingCount: number }>(`update public.event_cities set active = $2 where slug = $1 returning slug, name, state, active, 0 as "upcomingCount"`, [slug, active]);
           if (!row) throw notFound("City");
           await audit(q, { actorId: actor.id, action: active ? "events.city_enabled" : "events.city_disabled", metadata: { slug }, ip: ctx.ip });
           return row;

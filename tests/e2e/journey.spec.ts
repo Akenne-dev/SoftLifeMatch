@@ -225,6 +225,18 @@ test.describe.serial("two members meet", () => {
     await expectLoadedImage(zuri, "Photo of Zuri");
     // A cover picture can be added like a profile picture, and every tag says what it means.
     await zuri.getByLabel("Choose a cover picture").setInputFiles("tests/e2e/fixtures/couple.jpg");
+    // It can be moved and zoomed before saving, so nothing important is cut off.
+    const crop = zuri.getByRole("dialog", { name: "Position your cover picture" });
+    await expect(crop).toBeVisible();
+    await crop.getByRole("button", { name: "Zoom in" }).click();
+    const frame = crop.getByRole("img", { name: "Cover picture preview" });
+    const box = (await frame.boundingBox())!;
+    await zuri.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await zuri.mouse.down();
+    await zuri.mouse.move(box.x + box.width / 2 - 40, box.y + box.height / 2 + 10, { steps: 4 });
+    await zuri.mouse.up();
+    await crop.getByRole("button", { name: "Save cover" }).click();
+    await expect(crop).toHaveCount(0);
     await expectLoadedImage(zuri, "Zuri's cover picture");
     await expect(zuri.getByRole("button", { name: "Change cover" })).toBeVisible();
     await expect(zuri.getByRole("main")).toContainText("Intention: Slow dating");

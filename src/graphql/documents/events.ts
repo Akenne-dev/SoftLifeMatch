@@ -48,6 +48,7 @@ export const EventCitiesQuery = graphql(`
       name
       state
       active
+      upcomingCount
     }
   }
 `);

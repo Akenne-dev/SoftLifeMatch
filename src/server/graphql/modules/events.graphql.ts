@@ -36,6 +36,8 @@ export const eventsTypeDefs = /* GraphQL */ `
     name: String!
     state: String
     active: Boolean!
+    "How many upcoming events are listed there."
+    upcomingCount: Int!
   }
 
   type EventProviderStatus {
