@@ -71,7 +71,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
           <Link href="/admin" aria-label="Admin home">
             <Logo />
           </Link>
-          <p className="mt-0 text-xs font-bold uppercase tracking-wider text-ink lg:mt-3">Trust & safety · {me.role.toLowerCase()}</p>
+          <p className="mt-0 text-[11px] font-bold uppercase tracking-[0.16em] text-ink-muted lg:mt-4">Trust &amp; safety · {me.role.toLowerCase()}</p>
         </div>
         <nav className="mt-4 flex gap-1 overflow-x-auto lg:flex-col" aria-label="Admin">
           {NAV.filter((n) => !n.adminOnly || me.role === "ADMIN").map((n) => {
@@ -79,7 +79,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
             const I = n.icon;
             const waiting = n.badge ? counts[n.badge] : 0;
             return (
-              <Link key={n.href} href={n.href} aria-current={active ? "page" : undefined} className={cn("flex shrink-0 items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold transition", active ? "bg-ink/15 text-ink" : waiting ? "bg-unread/10 text-ink hover:bg-unread/15" : "text-ink-muted hover:bg-ink/10 hover:text-ink")}>
+              <Link key={n.href} href={n.href} aria-current={active ? "page" : undefined} className={cn("flex shrink-0 items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold transition", active ? "bg-accent-soft text-accent-ink" : waiting ? "bg-unread/10 text-ink hover:bg-unread/15" : "text-ink hover:bg-ink/6")}>
                 <I className="size-4" /> {n.label}
                 {waiting ? (
                   <span aria-label={`${waiting} waiting`} className="ml-auto grid min-w-5 place-items-center rounded-full bg-unread px-1.5 text-[11px] font-bold leading-5 text-white">
