@@ -224,6 +224,43 @@ query LoveDna {
         }
       }
     }
+    myMatches(first: 50) {
+      nodes {
+        id
+        otherProfile {
+          id
+          displayName
+          avatarSeed
+          photos {
+            id
+            url
+          }
+        }
+      }
+    }
+  }
+
+query LoveDnaCompare($profileId: ID!) {
+    profile(id: $profileId) {
+      id
+      displayName
+      avatarSeed
+      photos {
+        id
+        url
+      }
+      loveDna {
+        title
+      }
+    }
+    compatibilityExplanation(profileId: $profileId) {
+      highlights
+      differences
+      sharedInterests {
+        id
+        name
+      }
+    }
   }
 
 mutation SubmitLoveDnaAnswers($answers: [LoveDnaAnswerInput!]!) {

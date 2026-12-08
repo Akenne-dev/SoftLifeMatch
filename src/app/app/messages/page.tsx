@@ -135,9 +135,9 @@ export default function MessagesPage() {
                   <div className="pointer-events-none min-w-0 flex-1">
                     <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       {other ? (
-                        <Link href={`/app/profile/${other.id}`} className="pointer-events-auto relative z-10 truncate font-display text-base font-bold text-accent-ink hover:underline sm:text-2xl">{c.title}</Link>
+                        <Link href={`/app/profile/${other.id}`} className="pointer-events-auto relative z-10 truncate font-display text-base font-bold text-ink hover:underline sm:text-lg">{c.title}</Link>
                       ) : (
-                        <span className="truncate font-display text-base font-bold text-accent-ink sm:text-2xl">{c.title}</span>
+                        <span className="truncate font-display text-base font-bold text-ink sm:text-lg">{c.title}</span>
                       )}
                       <VerifiedTick verified={other?.isPhotoVerified} className="-ml-1 sm:[&_svg]:size-5" />
                       <KindBadge c={c} />
