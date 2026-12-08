@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useMotionValue, useTransform } from "motion/react";
+import { motion, useMotionValue, useTransform, MotionConfig } from "motion/react";
 import { useRef, useSyncExternalStore, type ReactNode } from "react";
 
 const THRESHOLD = 110;
@@ -15,7 +15,7 @@ const watchWide = (change: () => void) => {
 const readWide = () => window.matchMedia(WIDE).matches;
 
 /** On narrow screens, drag a card right to like, left to pass. The buttons on the card do the same. */
-export function SwipeCard({ children, onLike, onPass, disabled }: { children: ReactNode; onLike?: () => void; onPass: () => void; disabled?: boolean }) {
+function SwipeCardInner({ children, onLike, onPass, disabled }: { children: ReactNode; onLike?: () => void; onPass: () => void; disabled?: boolean }) {
   const x = useMotionValue(0);
   const rotate = useTransform(x, [-300, 300], [-12, 12]);
   const likeOpacity = useTransform(x, [30, THRESHOLD], [0, 1]);
@@ -56,5 +56,14 @@ export function SwipeCard({ children, onLike, onPass, disabled }: { children: Re
         Pass
       </motion.span>
     </motion.div>
+  );
+}
+
+/** Honours the device's "reduce motion" setting. */
+export function SwipeCard(props: Parameters<typeof SwipeCardInner>[0]) {
+  return (
+    <MotionConfig reducedMotion="user">
+      <SwipeCardInner {...props} />
+    </MotionConfig>
   );
 }

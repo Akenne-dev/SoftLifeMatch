@@ -1,7 +1,7 @@
 "use client";
 
 import { Heart, Loader2, Send, Users } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion, MotionConfig } from "motion/react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -16,7 +16,7 @@ import { giftFitsConnection } from "@/server/domain/gifts";
 import { cn, randomId } from "@/lib/utils";
 
 /** Gift sending dialog: pick an owned gift, add a note, confirm, animate. */
-export function GiftPicker({
+function GiftPickerInner({
   open,
   onOpenChange,
   recipient,
@@ -144,5 +144,14 @@ export function GiftPicker({
         </AnimatePresence>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** Honours the device's "reduce motion" setting. */
+export function GiftPicker(props: Parameters<typeof GiftPickerInner>[0]) {
+  return (
+    <MotionConfig reducedMotion="user">
+      <GiftPickerInner {...props} />
+    </MotionConfig>
   );
 }

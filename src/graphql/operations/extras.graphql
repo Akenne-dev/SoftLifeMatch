@@ -1,0 +1,155 @@
+query Owambe {
+    owambe {
+      live
+      startsAt
+      endsAt
+      bonusAmount
+      canClaimBonus
+    }
+  }
+
+mutation ClaimOwambeBonus {
+    claimOwambeBonus
+  }
+
+query GoldenHour {
+    goldenHour {
+      revealed
+      revealAt
+      closesAt
+    }
+  }
+
+query Shop {
+    mySoftCash {
+      balance
+    }
+    shopItems {
+      key
+      name
+      description
+      priceKobo
+      priceLabel
+      purchasable
+      owned
+      equipped
+    }
+  }
+
+mutation BuyShopItem($key: String!) {
+    buyShopItem(key: $key) {
+      authorizationUrl
+      reference
+    }
+  }
+
+mutation EquipShopItem($key: String) {
+    equipShopItem(key: $key)
+  }
+
+query WeeklyWrapped {
+    weeklyWrapped {
+      name
+      streak
+      likesReceived
+      matchesMade
+      messagesSent
+      vibeAnswers
+      giftsReceived
+      dashedOut
+      dashedIn
+      title
+    }
+  }
+
+query DateSpots($city: String) {
+    dateSpots(city: $city) {
+      name
+      area
+      kind
+      note
+    }
+  }
+
+query DateBet($matchId: ID!) {
+    dateBet(matchId: $matchId) {
+      id
+      matchId
+      amount
+      status
+      proposedByMe
+      iPaid
+    }
+  }
+
+mutation ProposeDateBet($matchId: ID!, $amount: Float!) {
+    proposeDateBet(matchId: $matchId, amount: $amount) {
+      id
+      status
+    }
+  }
+
+mutation AnswerDateBet($id: ID!, $accept: Boolean!) {
+    answerDateBet(id: $id, accept: $accept) {
+      id
+      status
+      iPaid
+    }
+  }
+
+mutation WriteVouch($subjectId: ID!, $body: String!) {
+    writeVouch(subjectId: $subjectId, body: $body) {
+      id
+    }
+  }
+
+mutation RemoveVouch($id: ID!) {
+    removeVouch(id: $id)
+  }
+
+mutation SetMood($mood: String) {
+    setMood(mood: $mood)
+  }
+
+mutation SetSlowReveal($matchId: ID!, $enabled: Boolean!) {
+    setSlowReveal(matchId: $matchId, enabled: $enabled)
+  }
+
+mutation SaveVoiceIntro($uploadToken: String!) {
+    saveVoiceIntro(uploadToken: $uploadToken)
+  }
+
+mutation RemoveVoiceIntro {
+    removeVoiceIntro
+  }
+
+fragment TwoTruthsFields on TwoTruthsGame {
+    id
+    authorName
+    authorIsMe
+    statements
+    done
+    lieIndex
+    myGuess
+    guessedRight
+  }
+
+mutation StartTwoTruths($conversationId: ID!, $statements: [String!]!, $lieIndex: Int!) {
+    startTwoTruths(conversationId: $conversationId, statements: $statements, lieIndex: $lieIndex) {
+      ...TwoTruthsFields
+    }
+  }
+
+mutation GuessTwoTruths($id: ID!, $guess: Int!) {
+    guessTwoTruths(id: $id, guess: $guess) {
+      ...TwoTruthsFields
+    }
+  }
+
+mutation SaveCoverPhoto($uploadToken: String!) {
+    saveCoverPhoto(uploadToken: $uploadToken)
+  }
+
+mutation RemoveCoverPhoto {
+    removeCoverPhoto
+  }

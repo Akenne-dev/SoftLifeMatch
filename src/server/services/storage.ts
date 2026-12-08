@@ -7,6 +7,7 @@ import { env } from "@/server/env";
 import { signUploadToken, verifyUploadToken } from "@/server/auth/session";
 import { AppError, badInput } from "@/server/graphql/errors";
 import { cloudinaryExists, deleteFromCloudinary, deliveryUrl, uploadToCloudinary } from "./cloudinary";
+import { cacheForget } from "./mediaCache";
 import { reportError } from "./observability";
 
 /**
@@ -175,11 +176,14 @@ export async function confirmUpload(token: string, expectedUserId: string, purpo
   return { path: claims.path, contentType: claims.contentType };
 }
 
-/** Deterministic per-hour token so browsers can cache media URLs. */
+/** Media links stay the same for six hours, so browsers can reuse pictures they already have. */
+export const MEDIA_LINK_SECONDS = 6 * 3600;
+
+/** Deterministic token per six-hour window so browsers can cache media URLs. */
 export async function mediaUrl(objectPath: string | null | undefined): Promise<string | null> {
   if (!objectPath || objectPath.startsWith("generated:")) return null;
-  const hour = 3600;
-  const exp = (Math.floor(Date.now() / 1000 / hour) + 2) * hour;
+  const window = MEDIA_LINK_SECONDS;
+  const exp = (Math.floor(Date.now() / 1000 / window) + 2) * window;
   const token = await new SignJWT({ path: objectPath })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuer("softlifematch")
@@ -189,10 +193,17 @@ export async function mediaUrl(objectPath: string | null | undefined): Promise<s
   return `/api/media/${objectPath}?t=${token}`;
 }
 
-export async function readMedia(objectPath: string, as?: string): Promise<Uint8Array<ArrayBuffer>> {
+/** Picture widths the app asks for. Anything else is rounded up to one of these. */
+export const MEDIA_WIDTHS = [96, 160, 320, 480, 640, 960, 1280, 1920] as const;
+
+/**
+ * Reads a stored file. With `width`, Cloudinary sends a resized WebP copy instead of the original,
+ * which is far smaller for avatars and cards.
+ */
+export async function readMedia(objectPath: string, as?: string, width?: number): Promise<Uint8Array<ArrayBuffer>> {
   const { storageProvider, cloudinary } = env();
   if (storageProvider === "cloudinary" && cloudinary) {
-    const res = await fetch(deliveryUrl(cloudinary, objectPath, as));
+    const res = await fetch(width ? deliveryUrl(cloudinary, objectPath, "webp", `c_limit,w_${width},q_auto`) : deliveryUrl(cloudinary, objectPath, as));
     if (!res.ok) throw new Error(`Cloudinary download failed (${res.status})`);
     return new Uint8Array(await res.arrayBuffer());
   }
@@ -204,6 +215,7 @@ export async function deleteMedia(objectPaths: string[]): Promise<void> {
   const e = env();
   for (const objectPath of objectPaths) {
     if (!objectPath || objectPath.startsWith("generated:")) continue;
+    cacheForget(objectPath);
     try {
       if (e.storageProvider === "cloudinary" && e.cloudinary) await deleteFromCloudinary(e.cloudinary, objectPath);
       else if (e.storageProvider === "supabase") await (await supabaseAdmin()).storage.from(e.SUPABASE_STORAGE_BUCKET).remove([objectPath]);

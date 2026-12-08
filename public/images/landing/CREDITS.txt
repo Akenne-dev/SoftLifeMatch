@@ -25,3 +25,6 @@ from Freepik; check that site's licence and credit rules). People shown are not 
 hero-couple2.webp  cute-couple-park_13339-113911.jpg
 activities.webp    women-meeting.jpg
 safetys.webp       latin-american-teenage-girl-with-curly-hair-listening-music-smartphone-wears-headphones-street_109656-2022.jpg
+
+Outside the landing folder (Unsplash License, photo by Vitaly Gariev):
+public/images/double-dates-friends.webp  https://unsplash.com/photos/9qSpuAYqSF0

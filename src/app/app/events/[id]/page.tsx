@@ -12,6 +12,7 @@ import { Badge, Card, EmptyState, ErrorNotice, Skeleton } from "@/components/ui/
 import { errorMessage } from "@/graphql/client";
 import { PublicEventDetailQuery } from "@/graphql/documents/events";
 import { cn, formatDateTime } from "@/lib/utils";
+import { sized } from "@/lib/media";
 
 export default function EventPage() {
   const { id } = useParams<{ id: string }>();
@@ -48,7 +49,7 @@ export default function EventPage() {
       <div className={cn("overflow-hidden rounded-[var(--radius-panel)]", !e.imageUrl && tone)}>
         {e.imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- flyers come from the organiser's own host
-          <img src={e.imageUrl} alt={`Flyer for ${e.title}`} referrerPolicy="no-referrer" className="aspect-[16/8] w-full object-cover" />
+          <img src={sized(e.imageUrl, 960)} alt={`Flyer for ${e.title}`} referrerPolicy="no-referrer" decoding="async" fetchPriority="high" className="aspect-[16/8] w-full object-cover" />
         ) : (
           <div className="grid aspect-[16/6] place-items-center">
             <Icon name={e.category?.icon ?? "calendar-heart"} className="size-16 opacity-80" />
@@ -63,7 +64,7 @@ export default function EventPage() {
           {cancelled ? <Badge tone="danger">Cancelled</Badge> : null}
           {e.hidden ? <Badge tone="warning">Hidden from members</Badge> : null}
         </div>
-        <h1 className="mt-3 font-display text-3xl font-extrabold text-ink sm:text-4xl">{e.title}</h1>
+        <h1 className="page-title mt-3">{e.title}</h1>
       </div>
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-[1.4fr_1fr]">

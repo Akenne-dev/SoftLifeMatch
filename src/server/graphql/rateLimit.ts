@@ -33,7 +33,13 @@ export function hit(key: string, limit: number, windowMs: number, now = Date.now
 }
 
 export const LIMITS = {
+  /** Per signed-in session. */
   global: { limit: 600, windowMs: 60_000 },
+  /**
+   * Per network address. Mobile networks often put many phones behind one address,
+   * so this ceiling is much higher than the per-person one above.
+   */
+  globalAddress: { limit: 6000, windowMs: 60_000 },
   login: { limit: 10, windowMs: 10 * 60_000 },
   register: { limit: 5, windowMs: 60 * 60_000 },
   passwordReset: { limit: 5, windowMs: 60 * 60_000 },

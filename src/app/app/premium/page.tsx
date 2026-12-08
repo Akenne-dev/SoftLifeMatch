@@ -48,8 +48,8 @@ export default function PremiumPage() {
   return (
     <div className="space-y-6">
       <header>
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent-ink sm:text-sm">Plans</p>
-        <h1 className="mt-1 font-display text-3xl font-extrabold tracking-tight text-accent-ink sm:text-5xl">Free where it matters</h1>
+        <p className="page-eyebrow">Plans</p>
+        <h1 className="page-title mt-1">Free where it matters</h1>
         <p className="mt-2 max-w-3xl text-sm text-ink sm:text-lg">Matching, messaging, seeing who likes you and activities are always free. Paid plans add extras, never access to people.</p>
       </header>
       {verifyState.fetching ? (
@@ -73,7 +73,7 @@ export default function PremiumPage() {
           return (
             <section key={p.id} aria-label={p.name} className={cn("flex flex-col rounded-[var(--radius-card)] border theme-ivory p-5 shadow-soft sm:p-6", isCurrent ? "border-2 border-accent-strong" : "border-ink/8")}>
               <div className="flex items-start justify-between gap-3">
-                <h2 className="font-display text-xl font-bold text-accent-ink sm:text-2xl">{p.name}</h2>
+                <h2 className="section-title">{p.name}</h2>
                 {isCurrent ? <span className="shrink-0 rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold text-accent-ink sm:text-sm">Current plan</span> : null}
               </div>
               <p className="mt-1 text-xs text-ink-muted sm:mt-2 sm:text-base">{p.description}</p>
@@ -103,7 +103,7 @@ export default function PremiumPage() {
         })}
       </div>
       <section aria-labelledby="payment-history" className="rounded-[var(--radius-card)] border border-ink/8 theme-ivory p-5 shadow-soft sm:p-6">
-        <h2 id="payment-history" className="mb-3 flex items-center gap-2.5 font-display text-xl font-bold text-accent-ink sm:text-2xl">
+        <h2 id="payment-history" className="section-title mb-3 flex items-center gap-2.5">
           <CalendarDays aria-hidden className="size-5 sm:size-6" /> Payment history
         </h2>
         {data.paymentHistory.length ? (

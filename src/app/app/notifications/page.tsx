@@ -95,10 +95,10 @@ export default function NotificationsPage() {
   return (
     <div>
       <header className="relative mb-5 sm:mb-6">
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent-ink sm:text-sm">Notifications</p>
-        <h1 className="relative z-10 mt-1 font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-5xl">What&apos;s new</h1>
+        <p className="page-eyebrow">Notifications</p>
+        <h1 className="page-title relative z-10 mt-1">What&apos;s new</h1>
         <p className="relative z-10 mt-2 max-w-[15rem] text-sm text-ink-muted sm:max-w-xl sm:text-base">Your updates, matches, messages and activity alerts, all in one place.</p>
-        <BellArt className="absolute right-0 top-0 z-0 h-20 w-auto sm:right-64 sm:-top-6 lg:right-72 sm:h-24 lg:h-28" />
+        <BellArt className="absolute right-0 top-0 z-0 h-16 w-auto sm:right-64 sm:-top-3 lg:right-72 sm:h-20" />
         <div className="relative z-10 mt-4 flex items-center gap-3 sm:absolute sm:bottom-0 sm:right-0 sm:mt-0">
           <Button
             variant="outline"

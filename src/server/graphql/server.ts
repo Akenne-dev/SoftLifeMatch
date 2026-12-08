@@ -52,7 +52,14 @@ export function createYogaServer(deps: ContextDeps) {
         }
       }
       const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
-      if (!hit(`global:${ip}`, LIMITS.global.limit, LIMITS.global.windowMs).allowed) {
+      // Count each signed-in person on their own (by session), so people sharing a mobile network's
+      // address don't use up each other's allowance. The address still has a generous ceiling.
+      const session = /(?:^|;\s*)slm_session=([^;]+)/.exec(request.headers.get("cookie") ?? "")?.[1];
+      const person = session ? hit(`global:s:${session.slice(-32)}`, LIMITS.global.limit, LIMITS.global.windowMs).allowed : true;
+      const address = session
+        ? hit(`global:addr:${ip}`, LIMITS.globalAddress.limit, LIMITS.global.windowMs).allowed
+        : hit(`global:anon:${ip}`, LIMITS.global.limit, LIMITS.global.windowMs).allowed;
+      if (!person || !address) {
         endResponse(new fetchAPI.Response(JSON.stringify({ errors: [{ message: "Too many requests", extensions: { code: "RATE_LIMITED" } }] }), { status: 429 }));
       }
     },

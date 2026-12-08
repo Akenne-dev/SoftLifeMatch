@@ -37,7 +37,7 @@ export function DiscoverPersonCard({
 
   const photo = (
     <Link href={`/app/profile/${p.id}`} className={cn("relative block shrink-0 overflow-hidden", wide ? "w-32 self-start rounded-2xl" : "rounded-t-3xl", frameClass(p.frame))}>
-      <ProfileArt seed={p.avatarSeed} name={p.displayName} photoUrl={p.photos[0]?.url} className={cn("w-full text-4xl", wide ? "aspect-[3/4]" : "aspect-[5/4]")} rounded="rounded-none" />
+      <ProfileArt seed={p.avatarSeed} name={p.displayName} photoUrl={p.photos[0]?.url} width={wide ? 440 : 360} className={cn("w-full text-4xl", wide ? "aspect-[3/4]" : "aspect-[5/4]")} rounded="rounded-none" />
     </Link>
   );
 

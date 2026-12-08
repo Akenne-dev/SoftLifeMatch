@@ -4,6 +4,7 @@ import { Icon, TONE_CLASSES } from "@/components/ui/icon";
 import { Button } from "@/components/ui/button";
 import type { PublicEventCardFieldsFragment } from "@/graphql/generated/graphql";
 import { cn, formatDateTime } from "@/lib/utils";
+import { sized } from "@/lib/media";
 
 /** A real-world event. SoftLifeMatch doesn't organise it or sell its tickets: the buttons open the organiser's own page. */
 export function EventCard({ event, className }: { event: PublicEventCardFieldsFragment; className?: string }) {
@@ -15,7 +16,7 @@ export function EventCard({ event, className }: { event: PublicEventCardFieldsFr
       <Link href={`/app/events/${e.id}`} className={cn("relative block h-40 overflow-hidden", !e.imageUrl && tone)}>
         {e.imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- flyers come from the organiser's own host
-          <img src={e.imageUrl} alt={`Flyer for ${e.title}`} loading="lazy" referrerPolicy="no-referrer" className="size-full object-cover" />
+          <img src={sized(e.imageUrl, 400)} alt={`Flyer for ${e.title}`} loading="lazy" decoding="async" referrerPolicy="no-referrer" className="size-full object-cover" />
         ) : (
           <span className="grid size-full place-items-center">
             <Icon name={e.category?.icon ?? "calendar-heart"} className="size-12 opacity-80" />

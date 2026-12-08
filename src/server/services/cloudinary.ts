@@ -30,10 +30,12 @@ export function signParams(params: Record<string, string>, apiSecret: string): s
 }
 
 /** `as` asks Cloudinary for another format (it converts audio on the fly), e.g. "mp3" so every phone can play a voice note. */
-export function deliveryUrl(config: CloudinaryConfig, objectPath: string, as?: string): string {
+export function deliveryUrl(config: CloudinaryConfig, objectPath: string, as?: string, transformation?: string): string {
   const file = `softlifematch/${as ? objectPath.replace(/\.[a-z0-9]+$/, `.${as}`) : objectPath}`;
-  const signature = createHash("sha1").update(file + config.apiSecret).digest("base64url").slice(0, 8);
-  return `https://res.cloudinary.com/${config.cloudName}/${resourceType(objectPath)}/authenticated/s--${signature}--/${file}`;
+  // The signature covers the transformation too (e.g. "c_limit,w_640,q_auto"), so sizes can't be tampered with.
+  const signed = transformation ? `${transformation}/${file}` : file;
+  const signature = createHash("sha1").update(signed + config.apiSecret).digest("base64url").slice(0, 8);
+  return `https://res.cloudinary.com/${config.cloudName}/${resourceType(objectPath)}/authenticated/s--${signature}--/${signed}`;
 }
 
 async function call(config: CloudinaryConfig, objectPath: string, action: "upload" | "destroy", params: Record<string, string>, file?: Blob): Promise<unknown> {

@@ -70,24 +70,24 @@ export default function GiftsPage() {
   return (
     <div className="space-y-6 sm:space-y-7">
       {/* Header */}
-      <header className="relative pr-28 sm:pr-64">
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent-ink sm:text-sm">Gifts</p>
-        <h1 className="mt-1 font-display text-3xl font-extrabold leading-[1.05] tracking-tight text-ink sm:text-5xl">
-          Little gestures,<br className="sm:hidden" /> big smiles<SparkRays className="ml-1 inline-block h-6 w-5 -translate-y-3 text-[#E9A93F] sm:h-9 sm:w-7 sm:-translate-y-5" />
+      <header className="relative pr-24 sm:pr-48">
+        <p className="page-eyebrow">Gifts</p>
+        <h1 className="page-title mt-1">
+          Little gestures,<br className="sm:hidden" /> big smiles<SparkRays className="ml-1 inline-block h-5 w-4 -translate-y-2 text-[#E9A93F] sm:h-6 sm:w-5 sm:-translate-y-3" />
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-ink-muted sm:text-base">
           Send a virtual gift to make someone&apos;s day, start a conversation or show you care.
           <span className="hidden sm:inline"> Gifts are optional: you can connect, match and message without sending one.</span>
         </p>
-        <HeartDoodle className="absolute right-48 top-2 hidden h-24 w-auto lg:block xl:right-60" />
-        <GiftBoxArt className="absolute -top-3 right-0 h-28 w-auto sm:-top-8 sm:h-48 lg:right-4" />
+        <HeartDoodle className="absolute right-40 top-0 hidden h-16 w-auto lg:block xl:right-48" />
+        <GiftBoxArt className="absolute -top-2 right-0 h-20 w-auto sm:-top-5 sm:h-32 lg:right-4" />
       </header>
 
       {/* Weekly gifts + send */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.05fr_1fr] lg:gap-5">
         <section className="relative overflow-hidden rounded-[var(--radius-card)] bg-gradient-to-br from-[#8E1A3A] via-[#7A1530] to-[#5E0F25] p-5 text-white shadow-soft sm:p-6">
           <div className="relative z-10 sm:max-w-[66%]">
-            <h2 className="flex items-center gap-3 whitespace-nowrap font-display text-xl font-extrabold sm:text-2xl">
+            <h2 className="section-title flex items-center gap-3 whitespace-nowrap">
               <CalendarDays aria-hidden className="size-7 shrink-0 opacity-90" /> Weekly free gifts <span aria-hidden>🎁</span>
             </h2>
             <p className="mt-2 text-sm text-white/85 sm:pl-10 sm:text-base">
@@ -110,7 +110,7 @@ export default function GiftsPage() {
         </section>
 
         <section className="rounded-[var(--radius-card)] border border-ink/8 theme-ivory p-5 shadow-soft sm:p-6">
-          <h2 className="flex items-center gap-3 font-display text-xl font-extrabold text-accent-ink sm:text-2xl">
+          <h2 className="section-title flex items-center gap-3">
             <Send aria-hidden className="size-6" /> Send a gift
           </h2>
           <p className="mt-2 text-sm text-ink-muted sm:pl-9">Choose a connection, pick a gift and send a little smile their way.</p>
@@ -146,7 +146,7 @@ export default function GiftsPage() {
       {/* Received */}
       <section aria-labelledby="received-title">
         <div className="mb-3 flex items-center justify-between gap-3">
-          <h2 id="received-title" className="flex items-center gap-2 font-display text-lg sm:gap-3 sm:text-xl font-extrabold text-accent-ink sm:text-2xl">
+          <h2 id="received-title" className="section-title flex items-center gap-2 sm:gap-3">
             <Gift aria-hidden className="size-6" /> Gifts you&apos;ve received
           </h2>
           {received.length ? (
@@ -171,7 +171,7 @@ export default function GiftsPage() {
       {/* Catalogue */}
       <section aria-labelledby="catalogue-title">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-          <h2 id="catalogue-title" className="flex items-center gap-3 font-display text-xl font-extrabold text-accent-ink sm:text-2xl">
+          <h2 id="catalogue-title" className="section-title flex items-center gap-3">
             <Gift aria-hidden className="size-6" /> Gift catalogue
           </h2>
           {balance != null ? (

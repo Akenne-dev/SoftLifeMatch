@@ -1,0 +1,145 @@
+fragment PublicEventCardFields on PublicEvent {
+    id
+    title
+    imageUrl
+    startsAt
+    endsAt
+    city
+    state
+    venueName
+    areaLabel
+    isFree
+    priceLabel
+    eventUrl
+    ticketUrl
+    organiserName
+    sourceLabel
+    planCount
+    category {
+      id
+      name
+      icon
+      tone
+    }
+  }
+
+query PublicEvents($filter: PublicEventFilter, $after: String) {
+    publicEvents(filter: $filter, first: 12, after: $after) {
+      nodes {
+        ...PublicEventCardFields
+      }
+      pageInfo {
+        hasNextPage
+        endCursor
+      }
+    }
+  }
+
+query EventCities {
+    eventCities {
+      slug
+      name
+      state
+      active
+      upcomingCount
+    }
+  }
+
+query PublicEventDetail($id: ID!) {
+    publicEvent(id: $id) {
+      ...PublicEventCardFields
+      description
+      status
+      hidden
+      plans {
+        ...ActivityCardFields
+      }
+    }
+  }
+
+mutation SetActivityImage($activityId: ID!, $uploadToken: String!) {
+    setActivityImage(activityId: $activityId, uploadToken: $uploadToken) {
+      id
+      imageUrl
+    }
+  }
+
+mutation RemoveActivityImage($activityId: ID!) {
+    removeActivityImage(activityId: $activityId) {
+      id
+      imageUrl
+    }
+  }
+
+query AdminEventsPage($after: String) {
+    me {
+      id
+      role
+    }
+    adminEventSyncStatus {
+      total
+      hidden
+      addedByStaff
+      providers {
+        name
+        label
+        configured
+        help
+        lastRunAt
+        lastOk
+        lastError
+        lastUpserted
+      }
+    }
+    adminEventCities {
+      slug
+      name
+      state
+      active
+    }
+    adminExternalEvents(first: 30, after: $after) {
+      nodes {
+        ...PublicEventCardFields
+        hidden
+        status
+      }
+      pageInfo {
+        hasNextPage
+        endCursor
+      }
+    }
+    activityCategories {
+      id
+      name
+    }
+  }
+
+mutation AdminCreateExternalEvent($input: AdminEventInput!) {
+    adminCreateExternalEvent(input: $input) {
+      id
+    }
+  }
+
+mutation AdminSetEventHidden($id: ID!, $hidden: Boolean!, $reason: String) {
+    adminSetEventHidden(id: $id, hidden: $hidden, reason: $reason) {
+      id
+      hidden
+    }
+  }
+
+mutation AdminRunEventSync($everyState: Boolean) {
+    adminRunEventSync(everyState: $everyState)
+  }
+
+mutation AdminAddEventCity($name: String!, $state: String) {
+    adminAddEventCity(name: $name, state: $state) {
+      slug
+    }
+  }
+
+mutation AdminSetEventCityActive($slug: String!, $active: Boolean!) {
+    adminSetEventCityActive(slug: $slug, active: $active) {
+      slug
+      active
+    }
+  }

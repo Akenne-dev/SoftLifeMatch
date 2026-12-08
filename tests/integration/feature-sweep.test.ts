@@ -8,9 +8,9 @@ import { createTestApp, registerAndOnboard, type TestApp, type TestClient, signI
 /** Pulls every operation out of the client documents, with the fragments it needs. */
 function clientOperations() {
   const sources = ["fragments", "account", "connect", "engage", "trust", "extras", "softcash", "events"].map((f) =>
-    readFileSync(path.resolve(import.meta.dirname, `../../src/graphql/documents/${f}.ts`), "utf8"),
+    readFileSync(path.resolve(import.meta.dirname, `../../src/graphql/operations/${f}.graphql`), "utf8"),
   );
-  const defs: DefinitionNode[] = sources.flatMap((src) => [...src.matchAll(/graphql\(`([\s\S]*?)`\)/g)].flatMap((m) => parse(m[1]!, { noLocation: true }).definitions));
+  const defs: DefinitionNode[] = sources.flatMap((src) => parse(src, { noLocation: true }).definitions);
   const fragments = new Map(defs.filter((d): d is FragmentDefinitionNode => d.kind === Kind.FRAGMENT_DEFINITION).map((d) => [d.name.value, d]));
   const out = new Map<string, string>();
   for (const d of defs) {

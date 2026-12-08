@@ -145,8 +145,8 @@ export default function DiscoverPage() {
   return (
     <div data-mode={mode} className="space-y-8">
       <header className="relative overflow-hidden">
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent-ink">Discover</p>
-        <h1 className="mt-1 max-w-xl font-display text-3xl font-extrabold leading-tight text-ink sm:text-4xl lg:text-5xl">Your next connection could be here</h1>
+        <p className="page-eyebrow">Discover</p>
+        <h1 className="page-title mt-1 max-w-xl">Your next connection could be here</h1>
         <p className="mt-2 max-w-lg text-ink-muted">Meet people who share your interests, energy and intentions.</p>
         <p className="mt-1 max-w-lg text-xs text-ink-muted">Only the person you ask sees your request, and nobody else can see who you connect with.</p>
         <Heart aria-hidden className="pointer-events-none absolute right-52 top-4 hidden size-20 -rotate-12 text-accent-strong/25 lg:block xl:right-72" strokeWidth={1} />
@@ -157,7 +157,7 @@ export default function DiscoverPage() {
           aria-hidden
           width={276}
           height={138}
-          className="pointer-events-none absolute -top-2 right-0 hidden mix-blend-multiply h-36 w-auto select-none lg:block xl:h-44"
+          className="pointer-events-none absolute -top-2 right-0 hidden mix-blend-multiply h-24 w-auto select-none lg:block xl:h-28"
           style={{ maskImage: "linear-gradient(to bottom, #000 70%, transparent 100%)", WebkitMaskImage: "linear-gradient(to bottom, #000 70%, transparent 100%)" }}
         />
       </header>
@@ -235,7 +235,7 @@ export default function DiscoverPage() {
               <span className="grid size-16 place-items-center rounded-full bg-accent-soft text-accent-ink">
                 <Compass className="size-8" />
               </span>
-              <h3 className="mt-4 font-display text-2xl font-extrabold text-ink">You&apos;re all caught up!</h3>
+              <h3 className="section-title mt-4">You&apos;re all caught up!</h3>
               <p className="mt-2 max-w-md text-ink-muted">
                 {data?.discoverProfiles.notice ?? "You've explored everyone in this batch. Your next connection might be just outside your current filters."}
               </p>

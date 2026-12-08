@@ -64,9 +64,9 @@ export default function LoveDnaPage() {
         <PageHeader eyebrow="Love DNA" title="Your Love DNA" description="A playful self-portrait from your own answers. It's not a psychological test or a prediction." />
         <Card className="overflow-hidden">
           <div className="p-8 text-center" data-mode="DATING">
-            <ProfileArt seed={data.me?.profile?.avatarSeed ?? "me"} name={data.me?.profile?.displayName ?? "You"} photoUrl={data.me?.profile?.photos[0]?.url} className="mx-auto size-20 text-xl" rounded="rounded-full" />
+            <ProfileArt seed={data.me?.profile?.avatarSeed ?? "me"} name={data.me?.profile?.displayName ?? "You"} photoUrl={data.me?.profile?.photos[0]?.url} width={80} className="mx-auto size-20 text-xl" rounded="rounded-full" />
             <p className="mt-4 text-sm font-bold uppercase tracking-wider text-ink/70">{data.me?.profile?.displayName}&apos;s Love DNA</p>
-            <h2 className="mt-1 font-display text-4xl font-extrabold text-ink">{result.title}</h2>
+            <h2 className="section-title mt-1">{result.title}</h2>
             <p className="mt-2 text-lg italic text-ink/80">“{result.tagline}”</p>
           </div>
           <div className="space-y-6 p-6">

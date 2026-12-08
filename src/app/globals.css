@@ -473,3 +473,18 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* One type scale for every page, matching Home: page titles, the small label above them,
+   the line under them, and section titles. Use these instead of picking sizes per page. */
+@utility page-title {
+  @apply font-display text-2xl leading-tight font-extrabold tracking-tight text-ink sm:text-3xl;
+}
+@utility page-eyebrow {
+  @apply text-xs font-bold tracking-[0.16em] text-accent-ink uppercase;
+}
+@utility page-lede {
+  @apply text-sm text-ink-muted sm:text-base;
+}
+@utility section-title {
+  @apply font-display text-lg font-bold text-ink sm:text-xl;
+}

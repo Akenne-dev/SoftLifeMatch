@@ -83,7 +83,7 @@ function Section({ id, icon: SectionIcon, title, description, aside, children, c
       <div className="flex flex-wrap items-start gap-3">
         <SectionIcon aria-hidden className="mt-0.5 size-6 shrink-0 text-accent-ink" />
         <div className="min-w-0 flex-1">
-          <h2 id={`${id}-title`} className="font-display text-lg font-bold text-accent-ink sm:text-xl">
+          <h2 id={`${id}-title`} className="font-display text-lg font-bold text-ink sm:text-xl">
             {title}
           </h2>
           <p className="text-sm text-ink-muted">{description}</p>
@@ -663,8 +663,8 @@ export default function SettingsPage() {
     <div className="space-y-5">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent-ink">Settings & safety</p>
-          <h1 className="mt-1 font-display text-3xl font-extrabold tracking-tight text-accent-ink sm:text-4xl">Settings &amp; safety</h1>
+          <p className="page-eyebrow">Settings & safety</p>
+          <h1 className="page-title mt-1">Settings &amp; safety</h1>
           <p className="mt-1 text-sm text-ink-muted sm:text-base">Control your account, privacy, discovery and safety on SoftLifeMatch.</p>
         </div>
         <Button variant="outline" size="sm" className="rounded-full bg-surface/70" onClick={() => setTipsOpen(true)}>

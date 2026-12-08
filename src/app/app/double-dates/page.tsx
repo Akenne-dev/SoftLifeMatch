@@ -85,8 +85,8 @@ export default function DoubleDatesPage() {
     <div className="space-y-6 sm:space-y-7">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent-ink sm:text-sm">Double dates</p>
-          <h1 className="mt-1 font-display text-3xl font-extrabold tracking-tight text-accent-ink sm:text-5xl">Bring a friend, meet another pair</h1>
+          <p className="page-eyebrow">Double dates</p>
+          <h1 className="page-title mt-1">Bring a friend, meet another pair</h1>
           <p className="mt-2 max-w-2xl text-sm text-ink-muted sm:text-base">Team up with a friend and discover other pairs for group plans. Group likes never create one-to-one matches.</p>
         </div>
         <Button variant="accent" className="h-11 w-full shrink-0 rounded-full px-6 sm:mt-6 sm:w-auto" onClick={startCreate}>
@@ -97,7 +97,7 @@ export default function DoubleDatesPage() {
       {/* Your groups, or the getting-started card */}
       {data.myDoubleDateGroups.length ? (
         <section aria-labelledby="your-groups" className="space-y-3">
-          <h2 id="your-groups" className="font-display text-2xl font-extrabold text-accent-ink">Your pair</h2>
+          <h2 id="your-groups" className="section-title">Your pair</h2>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {data.myDoubleDateGroups.map((g) => {
               const meInvited = g.members.some((m) => m.isMe && m.status === "INVITED");
@@ -143,14 +143,20 @@ export default function DoubleDatesPage() {
           <SparkRays className="absolute right-5 top-5 size-7 text-[#E9A93F] sm:size-9" />
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:gap-6">
             <div className="flex items-center gap-3 lg:block lg:shrink-0">
-              {/* eslint-disable-next-line @next/next/no-img-element -- a small, pre-sized illustration */}
-              <img src="/images/double-dates-friends.png" alt="Two friends laughing together" width={285} height={238} className="h-auto w-28 shrink-0 mix-blend-multiply sm:w-40 lg:w-[285px]"
-                style={{ maskImage: "radial-gradient(ellipse 72% 70% at 50% 50%, #000 62%, transparent 100%)", WebkitMaskImage: "radial-gradient(ellipse 72% 70% at 50% 50%, #000 62%, transparent 100%)" }}
+              {/* eslint-disable-next-line @next/next/no-img-element -- a small, pre-sized photo (Unsplash, see public/images/landing/CREDITS.txt) */}
+              <img
+                src="/images/double-dates-friends.webp"
+                alt="Two friends laughing together"
+                width={600}
+                height={480}
+                decoding="async"
+                fetchPriority="high"
+                className="aspect-[5/4] h-auto w-28 shrink-0 rounded-[1.4rem] object-cover shadow-soft sm:w-40 lg:w-[280px] lg:rounded-[2rem]"
               />
-              <h2 id="first-team" className="font-display text-lg font-extrabold leading-tight text-accent-ink sm:text-2xl lg:hidden">Your first double-date team starts here</h2>
+              <h2 id="first-team" className="section-title lg:hidden">Your first double-date team starts here</h2>
             </div>
             <div className="min-w-0 flex-1">
-              <h2 className="hidden font-display text-2xl font-extrabold text-accent-ink lg:block xl:text-3xl">Your first double-date team starts here</h2>
+              <h2 className="section-title hidden lg:block">Your first double-date team starts here</h2>
               <ol className="mt-1 grid grid-cols-1 gap-3 lg:mt-6 lg:grid-cols-3 lg:gap-4">
                 {STEPS.map((s, i) => {
                   const StepIcon = s.icon;
@@ -183,7 +189,7 @@ export default function DoubleDatesPage() {
 
       {data.doubleDateMatches.length ? (
         <section aria-labelledby="dd-matches" className="space-y-3">
-          <h2 id="dd-matches" className="font-display text-2xl font-extrabold text-accent-ink">Double-date matches</h2>
+          <h2 id="dd-matches" className="section-title">Double-date matches</h2>
           <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
             {data.doubleDateMatches.map((m) => (
               <li key={m.id} className="flex items-center justify-between gap-3 rounded-2xl border border-ink/8 theme-ivory p-4 shadow-soft">
@@ -202,7 +208,7 @@ export default function DoubleDatesPage() {
       ) : null}
 
       <section aria-labelledby="discover-pairs">
-        <h2 id="discover-pairs" className="font-display text-2xl font-extrabold text-accent-ink sm:text-3xl">Discover pairs</h2>
+        <h2 id="discover-pairs" className="section-title">Discover pairs</h2>
         <p className="mb-4 text-sm text-ink-muted">Explore other friend pairs who are open to group plans and shared experiences.</p>
         {data.discoverDoubleDateGroups.length ? (
           <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -250,7 +256,7 @@ export default function DoubleDatesPage() {
           <span aria-hidden className="grid size-14 place-items-center rounded-2xl bg-accent-soft text-accent-ink">
             <UsersRound className="size-7" />
           </span>
-          <h2 className="font-display text-xl font-extrabold text-accent-ink">How Double Dates work</h2>
+          <h2 className="font-display text-xl font-extrabold text-ink">How Double Dates work</h2>
         </div>
         <div className="flex items-start gap-3">
           <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-mint text-mint-deep"><Check className="size-5" /></span>

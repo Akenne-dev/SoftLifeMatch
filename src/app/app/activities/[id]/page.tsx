@@ -26,6 +26,7 @@ import {
 } from "@/graphql/documents/connect";
 import { ReportActivityMutation } from "@/graphql/documents/trust";
 import { cn, formatDateTime } from "@/lib/utils";
+import { sized } from "@/lib/media";
 
 const INTENTION = { FRIENDSHIP: "Friendship", DATING: "Dating", OPEN: "Open to both" } as const;
 
@@ -71,7 +72,7 @@ export default function ActivityDetailPage() {
       {a.imageUrl ? (
         <div className="overflow-hidden rounded-[var(--radius-panel)]">
           {/* eslint-disable-next-line @next/next/no-img-element -- signed, private media URLs aren't compatible with the image optimiser */}
-          <img src={a.imageUrl} alt={`Cover picture for ${a.title}`} className="aspect-[16/7] w-full object-cover" />
+          <img src={sized(a.imageUrl, 960)} alt={`Cover picture for ${a.title}`} decoding="async" fetchPriority="high" className="aspect-[16/7] w-full object-cover" />
         </div>
       ) : null}
       {a.isHost || viewer.role !== "USER" ? <ActivityCoverEditor activityId={a.id} hasImage={Boolean(a.imageUrl)} onChanged={reload} /> : null}
@@ -83,7 +84,7 @@ export default function ActivityDetailPage() {
             <Badge tone="neutral" className="bg-surface/80">{INTENTION[a.intention]}</Badge>
             {a.status !== "OPEN" ? <Badge tone={a.status === "FULL" ? "warning" : "danger"}>{a.status === "FULL" ? "Full" : a.status === "CANCELLED" ? "Cancelled" : a.status}</Badge> : null}
           </div>
-          <h1 className="mt-3 font-display text-3xl font-extrabold text-ink sm:text-4xl">{a.title}</h1>
+          <h1 className="page-title mt-3">{a.title}</h1>
           <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm font-medium text-ink">
             <span className="flex items-center gap-1.5">
               <CalendarDays className="size-4" /> {formatDateTime(a.startsAt)}

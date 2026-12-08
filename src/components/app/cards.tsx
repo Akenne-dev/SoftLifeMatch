@@ -11,6 +11,7 @@ import type { ActivityCardFieldsFragment, ConnectionMode, DiscoveryCardFieldsFra
 import { ENERGY_LEVELS } from "@/lib/constants";
 import { frameClass } from "@/lib/softcash";
 import { cn, formatDateTime } from "@/lib/utils";
+import { sized } from "@/lib/media";
 import { IntentionBadges, TrustBadges } from "./common";
 
 export function DiscoveryCardView({
@@ -125,7 +126,7 @@ export function ActivityCard({ activity, className }: { activity: ActivityCardFi
       <div className={cn("relative flex h-36 items-center justify-center overflow-hidden", !a.imageUrl && tone)}>
         {a.imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- signed, private media URLs aren't compatible with the image optimiser
-          <img src={a.imageUrl} alt="" loading="lazy" className="size-full object-cover transition duration-300 group-hover:scale-105" />
+          <img src={sized(a.imageUrl, 400)} alt="" loading="lazy" decoding="async" className="size-full object-cover transition duration-300 group-hover:scale-105" />
         ) : (
           <Icon name={a.category.icon} className="size-10 transition group-hover:scale-110" />
         )}

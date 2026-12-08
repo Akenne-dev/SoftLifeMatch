@@ -125,7 +125,7 @@ export default function MatchDetailPage() {
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="font-display text-2xl font-extrabold text-ink">
+            <h1 className="page-title">
               You & {other?.displayName}
             </h1>
             <ConnectionBadge mode={m.mode} />

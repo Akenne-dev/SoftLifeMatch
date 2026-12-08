@@ -4,7 +4,8 @@ import type { CodegenConfig } from "@graphql-codegen/cli";
  * GraphQL Code Generator
  *  - server: typed resolver signatures (parent/args/context/return) with
  *    mappers to internal row models;
- *  - client: TypedDocumentNodes for every operation in src/graphql/documents.
+ *  - client: TypedDocumentNodes for every operation in src/graphql/operations/*.graphql
+ *    (re-exported by name from src/graphql/documents).
  * Run `npm run codegen` after changing the schema or any document.
  */
 const mappers: Record<string, string> = {
@@ -44,7 +45,7 @@ const mappers: Record<string, string> = {
 const config: CodegenConfig = {
   overwrite: true,
   schema: "src/server/graphql/modules/*.graphql.ts",
-  documents: ["src/graphql/documents/**/*.ts"],
+  documents: ["src/graphql/operations/**/*.graphql"],
   ignoreNoDocuments: true,
   generates: {
     "src/server/graphql/generated/resolvers-types.ts": {

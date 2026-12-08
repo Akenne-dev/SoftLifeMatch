@@ -1,6 +1,5 @@
 "use client";
 
-import { MotionConfig } from "motion/react";
 import { useState, type ReactNode } from "react";
 import { Toaster } from "sonner";
 import { Provider } from "urql";
@@ -10,7 +9,7 @@ export function Providers({ children }: { children: ReactNode }) {
   const [client] = useState(createUrqlClient);
   return (
     <Provider value={client}>
-      <MotionConfig reducedMotion="user">{children}</MotionConfig>
+      {children}
       <Toaster
         position="top-center"
         toastOptions={{
