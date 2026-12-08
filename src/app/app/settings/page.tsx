@@ -74,7 +74,8 @@ const SECTIONS: { id: string; label: string; icon: LucideIcon }[] = [
 
 const SHOW_ME: Record<Gender, string> = { WOMAN: "Women", MAN: "Men", NON_BINARY: "Non-binary", OTHER: "Self-described" };
 const DISTANCES = [5, 10, 25, 50, 100, 250, 500];
-const AGES = Array.from({ length: 63 }, (_, i) => 18 + i);
+// Every allowed age (18 to 100), so a saved range always shows as it really is.
+const AGES = Array.from({ length: 83 }, (_, i) => 18 + i);
 
 function Section({ id, icon: SectionIcon, title, description, aside, children, className }: { id: string; icon: LucideIcon; title: string; description: string; aside?: ReactNode; children?: ReactNode; className?: string }) {
   return (
@@ -643,14 +644,19 @@ export default function SettingsPage() {
     const res = await client.query(MyDataExportQuery, {}, { requestPolicy: "network-only" }).toPromise();
     setExporting(false);
     if (res.error || !res.data) return toast.error(errorMessage(res.error, "Couldn't prepare your data. Please try again."));
-    const blob = new Blob([res.data.myDataExport], { type: "application/json" });
+    // "octet-stream" makes every browser save the file instead of opening it as a page (phones included).
+    const blob = new Blob([res.data.myDataExport], { type: "application/octet-stream" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
     a.download = `softlifematch-my-data-${new Date().toISOString().slice(0, 10)}.json`;
+    a.rel = "noopener";
+    a.style.display = "none";
+    document.body.appendChild(a);
     a.click();
-    URL.revokeObjectURL(url);
-    toast.success("Your data is downloading");
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    toast.success("Saved to your downloads as a .json file. Open it with any text editor.");
   }
 
   return (

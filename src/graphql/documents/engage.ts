@@ -479,6 +479,12 @@ export const DoubleDatesQuery = graphql(`
           displayName
           avatarSeed
           age
+          isPhotoVerified
+          interests {
+            id
+            name
+            icon
+          }
           photos {
             id
             url
