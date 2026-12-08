@@ -303,6 +303,8 @@ export type AiSuggestions = {
   notice?: Maybe<Scalars['String']['output']>;
   source: AiSource;
   suggestions: Array<Scalars['String']['output']>;
+  /** Real places and upcoming events that back up date ideas. Never invented. */
+  verified: Array<VerifiedIdea>;
 };
 
 export type AppConfig = {
@@ -1152,6 +1154,7 @@ export type Mutation = {
   adminDeleteUser: Scalars['Boolean']['output'];
   adminRemoveActivity: Scalars['Boolean']['output'];
   adminRemovePhoto: PhotoRemovalResult;
+  /** everyState: search every active city at once (about 45 searches). Otherwise just today's turn. */
   adminRunEventSync: Scalars['Int']['output'];
   /** Admins only. Sends a notification to every active member and returns how many received it. */
   adminSendAnnouncement: Scalars['Int']['output'];
@@ -1192,6 +1195,7 @@ export type Mutation = {
   equipShopItem: Scalars['Boolean']['output'];
   explainCompatibility: AiSuggestions;
   generateBioSuggestions: AiSuggestions;
+  /** tone: playful, flirty (dating only), warm, deep or funny. */
   generateConversationStarters: AiSuggestions;
   guessTwoTruths: TwoTruthsGame;
   hideCompliment: Scalars['Boolean']['output'];
@@ -1333,6 +1337,11 @@ export type MutationAdminRemovePhotoArgs = {
   countsAsStrike: Scalars['Boolean']['input'];
   note?: InputMaybe<Scalars['String']['input']>;
   photoId: Scalars['ID']['input'];
+};
+
+
+export type MutationAdminRunEventSyncArgs = {
+  everyState?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
 
@@ -1511,6 +1520,7 @@ export type MutationGenerateBioSuggestionsArgs = {
 
 export type MutationGenerateConversationStartersArgs = {
   matchId: Scalars['ID']['input'];
+  tone?: InputMaybe<Scalars['String']['input']>;
 };
 
 
@@ -2168,6 +2178,18 @@ export type ProfileVibeAnswersArgs = {
   limit?: InputMaybe<Scalars['Int']['input']>;
 };
 
+/** One concrete way to make your own profile clearer. Suggestions only: nothing is changed for you. */
+export type ProfileBoostTip = {
+  __typename?: 'ProfileBoostTip';
+  area: Scalars['String']['output'];
+  detail: Scalars['String']['output'];
+  done: Scalars['Boolean']['output'];
+  /** Where in the app to act on it. */
+  href: Scalars['String']['output'];
+  key: Scalars['String']['output'];
+  title: Scalars['String']['output'];
+};
+
 export type ProfileCompletion = {
   __typename?: 'ProfileCompletion';
   missing: Array<Scalars['String']['output']>;
@@ -2328,6 +2350,8 @@ export type Query = {
   myAchievements: Array<Achievement>;
   myActivities: Array<Activity>;
   myCompliments: Array<Compliment>;
+  /** Everything SoftLifeMatch holds about you, as JSON, for you to download. */
+  myDataExport: Scalars['String']['output'];
   myDoubleDateGroups: Array<DoubleDateGroup>;
   myGiftInventory: GiftInventory;
   myLikes: LikeConnection;
@@ -2346,6 +2370,8 @@ export type Query = {
   paymentHistory: Array<Payment>;
   pendingGoogleSignup?: Maybe<PendingGoogleSignup>;
   profile?: Maybe<Profile>;
+  /** Ways to strengthen your own profile, worked out from what it already has. */
+  profileBoost: Array<ProfileBoostTip>;
   profilePromptCatalogue: Array<PromptTemplate>;
   publicEvent?: Maybe<PublicEvent>;
   publicEvents: PublicEventConnection;
@@ -2897,6 +2923,19 @@ export type VerificationStatus = {
   status: Scalars['String']['output'];
 };
 
+export type VerifiedIdea = {
+  __typename?: 'VerifiedIdea';
+  detail: Scalars['String']['output'];
+  kind: VerifiedIdeaKind;
+  /** For events: the organiser's page. */
+  link?: Maybe<Scalars['String']['output']>;
+  title: Scalars['String']['output'];
+};
+
+export type VerifiedIdeaKind =
+  | 'EVENT'
+  | 'PLACE';
+
 export type VibeAnswer = {
   __typename?: 'VibeAnswer';
   answeredOn: Scalars['Date']['output'];
@@ -3203,6 +3242,7 @@ export type ResolversTypes = {
   PrivacySettings: ResolverTypeWrapper<PrivacySettings>;
   PrivacySettingsInput: PrivacySettingsInput;
   Profile: ResolverTypeWrapper<ProfileModel>;
+  ProfileBoostTip: ResolverTypeWrapper<ProfileBoostTip>;
   ProfileCompletion: ResolverTypeWrapper<ProfileCompletion>;
   ProfilePrompt: ResolverTypeWrapper<ProfilePrompt>;
   ProfileRelationship: ResolverTypeWrapper<ProfileRelationship>;
@@ -3252,6 +3292,8 @@ export type ResolversTypes = {
   UserRole: UserRole;
   VerificationDispatch: ResolverTypeWrapper<VerificationDispatch>;
   VerificationStatus: ResolverTypeWrapper<VerificationStatus>;
+  VerifiedIdea: ResolverTypeWrapper<VerifiedIdea>;
+  VerifiedIdeaKind: VerifiedIdeaKind;
   VibeAnswer: ResolverTypeWrapper<Omit<VibeAnswer, 'question'> & { question: ResolversTypes['VibeQuestion'] }>;
   VibeAnswerResult: ResolverTypeWrapper<Omit<VibeAnswerResult, 'question'> & { question: ResolversTypes['VibeQuestion'] }>;
   VibeChoice: VibeChoice;
@@ -3385,6 +3427,7 @@ export type ResolversParentTypes = {
   PrivacySettings: PrivacySettings;
   PrivacySettingsInput: PrivacySettingsInput;
   Profile: ProfileModel;
+  ProfileBoostTip: ProfileBoostTip;
   ProfileCompletion: ProfileCompletion;
   ProfilePrompt: ProfilePrompt;
   ProfileRelationship: ProfileRelationship;
@@ -3422,6 +3465,7 @@ export type ResolversParentTypes = {
   UploadRequestInput: UploadRequestInput;
   VerificationDispatch: VerificationDispatch;
   VerificationStatus: VerificationStatus;
+  VerifiedIdea: VerifiedIdea;
   VibeAnswer: Omit<VibeAnswer, 'question'> & { question: ResolversParentTypes['VibeQuestion'] };
   VibeAnswerResult: Omit<VibeAnswerResult, 'question'> & { question: ResolversParentTypes['VibeQuestion'] };
   VibeQuestion: VibeQuestionModel;
@@ -3614,6 +3658,7 @@ export type AiSuggestionsResolvers<ContextType = GraphQLContext, ParentType exte
   notice?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   source?: Resolver<ResolversTypes['AiSource'], ParentType, ContextType>;
   suggestions?: Resolver<Array<ResolversTypes['String']>, ParentType, ContextType>;
+  verified?: Resolver<Array<ResolversTypes['VerifiedIdea']>, ParentType, ContextType>;
 };
 
 export type AppConfigResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['AppConfig'] = ResolversParentTypes['AppConfig']> = {
@@ -4183,7 +4228,7 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   adminDeleteUser?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationAdminDeleteUserArgs, 'reason' | 'userId'>>;
   adminRemoveActivity?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationAdminRemoveActivityArgs, 'activityId' | 'reason'>>;
   adminRemovePhoto?: Resolver<ResolversTypes['PhotoRemovalResult'], ParentType, ContextType, RequireFields<MutationAdminRemovePhotoArgs, 'category' | 'countsAsStrike' | 'photoId'>>;
-  adminRunEventSync?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  adminRunEventSync?: Resolver<ResolversTypes['Int'], ParentType, ContextType, Partial<MutationAdminRunEventSyncArgs>>;
   adminSendAnnouncement?: Resolver<ResolversTypes['Int'], ParentType, ContextType, RequireFields<MutationAdminSendAnnouncementArgs, 'body' | 'title'>>;
   adminSetEventCityActive?: Resolver<ResolversTypes['EventCity'], ParentType, ContextType, RequireFields<MutationAdminSetEventCityActiveArgs, 'active' | 'slug'>>;
   adminSetEventHidden?: Resolver<ResolversTypes['PublicEvent'], ParentType, ContextType, RequireFields<MutationAdminSetEventHiddenArgs, 'hidden' | 'id'>>;
@@ -4450,6 +4495,15 @@ export type ProfileResolvers<ContextType = GraphQLContext, ParentType extends Re
   vouches?: Resolver<Array<ResolversTypes['Vouch']>, ParentType, ContextType>;
 };
 
+export type ProfileBoostTipResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['ProfileBoostTip'] = ResolversParentTypes['ProfileBoostTip']> = {
+  area?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  detail?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  done?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  href?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  key?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  title?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+};
+
 export type ProfileCompletionResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['ProfileCompletion'] = ResolversParentTypes['ProfileCompletion']> = {
   missing?: Resolver<Array<ResolversTypes['String']>, ParentType, ContextType>;
   percent?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
@@ -4564,6 +4618,7 @@ export type QueryResolvers<ContextType = GraphQLContext, ParentType extends Reso
   myAchievements?: Resolver<Array<ResolversTypes['Achievement']>, ParentType, ContextType>;
   myActivities?: Resolver<Array<ResolversTypes['Activity']>, ParentType, ContextType>;
   myCompliments?: Resolver<Array<ResolversTypes['Compliment']>, ParentType, ContextType>;
+  myDataExport?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   myDoubleDateGroups?: Resolver<Array<ResolversTypes['DoubleDateGroup']>, ParentType, ContextType>;
   myGiftInventory?: Resolver<ResolversTypes['GiftInventory'], ParentType, ContextType>;
   myLikes?: Resolver<ResolversTypes['LikeConnection'], ParentType, ContextType, RequireFields<QueryMyLikesArgs, 'direction' | 'first'>>;
@@ -4582,6 +4637,7 @@ export type QueryResolvers<ContextType = GraphQLContext, ParentType extends Reso
   paymentHistory?: Resolver<Array<ResolversTypes['Payment']>, ParentType, ContextType>;
   pendingGoogleSignup?: Resolver<Maybe<ResolversTypes['PendingGoogleSignup']>, ParentType, ContextType>;
   profile?: Resolver<Maybe<ResolversTypes['Profile']>, ParentType, ContextType, RequireFields<QueryProfileArgs, 'id'>>;
+  profileBoost?: Resolver<Array<ResolversTypes['ProfileBoostTip']>, ParentType, ContextType>;
   profilePromptCatalogue?: Resolver<Array<ResolversTypes['PromptTemplate']>, ParentType, ContextType>;
   publicEvent?: Resolver<Maybe<ResolversTypes['PublicEvent']>, ParentType, ContextType, RequireFields<QueryPublicEventArgs, 'id'>>;
   publicEvents?: Resolver<ResolversTypes['PublicEventConnection'], ParentType, ContextType, RequireFields<QueryPublicEventsArgs, 'first'>>;
@@ -4749,6 +4805,13 @@ export type VerificationStatusResolvers<ContextType = GraphQLContext, ParentType
   reviewNote?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   selfieSubmitted?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   status?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+};
+
+export type VerifiedIdeaResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['VerifiedIdea'] = ResolversParentTypes['VerifiedIdea']> = {
+  detail?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  kind?: Resolver<ResolversTypes['VerifiedIdeaKind'], ParentType, ContextType>;
+  link?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  title?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
 };
 
 export type VibeAnswerResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['VibeAnswer'] = ResolversParentTypes['VibeAnswer']> = {
@@ -4922,6 +4985,7 @@ export type Resolvers<ContextType = GraphQLContext> = {
   PlanCount?: PlanCountResolvers<ContextType>;
   PrivacySettings?: PrivacySettingsResolvers<ContextType>;
   Profile?: ProfileResolvers<ContextType>;
+  ProfileBoostTip?: ProfileBoostTipResolvers<ContextType>;
   ProfileCompletion?: ProfileCompletionResolvers<ContextType>;
   ProfilePrompt?: ProfilePromptResolvers<ContextType>;
   ProfileRelationship?: ProfileRelationshipResolvers<ContextType>;
@@ -4947,6 +5011,7 @@ export type Resolvers<ContextType = GraphQLContext> = {
   UnreadCounts?: UnreadCountsResolvers<ContextType>;
   VerificationDispatch?: VerificationDispatchResolvers<ContextType>;
   VerificationStatus?: VerificationStatusResolvers<ContextType>;
+  VerifiedIdea?: VerifiedIdeaResolvers<ContextType>;
   VibeAnswer?: VibeAnswerResolvers<ContextType>;
   VibeAnswerResult?: VibeAnswerResultResolvers<ContextType>;
   VibeQuestion?: VibeQuestionResolvers<ContextType>;

@@ -1,15 +1,16 @@
 import "server-only";
 import { env } from "@/server/env";
+import { cityFromText, mapLimit } from "./cities";
 import type { EventProvider, NormalizedEvent } from "./types";
 
 /**
  * Public Eventbrite listings, through SerpApi's documented Eventbrite Search API
  * (https://serpapi.com/eventbrite-search-api). Uses the same SERPAPI_API_KEY and allowance as Google Events,
- * so it makes two searches a run: Lagos every time, plus one other big city in turn.
+ * so it makes one search a run, taking the big cities in turn (or all of them in a full sweep).
  */
 
-const DAILY = { name: "Lagos", location: "Lagos, Lagos, Nigeria", state: "Lagos" };
 const ROTATING = [
+  { name: "Lagos", location: "Lagos, Lagos, Nigeria", state: "Lagos" },
   { name: "Abuja", location: "Abuja, Federal Capital Territory, Nigeria", state: "FCT" },
   { name: "Port Harcourt", location: "Port Harcourt, Rivers, Nigeria", state: "Rivers" },
   { name: "Ibadan", location: "Ibadan, Oyo, Nigeria", state: "Oyo" },
@@ -17,10 +18,11 @@ const ROTATING = [
   { name: "Enugu", location: "Enugu, Enugu, Nigeria", state: "Enugu" },
 ];
 
-/** Which cities this run searches: Lagos, and the next one in turn (by day). */
-export function eventbriteCities(now = new Date()) {
+/** Which cities this run searches: one a day in turn, or every one in a full sweep. */
+export function eventbriteCities(now = new Date(), sweep = false) {
+  if (sweep) return ROTATING;
   const day = Math.floor(now.getTime() / 86_400_000);
-  return [DAILY, ROTATING[day % ROTATING.length]!];
+  return [ROTATING[day % ROTATING.length]!];
 }
 
 const CATEGORY: [RegExp, string][] = [
@@ -85,8 +87,10 @@ export function eventbriteToNormalized(item: EventbriteItem, city: { name: strin
     imageUrl: item.image ?? item.thumbnail ?? null,
     startsAt,
     endsAt: endsAt && endsAt > startsAt ? endsAt : null,
-    city: city.name,
-    state: city.state,
+    ...(() => {
+      const real = cityFromText(item.address, item.title, city);
+      return { city: real.name, state: real.state };
+    })(),
     countryCode: "NG",
     venueName: item.venue?.name ?? address[0] ?? null,
     areaLabel: address.length > 1 ? address.slice(1).join(", ") : null,
@@ -118,12 +122,12 @@ export const eventbriteProvider: EventProvider = {
   name: "EVENTBRITE",
   label: "Listed on Eventbrite",
   configured: () => Boolean(env().SERPAPI_API_KEY),
-  help: "Uses the same SERPAPI_API_KEY as Google Events (two searches a day).",
-  async fetchEvents() {
+  help: "Uses the same SERPAPI_API_KEY as Google Events (one search a day).",
+  async fetchEvents(_cities, opts) {
     const key = env().SERPAPI_API_KEY!;
     const now = new Date();
-    const results = await Promise.allSettled(
-      eventbriteCities(now).map(async (city) => (await search(city.location, key)).map((item) => eventbriteToNormalized(item, city, now)).filter((e): e is NormalizedEvent => e !== null)),
+    const results = await mapLimit(eventbriteCities(now, opts?.sweep), 3, async (city) =>
+      (await search(city.location, key)).map((item) => eventbriteToNormalized(item, city, now)).filter((e): e is NormalizedEvent => e !== null),
     );
     const ok = results.filter((r): r is PromiseFulfilledResult<NormalizedEvent[]> => r.status === "fulfilled");
     if (!ok.length && results.length) throw (results[0] as PromiseRejectedResult).reason;

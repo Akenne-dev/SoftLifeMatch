@@ -39,5 +39,5 @@ export interface EventProvider {
   /** Why it isn't configured, for the admin screen. */
   help: string;
   /** Fetches upcoming events for the given cities. Must not scrape: only an authorised API. */
-  fetchEvents(cities: { slug: string; name: string; state: string | null }[]): Promise<NormalizedEvent[]>;
+  fetchEvents(cities: { slug: string; name: string; state: string | null }[], opts?: { sweep?: boolean }): Promise<NormalizedEvent[]>;
 }

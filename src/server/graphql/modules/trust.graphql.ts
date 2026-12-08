@@ -70,6 +70,8 @@ export const safetyTypeDefs = /* GraphQL */ `
   }
 
   extend type Query {
+    "Everything SoftLifeMatch holds about you, as JSON, for you to download."
+    myDataExport: String!
     blockedUsers: [BlockedUser!]!
     myReports: [Report!]!
     safetyCheckins: [SafetyCheckin!]!

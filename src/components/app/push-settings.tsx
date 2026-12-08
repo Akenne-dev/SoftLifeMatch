@@ -13,7 +13,7 @@ import { disablePush, enablePush, pushState, type PushState } from "@/lib/push";
 const DISMISSED = "slm_push_prompt_dismissed";
 const IOS_STEPS = "On iPhone or iPad: open this site in Safari, tap Share, choose “Add to Home Screen”, then open SoftLife from your home screen and turn notifications on there.";
 
-function usePush() {
+export function usePush() {
   const client = useClient();
   const [state, setState] = useState<PushState | null>(null);
   const [busy, setBusy] = useState(false);

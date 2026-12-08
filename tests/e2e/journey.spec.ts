@@ -480,6 +480,35 @@ test.describe.serial("two members meet", () => {
     await expect(zuri.getByRole("button", { name: "Next" })).toBeDisabled();
   });
 
+  test("Cupid AI: bio options to choose and edit, toned openers, real date spots and a profile boost", async () => {
+    await zuri.goto("/app/cupid");
+    await expect(zuri.getByRole("heading", { name: /A little help, never a ghostwriter/ })).toBeVisible();
+    await expect(zuri.getByText("isn't switched on")).toHaveCount(0);
+    await zuri.getByRole("button", { name: "Generate bio ideas" }).click();
+    const bios = zuri.getByRole("radiogroup", { name: "Bio options" });
+    await expect(bios.getByRole("radio")).toHaveCount(3);
+    await bios.getByRole("radio").nth(1).click();
+    await expect(bios.getByRole("radio").nth(1)).toHaveAttribute("aria-checked", "true");
+    await bios.getByRole("button", { name: "Edit" }).first().click();
+    await zuri.getByLabel("Edit suggestion").fill("My own edited bio.");
+    await zuri.getByRole("button", { name: "Done" }).click();
+    await expect(bios).toContainText("My own edited bio.");
+    const starters = zuri.getByRole("region", { name: "Conversation starters" });
+    await starters.getByLabel("Vibe").selectOption("deep");
+    await starters.getByRole("button", { name: "Get starters" }).click();
+    await expect(starters.getByRole("list", { name: "Suggested openers" }).getByRole("listitem")).toHaveCount(3);
+    await zuri.getByRole("tab", { name: /Date & hangout ideas/ }).click();
+    const dates = zuri.getByRole("region", { name: "Date & hangout ideas" });
+    await dates.getByLabel("Location").selectOption("Lagos");
+    await dates.getByRole("button", { name: "Suggest ideas" }).click();
+    await expect(dates.getByText("Real, public place").first()).toBeVisible();
+    await zuri.getByRole("tab", { name: /Profile boost/ }).click();
+    await expect(zuri.getByRole("region", { name: "Profile boost" })).toContainText("Voice");
+    await zuri.getByRole("tab", { name: /Write for me/ }).click();
+    await zuri.screenshot({ path: "test-results/cupid-desktop.png", fullPage: true });
+  });
+
+
   test("every screen opens without errors", async () => {
     const screens = ["", "discover", "activities", "activities/new", "chemistry", "matches", "messages", "gifts", "profile", "love-dna", "vibe-check", "cupid", "double-dates", "premium", "settings", "notifications"];
     for (const size of [{ width: 1280, height: 720 }, { width: 390, height: 844 }]) {
@@ -510,13 +539,33 @@ test.describe.serial("two members meet", () => {
     await zuri.getByRole("dialog").getByRole("button", { name: "Block", exact: true }).click();
     await zuri.waitForURL(/\/app\/discover$/);
     await zuri.goto("/app/settings");
+    await expect(zuri.getByText("1 blocked")).toBeVisible();
+    await zuri.getByRole("button", { name: "Manage blocked list" }).click();
     await expect(zuri.getByRole("button", { name: "Unblock" })).toBeVisible();
     expect(zuriErrors).toEqual([]);
   });
 
-  test("settings offers notifications for this device", async () => {
+  test("settings: notifications, sections, discovery preferences and a copy of your data", async () => {
     await zuri.goto("/app/settings");
-    await expect(zuri.getByRole("heading", { name: "Phone notifications" })).toBeVisible();
+    await expect(zuri.getByRole("switch", { name: "Push notifications on this device" })).toBeVisible();
+    await expect(zuri.getByRole("switch", { name: "Email notifications" })).toBeVisible();
+    const nav = zuri.getByRole("navigation", { name: "Settings sections" });
+    for (const s of ["Notifications", "Verification", "Privacy", "Discovery preferences", "Safety check-ins", "Blocked people", "Account"]) await expect(nav.getByRole("button", { name: s })).toBeVisible();
+    await nav.getByRole("button", { name: "Discovery preferences" }).click();
+    const dating = zuri.locator("#preferences [data-mode=DATING]");
+    await expect(dating.getByRole("button", { name: "Saved" })).toBeDisabled();
+    await dating.getByRole("button", { name: "Men", exact: true }).click();
+    await dating.getByRole("button", { name: "Save" }).click();
+    await expect(dating.getByRole("button", { name: "Saved" })).toBeDisabled();
+    await zuri.getByRole("button", { name: "Manage verification" }).click();
+    await expect(zuri.getByText("Photo verification", { exact: true })).toBeVisible();
+    const download = zuri.waitForEvent("download");
+    await zuri.getByRole("button", { name: "Download my data" }).click();
+    expect((await download).suggestedFilename()).toMatch(/^softlifematch-my-data-\d{4}-\d{2}-\d{2}\.json$/);
+    await zuri.getByRole("button", { name: "Safety tips" }).click();
+    await expect(zuri.getByRole("dialog", { name: "Safety tips" })).toBeVisible();
+    await zuri.keyboard.press("Escape");
+    await zuri.screenshot({ path: "test-results/settings-desktop.png", fullPage: true });
   });
 
   test("the staff page refuses a member and says why", async () => {

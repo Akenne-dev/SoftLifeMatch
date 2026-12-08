@@ -80,7 +80,7 @@ export default function AdminEventsPage() {
                     {p.label} <Badge tone={p.configured ? "mint" : "warning"}>{p.configured ? "Connected" : "Not connected"}</Badge>
                   </p>
                   <p className="text-xs text-ink-muted">
-                    {p.configured ? (p.lastRunAt ? `Last sync ${timeAgo(p.lastRunAt)} ago: ${p.lastOk ? `${p.lastUpserted ?? 0} updated` : `failed (${p.lastError ?? "unknown error"})`}` : "Not synced yet.") : p.help}
+                    {p.configured ? (p.lastRunAt ? `Last sync ${/^\d/.test(timeAgo(p.lastRunAt)) ? `${timeAgo(p.lastRunAt)} ago` : timeAgo(p.lastRunAt)}: ${p.lastOk ? `${p.lastUpserted ?? 0} updated` : `failed (${p.lastError ?? "unknown error"})`}` : "Not synced yet.") : p.help}
                   </p>
                 </div>
               </div>
@@ -91,9 +91,26 @@ export default function AdminEventsPage() {
             </p>
           )}
           {isAdmin && status.providers.some((p) => p.configured) ? (
-            <Button variant="soft" disabled={syncState.fetching} onClick={async () => { const r = await runSync({}); if (r.error) toast.error(errorMessage(r.error)); else { toast.success(`${r.data?.adminRunEventSync ?? 0} events updated`); reload(); } }}>
-              {syncState.fetching ? <Loader2 className="animate-spin" /> : <RefreshCw />} Sync now
-            </Button>
+            <div className="space-y-2">
+              <div className="flex flex-wrap gap-2">
+                <Button variant="soft" disabled={syncState.fetching} onClick={async () => { const r = await runSync({ everyState: false }); if (r.error) toast.error(errorMessage(r.error)); else { toast.success(`${r.data?.adminRunEventSync ?? 0} events updated`); reload(); } }}>
+                  {syncState.fetching ? <Loader2 className="animate-spin" /> : <RefreshCw />} Sync today&apos;s cities
+                </Button>
+                <Button
+                  variant="accent"
+                  disabled={syncState.fetching}
+                  onClick={async () => {
+                    if (!window.confirm("Search every state now? This uses about 46 of your 250 free monthly searches, and can take up to a few minutes.")) return;
+                    const r = await runSync({ everyState: true });
+                    if (r.error) toast.error(errorMessage(r.error));
+                    else { toast.success(`${r.data?.adminRunEventSync ?? 0} events updated across every state`); reload(); }
+                  }}
+                >
+                  {syncState.fetching ? <Loader2 className="animate-spin" /> : <MapPin />} Load every state now
+                </Button>
+              </div>
+              <p className="text-xs text-ink-muted">Every day the app refreshes 5 cities in turn on Google Events (Lagos, Ibadan and Abuja each time) and one big city on Eventbrite, so every state is covered within about a week. &ldquo;Load every state now&rdquo; fills all of them at once: use it about once a month on the free plan.</p>
+            </div>
           ) : null}
         </CardBody>
       </Card>

@@ -117,6 +117,51 @@ function mapCheckin(c: CheckinRow) {
 
 export const safetyResolvers: Resolvers = {
   Query: {
+    myDataExport: (_p, _a, ctx) =>
+      guard(async () => {
+        const viewer = requireViewer(ctx);
+        enforce("upload", viewer.id);
+        const id = viewer.id;
+        // Only what belongs to you. Other people's private details (and who sent anonymous compliments) are left out.
+        const sections: [string, string][] = [
+          ["account", `select email, phone, date_of_birth, role, status, email_verified_at, phone_verified_at, created_at from public.users where id = $1`],
+          ["profile", `select * from public.profiles where user_id = $1`],
+          ["privacy", `select * from public.privacy_settings where user_id = $1`],
+          ["preferences", `select * from public.user_preferences where user_id = $1`],
+          ["intentions", `select * from public.dating_intentions where user_id = $1`],
+          ["interests", `select i.name, i.category from public.user_interests ui join public.interests i on i.id = ui.interest_id where ui.user_id = $1`],
+          ["prompts", `select * from public.profile_prompts where user_id = $1`],
+          ["photos", `select id, created_at, position from public.profile_photos where user_id = $1`],
+          ["likes_sent", `select to_user, mode, comment, created_at from public.likes where from_user = $1`],
+          ["likes_received", `select from_user, mode, comment, created_at from public.likes where to_user = $1`],
+          ["matches", `select id, mode, created_at, ended_at from public.matches where user_a = $1 or user_b = $1`],
+          ["messages_sent", `select conversation_id, kind, body, created_at, edited_at, deleted_at from public.messages where sender_id = $1`],
+          ["gifts_sent", `select * from public.gift_transactions where sender_id = $1`],
+          ["gifts_received", `select * from public.gift_transactions where recipient_id = $1`],
+          ["softcash_sent", `select * from public.softcash_transfers where sender_id = $1`],
+          ["softcash_received", `select * from public.softcash_transfers where recipient_id = $1`],
+          ["compliments_received", `select body, created_at from public.compliments where to_user = $1`],
+          ["vouches_written", `select subject_id, body, created_at from public.vouches where author_id = $1`],
+          ["vouches_received", `select author_id, body, created_at from public.vouches where subject_id = $1`],
+          ["safety_checkins", `select * from public.safety_checkins where user_id = $1`],
+          ["blocked", `select blocked_id, created_at from public.blocks where blocker_id = $1`],
+          ["reports_made", `select target_kind, reason, status, created_at from public.reports where reporter_id = $1`],
+          ["notifications", `select kind, title, body, link, read_at, created_at from public.notifications where user_id = $1`],
+        ];
+        const out: Record<string, unknown> = { exportedAt: new Date().toISOString(), app: "SoftLifeMatch" };
+        await ctx.db.asService(async (q) => {
+          for (const [name, sql] of sections) {
+            try {
+              out[name] = await q.query(sql, [id]);
+            } catch {
+              out[name] = "Not available";
+            }
+          }
+        });
+        await ctx.db.asService((q) => audit(q, { actorId: id, action: "account.data_exported", targetType: "user", targetId: id, ip: ctx.ip }));
+        return JSON.stringify(out, null, 2);
+      }),
+
     blockedUsers: (_p, _a, ctx) =>
       guard(async () => {
         const viewer = requireViewer(ctx, { allowRestricted: true });

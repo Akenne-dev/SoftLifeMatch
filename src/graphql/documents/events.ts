@@ -148,8 +148,8 @@ export const AdminSetEventHiddenMutation = graphql(`
 `);
 
 export const AdminRunEventSyncMutation = graphql(`
-  mutation AdminRunEventSync {
-    adminRunEventSync
+  mutation AdminRunEventSync($everyState: Boolean) {
+    adminRunEventSync(everyState: $everyState)
   }
 `);
 

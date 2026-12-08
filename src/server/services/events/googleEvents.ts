@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { env } from "@/server/env";
+import { cityFromText, mapLimit } from "./cities";
 import type { EventProvider, NormalizedEvent } from "./types";
 
 /**
@@ -140,8 +141,10 @@ export function toNormalized(item: GoogleEvent, city: { name: string; state: str
     imageUrl: item.image ?? item.thumbnail ?? null,
     startsAt: time.startsAt,
     endsAt: time.endsAt,
-    city: city.name,
-    state: city.state,
+    ...(() => {
+      const real = cityFromText(item.address, item.title, city);
+      return { city: real.name, state: real.state };
+    })(),
     countryCode: "NG",
     venueName,
     areaLabel: area,
@@ -179,14 +182,9 @@ export const googleEventsProvider: EventProvider = {
   async fetchEvents(cities) {
     const key = env().SERPAPI_API_KEY!;
     const now = new Date();
-    const results = await Promise.allSettled(
-      cities.flatMap((city) =>
-        QUERIES(city).map(async (q) => {
-          const items = await search(q, key);
-          return items.map((item) => toNormalized(item, city, now)).filter((e): e is NormalizedEvent => e !== null);
-        }),
-      ),
-    );
+    // A few searches at a time: Google Events can take several seconds each.
+    const jobs = cities.flatMap((city) => QUERIES(city).map((q) => ({ city, q })));
+    const results = await mapLimit(jobs, 4, async ({ city, q }) => (await search(q, key)).map((item) => toNormalized(item, city, now)).filter((e): e is NormalizedEvent => e !== null));
     // One failed search doesn't lose the others; only fail when every search failed.
     const ok = results.filter((r): r is PromiseFulfilledResult<NormalizedEvent[]> => r.status === "fulfilled");
     if (!ok.length && results.length) throw (results[0] as PromiseRejectedResult).reason;

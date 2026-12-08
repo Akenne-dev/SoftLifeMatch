@@ -57,7 +57,7 @@ export async function importEvents(q: Queryable, events: NormalizedEvent[]): Pro
 /** Runs every configured provider once, recording the result. A failing provider never breaks the others or the page. */
 type City = { slug: string; name: string; state: string | null };
 
-export async function syncEvents(db: Database, providers: EventProvider[] = PROVIDERS, only?: City[]): Promise<number> {
+export async function syncEvents(db: Database, providers: EventProvider[] = PROVIDERS, only?: City[], opts: { sweep?: boolean } = {}): Promise<number> {
   const cities = only ?? (await db.asService((q) => q.query<City>(`select slug, name, state from public.event_cities where active order by position`)));
   if (!cities.length) return 0;
   let total = 0;
@@ -65,7 +65,9 @@ export async function syncEvents(db: Database, providers: EventProvider[] = PROV
     if (!p.configured()) continue;
     const run = await db.asService((q) => q.one<{ id: string }>(`insert into public.event_sync_runs (provider) values ($1) returning id`, [p.name]));
     try {
-      const events = await Promise.race([p.fetchEvents(cities), new Promise<never>((_, reject) => setTimeout(() => reject(new Error("The provider took too long to answer.")), 20_000))]);
+      // Searches run a few at a time, so give a full sweep of every state enough time.
+      const limitMs = opts.sweep ? 240_000 : 90_000;
+      const events = await Promise.race([p.fetchEvents(cities, opts), new Promise<never>((_, reject) => setTimeout(() => reject(new Error("The provider took too long to answer.")), limitMs))]);
       const result = await db.asService((q) => importEvents(q, events));
       total += result.upserted;
       await db.asService((q) => q.query(`update public.event_sync_runs set finished_at = now(), ok = true, fetched = $2, upserted = $3 where id = $1`, [run!.id, result.fetched, result.upserted]));
@@ -95,11 +97,11 @@ export async function nextCities(db: Database, perRun: number): Promise<City[]> 
 /**
  * Called by the frequent scheduled job: syncs when the last successful run of any configured provider
  * is older than EVENTS_SYNC_HOURS (a day by default), covering EVENTS_CITIES_PER_RUN cities (8 by default).
- * Google: one search per city, 6 cities a run (180 a month). Eventbrite: two searches a run (60 a month).
- * About 240 a month together, inside SerpApi's free 250.
+ * Google: one search per city, 5 cities a run (150 a month). Eventbrite: one search a run (30 a month).
+ * That leaves room for one full sweep of every state (about 46 searches) inside SerpApi's free 250.
  */
 let syncing = false;
-export async function maybeSyncEvents(db: Database, everyHours: number, providers: EventProvider[] = PROVIDERS, perRun = 6): Promise<number | null> {
+export async function maybeSyncEvents(db: Database, everyHours: number, providers: EventProvider[] = PROVIDERS, perRun = 5): Promise<number | null> {
   const live = providers.filter((p) => p.configured());
   if (!live.length || syncing) return null;
   const last = await db.asService((q) =>

@@ -78,6 +78,59 @@ export function HeartDoodle({ className }: { className?: string }) {
   );
 }
 
+/** Cupid, the friendly helper robot, for the Cupid AI header. */
+export function CupidBotArt({ className }: { className?: string }) {
+  const id = useId().replace(/:/g, "");
+  return (
+    <svg viewBox="0 0 240 190" fill="none" aria-hidden className={cn("pointer-events-none select-none", className)}>
+      <defs>
+        <linearGradient id={`${id}shell`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#FFFFFF" />
+          <stop offset="1" stopColor="#F7D3DB" />
+        </linearGradient>
+        <linearGradient id={`${id}visor`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#3A1B3B" />
+          <stop offset="1" stopColor="#1E0E22" />
+        </linearGradient>
+        <linearGradient id={`${id}heart`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#F2667E" />
+          <stop offset="1" stopColor="#C81E45" />
+        </linearGradient>
+      </defs>
+      {/* floating hearts */}
+      <path d="M38 40 c-4 -8 -16 -6 -14 4 c1 6 9 10 14 14 c5 -4 13 -8 14 -14 c2 -10 -10 -12 -14 -4 Z" stroke="#EE8DA3" strokeWidth="2.5" />
+      <path d="M200 38 c-6 -12 -24 -9 -21 6 c2 9 14 15 21 21 c7 -6 19 -12 21 -21 c3 -15 -15 -18 -21 -6 Z" stroke="#EE8DA3" strokeWidth="3" />
+      <path d="M30 108 c-3 -6 -12 -4 -10 3 c1 4 6 7 10 10 c4 -3 9 -6 10 -10 c2 -7 -7 -9 -10 -3 Z" stroke="#F0A3B5" strokeWidth="2.2" />
+      {/* shadow */}
+      <ellipse cx="120" cy="182" rx="46" ry="6" fill="#7A1630" opacity="0.1" />
+      {/* antenna */}
+      <path d="M120 22 V44" stroke="#D9A3B0" strokeWidth="4" strokeLinecap="round" />
+      <circle cx="120" cy="17" r="8" fill={`url(#${id}heart)`} />
+      {/* ears */}
+      <rect x="58" y="70" width="16" height="30" rx="8" fill="#F29BB0" />
+      <rect x="166" y="70" width="16" height="30" rx="8" fill="#F29BB0" />
+      {/* head */}
+      <rect x="66" y="42" width="108" height="84" rx="40" fill={`url(#${id}shell)`} stroke="#F1C3CE" strokeWidth="2" />
+      <rect x="80" y="58" width="80" height="52" rx="26" fill={`url(#${id}visor)`} />
+      {/* happy eyes and smile */}
+      <path d="M97 82 q8 -10 16 0" stroke="#FFE3EA" strokeWidth="5" strokeLinecap="round" />
+      <path d="M127 82 q8 -10 16 0" stroke="#FFE3EA" strokeWidth="5" strokeLinecap="round" />
+      <path d="M110 94 q10 9 20 0" stroke="#F58AA1" strokeWidth="4" strokeLinecap="round" />
+      <ellipse cx="92" cy="96" rx="5" ry="3" fill="#F58AA1" opacity="0.5" />
+      <ellipse cx="148" cy="96" rx="5" ry="3" fill="#F58AA1" opacity="0.5" />
+      <path d="M88 64 q10 -5 22 -5" stroke="#FFFFFF" strokeOpacity="0.35" strokeWidth="3" strokeLinecap="round" />
+      {/* body */}
+      <rect x="90" y="124" width="60" height="52" rx="24" fill={`url(#${id}shell)`} stroke="#F1C3CE" strokeWidth="2" />
+      <path d="M120 140 c-4 -8 -16 -6 -14 4 c1 6 9 10 14 15 c5 -5 13 -9 14 -15 c2 -10 -10 -12 -14 -4 Z" fill={`url(#${id}heart)`} />
+      {/* waving arm and a little sparkle */}
+      <path d="M150 140 q22 -6 30 -26" stroke="#F7D3DB" strokeWidth="14" strokeLinecap="round" />
+      <circle cx="182" cy="110" r="9" fill="#FFFFFF" stroke="#F1C3CE" strokeWidth="2" />
+      <path d="M90 142 q-16 8 -20 22" stroke="#F7D3DB" strokeWidth="14" strokeLinecap="round" />
+      <path d="M200 92 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 Z" fill="#F2B84B" />
+    </svg>
+  );
+}
+
 /** A ringing bell, line-drawn, for the Notifications header. */
 export function BellArt({ className }: { className?: string }) {
   const id = useId().replace(/:/g, "");

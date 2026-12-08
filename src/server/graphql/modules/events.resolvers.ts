@@ -224,12 +224,13 @@ export const eventsResolvers: Resolvers = {
         });
       }),
 
-    adminRunEventSync: (_p, _a, ctx) =>
+    adminRunEventSync: (_p, { everyState }, ctx) =>
       guard(async () => {
         const actor = requireRole(ctx, "ADMIN");
         enforce("checkout", actor.id);
-        const n = await syncEvents(ctx.db, PROVIDERS, await nextCities(ctx.db, env().EVENTS_CITIES_PER_RUN));
-        await ctx.db.asService((q) => audit(q, { actorId: actor.id, action: "events.sync_run", metadata: { upserted: n }, ip: ctx.ip }));
+        const cities = everyState ? await nextCities(ctx.db, 200) : await nextCities(ctx.db, env().EVENTS_CITIES_PER_RUN);
+        const n = await syncEvents(ctx.db, PROVIDERS, cities, { sweep: Boolean(everyState) });
+        await ctx.db.asService((q) => audit(q, { actorId: actor.id, action: "events.sync_run", metadata: { upserted: n, everyState: Boolean(everyState), cities: cities.length }, ip: ctx.ip }));
         return n;
       }),
 

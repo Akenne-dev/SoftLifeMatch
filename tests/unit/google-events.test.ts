@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseEventWhen, toNormalized } from "@/server/services/events/googleEvents";
+import { cityFromText } from "@/server/services/events/cities";
 import { eventbriteCities, eventbriteToNormalized } from "@/server/services/events/eventbrite";
 
 // 8 December 2026, 10:00 in Lagos.
@@ -84,11 +85,22 @@ describe("Eventbrite listings", () => {
     expect(eventbriteToNormalized({ title: "Free Yoga", start_date: "2026-12-20", price: "Free", extracted_price: 0 }, { name: "Lagos", state: "Lagos" }, NOW)).toMatchObject({ isFree: true, priceKobo: 0 });
   });
 
-  it("searches Lagos every day and another big city in turn", () => {
+  it("takes the big cities in turn, or all of them in a full sweep", () => {
     const a = eventbriteCities(new Date("2026-12-08T09:00:00Z")).map((c) => c.name);
     const b = eventbriteCities(new Date("2026-12-09T09:00:00Z")).map((c) => c.name);
-    expect(a[0]).toBe("Lagos");
-    expect(b[0]).toBe("Lagos");
-    expect(a[1]).not.toBe(b[1]);
+    expect(a).toHaveLength(1);
+    expect(a[0]).not.toBe(b[0]);
+    expect(eventbriteCities(NOW, true).map((c) => c.name)).toEqual(expect.arrayContaining(["Lagos", "Abuja", "Port Harcourt", "Ibadan"]));
+  });
+});
+
+describe("filing events under the right city", () => {
+  it("uses the address first, then the title, then the city that was searched", () => {
+    const lagos = { name: "Lagos", state: "Lagos" };
+    expect(cityFromText(["Agodi Gardens", "Ibadan, Oyo"], "Book reading", lagos)).toEqual({ name: "Ibadan", state: "Oyo" });
+    expect(cityFromText([], "A Christmas Wahala – Ibadan Book Reading", lagos)).toEqual({ name: "Ibadan", state: "Oyo" });
+    expect(cityFromText(["Landmark Centre", "Victoria Island"], "Pottery", { name: "Abuja", state: "FCT" })).toEqual({ name: "Lagos", state: "Lagos" });
+    expect(cityFromText(["Somewhere"], "Party", lagos)).toEqual(lagos);
+    expect(cityFromText(["Ogun State Stadium, Abeokuta"], "Match", lagos)).toEqual({ name: "Abeokuta", state: "Ogun" });
   });
 });
