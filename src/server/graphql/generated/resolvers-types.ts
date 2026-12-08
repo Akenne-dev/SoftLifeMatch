@@ -750,6 +750,8 @@ export type EventCity = {
   name: Scalars['String']['output'];
   slug: Scalars['String']['output'];
   state?: Maybe<Scalars['String']['output']>;
+  /** How many upcoming events are listed there. */
+  upcomingCount: Scalars['Int']['output'];
 };
 
 export type EventProviderStatus = {
@@ -3929,6 +3931,7 @@ export type EventCityResolvers<ContextType = GraphQLContext, ParentType extends 
   name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   slug?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   state?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  upcomingCount?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
 };
 
 export type EventProviderStatusResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['EventProviderStatus'] = ResolversParentTypes['EventProviderStatus']> = {

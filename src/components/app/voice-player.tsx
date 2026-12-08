@@ -2,6 +2,7 @@
 
 import { Pause, Play } from "lucide-react";
 import { useRef, useState } from "react";
+import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
 const BARS = [3, 5, 8, 4, 10, 14, 9, 6, 12, 16, 11, 7, 13, 9, 5, 11, 15, 10, 6, 12, 8, 14, 9, 5, 10, 7, 12, 6, 4, 8, 5, 3];
@@ -13,6 +14,15 @@ export function VoicePlayer({ url, name, className }: { url: string; name: strin
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(0);
   const [length, setLength] = useState(0);
+  // Recordings straight from a browser often don't say how long they are; jumping far ahead makes the browser work it out.
+  const probing = useRef(false);
+  const readLength = (el: HTMLAudioElement) => {
+    if (Number.isFinite(el.duration) && el.duration > 0) setLength(el.duration);
+    else if (el.duration === Infinity && !probing.current) {
+      probing.current = true;
+      el.currentTime = 1e7;
+    }
+  };
   const progress = length ? time / length : 0;
 
   return (
@@ -21,9 +31,19 @@ export function VoicePlayer({ url, name, className }: { url: string; name: strin
         ref={audio}
         src={url}
         preload="metadata"
-        onLoadedMetadata={(e) => Number.isFinite(e.currentTarget.duration) && setLength(e.currentTarget.duration)}
-        onDurationChange={(e) => Number.isFinite(e.currentTarget.duration) && setLength(e.currentTarget.duration)}
-        onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
+        onLoadedMetadata={(e) => readLength(e.currentTarget)}
+        onDurationChange={(e) => readLength(e.currentTarget)}
+        onTimeUpdate={(e) => {
+          const el = e.currentTarget;
+          if (probing.current && Number.isFinite(el.duration)) {
+            probing.current = false;
+            setLength(el.duration);
+            el.currentTime = 0;
+            return;
+          }
+          setTime(el.currentTime);
+        }}
+        onError={() => setPlaying(false)}
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
         onEnded={() => {
@@ -34,7 +54,16 @@ export function VoicePlayer({ url, name, className }: { url: string; name: strin
       <button
         type="button"
         aria-label={playing ? `Pause ${name}'s voice intro` : `Play ${name}'s voice intro`}
-        onClick={() => (playing ? audio.current?.pause() : void audio.current?.play())}
+        onClick={() => {
+          const el = audio.current;
+          if (!el) return;
+          if (playing) return el.pause();
+          if (probing.current) {
+            probing.current = false;
+            el.currentTime = 0;
+          }
+          el.play().catch(() => toast.error("This voice note couldn't play. Check your volume or try again in a moment."));
+        }}
         className="grid size-9 shrink-0 place-items-center rounded-full bg-accent-strong text-white shadow-soft transition hover:brightness-110"
       >
         {playing ? <Pause className="size-4 fill-current" /> : <Play className="ml-0.5 size-4 fill-current" />}

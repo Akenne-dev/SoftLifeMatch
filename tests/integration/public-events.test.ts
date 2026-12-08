@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { storeUpload } from "@/server/services/storage";
 import { cleanEvent, cleanText, cleanUrl } from "@/server/services/events/sanitize";
-import { syncEvents } from "@/server/services/events/sync";
+import { maybeSyncEvents, nextCities, syncEvents } from "@/server/services/events/sync";
 import type { EventProvider } from "@/server/services/events/types";
 import { createTestApp, registerAndOnboard, signInAs, type TestApp, type TestClient } from "../helpers/app";
 
@@ -90,6 +90,32 @@ describe("public events and Go Together", () => {
       { provider: "FLAKY", ok: false, error: "quota exceeded" },
       { provider: "GOOD", ok: true, error: null },
     ]);
+  });
+
+  it("refreshes events about once a day, never more, so the free allowance lasts", async () => {
+    let calls = 0;
+    const daily: EventProvider = {
+      name: "DAILY",
+      label: "Daily",
+      configured: () => true,
+      help: "",
+      fetchEvents: async () => {
+        calls += 1;
+        return [{ provider: "DAILY", providerEventId: "d1", title: "Daily Listing", startsAt: new Date(day(4)), city: "Lagos" }];
+      },
+    };
+    // Every state is covered: the three biggest cities each time, the rest in turn.
+    const first = await nextCities(app.db, 5);
+    expect(first.slice(0, 3).map((c) => c.slug).sort()).toEqual(["abuja", "ibadan", "lagos"]);
+    expect((await app.db.asService((q) => q.one<{ n: number }>(`select count(*)::int as n from public.event_cities where active`)))!.n).toBeGreaterThanOrEqual(37);
+    const off: EventProvider = { ...daily, name: "OFF", configured: () => false };
+    expect(await maybeSyncEvents(app.db, 24, [off])).toBeNull(); // nothing configured: nothing runs
+    expect(await maybeSyncEvents(app.db, 24, [daily])).toBe(1);
+    expect(await maybeSyncEvents(app.db, 24, [daily])).toBeNull(); // ran less than a day ago
+    expect(calls).toBe(1);
+    await app.db.asService((q) => q.query(`update public.event_sync_runs set started_at = now() - interval '25 hours' where provider = 'DAILY'`));
+    expect(await maybeSyncEvents(app.db, 24, [daily])).not.toBeNull(); // a day later it runs again
+    expect(calls).toBe(2);
   });
 
   it("runs Go Together: a plan linked to an event, with its own host, approvals and capacity", async () => {

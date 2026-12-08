@@ -1,0 +1,56 @@
+import { describe, expect, it } from "vitest";
+import { parseEventWhen, toNormalized } from "@/server/services/events/googleEvents";
+
+// 8 December 2026, 10:00 in Lagos.
+const NOW = new Date("2026-12-08T09:00:00Z");
+const lagos = (iso: string) => new Date(`${iso}+01:00`).toISOString();
+
+describe("Google Events times", () => {
+  it("reads a date with a time, in Lagos time", () => {
+    const t = parseEventWhen("Sat, Dec 12, 8:30 PM", "Dec 12", NOW)!;
+    expect(t.startsAt.toISOString()).toBe(lagos("2026-12-12T20:30:00"));
+    expect(t.endsAt).toBeNull();
+  });
+
+  it("reads a same-day range where only the end says PM", () => {
+    const t = parseEventWhen("Sat, Dec 12, 8 – 11 PM", undefined, NOW)!;
+    expect(t.startsAt.toISOString()).toBe(lagos("2026-12-12T20:00:00"));
+    expect(t.endsAt!.toISOString()).toBe(lagos("2026-12-12T23:00:00"));
+  });
+
+  it("reads a range that ends after midnight on another day", () => {
+    const t = parseEventWhen("Fri, Dec 11, 9 PM – Sat, Dec 12, 4 AM", undefined, NOW)!;
+    expect(t.startsAt.toISOString()).toBe(lagos("2026-12-11T21:00:00"));
+    expect(t.endsAt!.toISOString()).toBe(lagos("2026-12-12T04:00:00"));
+  });
+
+  it("reads a multi-day festival and puts a January date in next year", () => {
+    const t = parseEventWhen("Dec 26 – 28", undefined, NOW)!;
+    expect(t.startsAt.toISOString().slice(0, 10)).toBe("2026-12-26");
+    expect(t.endsAt!.toISOString().slice(0, 10)).toBe("2026-12-28");
+    expect(parseEventWhen("Jan 3, 6 PM", undefined, NOW)!.startsAt.toISOString()).toBe(lagos("2027-01-03T18:00:00"));
+  });
+
+  it("understands today and tomorrow, and gives up on nonsense", () => {
+    expect(parseEventWhen("Tomorrow, 7 PM", undefined, NOW)!.startsAt.toISOString()).toBe(lagos("2026-12-09T19:00:00"));
+    expect(parseEventWhen("Coming soon", undefined, NOW)).toBeNull();
+  });
+});
+
+describe("Google Events listings", () => {
+  it("keeps venue, tickets and a category, and skips past events", () => {
+    const e = toNormalized(
+      {
+        title: "Afrobeats Live Concert",
+        date: { start_date: "Dec 19", when: "Sat, Dec 19, 7 PM" },
+        address: ["Eko Convention Centre", "Victoria Island, Lagos"],
+        ticket_info: [{ source: "tix.africa", link: "https://tix.africa/e/1", link_type: "tickets" }],
+        thumbnail: "https://example.com/t.jpg",
+      },
+      { name: "Lagos", state: "Lagos" },
+      NOW,
+    )!;
+    expect(e).toMatchObject({ provider: "GOOGLE_EVENTS", city: "Lagos", venueName: "Eko Convention Centre", areaLabel: "Victoria Island, Lagos", categorySlug: "concerts", ticketUrl: "https://tix.africa/e/1", organiserName: "tix.africa" });
+    expect(toNormalized({ title: "Old show", date: { when: "Dec 1, 7 PM" } }, { name: "Lagos", state: "Lagos" }, NOW)).toBeNull();
+  });
+});

@@ -2,6 +2,7 @@ import "server-only";
 import type { Database, Queryable } from "@/server/db";
 import { reportError } from "../observability";
 import { cleanEvent, type CleanEvent } from "./sanitize";
+import { googleEventsProvider } from "./googleEvents";
 import type { EventProvider, NormalizedEvent } from "./types";
 
 /**
@@ -9,7 +10,7 @@ import type { EventProvider, NormalizedEvent } from "./types";
  * AllEvents does not publish API documentation: access, endpoints and terms come from a written agreement
  * (see docs/EVENTS.md), so nothing here pretends to call it. Staff add events by hand until one is connected.
  */
-export const PROVIDERS: EventProvider[] = [];
+export const PROVIDERS: EventProvider[] = [googleEventsProvider];
 
 /** Inserts or updates one validated event. Returns true if a row was written. Duplicates are never created. */
 export async function upsertEvent(q: Queryable, e: CleanEvent, opts: { createdBy?: string | null } = {}): Promise<boolean> {
@@ -53,8 +54,11 @@ export async function importEvents(q: Queryable, events: NormalizedEvent[]): Pro
 }
 
 /** Runs every configured provider once, recording the result. A failing provider never breaks the others or the page. */
-export async function syncEvents(db: Database, providers: EventProvider[] = PROVIDERS): Promise<number> {
-  const cities = await db.asService((q) => q.query<{ slug: string; name: string; state: string | null }>(`select slug, name, state from public.event_cities where active order by position`));
+type City = { slug: string; name: string; state: string | null };
+
+export async function syncEvents(db: Database, providers: EventProvider[] = PROVIDERS, only?: City[]): Promise<number> {
+  const cities = only ?? (await db.asService((q) => q.query<City>(`select slug, name, state from public.event_cities where active order by position`)));
+  if (!cities.length) return 0;
   let total = 0;
   for (const p of providers) {
     if (!p.configured()) continue;
@@ -69,5 +73,41 @@ export async function syncEvents(db: Database, providers: EventProvider[] = PROV
       await db.asService((q) => q.query(`update public.event_sync_runs set finished_at = now(), ok = false, error = $2 where id = $1`, [run!.id, String((error as Error).message).slice(0, 300)]));
     }
   }
+  await db.asService((q) => q.query(`update public.event_cities set last_synced_at = now() where slug = any($1::text[])`, [cities.map((c) => c.slug)]));
   return total;
+}
+
+/**
+ * The cities to refresh next, within the search allowance: the three biggest every time,
+ * then the rest in turn, longest-waiting first. Every state is covered within about a week.
+ */
+export async function nextCities(db: Database, perRun: number): Promise<City[]> {
+  return db.asService((q) =>
+    q.query<City>(
+      `select slug, name, state from public.event_cities where active
+       order by (position <= 3) desc, last_synced_at asc nulls first, position limit $1`,
+      [Math.max(1, perRun)],
+    ),
+  );
+}
+
+/**
+ * Called by the frequent scheduled job: syncs when the last successful run of any configured provider
+ * is older than EVENTS_SYNC_HOURS (a day by default), covering EVENTS_CITIES_PER_RUN cities (8 by default).
+ * With one search per city that is about 240 searches a month, inside SerpApi's free 250.
+ */
+let syncing = false;
+export async function maybeSyncEvents(db: Database, everyHours: number, providers: EventProvider[] = PROVIDERS, perRun = 8): Promise<number | null> {
+  const live = providers.filter((p) => p.configured());
+  if (!live.length || syncing) return null;
+  const last = await db.asService((q) =>
+    q.one<{ at: Date | null }>(`select max(started_at) as at from public.event_sync_runs where provider = any($1::text[]) and (ok or started_at > now() - interval '1 hour')`, [live.map((p) => p.name)]),
+  );
+  if (last?.at && Date.now() - new Date(last.at).getTime() < everyHours * 3_600_000) return null;
+  syncing = true;
+  try {
+    return await syncEvents(db, live, await nextCities(db, perRun));
+  } finally {
+    syncing = false;
+  }
 }

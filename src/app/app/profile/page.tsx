@@ -46,7 +46,7 @@ import { cn } from "@/lib/utils";
 
 const EDIT_TABS = [
   { key: "basics", label: "Basics" },
-  { key: "photos", label: "Photos" },
+  { key: "photos", label: "Photos & voice" },
   { key: "preferences", label: "Preferences" },
   { key: "interests", label: "Interests" },
   { key: "prompts", label: "Prompts" },
@@ -282,7 +282,9 @@ function ProfileEditor({ data, p, refetch }: { data: MyProfileData; p: MyProfile
               <PhotoManager photos={p.photos} name={p.displayName} seed={p.avatarSeed} onChanged={refetch} />
             </CardBody>
           </Card>
-          <VoiceHelloCard url={p.voiceIntroUrl} onChanged={refetch} />
+          <div id="voice" className="scroll-mt-24">
+            <VoiceHelloCard url={p.voiceIntroUrl} onChanged={refetch} />
+          </div>
         </>
       ) : null}
       {tab === "preferences" ? (
