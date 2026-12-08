@@ -62,13 +62,14 @@ export interface ShopItem {
   key: string;
   name: string;
   description: string;
-  price: number;
+  /** Real money, in kobo (₦1 = 100 kobo). Paid through Paystack. */
+  priceKobo: number;
 }
 
-/** Profile frames sold for SoftCash. The money is simply spent. */
+/** Profile frames, bought once with real money (Paystack) and kept for good. Change prices here. */
 export const SHOP_ITEMS: ShopItem[] = [
-  { key: "rose", name: "Rose frame", description: "A soft pink ring around your photo.", price: 3_000_000 },
-  { key: "gold", name: "Gold frame", description: "A golden ring that stands out in Discover.", price: 5_000_000 },
-  { key: "aurora", name: "Aurora frame", description: "A glowing green and blue ring.", price: 10_000_000 },
-  { key: "royal", name: "Royal frame", description: "A purple and gold ring fit for a Billionaire.", price: 25_000_000 },
+  { key: "rose", name: "Rose frame", description: "A soft pink ring around your photo.", priceKobo: 50_000 },
+  { key: "gold", name: "Gold frame", description: "A golden ring that stands out in Discover.", priceKobo: 100_000 },
+  { key: "aurora", name: "Aurora frame", description: "A glowing green and blue ring.", priceKobo: 150_000 },
+  { key: "royal", name: "Royal frame", description: "A purple and gold ring fit for a Billionaire.", priceKobo: 300_000 },
 ];

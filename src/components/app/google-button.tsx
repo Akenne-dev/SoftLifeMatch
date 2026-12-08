@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery } from "urql";
+import { forgetIdleClock } from "@/components/app/idle-logout";
 import { Button } from "@/components/ui/button";
 import { AppConfigQuery } from "@/graphql/documents/account";
 
@@ -23,7 +24,7 @@ export function GoogleButton({ forAdmin = false }: { forAdmin?: boolean }) {
     <div className="mt-6">
       <Button asChild variant="outline" size="lg" className="theme-ivory w-full">
         {/* A full page load on purpose: this leaves the site for Google. */}
-        <a href={forAdmin ? "/api/auth/google?to=admin" : "/api/auth/google"}>
+        <a href={forAdmin ? "/api/auth/google?to=admin" : "/api/auth/google"} onClick={forgetIdleClock}>
           <GoogleMark /> Continue with Google
         </a>
       </Button>

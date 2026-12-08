@@ -1,14 +1,16 @@
-import { randomInt } from "node:crypto";
+import { randomInt, randomUUID } from "node:crypto";
 import { MOODS, SHOP_ITEMS, spotsFor } from "@/content/dateSpots";
 import { goldenStatus, OWAMBE_BONUS, owambeStatus, owambeWeek } from "@/server/domain/events";
+import { formatKobo } from "@/server/domain/gifts";
 import { screenText } from "@/server/domain/moderation";
 import { formatNaira, SOFTCASH_DAILY_CAP_PER_PERSON, SOFTCASH_MIN, softCashTitle } from "@/server/domain/softcash";
-import { notify, publishNotificationsSince } from "@/server/services/activityLog";
+import { audit, notify, publishNotificationsSince } from "@/server/services/activityLog";
+import { initializePaystackTransaction } from "@/server/services/payments";
 import { activeMatchBetween } from "@/server/services/engagement";
 import { confirmUpload, deleteMedia, mediaUrl } from "@/server/services/storage";
 import type { Queryable } from "@/server/db";
 import { requireOnboarded, requireViewer, type GraphQLContext } from "../context";
-import { badInput, forbidden, guard, notFound } from "../errors";
+import { badInput, forbidden, guard, notConfigured, notFound } from "../errors";
 import type { Resolvers } from "../generated/resolvers-types";
 import { enforce } from "../rateLimit";
 import { assertUuid } from "../util";
@@ -136,7 +138,16 @@ export const extrasResolvers: Resolvers = {
           await q.one<{ frame: string | null }>(`select frame from public.profiles where user_id = $1`, [viewer.id]),
         ] as const);
         const have = new Set(owned.map((o) => o.item_key));
-        return SHOP_ITEMS.map((i) => ({ key: i.key, name: i.name, description: i.description, price: i.price, owned: have.has(i.key), equipped: profile?.frame === i.key }));
+        return SHOP_ITEMS.map((i) => ({
+          key: i.key,
+          name: i.name,
+          description: i.description,
+          priceKobo: i.priceKobo,
+          priceLabel: formatKobo(i.priceKobo, "NGN"),
+          purchasable: ctx.env.paymentsConfigured,
+          owned: have.has(i.key),
+          equipped: profile?.frame === i.key,
+        }));
       }),
     weeklyWrapped: (_p, _a, ctx) =>
       guard(async () => {
@@ -251,18 +262,19 @@ export const extrasResolvers: Resolvers = {
     buyShopItem: (_p, { key }, ctx) =>
       guard(async () => {
         const viewer = requireOnboarded(ctx);
-        enforce("softcash", viewer.id);
+        enforce("checkout", viewer.id);
         const item = SHOP_ITEMS.find((i) => i.key === key);
         if (!item) throw notFound("Item");
+        const own = await ctx.db.asService((q) => q.one(`select 1 from public.softcash_purchases where user_id = $1 and item_key = $2`, [viewer.id, item.key]));
+        if (own) throw badInput("You already own this one.");
+        if (!ctx.env.paymentsConfigured) throw notConfigured("paystack", "Payments aren't switched on yet, so frames can't be bought right now.");
+        const reference = `slm_${randomUUID().replace(/-/g, "")}`;
         await ctx.db.asService(async (q) => {
-          const own = await q.one(`select 1 from public.softcash_purchases where user_id = $1 and item_key = $2`, [viewer.id, item.key]);
-          if (own) throw badInput("You already own this one.");
-          const w = await wallet(q, viewer.id);
-          const paid = await q.one(`update public.softcash_wallets set balance = balance - $2, updated_at = now() where user_id = $1 and balance >= $2 returning balance`, [viewer.id, item.price]);
-          if (!paid) throw badInput(`Sapa! You need ${formatNaira(item.price)} and you have ${formatNaira(w.balance)}.`);
-          await q.query(`insert into public.softcash_purchases (user_id, item_key) values ($1, $2)`, [viewer.id, item.key]);
+          await q.query(`insert into public.payments (user_id, item_key, reference, amount_kobo, currency) values ($1, $2, $3, $4, 'NGN')`, [viewer.id, item.key, reference, item.priceKobo]);
+          await audit(q, { actorId: viewer.id, action: "billing.checkout_created", targetType: "payment", targetId: reference, metadata: { item: item.key } });
         });
-        return true;
+        // Nothing is unlocked here: only a verified payment does that (webhook or verifyPayment).
+        return initializePaystackTransaction({ email: viewer.email, amountKobo: item.priceKobo, reference, returnPath: "/app/softcash", metadata: { userId: viewer.id, itemKey: item.key } });
       }),
 
     equipShopItem: (_p, { key }, ctx) =>

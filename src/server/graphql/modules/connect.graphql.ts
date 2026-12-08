@@ -459,21 +459,32 @@ export const chemistryTypeDefs = /* GraphQL */ `
     updatedAt: DateTime!
   }
 
+  type ChemistryQueueStatus {
+    queued: Boolean!
+    paused: Boolean!
+    joinedAt: DateTime
+    "Whole seconds the person has genuinely been waiting."
+    waitingSeconds: Int!
+  }
+
   type ChemistryStartResult {
     session: ChemistrySession
     queued: Boolean!
     message: String!
+    status: ChemistryQueueStatus!
   }
 
   extend type Query {
     chemistrySessions: [ChemistrySession!]!
     chemistrySession(id: ID!): ChemistrySession
     chemistryQueued: Boolean!
+    chemistryQueue: ChemistryQueueStatus!
   }
 
   extend type Mutation {
     startChemistrySession: ChemistryStartResult!
     leaveChemistryQueue: Boolean!
+    pauseChemistryQueue: ChemistryQueueStatus!
     submitChemistryAnswer(sessionId: ID!, questionKey: String!, answer: String!): ChemistrySession!
     advanceChemistryStage(sessionId: ID!): ChemistrySession!
     revealProfile(sessionId: ID!): ChemistrySession!

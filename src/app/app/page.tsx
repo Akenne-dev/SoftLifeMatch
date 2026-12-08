@@ -4,7 +4,7 @@ import { Activity, ArrowRight, CalendarClock, CalendarHeart, Compass, Gift, Hear
 import Link from "next/link";
 import { ProfileNext } from "@/components/app/profile-next";
 import { PushPrompt } from "@/components/app/push-settings";
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { useClient, useMutation, useQuery } from "urql";
 import { IntentionBadges, SectionTitle, VerifiedTick } from "@/components/app/common";
@@ -40,9 +40,21 @@ function startsIn(startsAt: string): string {
 }
 
 /** One question at a time on a phone (swipe, with dots); three across on a bigger screen. */
-function VibeCarousel({ count, children }: { count: number; children: ReactNode }) {
+/** On phones the questions swipe sideways. It opens on the first unanswered one and moves on after each answer. */
+function VibeCarousel({ count, startAt, advance, children }: { count: number; startAt: number; advance: number; children: ReactNode }) {
   const [at, setAt] = useState(0);
   const ref = useRef<HTMLDivElement>(null);
+  const opened = useRef(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || el.scrollWidth <= el.clientWidth + 1) return; // desktop grid: nothing to scroll
+    const target = opened.current ? advance : startAt;
+    const smooth = opened.current;
+    opened.current = true;
+    if (target < 0 || target >= count) return;
+    const t = window.setTimeout(() => el.scrollTo({ left: target * el.clientWidth, behavior: smooth ? "smooth" : "auto" }), smooth ? 650 : 0);
+    return () => window.clearTimeout(t);
+  }, [advance, startAt, count]);
   return (
     <>
       <div
@@ -77,6 +89,7 @@ export default function HomePage() {
   const [, uploadPhoto] = useMutation(UploadProfilePhotoMutation);
   const [, reorderPhotos] = useMutation(ReorderProfilePhotosMutation);
   const [addingPhoto, setAddingPhoto] = useState(false);
+  const [vibeNext, setVibeNext] = useState(-1);
   const photoInput = useRef<HTMLInputElement>(null);
 
   /** Adds a photo straight from Home and makes it the profile picture. */
@@ -165,7 +178,7 @@ export default function HomePage() {
               </Link>
             </Button>
           ) : null}
-          <Button asChild variant="primary" className="hidden sm:inline-flex">
+          <Button asChild variant="primary" className="w-full sm:w-auto">
             <Link href="/app/discover">
               <Sparkles /> Discover people
             </Link>
@@ -205,10 +218,13 @@ export default function HomePage() {
               <Activity className="size-5 text-accent-ink" /> Daily Vibe Check
             </span>
           </SectionTitle>
-          <VibeCarousel count={vibe.questions.length}>
-            {vibe.questions.map((q) => (
+          <VibeCarousel count={vibe.questions.length} startAt={Math.max(0, vibe.questions.findIndex((q) => !q.myChoice))} advance={vibeNext}>
+            {vibe.questions.map((q, i) => (
               <div key={q.id}>
-                <VibeQuestionCard q={q} stacked onAnswered={() => refetch({ requestPolicy: "network-only" })} />
+                <VibeQuestionCard q={q} stacked onPicked={() => {
+                    const open = vibe.questions.map((x, j) => (j !== i && !x.myChoice ? j : -1)).filter((j) => j >= 0);
+                    setVibeNext(open.find((j) => j > i) ?? open[0] ?? -1);
+                  }} onAnswered={() => refetch({ requestPolicy: "network-only" })} />
               </div>
             ))}
           </VibeCarousel>

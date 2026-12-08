@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Compass, Dna, HeartHandshake, Loader2, RefreshCw, Search, SlidersHorizontal, Sparkles, Users, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Compass, Dna, Heart, HeartHandshake, Loader2, RefreshCw, Search, SlidersHorizontal, Sparkles, Users, X } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
@@ -146,10 +146,20 @@ export default function DiscoverPage() {
     <div data-mode={mode} className="space-y-8">
       <header className="relative overflow-hidden">
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent-ink">Discover</p>
-        <h1 className="mt-1 max-w-xl font-display text-3xl font-extrabold leading-tight text-ink sm:text-4xl lg:text-5xl">Your next connection could be here ✨</h1>
+        <h1 className="mt-1 max-w-xl font-display text-3xl font-extrabold leading-tight text-ink sm:text-4xl lg:text-5xl">Your next connection could be here</h1>
         <p className="mt-2 max-w-lg text-ink-muted">Meet people who share your interests, energy and intentions.</p>
         <p className="mt-1 max-w-lg text-xs text-ink-muted">Only the person you ask sees your request, and nobody else can see who you connect with.</p>
-        <Compass aria-hidden className="pointer-events-none absolute -top-2 right-0 hidden size-40 text-accent-soft lg:block" strokeWidth={1} />
+        <Heart aria-hidden className="pointer-events-none absolute right-52 top-4 hidden size-20 -rotate-12 text-accent-strong/25 lg:block xl:right-72" strokeWidth={1} />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/discover-hero.png"
+          alt=""
+          aria-hidden
+          width={276}
+          height={138}
+          className="pointer-events-none absolute -top-2 right-0 hidden mix-blend-multiply h-36 w-auto select-none lg:block xl:h-44"
+          style={{ maskImage: "linear-gradient(to bottom, #000 70%, transparent 100%)", WebkitMaskImage: "linear-gradient(to bottom, #000 70%, transparent 100%)" }}
+        />
       </header>
 
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center">

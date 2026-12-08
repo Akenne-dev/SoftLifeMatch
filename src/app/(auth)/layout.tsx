@@ -2,12 +2,14 @@ import { Heart, ShieldCheck, Users } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Logo } from "@/components/marketing/logo";
+import { ResetIdleClock } from "@/components/app/idle-logout";
 import { Providers } from "@/components/providers";
 import { ProfileArt } from "@/components/ui/profile-art";
 
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
     <Providers>
+      <ResetIdleClock />
       <div className="grid min-h-dvh lg:grid-cols-[1fr_1.05fr]">
         <div className="flex flex-col px-5 py-6 sm:px-10">
           <Link href="/" aria-label="SoftLifeMatch home" className="w-fit">

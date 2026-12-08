@@ -81,10 +81,12 @@ type Documents = {
     "\n  mutation SetProfileLike($profileId: ID!, $liked: Boolean!) {\n    setProfileLike(profileId: $profileId, liked: $liked) {\n      id\n      likeCount\n      likedByViewer\n    }\n  }\n": typeof types.SetProfileLikeDocument,
     "\n  query DiscoverInterests {\n    interests {\n      id\n      name\n      icon\n      category\n    }\n  }\n": typeof types.DiscoverInterestsDocument,
     "\n  query DiscoverActivities {\n    discoverActivities(first: 3) {\n      ...ActivityCardFields\n    }\n  }\n": typeof types.DiscoverActivitiesDocument,
-    "\n  query Chemistry {\n    chemistryQueued\n    chemistrySessions {\n      ...ChemistryFields\n    }\n  }\n": typeof types.ChemistryDocument,
+    "\n  query Chemistry {\n    chemistryQueued\n    chemistryQueue {\n      queued\n      paused\n      joinedAt\n      waitingSeconds\n    }\n    chemistrySessions {\n      ...ChemistryFields\n    }\n  }\n": typeof types.ChemistryDocument,
     "\n  query ChemistrySession($id: ID!) {\n    chemistrySession(id: $id) {\n      ...ChemistryFields\n    }\n  }\n": typeof types.ChemistrySessionDocument,
-    "\n  mutation StartChemistry {\n    startChemistrySession {\n      queued\n      message\n      session {\n        id\n      }\n    }\n  }\n": typeof types.StartChemistryDocument,
+    "\n  mutation StartChemistry {\n    startChemistrySession {\n      queued\n      message\n      status {\n        queued\n        paused\n        joinedAt\n        waitingSeconds\n      }\n      session {\n        id\n      }\n    }\n  }\n": typeof types.StartChemistryDocument,
     "\n  mutation LeaveChemistryQueue {\n    leaveChemistryQueue\n  }\n": typeof types.LeaveChemistryQueueDocument,
+    "\n  mutation PauseChemistryQueue {\n    pauseChemistryQueue {\n      queued\n      paused\n      joinedAt\n      waitingSeconds\n    }\n  }\n": typeof types.PauseChemistryQueueDocument,
+    "\n  query ChemistryQueueStatus {\n    chemistryQueue {\n      queued\n      paused\n      joinedAt\n      waitingSeconds\n    }\n  }\n": typeof types.ChemistryQueueStatusDocument,
     "\n  mutation SubmitChemistryAnswer($sessionId: ID!, $questionKey: String!, $answer: String!) {\n    submitChemistryAnswer(sessionId: $sessionId, questionKey: $questionKey, answer: $answer) {\n      ...ChemistryFields\n    }\n  }\n": typeof types.SubmitChemistryAnswerDocument,
     "\n  mutation AdvanceChemistry($sessionId: ID!) {\n    advanceChemistryStage(sessionId: $sessionId) {\n      ...ChemistryFields\n    }\n  }\n": typeof types.AdvanceChemistryDocument,
     "\n  mutation RevealProfile($sessionId: ID!) {\n    revealProfile(sessionId: $sessionId) {\n      ...ChemistryFields\n    }\n  }\n": typeof types.RevealProfileDocument,
@@ -139,8 +141,8 @@ type Documents = {
     "\n  query Owambe {\n    owambe {\n      live\n      startsAt\n      endsAt\n      bonusAmount\n      canClaimBonus\n    }\n  }\n": typeof types.OwambeDocument,
     "\n  mutation ClaimOwambeBonus {\n    claimOwambeBonus\n  }\n": typeof types.ClaimOwambeBonusDocument,
     "\n  query GoldenHour {\n    goldenHour {\n      revealed\n      revealAt\n      closesAt\n    }\n  }\n": typeof types.GoldenHourDocument,
-    "\n  query Shop {\n    mySoftCash {\n      balance\n    }\n    shopItems {\n      key\n      name\n      description\n      price\n      owned\n      equipped\n    }\n  }\n": typeof types.ShopDocument,
-    "\n  mutation BuyShopItem($key: String!) {\n    buyShopItem(key: $key)\n  }\n": typeof types.BuyShopItemDocument,
+    "\n  query Shop {\n    mySoftCash {\n      balance\n    }\n    shopItems {\n      key\n      name\n      description\n      priceKobo\n      priceLabel\n      purchasable\n      owned\n      equipped\n    }\n  }\n": typeof types.ShopDocument,
+    "\n  mutation BuyShopItem($key: String!) {\n    buyShopItem(key: $key) {\n      authorizationUrl\n      reference\n    }\n  }\n": typeof types.BuyShopItemDocument,
     "\n  mutation EquipShopItem($key: String) {\n    equipShopItem(key: $key)\n  }\n": typeof types.EquipShopItemDocument,
     "\n  query WeeklyWrapped {\n    weeklyWrapped {\n      name\n      streak\n      likesReceived\n      matchesMade\n      messagesSent\n      vibeAnswers\n      giftsReceived\n      dashedOut\n      dashedIn\n      title\n    }\n  }\n": typeof types.WeeklyWrappedDocument,
     "\n  query DateSpots($city: String) {\n    dateSpots(city: $city) {\n      name\n      area\n      kind\n      note\n    }\n  }\n": typeof types.DateSpotsDocument,
@@ -284,10 +286,12 @@ const documents: Documents = {
     "\n  mutation SetProfileLike($profileId: ID!, $liked: Boolean!) {\n    setProfileLike(profileId: $profileId, liked: $liked) {\n      id\n      likeCount\n      likedByViewer\n    }\n  }\n": types.SetProfileLikeDocument,
     "\n  query DiscoverInterests {\n    interests {\n      id\n      name\n      icon\n      category\n    }\n  }\n": types.DiscoverInterestsDocument,
     "\n  query DiscoverActivities {\n    discoverActivities(first: 3) {\n      ...ActivityCardFields\n    }\n  }\n": types.DiscoverActivitiesDocument,
-    "\n  query Chemistry {\n    chemistryQueued\n    chemistrySessions {\n      ...ChemistryFields\n    }\n  }\n": types.ChemistryDocument,
+    "\n  query Chemistry {\n    chemistryQueued\n    chemistryQueue {\n      queued\n      paused\n      joinedAt\n      waitingSeconds\n    }\n    chemistrySessions {\n      ...ChemistryFields\n    }\n  }\n": types.ChemistryDocument,
     "\n  query ChemistrySession($id: ID!) {\n    chemistrySession(id: $id) {\n      ...ChemistryFields\n    }\n  }\n": types.ChemistrySessionDocument,
-    "\n  mutation StartChemistry {\n    startChemistrySession {\n      queued\n      message\n      session {\n        id\n      }\n    }\n  }\n": types.StartChemistryDocument,
+    "\n  mutation StartChemistry {\n    startChemistrySession {\n      queued\n      message\n      status {\n        queued\n        paused\n        joinedAt\n        waitingSeconds\n      }\n      session {\n        id\n      }\n    }\n  }\n": types.StartChemistryDocument,
     "\n  mutation LeaveChemistryQueue {\n    leaveChemistryQueue\n  }\n": types.LeaveChemistryQueueDocument,
+    "\n  mutation PauseChemistryQueue {\n    pauseChemistryQueue {\n      queued\n      paused\n      joinedAt\n      waitingSeconds\n    }\n  }\n": types.PauseChemistryQueueDocument,
+    "\n  query ChemistryQueueStatus {\n    chemistryQueue {\n      queued\n      paused\n      joinedAt\n      waitingSeconds\n    }\n  }\n": types.ChemistryQueueStatusDocument,
     "\n  mutation SubmitChemistryAnswer($sessionId: ID!, $questionKey: String!, $answer: String!) {\n    submitChemistryAnswer(sessionId: $sessionId, questionKey: $questionKey, answer: $answer) {\n      ...ChemistryFields\n    }\n  }\n": types.SubmitChemistryAnswerDocument,
     "\n  mutation AdvanceChemistry($sessionId: ID!) {\n    advanceChemistryStage(sessionId: $sessionId) {\n      ...ChemistryFields\n    }\n  }\n": types.AdvanceChemistryDocument,
     "\n  mutation RevealProfile($sessionId: ID!) {\n    revealProfile(sessionId: $sessionId) {\n      ...ChemistryFields\n    }\n  }\n": types.RevealProfileDocument,
@@ -342,8 +346,8 @@ const documents: Documents = {
     "\n  query Owambe {\n    owambe {\n      live\n      startsAt\n      endsAt\n      bonusAmount\n      canClaimBonus\n    }\n  }\n": types.OwambeDocument,
     "\n  mutation ClaimOwambeBonus {\n    claimOwambeBonus\n  }\n": types.ClaimOwambeBonusDocument,
     "\n  query GoldenHour {\n    goldenHour {\n      revealed\n      revealAt\n      closesAt\n    }\n  }\n": types.GoldenHourDocument,
-    "\n  query Shop {\n    mySoftCash {\n      balance\n    }\n    shopItems {\n      key\n      name\n      description\n      price\n      owned\n      equipped\n    }\n  }\n": types.ShopDocument,
-    "\n  mutation BuyShopItem($key: String!) {\n    buyShopItem(key: $key)\n  }\n": types.BuyShopItemDocument,
+    "\n  query Shop {\n    mySoftCash {\n      balance\n    }\n    shopItems {\n      key\n      name\n      description\n      priceKobo\n      priceLabel\n      purchasable\n      owned\n      equipped\n    }\n  }\n": types.ShopDocument,
+    "\n  mutation BuyShopItem($key: String!) {\n    buyShopItem(key: $key) {\n      authorizationUrl\n      reference\n    }\n  }\n": types.BuyShopItemDocument,
     "\n  mutation EquipShopItem($key: String) {\n    equipShopItem(key: $key)\n  }\n": types.EquipShopItemDocument,
     "\n  query WeeklyWrapped {\n    weeklyWrapped {\n      name\n      streak\n      likesReceived\n      matchesMade\n      messagesSent\n      vibeAnswers\n      giftsReceived\n      dashedOut\n      dashedIn\n      title\n    }\n  }\n": types.WeeklyWrappedDocument,
     "\n  query DateSpots($city: String) {\n    dateSpots(city: $city) {\n      name\n      area\n      kind\n      note\n    }\n  }\n": types.DateSpotsDocument,
@@ -705,7 +709,7 @@ export function graphql(source: "\n  query DiscoverActivities {\n    discoverAct
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  query Chemistry {\n    chemistryQueued\n    chemistrySessions {\n      ...ChemistryFields\n    }\n  }\n"): (typeof documents)["\n  query Chemistry {\n    chemistryQueued\n    chemistrySessions {\n      ...ChemistryFields\n    }\n  }\n"];
+export function graphql(source: "\n  query Chemistry {\n    chemistryQueued\n    chemistryQueue {\n      queued\n      paused\n      joinedAt\n      waitingSeconds\n    }\n    chemistrySessions {\n      ...ChemistryFields\n    }\n  }\n"): (typeof documents)["\n  query Chemistry {\n    chemistryQueued\n    chemistryQueue {\n      queued\n      paused\n      joinedAt\n      waitingSeconds\n    }\n    chemistrySessions {\n      ...ChemistryFields\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -713,11 +717,19 @@ export function graphql(source: "\n  query ChemistrySession($id: ID!) {\n    che
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  mutation StartChemistry {\n    startChemistrySession {\n      queued\n      message\n      session {\n        id\n      }\n    }\n  }\n"): (typeof documents)["\n  mutation StartChemistry {\n    startChemistrySession {\n      queued\n      message\n      session {\n        id\n      }\n    }\n  }\n"];
+export function graphql(source: "\n  mutation StartChemistry {\n    startChemistrySession {\n      queued\n      message\n      status {\n        queued\n        paused\n        joinedAt\n        waitingSeconds\n      }\n      session {\n        id\n      }\n    }\n  }\n"): (typeof documents)["\n  mutation StartChemistry {\n    startChemistrySession {\n      queued\n      message\n      status {\n        queued\n        paused\n        joinedAt\n        waitingSeconds\n      }\n      session {\n        id\n      }\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  mutation LeaveChemistryQueue {\n    leaveChemistryQueue\n  }\n"): (typeof documents)["\n  mutation LeaveChemistryQueue {\n    leaveChemistryQueue\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation PauseChemistryQueue {\n    pauseChemistryQueue {\n      queued\n      paused\n      joinedAt\n      waitingSeconds\n    }\n  }\n"): (typeof documents)["\n  mutation PauseChemistryQueue {\n    pauseChemistryQueue {\n      queued\n      paused\n      joinedAt\n      waitingSeconds\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query ChemistryQueueStatus {\n    chemistryQueue {\n      queued\n      paused\n      joinedAt\n      waitingSeconds\n    }\n  }\n"): (typeof documents)["\n  query ChemistryQueueStatus {\n    chemistryQueue {\n      queued\n      paused\n      joinedAt\n      waitingSeconds\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -937,11 +949,11 @@ export function graphql(source: "\n  query GoldenHour {\n    goldenHour {\n     
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  query Shop {\n    mySoftCash {\n      balance\n    }\n    shopItems {\n      key\n      name\n      description\n      price\n      owned\n      equipped\n    }\n  }\n"): (typeof documents)["\n  query Shop {\n    mySoftCash {\n      balance\n    }\n    shopItems {\n      key\n      name\n      description\n      price\n      owned\n      equipped\n    }\n  }\n"];
+export function graphql(source: "\n  query Shop {\n    mySoftCash {\n      balance\n    }\n    shopItems {\n      key\n      name\n      description\n      priceKobo\n      priceLabel\n      purchasable\n      owned\n      equipped\n    }\n  }\n"): (typeof documents)["\n  query Shop {\n    mySoftCash {\n      balance\n    }\n    shopItems {\n      key\n      name\n      description\n      priceKobo\n      priceLabel\n      purchasable\n      owned\n      equipped\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  mutation BuyShopItem($key: String!) {\n    buyShopItem(key: $key)\n  }\n"): (typeof documents)["\n  mutation BuyShopItem($key: String!) {\n    buyShopItem(key: $key)\n  }\n"];
+export function graphql(source: "\n  mutation BuyShopItem($key: String!) {\n    buyShopItem(key: $key) {\n      authorizationUrl\n      reference\n    }\n  }\n"): (typeof documents)["\n  mutation BuyShopItem($key: String!) {\n    buyShopItem(key: $key) {\n      authorizationUrl\n      reference\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

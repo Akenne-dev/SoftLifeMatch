@@ -37,7 +37,9 @@ export const ShopQuery = graphql(`
       key
       name
       description
-      price
+      priceKobo
+      priceLabel
+      purchasable
       owned
       equipped
     }
@@ -46,7 +48,10 @@ export const ShopQuery = graphql(`
 
 export const BuyShopItemMutation = graphql(`
   mutation BuyShopItem($key: String!) {
-    buyShopItem(key: $key)
+    buyShopItem(key: $key) {
+      authorizationUrl
+      reference
+    }
   }
 `);
 

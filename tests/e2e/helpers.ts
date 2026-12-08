@@ -53,7 +53,7 @@ export async function expectReadable(locator: Locator) {
 /** Every member sees a one-time "money credited" welcome the first time they reach the app. Close it. */
 export async function dismissWelcome(page: Page) {
   const later = page.getByRole("button", { name: "Later" });
-  if (await later.waitFor({ state: "visible", timeout: 2500 }).then(() => true, () => false)) {
+  if (await later.waitFor({ state: "visible", timeout: 10000 }).then(() => true, () => false)) {
     await later.click();
     await expect(later).toBeHidden();
   }

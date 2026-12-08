@@ -116,3 +116,13 @@ export function chemistryAlias(sessionId: string, userId: string): string {
   const rand = seededRandom(`${sessionId}:${userId}`);
   return `${ADJECTIVES[Math.floor(rand() * ADJECTIVES.length)]} ${NOUNS[Math.floor(rand() * NOUNS.length)]}`;
 }
+
+/** Queue policy. One place to tune, nothing hardcoded elsewhere. */
+export const CHEMISTRY_QUEUE = {
+  /** A queued person who has not checked in for this long stops being matched (they left). */
+  staleMinutes: 10,
+  /** Queue entries older than this are removed outright. */
+  expireHours: 24,
+  /** Sessions nobody has touched for this long are ended. */
+  sessionIdleDays: 3,
+} as const;

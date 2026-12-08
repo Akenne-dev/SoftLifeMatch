@@ -442,6 +442,15 @@ export type ChemistryPrompt = {
   prompt: Scalars['String']['output'];
 };
 
+export type ChemistryQueueStatus = {
+  __typename?: 'ChemistryQueueStatus';
+  joinedAt?: Maybe<Scalars['DateTime']['output']>;
+  paused: Scalars['Boolean']['output'];
+  queued: Scalars['Boolean']['output'];
+  /** Whole seconds the person has genuinely been waiting. */
+  waitingSeconds: Scalars['Int']['output'];
+};
+
 export type ChemistrySession = {
   __typename?: 'ChemistrySession';
   createdAt: Scalars['DateTime']['output'];
@@ -476,6 +485,7 @@ export type ChemistryStartResult = {
   message: Scalars['String']['output'];
   queued: Scalars['Boolean']['output'];
   session?: Maybe<ChemistrySession>;
+  status: ChemistryQueueStatus;
 };
 
 export type CommunicationStyle =
@@ -1150,7 +1160,8 @@ export type Mutation = {
   approveActivityRequest: Activity;
   banUser: AdminUserSummary;
   blockUser: Scalars['Boolean']['output'];
-  buyShopItem: Scalars['Boolean']['output'];
+  /** Starts a Paystack checkout for a frame. The frame is unlocked only once the payment is verified. */
+  buyShopItem: CheckoutSession;
   calculateLoveDna: LoveDnaResult;
   cancelActivity: Activity;
   cancelSafetyCheckin: SafetyCheckin;
@@ -1194,6 +1205,7 @@ export type Mutation = {
   /** Abeg: ask someone for pretend money. */
   markSoftCashWelcomeSeen: Scalars['Boolean']['output'];
   passProfile: Scalars['Boolean']['output'];
+  pauseChemistryQueue: ChemistryQueueStatus;
   proposeDateBet: DateBet;
   /** Recipient acknowledges a gift and chooses whether it shows on their profile. */
   receiveGift: GiftTransaction;
@@ -2265,6 +2277,7 @@ export type Query = {
   blockedUsers: Array<BlockedUser>;
   challengeRuns: Array<ChallengeRun>;
   challenges: Array<Challenge>;
+  chemistryQueue: ChemistryQueueStatus;
   chemistryQueued: Scalars['Boolean']['output'];
   chemistrySession?: Maybe<ChemistrySession>;
   chemistrySessions: Array<ChemistrySession>;
@@ -2656,7 +2669,11 @@ export type ShopItem = {
   key: Scalars['String']['output'];
   name: Scalars['String']['output'];
   owned: Scalars['Boolean']['output'];
-  price: Scalars['Float']['output'];
+  /** Real money, in kobo. */
+  priceKobo: Scalars['Int']['output'];
+  priceLabel: Scalars['String']['output'];
+  /** False until secure payments (Paystack) are switched on. */
+  purchasable: Scalars['Boolean']['output'];
 };
 
 export type SignedUpload = {
@@ -3067,6 +3084,7 @@ export type ResolversTypes = {
   CheckoutSession: ResolverTypeWrapper<CheckoutSession>;
   ChemistryPartner: ResolverTypeWrapper<Omit<ChemistryPartner, 'profile'> & { profile?: Maybe<ResolversTypes['Profile']> }>;
   ChemistryPrompt: ResolverTypeWrapper<ChemistryPrompt>;
+  ChemistryQueueStatus: ResolverTypeWrapper<ChemistryQueueStatus>;
   ChemistrySession: ResolverTypeWrapper<ChemistrySessionModel>;
   ChemistryStage: ChemistryStage;
   ChemistryStartResult: ResolverTypeWrapper<Omit<ChemistryStartResult, 'session'> & { session?: Maybe<ResolversTypes['ChemistrySession']> }>;
@@ -3269,6 +3287,7 @@ export type ResolversParentTypes = {
   CheckoutSession: CheckoutSession;
   ChemistryPartner: Omit<ChemistryPartner, 'profile'> & { profile?: Maybe<ResolversParentTypes['Profile']> };
   ChemistryPrompt: ChemistryPrompt;
+  ChemistryQueueStatus: ChemistryQueueStatus;
   ChemistrySession: ChemistrySessionModel;
   ChemistryStartResult: Omit<ChemistryStartResult, 'session'> & { session?: Maybe<ResolversParentTypes['ChemistrySession']> };
   Community: CommunityModel;
@@ -3684,6 +3703,13 @@ export type ChemistryPromptResolvers<ContextType = GraphQLContext, ParentType ex
   prompt?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
 };
 
+export type ChemistryQueueStatusResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['ChemistryQueueStatus'] = ResolversParentTypes['ChemistryQueueStatus']> = {
+  joinedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
+  paused?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  queued?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  waitingSeconds?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+};
+
 export type ChemistrySessionResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['ChemistrySession'] = ResolversParentTypes['ChemistrySession']> = {
   createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
   history?: Resolver<Array<ResolversTypes['ChemistryPrompt']>, ParentType, ContextType>;
@@ -3707,6 +3733,7 @@ export type ChemistryStartResultResolvers<ContextType = GraphQLContext, ParentTy
   message?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   queued?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   session?: Resolver<Maybe<ResolversTypes['ChemistrySession']>, ParentType, ContextType>;
+  status?: Resolver<ResolversTypes['ChemistryQueueStatus'], ParentType, ContextType>;
 };
 
 export type CommunityResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Community'] = ResolversParentTypes['Community']> = {
@@ -4150,7 +4177,7 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   approveActivityRequest?: Resolver<ResolversTypes['Activity'], ParentType, ContextType, RequireFields<MutationApproveActivityRequestArgs, 'requestId'>>;
   banUser?: Resolver<ResolversTypes['AdminUserSummary'], ParentType, ContextType, RequireFields<MutationBanUserArgs, 'reason' | 'userId'>>;
   blockUser?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationBlockUserArgs, 'userId'>>;
-  buyShopItem?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationBuyShopItemArgs, 'key'>>;
+  buyShopItem?: Resolver<ResolversTypes['CheckoutSession'], ParentType, ContextType, RequireFields<MutationBuyShopItemArgs, 'key'>>;
   calculateLoveDna?: Resolver<ResolversTypes['LoveDnaResult'], ParentType, ContextType>;
   cancelActivity?: Resolver<ResolversTypes['Activity'], ParentType, ContextType, RequireFields<MutationCancelActivityArgs, 'activityId' | 'reason'>>;
   cancelSafetyCheckin?: Resolver<ResolversTypes['SafetyCheckin'], ParentType, ContextType, RequireFields<MutationCancelSafetyCheckinArgs, 'id'>>;
@@ -4190,6 +4217,7 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   markNotificationRead?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, Partial<MutationMarkNotificationReadArgs>>;
   markSoftCashWelcomeSeen?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   passProfile?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationPassProfileArgs, 'mode' | 'profileId'>>;
+  pauseChemistryQueue?: Resolver<ResolversTypes['ChemistryQueueStatus'], ParentType, ContextType>;
   proposeDateBet?: Resolver<ResolversTypes['DateBet'], ParentType, ContextType, RequireFields<MutationProposeDateBetArgs, 'amount' | 'matchId'>>;
   receiveGift?: Resolver<ResolversTypes['GiftTransaction'], ParentType, ContextType, RequireFields<MutationReceiveGiftArgs, 'showOnProfile' | 'transactionId'>>;
   refreshSession?: Resolver<ResolversTypes['AuthPayload'], ParentType, ContextType>;
@@ -4483,6 +4511,7 @@ export type QueryResolvers<ContextType = GraphQLContext, ParentType extends Reso
   blockedUsers?: Resolver<Array<ResolversTypes['BlockedUser']>, ParentType, ContextType>;
   challengeRuns?: Resolver<Array<ResolversTypes['ChallengeRun']>, ParentType, ContextType, RequireFields<QueryChallengeRunsArgs, 'matchId'>>;
   challenges?: Resolver<Array<ResolversTypes['Challenge']>, ParentType, ContextType, Partial<QueryChallengesArgs>>;
+  chemistryQueue?: Resolver<ResolversTypes['ChemistryQueueStatus'], ParentType, ContextType>;
   chemistryQueued?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   chemistrySession?: Resolver<Maybe<ResolversTypes['ChemistrySession']>, ParentType, ContextType, RequireFields<QueryChemistrySessionArgs, 'id'>>;
   chemistrySessions?: Resolver<Array<ResolversTypes['ChemistrySession']>, ParentType, ContextType>;
@@ -4577,7 +4606,9 @@ export type ShopItemResolvers<ContextType = GraphQLContext, ParentType extends R
   key?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   owned?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
-  price?: Resolver<ResolversTypes['Float'], ParentType, ContextType>;
+  priceKobo?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  priceLabel?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  purchasable?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
 };
 
 export type SignedUploadResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['SignedUpload'] = ResolversParentTypes['SignedUpload']> = {
@@ -4803,6 +4834,7 @@ export type Resolvers<ContextType = GraphQLContext> = {
   CheckoutSession?: CheckoutSessionResolvers<ContextType>;
   ChemistryPartner?: ChemistryPartnerResolvers<ContextType>;
   ChemistryPrompt?: ChemistryPromptResolvers<ContextType>;
+  ChemistryQueueStatus?: ChemistryQueueStatusResolvers<ContextType>;
   ChemistrySession?: ChemistrySessionResolvers<ContextType>;
   ChemistryStartResult?: ChemistryStartResultResolvers<ContextType>;
   Community?: CommunityResolvers<ContextType>;
