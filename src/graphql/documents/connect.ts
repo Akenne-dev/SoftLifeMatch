@@ -235,6 +235,7 @@ export const ConversationsQuery = graphql(`
         unreadCount
         closed
         matchMode
+        imageUrl
         updatedAt
         otherProfile {
           ...ProfileCardFields

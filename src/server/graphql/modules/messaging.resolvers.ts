@@ -80,6 +80,20 @@ export const messagingResolvers: Resolvers = {
       const row = await ctx.db.asUser(ctx.viewer.id, (q) => q.one<{ host_id: string }>(`select host_id from public.activities where id = $1`, [c.activity_id]));
       return row?.host_id ?? null;
     },
+    imageUrl: async (c, _a, ctx) => {
+      if (!c.activity_id || !ctx.viewer) return null;
+      // The conversation row was read through the viewer's membership, so they may see its cover.
+      const row = await ctx.db.asService((q) =>
+        q.one<{ image_path: string | null; event_image: string | null }>(
+          `select a.image_path, e.image_url as event_image from public.activities a
+             left join public.external_events e on e.id = a.external_event_id and not e.hidden
+            where a.id = $1`,
+          [c.activity_id],
+        ),
+      );
+      if (!row) return null;
+      return row.image_path ? mediaUrl(row.image_path) : row.event_image;
+    },
     updatedAt: (c) => c.last_message_at ?? c.created_at,
   },
 
