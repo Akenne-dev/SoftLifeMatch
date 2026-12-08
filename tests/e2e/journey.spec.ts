@@ -223,14 +223,24 @@ test.describe.serial("two members meet", () => {
     await zuri.goto("/app/profile");
     await expect(zuri.getByRole("heading", { name: "Zuri" })).toBeVisible();
     await expectLoadedImage(zuri, "Photo of Zuri");
+    // A cover picture can be added like a profile picture, and every tag says what it means.
+    await zuri.getByLabel("Choose a cover picture").setInputFiles("tests/e2e/fixtures/couple.jpg");
+    await expectLoadedImage(zuri, "Zuri's cover picture");
+    await expect(zuri.getByRole("button", { name: "Change cover" })).toBeVisible();
+    await expect(zuri.getByRole("main")).toContainText("Intention: Slow dating");
+    await expect(zuri.getByRole("main")).toContainText("Open to dating");
     await zuri.screenshot({ path: "test-results/profile-desktop.png", fullPage: true });
     await zuri.getByRole("main").getByRole("link", { name: "Preview" }).click();
     await zuri.waitForURL(/\/app\/profile\/[0-9a-f-]{36}$/);
     await expectLoadedImage(zuri, "Photo of Zuri");
+    await expectLoadedImage(zuri, "Zuri's cover picture");
+    await expect(zuri.getByRole("button", { name: "Change cover" })).toHaveCount(0);
     await zuri.screenshot({ path: "test-results/profile-preview-desktop.png", fullPage: true });
     await kofi.goto(zuri.url());
     await expect(kofi.getByRole("heading", { name: "Zuri" })).toBeVisible();
     await kofi.screenshot({ path: "test-results/profile-other-desktop.png", fullPage: true });
+    await zuri.getByRole("link", { name: "Back to your profile" }).click();
+    await zuri.waitForURL(/\/app\/profile$/);
 
     const phone = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
     await logIn(phone, "zuri.e2e@example.com");
@@ -238,7 +248,8 @@ test.describe.serial("two members meet", () => {
     await expectLoadedImage(phone, "Photo of Zuri");
     await expectNoSidewaysScroll(phone);
     await phone.screenshot({ path: "test-results/profile-phone.png", fullPage: true });
-    await phone.getByRole("button", { name: "Show About me" }).click();
+    // Tapping a section's title opens it.
+    await phone.getByRole("button", { name: "About me" }).click();
     await expect(phone.getByRole("region", { name: "About me" })).toContainText("Hello from me");
     await phone.getByRole("button", { name: "Edit profile" }).click();
     await expect(phone.getByLabel("Display name")).toBeVisible();

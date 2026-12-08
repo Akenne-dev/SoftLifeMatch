@@ -187,3 +187,15 @@ export const GuessTwoTruthsMutation = graphql(`
     }
   }
 `);
+
+export const SaveCoverPhotoMutation = graphql(`
+  mutation SaveCoverPhoto($uploadToken: String!) {
+    saveCoverPhoto(uploadToken: $uploadToken)
+  }
+`);
+
+export const RemoveCoverPhotoMutation = graphql(`
+  mutation RemoveCoverPhoto {
+    removeCoverPhoto
+  }
+`);

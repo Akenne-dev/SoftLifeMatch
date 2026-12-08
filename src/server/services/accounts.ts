@@ -38,7 +38,9 @@ export async function deleteAccountPermanently(db: Database, auth: AuthProvider,
     q.query<{ path: string }>(
       `select storage_path as path from public.profile_photos where user_id = $1
        union select evidence_path from public.verification_records where user_id = $1 and evidence_path is not null
-       union select media_path from public.messages where sender_id = $1 and media_path is not null`,
+       union select media_path from public.messages where sender_id = $1 and media_path is not null
+       union select cover_path from public.profiles where user_id = $1 and cover_path is not null
+       union select voice_intro_path from public.profiles where user_id = $1 and voice_intro_path is not null`,
       [userId],
     ),
   );

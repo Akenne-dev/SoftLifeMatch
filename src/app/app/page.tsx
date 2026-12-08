@@ -178,7 +178,7 @@ export default function HomePage() {
               </Link>
             </Button>
           ) : null}
-          <Button asChild variant="primary" className="w-full sm:w-auto">
+          <Button asChild variant="primary" size="sm" className="w-auto px-5 sm:h-11 sm:px-6">
             <Link href="/app/discover">
               <Sparkles /> Discover people
             </Link>

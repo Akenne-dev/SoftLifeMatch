@@ -1,6 +1,6 @@
 "use client";
 
-import { Banknote, Ban, Flag, Gift, Heart, Loader2, MessageCircle, MoreHorizontal, Pencil, Smile, Users } from "lucide-react";
+import { ArrowLeft, Banknote, Ban, Flag, Gift, Heart, Loader2, MessageCircle, MoreHorizontal, Pencil, Smile, Users } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
@@ -73,7 +73,16 @@ export default function ProfileViewPage() {
       };
 
   return (
-    <div data-mode={rel?.matchMode ?? (p.datingEnabled ? "DATING" : "FRIENDSHIP")}>
+    <div data-mode={rel?.matchMode ?? (p.datingEnabled ? "DATING" : "FRIENDSHIP")} className="space-y-3">
+      {p.isMe ? (
+        <Link href="/app/profile" className="inline-flex items-center gap-2 rounded-full px-2 py-1.5 text-sm font-semibold text-ink hover:bg-ink/5">
+          <ArrowLeft className="size-5" /> Back to your profile
+        </Link>
+      ) : (
+        <button type="button" onClick={() => (window.history.length > 1 ? router.back() : router.push("/app/discover"))} className="inline-flex items-center gap-2 rounded-full px-2 py-1.5 text-sm font-semibold text-ink hover:bg-ink/5">
+          <ArrowLeft className="size-5" /> Back
+        </button>
+      )}
       <ProfileShowcase
         p={p}
         canVouch={Boolean(rel?.matchId) && !p.isMe}

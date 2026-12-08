@@ -22,6 +22,7 @@ import {
   HeartHandshake,
   Images,
   Languages,
+  Loader2,
   MapPin,
   MessageCircle,
   MessageSquareQuote,
@@ -32,13 +33,16 @@ import {
   Smile,
   Sparkles,
   Star,
+  Trash2,
   UserRound,
   Users,
   Wine,
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
+import { toast } from "sonner";
+import { useClient, useMutation } from "urql";
 import { VerifiedTick } from "@/components/app/common";
 import { ProfileCover } from "@/components/app/profile-cover";
 import { ProfileNext } from "@/components/app/profile-next";
@@ -47,7 +51,10 @@ import { VoicePlayer } from "@/components/app/voice-player";
 import { Vouches } from "@/components/app/vouches";
 import { Icon } from "@/components/ui/icon";
 import { ProfileArt } from "@/components/ui/profile-art";
+import { errorMessage } from "@/graphql/client";
+import { RemoveCoverPhotoMutation, SaveCoverPhotoMutation } from "@/graphql/documents/extras";
 import type { ProfileQuery as ProfileData } from "@/graphql/generated/graphql";
+import { uploadFile } from "@/lib/upload";
 import { COMMUNICATION_LABEL, CORE_VALUE_LABEL, ENERGY_LEVELS, GENDER_LABEL, INTENTION_INFO, LOVE_LANGUAGE_LABEL } from "@/lib/constants";
 import { frameClass } from "@/lib/softcash";
 import { cn } from "@/lib/utils";
@@ -63,6 +70,58 @@ const LIFESTYLE_CHIP: Record<string, { icon: LucideIcon; text: Record<string, st
   children: { icon: Baby, text: { "Want someday": "Wants kids someday", "Have kids": "Has kids", "Don't want": "Doesn't want kids", "Not sure": "Not sure about kids" } },
   faith: { icon: Church, text: { "Very important": "Faith matters a lot", "Somewhat important": "Faith matters", "Not important": "Faith: not important" } },
 };
+/** Your own cover: change or remove it. */
+function CoverControls({ hasCover, onChanged }: { hasCover: boolean; onChanged: () => void }) {
+  const client = useClient();
+  const [, save] = useMutation(SaveCoverPhotoMutation);
+  const [, remove] = useMutation(RemoveCoverPhotoMutation);
+  const [busy, setBusy] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+
+  async function choose(file: File | undefined) {
+    if (!file) return;
+    setBusy(true);
+    try {
+      const token = await uploadFile(client, file, "COVER_PHOTO");
+      const res = await save({ uploadToken: token });
+      if (res.error) throw new Error(errorMessage(res.error));
+      toast.success("Cover picture updated");
+      onChanged();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Couldn't upload that picture.");
+    } finally {
+      setBusy(false);
+      if (input.current) input.current.value = "";
+    }
+  }
+
+  return (
+    <div className="absolute right-3 top-3 flex gap-2">
+      <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" aria-label="Choose a cover picture" onChange={(e) => void choose(e.target.files?.[0])} />
+      <button type="button" disabled={busy} onClick={() => input.current?.click()} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-black/45 px-3.5 text-xs font-semibold text-white backdrop-blur transition hover:bg-black/60 disabled:opacity-70 sm:text-sm">
+        {busy ? <Loader2 className="size-4 animate-spin" /> : <Camera className="size-4" />} {hasCover ? "Change cover" : "Add cover photo"}
+      </button>
+      {hasCover ? (
+        <button
+          type="button"
+          disabled={busy}
+          aria-label="Remove cover picture"
+          onClick={async () => {
+            setBusy(true);
+            const res = await remove({});
+            setBusy(false);
+            if (res.error) toast.error(errorMessage(res.error));
+            else onChanged();
+          }}
+          className="grid size-9 place-items-center rounded-full bg-black/45 text-white backdrop-blur transition hover:bg-black/60"
+        >
+          <Trash2 className="size-4" />
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
 const PROMPT_ICONS = [Clapperboard, Music, Heart, Coffee, Sparkles, Smile];
 
 /** A card on the profile. On phones it folds shut behind its title; on wider screens it is always open. */
@@ -87,17 +146,21 @@ function Panel({
   return (
     <section aria-labelledby={`${id}-title`} className={cn("rounded-[var(--radius-card)] border border-ink/8 theme-ivory p-4 shadow-soft sm:p-5", className)}>
       <div className="flex items-center justify-between gap-3">
-        <h2 id={`${id}-title`} className="flex min-w-0 items-center gap-2.5 font-display text-base font-bold text-ink sm:text-lg">
-          <PanelIcon aria-hidden className="size-5 shrink-0 text-accent-ink" /> {title}
-        </h2>
-        <div className="flex shrink-0 items-center gap-2">
-          {action ? <span className={cn(collapsible && "max-lg:hidden")}>{action}</span> : null}
+        <h2 id={`${id}-title`} className="min-w-0 flex-1 font-display text-base font-bold text-ink sm:text-lg">
           {collapsible ? (
-            <button type="button" aria-expanded={open} aria-controls={`${id}-body`} aria-label={`${open ? "Hide" : "Show"} ${typeof title === "string" ? title : "section"}`} onClick={() => setOpen((o) => !o)} className="grid size-8 place-items-center rounded-full text-ink-muted hover:bg-ink/5 lg:hidden">
-              <ChevronDown className={cn("size-5 transition", open && "rotate-180")} />
+            // On a phone the whole title row opens and closes the section.
+            <button type="button" aria-expanded={open} aria-controls={`${id}-body`} onClick={() => setOpen((o) => !o)} className="flex w-full items-center gap-2.5 text-left lg:pointer-events-none">
+              <PanelIcon aria-hidden className="size-5 shrink-0 text-accent-ink" />
+              <span className="min-w-0 flex-1">{title}</span>
+              <ChevronDown aria-hidden className={cn("size-5 shrink-0 text-ink-muted transition lg:hidden", open && "rotate-180")} />
             </button>
-          ) : null}
-        </div>
+          ) : (
+            <span className="flex items-center gap-2.5">
+              <PanelIcon aria-hidden className="size-5 shrink-0 text-accent-ink" /> {title}
+            </span>
+          )}
+        </h2>
+        {action ? <span className={cn("shrink-0", collapsible && "max-lg:hidden")}>{action}</span> : null}
       </div>
       <div id={`${id}-body`} className={cn("mt-3", collapsible && !open && "max-lg:hidden")}>
         {children}
@@ -192,7 +255,15 @@ export function ProfileShowcase({
     <div className="space-y-4 sm:space-y-5">
       {/* Cover, picture, name */}
       <section aria-label={`${p.displayName}'s profile`} className="overflow-hidden rounded-[var(--radius-card)] border border-ink/8 theme-ivory shadow-soft">
-        <ProfileCover className="h-32 w-full sm:h-44 lg:h-48" />
+        <div className="relative">
+          {p.coverUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element -- signed, private media URLs aren't compatible with the image optimiser
+            <img src={p.coverUrl} alt={`${p.displayName}'s cover picture`} className="h-32 w-full object-cover sm:h-44 lg:h-48" />
+          ) : (
+            <ProfileCover className="h-32 w-full sm:h-44 lg:h-48" />
+          )}
+          {own ? <CoverControls hasCover={Boolean(p.coverUrl)} onChanged={onChanged} /> : null}
+        </div>
         <div className="relative px-4 pb-5 sm:px-6 lg:flex lg:items-start lg:gap-6">
           <div className="relative mx-auto -mt-20 w-fit shrink-0 sm:-mt-24 lg:mx-0 lg:-mt-24">
             <ProfileArt seed={p.avatarSeed} name={p.displayName} photoUrl={p.photos[0]?.url} rounded="rounded-full" className={cn("size-36 border-4 border-surface text-4xl shadow-lift sm:size-44 lg:size-48", frameClass(p.frame))} />
@@ -223,21 +294,21 @@ export function ProfileShowcase({
             <div className="mt-3 flex flex-wrap justify-center gap-2 lg:justify-start">
               {p.datingEnabled ? (
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-coral/20 px-3 py-1 text-xs font-semibold text-coral-deep sm:text-sm">
-                  <Heart aria-hidden className="size-4" /> Dating
+                  <Heart aria-hidden className="size-4" /> Open to dating
                 </span>
               ) : null}
               {p.friendshipEnabled ? (
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-mint px-3 py-1 text-xs font-semibold text-mint-deep sm:text-sm">
-                  <Users aria-hidden className="size-4" /> Friends
+                  <Users aria-hidden className="size-4" /> Open to friends
                 </span>
               ) : null}
               {intention ? (
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-notice px-3 py-1 text-xs font-semibold text-notice-ink sm:text-sm">
-                  <Sparkles aria-hidden className="size-4" /> {INTENTION_INFO[intention].label}
+                  <Sparkles aria-hidden className="size-4" /> Intention: {INTENTION_INFO[intention].label}
                 </span>
               ) : null}
-              {p.softCashTitle ? <span className="inline-flex items-center rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold text-accent-ink sm:text-sm">{p.softCashTitle}</span> : null}
-              {p.mood ? <span className="inline-flex items-center rounded-full bg-ink/5 px-3 py-1 text-xs font-semibold text-ink sm:text-sm">{p.mood}</span> : null}
+              {p.softCashTitle ? <span className="inline-flex items-center rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold text-accent-ink sm:text-sm">SoftCash title: {p.softCashTitle}</span> : null}
+              {p.mood ? <span className="inline-flex items-center rounded-full bg-ink/5 px-3 py-1 text-xs font-semibold text-ink sm:text-sm">Mood: {p.mood}</span> : null}
             </div>
             <div className="mt-3 flex justify-center lg:justify-start">
               <ProfileTotals likes={p.likeCount} gifts={p.giftsReceivedCount} like={totalsLike} />

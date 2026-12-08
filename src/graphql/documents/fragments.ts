@@ -29,6 +29,7 @@ export const ProfileFullFields = graphql(`
   fragment ProfileFullFields on Profile {
     ...ProfileCardFields
     voiceIntroUrl
+    coverUrl
     vouchCount
     vouches {
       id
