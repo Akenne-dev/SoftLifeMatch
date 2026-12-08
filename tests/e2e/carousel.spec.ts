@@ -50,7 +50,11 @@ test("swiping, dots and keys change the slide, while the message stays put", asy
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(50);
   await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
 
-  await dot(page, 3).tap();
+  // A tap while the page is still settling from that scroll can be swallowed by the browser; tap again if so.
+  await expect(async () => {
+    await dot(page, 3).tap();
+    await expect(dot(page, 3)).toHaveAttribute("aria-current", "true", { timeout: 1500 });
+  }).toPass({ timeout: 15_000 });
   await expectSlide(page, 3);
   // A swipe that starts on the button changes the slide without following the link.
   const cta = carousel(page).getByRole("link", { name: "Find Your Vibe" });

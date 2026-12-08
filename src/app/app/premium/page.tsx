@@ -1,12 +1,11 @@
 "use client";
 
-import { BadgeCheck, Crown, Info, Loader2 } from "lucide-react";
+import { CalendarDays, CircleCheck, Crown, Info, Loader2 } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { useMutation, useQuery } from "urql";
-import { PageHeader, SectionTitle } from "@/components/app/common";
 import { Button } from "@/components/ui/button";
-import { Badge, Card, ErrorNotice, Skeleton } from "@/components/ui/primitives";
+import { Badge, ErrorNotice, Skeleton } from "@/components/ui/primitives";
 import { errorMessage } from "@/graphql/client";
 import { CreateCheckoutMutation, PremiumQuery, VerifyPaymentMutation } from "@/graphql/documents/engage";
 import type { PlanCode } from "@/graphql/generated/graphql";
@@ -48,7 +47,11 @@ export default function PremiumPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow="Plans" title="Free where it matters" description="Matching, messaging, seeing who likes you and activities are always free. Paid plans add extras, never access to people." />
+      <header>
+        <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent-ink sm:text-sm">Plans</p>
+        <h1 className="mt-1 font-display text-3xl font-extrabold tracking-tight text-accent-ink sm:text-5xl">Free where it matters</h1>
+        <p className="mt-2 max-w-3xl text-sm text-ink sm:text-lg">Matching, messaging, seeing who likes you and activities are always free. Paid plans add extras, never access to people.</p>
+      </header>
       {verifyState.fetching ? (
         <p role="status" className="flex items-center gap-2 rounded-2xl border border-ink/10 theme-ivory p-4 text-sm text-ink">
           <Loader2 className="size-4 animate-spin" /> Confirming your payment with Paystack…
@@ -60,49 +63,51 @@ export default function PremiumPage() {
         </p>
       ) : null}
       {!data.appConfig.paymentsConfigured ? (
-        <p className="flex items-start gap-2 rounded-2xl border border-ink/10 theme-ivory p-4 text-sm text-ink-muted">
-          <Info className="mt-0.5 size-4 shrink-0" /> Secure payments aren&apos;t live yet, so paid plans can&apos;t be purchased. Prices are shown for transparency.
+        <p className="flex items-start gap-3 rounded-2xl border border-ink/8 bg-notice/60 px-4 py-3 text-sm text-ink shadow-soft sm:items-center sm:px-5">
+          <Info className="mt-0.5 size-5 shrink-0 sm:mt-0" /> Secure payments aren&apos;t live yet, so paid plans can&apos;t be purchased. Prices are shown for transparency.
         </p>
       ) : null}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 lg:gap-5">
         {data.subscriptionPlans.map((p) => {
           const isCurrent = p.code === current;
           return (
-            <Card key={p.id} className={cn("flex flex-col p-6", isCurrent && "ring-2 ring-accent-strong")}>
-              <div className="flex items-center justify-between">
-                <p className="font-display text-xl font-bold text-ink">{p.name}</p>
-                {isCurrent ? <Badge tone="accent">Current plan</Badge> : null}
+            <section key={p.id} aria-label={p.name} className={cn("flex flex-col rounded-[var(--radius-card)] border theme-ivory p-5 shadow-soft sm:p-6", isCurrent ? "border-2 border-accent-strong" : "border-ink/8")}>
+              <div className="flex items-start justify-between gap-3">
+                <h2 className="font-display text-xl font-bold text-accent-ink sm:text-2xl">{p.name}</h2>
+                {isCurrent ? <span className="shrink-0 rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold text-accent-ink sm:text-sm">Current plan</span> : null}
               </div>
-              <p className="mt-1 text-sm text-ink-muted">{p.description}</p>
-              <p className="mt-4 font-display text-3xl font-extrabold text-ink">{p.priceLabel}</p>
-              <ul className="mt-4 flex-1 space-y-2">
+              <p className="mt-1 text-xs text-ink-muted sm:mt-2 sm:text-base">{p.description}</p>
+              <p className="mt-3 whitespace-nowrap font-display text-2xl font-extrabold text-accent-ink sm:mt-5 sm:text-3xl xl:text-[2.1rem]">{p.priceLabel}</p>
+              <ul className="mt-3 flex-1 space-y-1.5 sm:mt-5 sm:space-y-3">
                 {p.features.map((f) => (
-                  <li key={f} className="flex items-start gap-2 text-sm text-ink">
-                    <BadgeCheck className="mt-0.5 size-4 shrink-0 text-sage-deep" /> {f}
+                  <li key={f} className="flex items-start gap-2.5 text-xs text-ink sm:text-base">
+                    <CircleCheck className="mt-0.5 size-4 shrink-0 text-success sm:size-5" /> {f}
                   </li>
                 ))}
               </ul>
               {p.code === "FREE" ? null : isCurrent && !p.purchasable ? (
-                <Button className="mt-6" variant="outline" disabled>
+                <Button className="mt-5 h-11 w-full rounded-full" variant="outline" disabled>
                   Active
                 </Button>
               ) : p.purchasable ? (
-                <Button className="mt-6" variant="accent" disabled={checkoutState.fetching} onClick={() => buy(p.code)}>
+                <Button className="mt-5 h-11 w-full rounded-full" variant="accent" disabled={checkoutState.fetching} onClick={() => buy(p.code)}>
                   {checkoutState.fetching ? <Loader2 className="animate-spin" /> : <Crown />} {isCurrent ? "Renew" : "Upgrade"} with Paystack
                 </Button>
               ) : (
-                <Button className="mt-6" variant="outline" disabled>
+                <button type="button" disabled className="mt-5 h-11 w-full cursor-not-allowed rounded-full bg-ink/8 text-sm font-semibold text-ink-muted sm:h-12 sm:text-base">
                   Coming soon
-                </Button>
+                </button>
               )}
-            </Card>
+            </section>
           );
         })}
       </div>
-      <section>
-        <SectionTitle>Payment history</SectionTitle>
+      <section aria-labelledby="payment-history" className="rounded-[var(--radius-card)] border border-ink/8 theme-ivory p-5 shadow-soft sm:p-6">
+        <h2 id="payment-history" className="mb-3 flex items-center gap-2.5 font-display text-xl font-bold text-accent-ink sm:text-2xl">
+          <CalendarDays aria-hidden className="size-5 sm:size-6" /> Payment history
+        </h2>
         {data.paymentHistory.length ? (
-          <ul className="divide-y divide-ink/8 rounded-[var(--radius-card)] border border-ink/8 theme-ivory">
+          <ul className="divide-y divide-ink/8">
             {data.paymentHistory.map((p) => (
               <li key={p.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
                 <span className="text-ink">
@@ -114,7 +119,7 @@ export default function PremiumPage() {
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-ink-muted">No payments yet.</p>
+          <p className="text-sm text-ink sm:text-base">No payments yet.</p>
         )}
       </section>
     </div>

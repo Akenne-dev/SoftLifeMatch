@@ -480,6 +480,24 @@ test.describe.serial("two members meet", () => {
     await expect(zuri.getByRole("button", { name: "Next" })).toBeDisabled();
   });
 
+  test("Double Dates: the getting-started card, pairs to discover and creating a pair", async () => {
+    await zuri.goto("/app/double-dates");
+    await expect(zuri.getByRole("heading", { name: "Bring a friend, meet another pair" })).toBeVisible();
+    await expectLoadedImage(zuri, "Two friends laughing together");
+    await expect(zuri.getByRole("heading", { name: "Discover pairs" })).toBeVisible();
+    await expect(zuri.getByRole("region", { name: "How Double Dates work" })).toBeVisible();
+    await zuri.screenshot({ path: "test-results/double-dates-desktop.png", fullPage: true });
+    await zuri.getByRole("button", { name: "Create your pair" }).click();
+    const dialog = zuri.getByRole("dialog", { name: "Create your pair" });
+    await dialog.getByLabel("Pair name").fill("The Brunch Duo");
+    await dialog.getByLabel("Friend").selectOption({ label: "Kofi" });
+    await dialog.getByRole("button", { name: "Create pair" }).click();
+    await expect(zuri.getByText("Waiting for your friend")).toBeVisible();
+    await kofi.goto("/app/double-dates");
+    await kofi.getByRole("button", { name: "Accept invite" }).click();
+    await expect(kofi.getByText("Active", { exact: true })).toBeVisible();
+  });
+
   test("Cupid AI: bio options to choose and edit, toned openers, real date spots and a profile boost", async () => {
     await zuri.goto("/app/cupid");
     await expect(zuri.getByRole("heading", { name: /A little help, never a ghostwriter/ })).toBeVisible();
@@ -554,6 +572,8 @@ test.describe.serial("two members meet", () => {
     await nav.getByRole("button", { name: "Discovery preferences" }).click();
     const dating = zuri.locator("#preferences [data-mode=DATING]");
     await expect(dating.getByRole("button", { name: "Saved" })).toBeDisabled();
+    // The saved age range shows as it is, all the way up to 100.
+    await expect(dating.getByLabel("Maximum age")).toHaveValue("100");
     await dating.getByRole("button", { name: "Men", exact: true }).click();
     await dating.getByRole("button", { name: "Save" }).click();
     await expect(dating.getByRole("button", { name: "Saved" })).toBeDisabled();
@@ -566,6 +586,11 @@ test.describe.serial("two members meet", () => {
     await expect(zuri.getByRole("dialog", { name: "Safety tips" })).toBeVisible();
     await zuri.keyboard.press("Escape");
     await zuri.screenshot({ path: "test-results/settings-desktop.png", fullPage: true });
+    await zuri.goto("/app/premium");
+    await expect(zuri.getByRole("heading", { name: "Free where it matters" })).toBeVisible();
+    await expect(zuri.getByRole("region", { name: "Free" })).toContainText("Current plan");
+    await expect(zuri.getByRole("heading", { name: "Payment history" })).toBeVisible();
+    await zuri.screenshot({ path: "test-results/plans-desktop.png", fullPage: true });
   });
 
   test("the staff page refuses a member and says why", async () => {
