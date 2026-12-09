@@ -403,6 +403,7 @@ function PrivacySection({ privacy, onChanged }: { privacy: Me["privacy"]; onChan
           <option value="NOBODY">Only me</option>
         </Picker>
         <ToggleRow title="Show my age" checked={privacy.showAge} onChange={(v) => set({ showAge: v })} />
+        <ToggleRow title="Show my birthday" description="Shows the day and month, like 14 March. Never the year." checked={privacy.showBirthday} onChange={(v) => set({ showBirthday: v })} />
         <ToggleRow title="Show when I'm active" checked={privacy.showOnlineStatus} onChange={(v) => set({ showOnlineStatus: v })} />
         <ToggleRow title="Show my city" checked={privacy.showCity} onChange={(v) => set({ showCity: v })} />
         <ToggleRow title="Read receipts" description="If off, others won't see when you've read their messages." checked={privacy.readReceipts} onChange={(v) => set({ readReceipts: v })} />

@@ -2097,6 +2097,8 @@ export type PrivacySettings = {
   readReceipts: Scalars['Boolean']['output'];
   shareLoveDnaPublicly: Scalars['Boolean']['output'];
   showAge: Scalars['Boolean']['output'];
+  /** Show your birthday as a day and month, like 14 March. The year is never shown. */
+  showBirthday: Scalars['Boolean']['output'];
   showCity: Scalars['Boolean']['output'];
   showOnlineStatus: Scalars['Boolean']['output'];
   showReceivedGifts: Scalars['Boolean']['output'];
@@ -2113,6 +2115,7 @@ export type PrivacySettingsInput = {
   readReceipts?: InputMaybe<Scalars['Boolean']['input']>;
   shareLoveDnaPublicly?: InputMaybe<Scalars['Boolean']['input']>;
   showAge?: InputMaybe<Scalars['Boolean']['input']>;
+  showBirthday?: InputMaybe<Scalars['Boolean']['input']>;
   showCity?: InputMaybe<Scalars['Boolean']['input']>;
   showOnlineStatus?: InputMaybe<Scalars['Boolean']['input']>;
   showReceivedGifts?: InputMaybe<Scalars['Boolean']['input']>;
@@ -2127,6 +2130,8 @@ export type Profile = {
   avatarSeed: Scalars['String']['output'];
   badges: Array<Badge>;
   bio?: Maybe<Scalars['String']['output']>;
+  /** Day and month, like 14 March. Only when the person turned it on. Never the year. */
+  birthday?: Maybe<Scalars['String']['output']>;
   city?: Maybe<Scalars['String']['output']>;
   communicationStyle?: Maybe<CommunicationStyle>;
   coreValues: Array<Scalars['String']['output']>;
@@ -4442,6 +4447,7 @@ export type PrivacySettingsResolvers<ContextType = GraphQLContext, ParentType ex
   readReceipts?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   shareLoveDnaPublicly?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   showAge?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  showBirthday?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   showCity?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   showOnlineStatus?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   showReceivedGifts?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
@@ -4454,6 +4460,7 @@ export type ProfileResolvers<ContextType = GraphQLContext, ParentType extends Re
   avatarSeed?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   badges?: Resolver<Array<ResolversTypes['Badge']>, ParentType, ContextType>;
   bio?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  birthday?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   city?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   communicationStyle?: Resolver<Maybe<ResolversTypes['CommunicationStyle']>, ParentType, ContextType>;
   coreValues?: Resolver<Array<ResolversTypes['String']>, ParentType, ContextType>;

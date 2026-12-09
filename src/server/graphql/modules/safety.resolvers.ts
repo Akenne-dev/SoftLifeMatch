@@ -87,6 +87,7 @@ export async function processMissedCheckins(db: Database, onlyUserId?: string): 
 const PRIVACY_FIELDS: Record<keyof PrivacySettingsInput, string> = {
   profileVisibility: "profile_visibility",
   showAge: "show_age",
+  showBirthday: "show_birthday",
   showCity: "show_city",
   showReceivedGifts: "show_received_gifts",
   vibeAnswersVisibility: "vibe_answers_visibility",

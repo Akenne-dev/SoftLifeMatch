@@ -21,6 +21,7 @@ fragment ProfileCardFields on Profile {
 
 fragment ProfileFullFields on Profile {
     ...ProfileCardFields
+    birthday
     voiceIntroUrl
     coverUrl
     vouchCount

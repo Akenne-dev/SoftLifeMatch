@@ -4,6 +4,8 @@ export const profileTypeDefs = /* GraphQL */ `
     id: ID!
     displayName: String!
     age: Int
+    "Day and month, like 14 March. Only when the person turned it on. Never the year."
+    birthday: String
     city: String
     countryCode: String!
     bio: String
@@ -90,6 +92,8 @@ export const profileTypeDefs = /* GraphQL */ `
   type PrivacySettings {
     profileVisibility: ProfileVisibility!
     showAge: Boolean!
+    "Show your birthday as a day and month, like 14 March. The year is never shown."
+    showBirthday: Boolean!
     showCity: Boolean!
     showReceivedGifts: Boolean!
     vibeAnswersVisibility: SectionVisibility!
@@ -198,6 +202,7 @@ export const profileTypeDefs = /* GraphQL */ `
   input PrivacySettingsInput {
     profileVisibility: ProfileVisibility
     showAge: Boolean
+    showBirthday: Boolean
     showCity: Boolean
     showReceivedGifts: Boolean
     vibeAnswersVisibility: SectionVisibility

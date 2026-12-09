@@ -23,6 +23,9 @@ export interface PublicFacts {
   status: string;
   last_active_at: Date | string | null;
   show_age: boolean;
+  show_birthday: boolean;
+  /** Day and month only, e.g. "14 March". */
+  birthday: string;
   show_city: boolean;
   show_online_status: boolean;
   show_received_gifts: boolean;
@@ -77,7 +80,8 @@ export function createLoaders(db: Database, viewerId: string | null) {
       const rows = await db.asService((q) =>
         q.query<PublicFacts>(
           `select u.id as user_id, date_part('year', age(u.date_of_birth))::int as age, u.status, u.last_active_at,
-                  coalesce(ps.show_age, true) as show_age, coalesce(ps.show_city, true) as show_city,
+                  coalesce(ps.show_age, true) as show_age, coalesce(ps.show_birthday, false) as show_birthday,
+                  trim(to_char(u.date_of_birth, 'FMDD FMMonth')) as birthday, coalesce(ps.show_city, true) as show_city,
                   coalesce(ps.show_online_status, true) as show_online_status, coalesce(ps.show_received_gifts, false) as show_received_gifts
            from public.users u left join public.privacy_settings ps on ps.user_id = u.id
            where u.id = any($1::uuid[])`,
