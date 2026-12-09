@@ -35,6 +35,7 @@ import { MatchCelebration, type CelebratedMatch } from "@/components/app/match-c
 import { celebratedMatches } from "@/lib/celebrations";
 import { Logo } from "@/components/marketing/logo";
 import { ChemistryQueueBanner } from "@/components/app/chemistry-queue-banner";
+import { PageBack, useTrackPages } from "@/components/app/page-back";
 import { IdleLogout } from "@/components/app/idle-logout";
 import { Button } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/profile-art";
@@ -149,6 +150,7 @@ function CountBadge({ n }: { n: number }) {
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  useTrackPages();
   const router = useRouter();
   const [{ data, error }, refetch] = useQuery({ query: AppShellQuery });
   const [switchState, switchMode] = useMutation(SwitchModeMutation);
@@ -332,6 +334,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <main id="app-main" className="mx-auto w-full max-w-6xl flex-1 px-4 pb-20 pt-6 sm:px-6 lg:pb-12">
             <IdleLogout />
             <ChemistryQueueBanner />
+            <PageBack home="/app" />
             {children}
           </main>
         </div>

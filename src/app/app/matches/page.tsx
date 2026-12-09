@@ -52,7 +52,9 @@ function MatchesContent() {
   const everyMatch = data?.myMatches.nodes ?? [];
   const matches = everyMatch.filter((m) => filter === "ALL" || m.mode === filter);
   const counts = { ALL: everyMatch.length, DATING: everyMatch.filter((m) => m.mode === "DATING").length, FRIENDSHIP: everyMatch.filter((m) => m.mode === "FRIENDSHIP").length };
-  const received = data?.received.nodes ?? [];
+  // People who wrote a note (a request to chat) come first, then plain likes.
+  const received = [...(data?.received.nodes ?? [])].sort((a, b) => Number(Boolean(b.comment)) - Number(Boolean(a.comment)));
+  const withNotes = received.filter((l) => l.comment).length;
   const sent = data?.sent.nodes ?? [];
 
   return (
@@ -160,6 +162,8 @@ function MatchesContent() {
           {received.length === 0 ? (
             <EmptyState icon={<Users />} title="No new likes yet" body="Complete your profile and answer today's Vibe Check: people notice." />
           ) : (
+            <>
+            {withNotes ? <p className="mb-3 rounded-2xl bg-accent-soft/60 px-4 py-2.5 text-sm text-ink">{withNotes === 1 ? "1 person wrote you a note." : `${withNotes} people wrote you a note.`} Accept to start chatting, or decline.</p> : null}
             <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {received.map((l) =>
                 l.profile ? (
@@ -180,19 +184,23 @@ function MatchesContent() {
                           <TrustBadges verified={l.profile.isPhotoVerified} />
                         </div>
                         <IntentionBadges intentions={l.profile.intentions} />
-                        {l.comment ? <p className="rounded-xl bg-canvas p-3 text-sm text-ink wrap-anywhere">“{l.comment}”</p> : null}
+                        {l.comment ? (
+                          <div className="rounded-2xl border border-accent-strong/25 bg-accent-soft/50 p-3">
+                            <p className="text-[11px] font-bold uppercase tracking-wide text-accent-ink">Their note to you</p>
+                            <p className="mt-1 text-sm text-ink wrap-anywhere">“{l.comment}”</p>
+                          </div>
+                        ) : null}
                         <p className="text-xs text-ink-muted">{timeAgo(l.createdAt)} ago</p>
                         <div className="flex gap-2 pt-1">
                           <Button
                             variant="outline"
-                            size="icon"
                             aria-label={`Pass on ${l.profile.displayName}`}
                             onClick={async () => {
                               await pass({ profileId: l.profile!.id, mode: l.mode });
                               refetch({ requestPolicy: "network-only" });
                             }}
                           >
-                            <X />
+                            <X /> Decline
                           </Button>
                           <Button
                             variant="accent"
@@ -206,7 +214,7 @@ function MatchesContent() {
                               refetch({ requestPolicy: "network-only" });
                             }}
                           >
-                            {l.mode === "DATING" ? <Heart /> : <Users />} {l.mode === "DATING" ? "Like back" : "Accept"}
+                            {l.mode === "DATING" ? <Heart /> : <Users />} {l.comment ? "Accept" : l.mode === "DATING" ? "Like back" : "Accept"}
                           </Button>
                         </div>
                       </div>
@@ -215,6 +223,7 @@ function MatchesContent() {
                 ) : null,
               )}
             </ul>
+            </>
           )}
         </TabsContent>
 

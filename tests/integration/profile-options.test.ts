@@ -59,4 +59,20 @@ describe("profile options", () => {
     const row = await app.db.asService((q) => q.one(`select country_code from public.activities where id = $1`, [created.createActivity.id]));
     expect(row).toEqual({ country_code: "GH" });
   });
+
+  it("shows a birthday as day and month only when its owner turns it on, and never the year", async () => {
+    const owner = await registerAndOnboard(app, { name: "Birthday Bea" }); // born 12 May 1998
+    const viewer = await registerAndOnboard(app, { name: "Curious Cal" });
+    const PROFILE = `query($id: ID!) { profile(id: $id) { birthday } }`;
+    const seen = () => viewer.client.ok<{ profile: { birthday: string | null } }>(PROFILE, { id: owner.id });
+    const mine = () => owner.client.ok<{ profile: { birthday: string | null } }>(PROFILE, { id: owner.id });
+    expect((await seen()).profile.birthday).toBeNull(); // private until chosen
+    expect((await mine()).profile.birthday).toBeNull(); // your own page shows what others see
+    await owner.client.ok(`mutation($i: PrivacySettingsInput!) { updatePrivacySettings(input: $i) { showBirthday } }`, { i: { showBirthday: true } });
+    expect((await seen()).profile.birthday).toBe("12 May");
+    expect((await mine()).profile.birthday).toBe("12 May");
+    expect(JSON.stringify(await seen())).not.toContain("1998");
+    await owner.client.ok(`mutation($i: PrivacySettingsInput!) { updatePrivacySettings(input: $i) { showBirthday } }`, { i: { showBirthday: false } });
+    expect((await seen()).profile.birthday).toBeNull();
+  });
 });

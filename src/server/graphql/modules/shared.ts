@@ -8,6 +8,7 @@ import type { SubscriptionPlanModel } from "../models";
 interface PrivacyRow {
   profile_visibility: PrivacySettings["profileVisibility"];
   show_age: boolean;
+  show_birthday: boolean;
   show_city: boolean;
   show_received_gifts: boolean;
   vibe_answers_visibility: PrivacySettings["vibeAnswersVisibility"];
@@ -21,7 +22,7 @@ interface PrivacyRow {
   analytics_consent: boolean;
 }
 
-export const PRIVACY_COLUMNS = `profile_visibility, show_age, show_city, show_received_gifts, vibe_answers_visibility,
+export const PRIVACY_COLUMNS = `profile_visibility, show_age, show_birthday, show_city, show_received_gifts, vibe_answers_visibility,
   love_dna_visibility, allow_gifts_from, allow_compliments, streaks_enabled, read_receipts, show_online_status,
   share_love_dna_publicly, analytics_consent`;
 
@@ -29,6 +30,7 @@ export function mapPrivacy(r: PrivacyRow): PrivacySettings {
   return {
     profileVisibility: r.profile_visibility,
     showAge: r.show_age,
+    showBirthday: r.show_birthday,
     showCity: r.show_city,
     showReceivedGifts: r.show_received_gifts,
     vibeAnswersVisibility: r.vibe_answers_visibility,

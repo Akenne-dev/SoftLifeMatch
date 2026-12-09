@@ -5,6 +5,7 @@ query Settings {
       privacy {
         profileVisibility
         showAge
+        showBirthday
         showCity
         vibeAnswersVisibility
         loveDnaVisibility
@@ -74,6 +75,7 @@ mutation UpdatePrivacy($input: PrivacySettingsInput!) {
     updatePrivacySettings(input: $input) {
       profileVisibility
       showAge
+      showBirthday
       showCity
       vibeAnswersVisibility
       loveDnaVisibility

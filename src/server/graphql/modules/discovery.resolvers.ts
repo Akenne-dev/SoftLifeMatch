@@ -217,6 +217,7 @@ export const discoveryResolvers: Resolvers = {
         const comment = input.comment?.trim() || null;
         if (comment && comment.length > 200) throw badInput("Keep your note under 200 characters.");
         if (comment && screenText(comment).verdict === "BLOCK") throw badInput("That note looks like spam.");
+        if (comment) enforce("likeNote", viewer.id);
         const since = new Date(Date.now() - 1000);
         const context = input.contextKind ? { kind: input.contextKind.slice(0, 30), key: (input.contextKey ?? "").slice(0, 60) } : {};
         const res = await ctx.db.asUser(viewer.id, (q) =>

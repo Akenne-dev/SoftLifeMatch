@@ -251,7 +251,7 @@ test.describe.serial("two members meet", () => {
     await kofi.goto(zuri.url());
     await expect(kofi.getByRole("heading", { name: "Zuri" })).toBeVisible();
     await kofi.screenshot({ path: "test-results/profile-other-desktop.png", fullPage: true });
-    await zuri.getByRole("link", { name: "Back to your profile" }).click();
+    await zuri.getByRole("button", { name: "Go back" }).click();
     await zuri.waitForURL(/\/app\/profile$/);
 
     const phone = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
@@ -589,6 +589,15 @@ test.describe.serial("two members meet", () => {
   });
 
   test("settings: notifications, sections, discovery preferences and a copy of your data", async () => {
+    // Opened directly, Back goes to the page's section; after browsing around, it goes to the page you came from.
+    await zuri.goto("/app/settings");
+    await zuri.getByRole("button", { name: "Go back" }).click();
+    await zuri.waitForURL(/\/app$/);
+    await zuri.getByRole("link", { name: "Gifts" }).filter({ visible: true }).first().click();
+    await zuri.waitForURL(/\/app\/gifts$/);
+    await zuri.getByRole("button", { name: "Go back" }).click();
+    await zuri.waitForURL(/\/app$/);
+    await expect(zuri.getByRole("button", { name: "Go back" })).toHaveCount(0); // Home has nothing to go back to
     await zuri.goto("/app/settings");
     await expect(zuri.getByRole("switch", { name: "Push notifications on this device" })).toBeVisible();
     await expect(zuri.getByRole("switch", { name: "Email notifications" })).toBeVisible();
@@ -602,6 +611,14 @@ test.describe.serial("two members meet", () => {
     await dating.getByRole("button", { name: "Men", exact: true }).click();
     await dating.getByRole("button", { name: "Save" }).click();
     await expect(dating.getByRole("button", { name: "Saved" })).toBeDisabled();
+    // A birthday can be shown as day and month (never the year); it is private until turned on.
+    await expect(zuri.getByRole("switch", { name: "Show my birthday" })).toHaveAttribute("aria-checked", "false");
+    await zuri.getByRole("switch", { name: "Show my birthday" }).click();
+    await expect(zuri.getByRole("switch", { name: "Show my birthday" })).toHaveAttribute("aria-checked", "true");
+    await zuri.goto("/app/profile");
+    await expect(zuri.getByRole("main").getByTitle("Birthday")).toContainText(/\d{1,2} [A-Z][a-z]+/);
+    await expect(zuri.getByRole("main").getByTitle("Birthday")).not.toContainText(/\d{4}/);
+    await zuri.goto("/app/settings");
     await zuri.getByRole("button", { name: "Manage verification" }).click();
     await expect(zuri.getByText("Photo verification", { exact: true })).toBeVisible();
     const download = zuri.waitForEvent("download");

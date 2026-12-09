@@ -183,6 +183,11 @@ export const profileResolvers: Resolvers = {
       if (!facts) return null;
       return facts.show_age || ctx.viewer?.id === p.user_id ? facts.age : null;
     },
+    // Day and month only, and only when the person chose to show it. Their own profile shows what others see.
+    birthday: async (p, _a, ctx) => {
+      const facts = await ctx.loaders.publicFacts.load(p.user_id);
+      return facts?.show_birthday ? facts.birthday : null;
+    },
     city: async (p, _a, ctx) => {
       if (ctx.viewer?.id === p.user_id) return p.city;
       const facts = await ctx.loaders.publicFacts.load(p.user_id);

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { useClient, useQuery } from "urql";
+import { PageBack, useTrackPages } from "@/components/app/page-back";
 import { Logo } from "@/components/marketing/logo";
 import { Spinner } from "@/components/ui/primitives";
 import { AppShellQuery } from "@/graphql/documents/account";
@@ -29,6 +30,7 @@ const NAV: { href: string; label: string; icon: typeof Flag; adminOnly?: boolean
  */
 export function AdminShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  useTrackPages();
   const router = useRouter();
   const [{ data, fetching }] = useQuery({ query: AppShellQuery });
   const isStaff = Boolean(data?.me && data.me.role !== "USER");
@@ -94,7 +96,10 @@ export function AdminShell({ children }: { children: ReactNode }) {
           </Link>
         </nav>
       </aside>
-      <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8">{children}</main>
+      <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8">
+        <PageBack home="/admin" />
+        {children}
+      </main>
     </div>
   );
 }

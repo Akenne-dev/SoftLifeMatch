@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, CalendarDays, ExternalLink, MapPin, Share2, ShieldCheck, Tag, Ticket, Users } from "lucide-react";
+import { CalendarDays, ExternalLink, MapPin, Share2, ShieldCheck, Tag, Ticket, Users } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { toast } from "sonner";
@@ -40,11 +40,6 @@ export default function EventPage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
-      <Button asChild variant="ghost" size="sm">
-        <Link href="/app/activities">
-          <ArrowLeft /> All activities
-        </Link>
-      </Button>
 
       <div className={cn("overflow-hidden rounded-[var(--radius-panel)]", !e.imageUrl && tone)}>
         {e.imageUrl ? (
