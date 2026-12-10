@@ -17,7 +17,7 @@ export const DATING = {
   heading: ["Date with", "intention"],
   lines: ["Explore meaningful connections,", "from casual dating to a long-term", "relationship."],
   cta: "Start Dating",
-  photo: { name: "dating-leye-ojeniyi", alt: "A smiling couple, photographed by Leye Ojeniyi" },
+  photo: { name: "dating-couple", alt: "A smiling couple, photographed by Leye Ojeniyi" },
 };
 
 export const FRIENDS = {

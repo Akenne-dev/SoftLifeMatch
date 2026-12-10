@@ -191,8 +191,8 @@ function DatingAndFriends() {
       <Button href="/signup" u={u} style={{ ...at(50, 821, 137, 34), ...type(12) }}>
         {DATING.cta}
       </Button>
-      {/* Upright, with a barely rounded bottom-right corner, so the photographer's name stays in view. */}
-      <Photo {...DATING.photo} style={{ ...at(330, 690, 157, 196), borderRadius: `${u(60)} ${u(18)} ${u(3)} ${u(18)}` }} />
+      {/* Upright, so both faces fit. */}
+      <Photo {...DATING.photo} style={{ ...at(330, 690, 157, 196), borderRadius: `${u(60)} ${u(18)} ${u(18)} ${u(18)}` }} />
 
       <h2 className="whitespace-nowrap font-display font-extrabold tracking-tight text-[#1d3b1c]" style={{ ...at(537, 696), ...type(28, 29) }}>
         <Lines of={FRIENDS.heading} />

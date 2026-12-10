@@ -33,6 +33,29 @@ async function userSummary(q: Queryable, id: string | null): Promise<AdminUserMo
   return q.one<AdminUserModel>(`${USER_SUMMARY_SQL} where u.id = $1`, [id]);
 }
 
+type VerificationRow = { id: string; user_id: string; kind: string; status: string; pose_hint: string | null; evidence_path: string | null; created_at: Date; reviewed_at: Date | null; priority: boolean };
+
+async function verificationItem(ctx: GraphQLContext, r: VerificationRow) {
+  const { user, photos } = await ctx.db.asService(async (q) => ({
+    user: await userSummary(q, r.user_id),
+    photos: await q.query<{ storage_path: string }>(`select storage_path from public.profile_photos where user_id = $1 and deleted_at is null order by position limit 6`, [r.user_id]),
+  }));
+  const urls = await Promise.all(photos.map((p) => mediaUrl(p.storage_path)));
+  return {
+    id: r.id,
+    user: user!,
+    kind: r.kind,
+    status: r.status,
+    poseHint: r.pose_hint,
+    priority: r.priority,
+    evidenceUrl: await mediaUrl(r.evidence_path),
+    evidenceSeed: r.evidence_path?.startsWith("generated:") ? r.evidence_path.slice(10) : null,
+    photoUrls: urls.filter((u): u is string => Boolean(u)),
+    createdAt: r.created_at,
+    reviewedAt: r.reviewed_at,
+  };
+}
+
 async function contentPreview(q: Queryable, kind: string, id: string): Promise<string | null> {
   const sql: Record<string, string> = {
     MESSAGE: `select body || coalesce(' (edited; first written as: ' || (metadata->>'originalBody') || ')', '') as t from public.messages where id = $1`,
@@ -348,27 +371,33 @@ export const adminResolvers: Resolvers = {
       guard(async () => {
         requireRole(ctx, "MODERATOR");
         const rows = await ctx.db.asService((q) =>
-          q.query<{ id: string; user_id: string; kind: string; status: string; pose_hint: string | null; evidence_path: string; created_at: Date; priority: boolean }>(
-            `select v.id, v.user_id, v.kind, v.status, v.pose_hint, v.evidence_path, v.created_at,
+          q.query<VerificationRow>(
+            `select v.id, v.user_id, v.kind, v.status, v.pose_hint, v.evidence_path, v.created_at, v.reviewed_at,
                     exists (select 1 from public.subscriptions s join public.subscription_plans p on p.id = s.plan_id
                             where s.user_id = v.user_id and s.status = 'ACTIVE' and p.code = 'PREMIUM' and (s.current_period_end is null or s.current_period_end > now())) as priority
              from public.verification_records v
              where v.kind = 'PHOTO' and v.status = 'PENDING' and v.evidence_path is not null order by priority desc, v.created_at`,
           ),
         );
-        return Promise.all(
-          rows.map(async (r) => ({
-            id: r.id,
-            user: (await ctx.db.asService((q) => userSummary(q, r.user_id)))!,
-            kind: r.kind,
-            status: r.status,
-            poseHint: r.pose_hint,
-            priority: r.priority,
-            evidenceUrl: await mediaUrl(r.evidence_path),
-            evidenceSeed: r.evidence_path.startsWith("generated:") ? r.evidence_path.slice(10) : null,
-            createdAt: r.created_at,
-          })),
+        return Promise.all(rows.map((r) => verificationItem(ctx, r)));
+      }),
+
+    verifiedMembers: (_p, _a, ctx) =>
+      guard(async () => {
+        requireRole(ctx, "MODERATOR");
+        const rows = await ctx.db.asService((q) =>
+          q.query<VerificationRow>(
+            `select * from (
+               select distinct on (v.user_id) v.id, v.user_id, v.kind, v.status, v.pose_hint, v.evidence_path, v.created_at, v.reviewed_at, false as priority
+               from public.verification_records v
+               join public.profiles p on p.user_id = v.user_id and p.is_photo_verified
+               join public.users u on u.id = v.user_id and u.deleted_at is null
+               where v.kind = 'PHOTO' and v.status = 'APPROVED'
+               order by v.user_id, v.reviewed_at desc nulls last
+             ) latest order by reviewed_at desc nulls last limit 100`,
+          ),
         );
+        return Promise.all(rows.map((r) => verificationItem(ctx, r)));
       }),
 
     adminGiftOverview: (_p, _a, ctx) =>
@@ -614,17 +643,7 @@ export const adminResolvers: Resolvers = {
           await audit(q, { actorId: actor.id, action: "verification.reviewed", targetType: "user", targetId: r.user_id, metadata: { approve } });
           return r;
         });
-        return {
-          id: record.id,
-          user: (await ctx.db.asService((q) => userSummary(q, record.user_id)))!,
-          kind: record.kind,
-          status: approve ? "APPROVED" : "REJECTED",
-          poseHint: record.pose_hint,
-          priority: false,
-          evidenceUrl: await mediaUrl(record.evidence_path),
-          evidenceSeed: record.evidence_path?.startsWith("generated:") ? record.evidence_path.slice(10) : null,
-          createdAt: record.created_at,
-        };
+        return verificationItem(ctx, { ...record, status: approve ? "APPROVED" : "REJECTED", reviewed_at: new Date(), priority: false });
       }),
 
     setUserRole: (_p, { userId, role, reason }, ctx) =>

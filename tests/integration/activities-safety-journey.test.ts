@@ -201,6 +201,14 @@ describe("trust & safety and admin authorisation", () => {
     await mod.ok(`mutation($r: ID!) { reviewVerification(recordId: $r, approve: true, note: "Pose matches") { status } }`, { r: item.id });
     const after = await member.client.ok<{ profile: { isPhotoVerified: boolean } }>(`query($id: ID!) { profile(id: $id) { isPhotoVerified } }`, { id: item.user.id });
     expect(after.profile.isPhotoVerified).toBe(true);
+
+    // Approved members stay listed as verified, and leave the waiting list.
+    const lists = await mod.ok<{ verificationQueue: { user: { id: string } }[]; verifiedMembers: { user: { id: string; photoVerified: boolean } }[] }>(
+      `{ verificationQueue { user { id } } verifiedMembers { user { id photoVerified } } }`,
+    );
+    expect(lists.verificationQueue.some((v) => v.user.id === item.user.id)).toBe(false);
+    expect(lists.verifiedMembers.find((v) => v.user.id === item.user.id)?.user.photoVerified).toBe(true);
+    expect((await member.client.gql(`{ verifiedMembers { id } }`)).errors?.[0]?.extensions?.code).toBe("FORBIDDEN");
   });
 
   it("deletes an account permanently, along with everything in it", async () => {

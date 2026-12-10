@@ -285,9 +285,12 @@ export type AdminVerification = {
   evidenceUrl?: Maybe<Scalars['String']['output']>;
   id: Scalars['ID']['output'];
   kind: Scalars['String']['output'];
+  /** The member's own profile photos, to compare with the selfie. */
+  photoUrls: Array<Scalars['String']['output']>;
   poseHint?: Maybe<Scalars['String']['output']>;
   /** True when the member is on a plan with priority verification review. */
   priority: Scalars['Boolean']['output'];
+  reviewedAt?: Maybe<Scalars['DateTime']['output']>;
   status: Scalars['String']['output'];
   user: AdminUserSummary;
 };
@@ -2406,6 +2409,8 @@ export type Query = {
   subscriptionStatus: SubscriptionStatus;
   unreadCounts: UnreadCounts;
   verificationQueue: Array<AdminVerification>;
+  /** Members who currently have the verified badge, newest first. */
+  verifiedMembers: Array<AdminVerification>;
   weeklyWrapped: WeeklyWrapped;
 };
 
@@ -3666,8 +3671,10 @@ export type AdminVerificationResolvers<ContextType = GraphQLContext, ParentType 
   evidenceUrl?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   kind?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  photoUrls?: Resolver<Array<ResolversTypes['String']>, ParentType, ContextType>;
   poseHint?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   priority?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  reviewedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
   status?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   user?: Resolver<ResolversTypes['AdminUserSummary'], ParentType, ContextType>;
 };
@@ -4682,6 +4689,7 @@ export type QueryResolvers<ContextType = GraphQLContext, ParentType extends Reso
   subscriptionStatus?: Resolver<ResolversTypes['SubscriptionStatus'], ParentType, ContextType>;
   unreadCounts?: Resolver<ResolversTypes['UnreadCounts'], ParentType, ContextType>;
   verificationQueue?: Resolver<Array<ResolversTypes['AdminVerification']>, ParentType, ContextType>;
+  verifiedMembers?: Resolver<Array<ResolversTypes['AdminVerification']>, ParentType, ContextType>;
   weeklyWrapped?: Resolver<ResolversTypes['WeeklyWrapped'], ParentType, ContextType>;
 };
 
