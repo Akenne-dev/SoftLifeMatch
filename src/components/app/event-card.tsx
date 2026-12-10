@@ -24,7 +24,7 @@ export function EventCard({ event, className }: { event: PublicEventCardFieldsFr
         )}
         <span className="absolute left-3 top-3 flex flex-wrap gap-1.5">
           {e.category ? <span className="rounded-full bg-surface/90 px-2.5 py-0.5 text-xs font-bold text-ink">{e.category.name}</span> : null}
-          {e.priceLabel ? <span className="rounded-full bg-ink/80 px-2.5 py-0.5 text-xs font-bold text-white">{e.priceLabel}</span> : null}
+          {e.priceLabel ? <span className="rounded-full bg-black/70 px-2.5 py-0.5 text-xs font-bold text-white">{e.priceLabel}</span> : null}
         </span>
       </Link>
       <div className="flex flex-1 flex-col p-4">

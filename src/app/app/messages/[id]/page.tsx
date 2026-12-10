@@ -45,7 +45,7 @@ function dayLabel(iso: string) {
 /** Marks the person who created the activity, beside their name in the group chat. */
 function AdminTag({ onDark }: { onDark?: boolean }) {
   return (
-    <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide", onDark ? "bg-coral text-ink" : "bg-ink text-cream")}>
+    <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide", onDark ? "bg-coral text-plum" : "bg-ink text-canvas")}>
       <Crown className="size-3" /> Admin
     </span>
   );

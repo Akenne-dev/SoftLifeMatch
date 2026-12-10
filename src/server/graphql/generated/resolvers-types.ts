@@ -1143,6 +1143,15 @@ export type ModerationStatus =
   | 'PENDING'
   | 'REJECTED';
 
+export type Movie = {
+  __typename?: 'Movie';
+  id: Scalars['ID']['output'];
+  overview?: Maybe<Scalars['String']['output']>;
+  posterUrl?: Maybe<Scalars['String']['output']>;
+  releaseDate?: Maybe<Scalars['String']['output']>;
+  title: Scalars['String']['output'];
+};
+
 export type Mutation = {
   __typename?: 'Mutation';
   _empty?: Maybe<Scalars['Boolean']['output']>;
@@ -2371,6 +2380,8 @@ export type Query = {
   myStreaks: Array<Streak>;
   myVerification: Array<VerificationStatus>;
   notifications: NotificationConnection;
+  /** Films now in Nigerian cinemas. Empty when no film listing is connected. */
+  nowShowing: Array<Movie>;
   owambe: OwambeStatus;
   paymentHistory: Array<Payment>;
   pendingGoogleSignup?: Maybe<PendingGoogleSignup>;
@@ -3228,6 +3239,7 @@ export type ResolversTypes = {
   MessageReply: ResolverTypeWrapper<MessageReply>;
   Milestone: ResolverTypeWrapper<Milestone>;
   ModerationStatus: ModerationStatus;
+  Movie: ResolverTypeWrapper<Movie>;
   Mutation: ResolverTypeWrapper<Record<PropertyKey, never>>;
   MutualMilestoneKey: MutualMilestoneKey;
   Notification: ResolverTypeWrapper<NotificationModel>;
@@ -3416,6 +3428,7 @@ export type ResolversParentTypes = {
   MessageConnection: Omit<MessageConnection, 'nodes'> & { nodes: Array<ResolversParentTypes['Message']> };
   MessageReply: MessageReply;
   Milestone: Milestone;
+  Movie: Movie;
   Mutation: Record<PropertyKey, never>;
   Notification: NotificationModel;
   NotificationConnection: Omit<NotificationConnection, 'nodes'> & { nodes: Array<ResolversParentTypes['Notification']> };
@@ -4224,6 +4237,14 @@ export type MilestoneResolvers<ContextType = GraphQLContext, ParentType extends 
   title?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
 };
 
+export type MovieResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Movie'] = ResolversParentTypes['Movie']> = {
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  overview?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  posterUrl?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  releaseDate?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  title?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+};
+
 export type MutationResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Mutation'] = ResolversParentTypes['Mutation']> = {
   _empty?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
   acceptChemistryConnection?: Resolver<ResolversTypes['ChemistrySession'], ParentType, ContextType, RequireFields<MutationAcceptChemistryConnectionArgs, 'sessionId'>>;
@@ -4640,6 +4661,7 @@ export type QueryResolvers<ContextType = GraphQLContext, ParentType extends Reso
   myStreaks?: Resolver<Array<ResolversTypes['Streak']>, ParentType, ContextType>;
   myVerification?: Resolver<Array<ResolversTypes['VerificationStatus']>, ParentType, ContextType>;
   notifications?: Resolver<ResolversTypes['NotificationConnection'], ParentType, ContextType, RequireFields<QueryNotificationsArgs, 'first' | 'unreadOnly'>>;
+  nowShowing?: Resolver<Array<ResolversTypes['Movie']>, ParentType, ContextType>;
   owambe?: Resolver<ResolversTypes['OwambeStatus'], ParentType, ContextType>;
   paymentHistory?: Resolver<Array<ResolversTypes['Payment']>, ParentType, ContextType>;
   pendingGoogleSignup?: Resolver<Maybe<ResolversTypes['PendingGoogleSignup']>, ParentType, ContextType>;
@@ -4978,6 +5000,7 @@ export type Resolvers<ContextType = GraphQLContext> = {
   MessageConnection?: MessageConnectionResolvers<ContextType>;
   MessageReply?: MessageReplyResolvers<ContextType>;
   Milestone?: MilestoneResolvers<ContextType>;
+  Movie?: MovieResolvers<ContextType>;
   Mutation?: MutationResolvers<ContextType>;
   Notification?: NotificationResolvers<ContextType>;
   NotificationConnection?: NotificationConnectionResolvers<ContextType>;

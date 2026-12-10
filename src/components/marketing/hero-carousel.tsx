@@ -83,7 +83,7 @@ function Slide({ slide, index, active }: { slide: HeroSlide; index: number; acti
       className={cn("absolute inset-0 transition-[opacity,translate] duration-500 ease-out motion-reduce:transition-none", active ? "opacity-100" : "translate-x-3 opacity-0")}
     >
       {/* The photo fades into the background on the left and underneath. */}
-      <div style={{ ...at(405, 292, 427, 600), maskImage: "linear-gradient(90deg, transparent 0%, #000 36%), linear-gradient(180deg, transparent 0%, #000 14%, #000 68%, transparent 100%)", maskComposite: "intersect" }}>
+      <div style={{ ...at(...(slide.photo.box ?? [405, 292, 427, 600])), maskImage: `linear-gradient(90deg, transparent 0%, #000 ${slide.photo.fade ?? 36}%), linear-gradient(180deg, transparent 0%, #000 14%, #000 68%, transparent 100%)`, maskComposite: "intersect" }}>
         <Image src={`/images/landing/${slide.photo.name}.webp`} alt={slide.photo.alt} fill sizes="60vw" unoptimized preload={index === 0} draggable={false} className="object-cover object-top" />
       </div>
       <Card card={slide.cards[0]} x={424} y={748} turn={-5} z={2} eager={index === 0} />

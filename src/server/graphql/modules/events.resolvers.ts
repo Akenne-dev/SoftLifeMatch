@@ -6,6 +6,7 @@ import { nextCities, PROVIDERS, syncEvents, upsertEvent } from "@/server/service
 import { requireRole, requireViewer } from "../context";
 import { badInput, guard, notFound } from "../errors";
 import type { Resolvers } from "../generated/resolvers-types";
+import { nowShowing } from "@/server/services/cinema";
 import type { ActivityModel, ExternalEventModel } from "../models";
 import { ACTIVITY_COLUMNS, EVENT_COLUMNS } from "../models";
 import { enforce } from "../rateLimit";
@@ -69,6 +70,12 @@ export const eventsResolvers: Resolvers = {
   },
 
   Query: {
+    nowShowing: (_p, _a, ctx) =>
+      guard(async () => {
+        requireViewer(ctx);
+        return nowShowing();
+      }),
+
     publicEvents: (_p, { filter, first, after }, ctx) =>
       guard(async () => {
         requireViewer(ctx);

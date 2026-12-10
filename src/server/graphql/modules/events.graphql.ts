@@ -86,10 +86,20 @@ export const eventsTypeDefs = /* GraphQL */ `
     organiserName: String
   }
 
+  type Movie {
+    id: ID!
+    title: String!
+    overview: String
+    posterUrl: String
+    releaseDate: String
+  }
+
   extend type Query {
     publicEvents(filter: PublicEventFilter, first: Int = 12, after: String): PublicEventConnection!
     publicEvent(id: ID!): PublicEvent
     eventCities: [EventCity!]!
+    "Films now in Nigerian cinemas. Empty when no film listing is connected."
+    nowShowing: [Movie!]!
     "Staff: every imported event, including hidden ones."
     adminExternalEvents(first: Int = 30, after: String): PublicEventConnection!
     adminEventSyncStatus: EventSyncStatus!

@@ -34,8 +34,9 @@ The app never creates sample people. Both new databases start empty.
 | `SENTRY_DSN` | Error reporting |
 | `POSTHOG_KEY`, `POSTHOG_HOST` | Reserved; no events are sent yet |
 | `SERPAPI_API_KEY` | Real public events from Google Events and Eventbrite on the Activities page (free plan: 250 searches/month) |
+| `TMDB_API_KEY` | Films now in Nigerian cinemas on the Activities "Cinema" tab (free key at themoviedb.org) |
 | `EVENTS_SYNC_HOURS` | How often public events refresh (default 24) |
-| `EVENTS_CITIES_PER_RUN` | Cities searched on Google Events per refresh (default 6; raise on a paid SerpApi plan) |
+| `EVENTS_CITIES_PER_RUN` | Cities searched on Google Events per refresh (default 4; raise on a paid SerpApi plan) |
 | `CRON_SECRET` | Activity reminder and safety check-in jobs |
 | `GRAPHQL_MAX_DEPTH`, `GRAPHQL_MAX_COMPLEXITY`, `ALLOW_INTROSPECTION` | API limits |
 

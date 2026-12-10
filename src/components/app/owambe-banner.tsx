@@ -56,7 +56,7 @@ function OwambeBannerInner() {
           ))
         : null}
       <div className="relative flex flex-wrap items-center gap-4">
-        <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-coral/90 text-ink"><PartyPopper className="size-6" aria-hidden /></span>
+        <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-coral/90 text-plum"><PartyPopper className="size-6" aria-hidden /></span>
         <div className="min-w-0 flex-1">
           <p className="font-display text-lg font-extrabold text-ink">{live ? "Owambe Hour is LIVE!" : "Owambe Hour is coming"}</p>
           <p className="text-sm text-ink/85">

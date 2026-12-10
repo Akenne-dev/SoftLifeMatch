@@ -26,7 +26,7 @@ function Board({ rows, empty }: { rows: Row[]; empty: string }) {
       {rows.map((r) => (
         <li key={r.profile.id}>
           <Link href={`/app/profile/${r.profile.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-canvas">
-            <span className={cn("grid size-8 shrink-0 place-items-center rounded-full font-display font-extrabold", r.rank === 1 ? "bg-coral text-ink" : "bg-ink/8 text-ink-muted")}>{r.rank === 1 ? "👑" : r.rank}</span>
+            <span className={cn("grid size-8 shrink-0 place-items-center rounded-full font-display font-extrabold", r.rank === 1 ? "bg-coral text-plum" : "bg-ink/8 text-ink-muted")}>{r.rank === 1 ? "👑" : r.rank}</span>
             <Avatar seed={r.profile.avatarSeed} name={r.profile.displayName} photoUrl={r.profile.photos[0]?.url} size={40} verified={r.profile.isPhotoVerified} />
             <div className="min-w-0 flex-1">
               <p className="truncate font-semibold text-ink">

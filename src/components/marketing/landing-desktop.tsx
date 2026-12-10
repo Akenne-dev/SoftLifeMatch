@@ -83,7 +83,7 @@ function Hero() {
       <Photo name="hero-woman" alt="A woman laughing outdoors" priority style={{ ...at(520, 145, 210, 286), borderRadius: `${u(34)} ${u(18)} ${u(30)} ${u(26)}`, border: `${u(2)} solid #fdf3ec` }} />
       <Photo name="hero-man" alt="A smiling man in sunglasses" priority style={{ ...at(736, 121, 120, 97), borderRadius: u(18), border: `${u(2)} solid #fdf3ec` }} />
       <Photo name="hero-couple2" alt="A couple close together" priority style={{ ...at(735, 221, 139, 138), borderRadius: u(20), border: `${u(2)} solid #fdf3ec` }} />
-      <Photo name="hero-group" alt="Friends laughing together" priority style={{ ...at(675, 341, 278, 169), borderRadius: `${u(30)} ${u(16)} ${u(24)} ${u(22)}`, border: `${u(2)} solid #fdf3ec` }} />
+      <Photo name="brunch-friends" alt="Three friends laughing together" priority style={{ ...at(675, 341, 278, 169), borderRadius: `${u(30)} ${u(16)} ${u(24)} ${u(22)}`, border: `${u(2)} solid #fdf3ec` }} />
 
       <div className={card} style={{ ...at(857, 192, 117, 128), borderRadius: u(14) }}>
         <span className="grid place-items-center rounded-full bg-[#9a5a17] text-[#fff2d8]" style={{ ...inside(13, 12, 17, 17) }} aria-hidden>

@@ -24,6 +24,10 @@ from Freepik; check that site's licence and credit rules). People shown are not 
 
 hero-couple2.webp  cute-couple-park_13339-113911.jpg
 activities.webp    women-meeting.jpg
+brunch-friends.webp front-view-friends-with-graphic-eye-makeup_23-2150723145.jpg
+dating-sitting.webp eb6dbc0f0ef34b311a7b3409c363ec3d.jpg (source and licence not known, as below)
+hero-laughing.webp c43b210c7d15c74357c5347d12c1e796.jpg (source and licence not known; replace if the owner
+                   cannot confirm the right to use it)
 safetys.webp       latin-american-teenage-girl-with-curly-hair-listening-music-smartphone-wears-headphones-street_109656-2022.jpg
 
 Outside the landing folder (Unsplash License, photo by Vitaly Gariev):

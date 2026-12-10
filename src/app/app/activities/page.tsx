@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useClient, useQuery } from "urql";
 import { ActivityCard } from "@/components/app/cards";
 import { PageHeader, SectionTitle } from "@/components/app/common";
+import { Cinema } from "@/components/app/cinema";
 import { Communities } from "@/components/app/communities";
 import { EventCard } from "@/components/app/event-card";
 import { CityField } from "@/components/app/location-fields";
@@ -217,7 +218,7 @@ export default function ActivitiesPage() {
   const { viewer } = useShell();
   const myCity = viewer.profile?.city ?? "";
   const countryCode = viewer.profile?.countryCode ?? "NG";
-  const [tab, setTab] = useState<"events" | "plans" | null>(null);
+  const [tab, setTab] = useState<"events" | "cinema" | "plans" | null>(null);
   const [categoryId, setCategoryId] = useState<string | null>(null);
   const [city, setCity] = useState("");
   const [intention, setIntention] = useState<ActivityIntention | "">("");
@@ -255,18 +256,21 @@ export default function ActivitiesPage() {
       <PageHeader
         eyebrow="Activities"
         title="What's happening around you"
-        description={active === "events" ? "Discover events, experiences and exciting things happening around Nigeria." : "Everything here is posted by members. Share your own plan and approve who joins. Listings show an area, never an exact address."}
+        description={active === "cinema" ? "Films in cinemas around Nigeria. Pick one and make it a movie night." : active === "events" ? "Discover events, experiences and exciting things happening around Nigeria." : "Everything here is posted by members. Share your own plan and approve who joins. Listings show an area, never an exact address."}
         actions={postButton}
       />
 
-      <Tabs value={active} onValueChange={(v) => setTab(v as "events" | "plans")}>
+      <Tabs value={active} onValueChange={(v) => setTab(v as "events" | "cinema" | "plans")}>
         <TabsList aria-label="Activities">
           <TabsTrigger value="events">Public events</TabsTrigger>
+          <TabsTrigger value="cinema">Cinema</TabsTrigger>
           <TabsTrigger value="plans">Community plans</TabsTrigger>
         </TabsList>
       </Tabs>
 
-      {peeking && tab === null ? (
+      {active === "cinema" ? (
+        <Cinema myCity={myCity} movieCategoryId={data?.activityCategories.find((c) => c.name === "Movies")?.id ?? null} />
+      ) : peeking && tab === null ? (
         <Skeleton className="h-64 rounded-3xl" />
       ) : active === "events" ? (
         <PublicEvents categories={data?.activityCategories ?? []} myCity={myCity} />

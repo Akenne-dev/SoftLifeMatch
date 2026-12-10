@@ -159,6 +159,8 @@ export function toNormalized(item: GoogleEvent, city: { name: string; state: str
 /** One search per city keeps the free allowance going; the state name helps Google pick the right place. */
 const QUERIES = (city: { name: string; state: string | null }) => [`Events in ${city.name}${city.state && city.state !== city.name ? `, ${city.state}` : ""}, Nigeria`];
 
+const concertQuery = (city: { name: string; state: string | null }) => `Concerts in ${city.name}, Nigeria`;
+
 async function search(q: string, key: string): Promise<GoogleEvent[]> {
   const url = new URL("https://serpapi.com/search.json");
   url.searchParams.set("engine", "google_events");
@@ -179,12 +181,21 @@ export const googleEventsProvider: EventProvider = {
   label: "Listed on Google Events",
   configured: () => Boolean(env().SERPAPI_API_KEY),
   help: "Add SERPAPI_API_KEY (free at serpapi.com, 250 searches a month) to list real public events from Google.",
-  async fetchEvents(cities) {
+  async fetchEvents(cities, opts) {
     const key = env().SERPAPI_API_KEY!;
     const now = new Date();
     // A few searches at a time: Google Events can take several seconds each.
-    const jobs = cities.flatMap((city) => QUERIES(city).map((q) => ({ city, q })));
-    const results = await mapLimit(jobs, 4, async ({ city, q }) => (await search(q, key)).map((item) => toNormalized(item, city, now)).filter((e): e is NormalizedEvent => e !== null));
+    const jobs = cities.flatMap((city) => QUERIES(city).map((q) => ({ city, q, concerts: false })));
+    // One city a day also gets a concert search, so concerts are found in every state in turn.
+    // (Not on a full sweep: that already uses a search for every city.)
+    const turn = cities[Math.floor(now.getTime() / 86_400_000) % cities.length];
+    if (turn && !opts?.sweep) jobs.push({ city: turn, q: concertQuery(turn), concerts: true });
+    const results = await mapLimit(jobs, 4, async ({ city, q, concerts }) =>
+      (await search(q, key))
+        .map((item) => toNormalized(item, city, now))
+        .filter((e): e is NormalizedEvent => e !== null)
+        .map((e) => (concerts && !e.categorySlug ? { ...e, categorySlug: "concerts" } : e)),
+    );
     // One failed search doesn't lose the others; only fail when every search failed.
     const ok = results.filter((r): r is PromiseFulfilledResult<NormalizedEvent[]> => r.status === "fulfilled");
     if (!ok.length && results.length) throw (results[0] as PromiseRejectedResult).reason;

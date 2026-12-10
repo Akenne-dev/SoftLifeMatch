@@ -372,7 +372,7 @@ export function ProfileShowcase({
                       <ProfileArt seed={ph.avatarSeed} name={p.displayName} photoUrl={ph.url} width={160} rounded="rounded-xl" className="aspect-[3/4] w-full text-xl" showInitials={false} />
                     </button>
                     {i === 4 && p.photos.length > 5 ? (
-                      <span aria-hidden className="absolute inset-0 hidden place-items-center rounded-xl bg-ink/45 font-display text-xl font-bold text-white lg:grid">+{p.photos.length - 5}</span>
+                      <span aria-hidden className="absolute inset-0 hidden place-items-center rounded-xl bg-black/45 font-display text-xl font-bold text-white lg:grid">+{p.photos.length - 5}</span>
                     ) : null}
                   </li>
                 ))}

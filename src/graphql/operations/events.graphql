@@ -23,6 +23,16 @@ fragment PublicEventCardFields on PublicEvent {
     }
   }
 
+query NowShowing {
+    nowShowing {
+      id
+      title
+      overview
+      posterUrl
+      releaseDate
+    }
+  }
+
 query PublicEvents($filter: PublicEventFilter, $after: String) {
     publicEvents(filter: $filter, first: 12, after: $after) {
       nodes {
