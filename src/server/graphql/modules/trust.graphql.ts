@@ -293,7 +293,10 @@ export const adminTypeDefs = /* GraphQL */ `
     priority: Boolean!
     evidenceUrl: String
     evidenceSeed: String
+    "The member's own profile photos, to compare with the selfie."
+    photoUrls: [String!]!
     createdAt: DateTime!
+    reviewedAt: DateTime
   }
 
   type AdminGiftOverview {
@@ -398,6 +401,8 @@ export const adminTypeDefs = /* GraphQL */ `
     adminUsers(search: String, status: AccountStatus, first: Int = 25, after: String): AdminUserConnection!
     auditLogs(first: Int = 30, after: String): AuditLogConnection!
     verificationQueue: [AdminVerification!]!
+    "Members who currently have the verified badge, newest first."
+    verifiedMembers: [AdminVerification!]!
     adminGiftOverview: AdminGiftOverview!
     adminSubscriptionOverview: AdminSubscriptionOverview!
     "Newest first."

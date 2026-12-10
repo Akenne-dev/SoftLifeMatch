@@ -315,7 +315,19 @@ query VerificationQueue {
       poseHint
       evidenceUrl
       evidenceSeed
+      photoUrls
       createdAt
+      user {
+        ...AdminUserFields
+      }
+    }
+    verifiedMembers {
+      id
+      poseHint
+      evidenceUrl
+      evidenceSeed
+      photoUrls
+      reviewedAt
       user {
         ...AdminUserFields
       }
