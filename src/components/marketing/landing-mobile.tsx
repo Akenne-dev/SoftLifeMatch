@@ -104,7 +104,7 @@ function DatingAndFriends() {
         </h2>
         <p className="mb-5 mt-3 leading-relaxed">{DATING.lines.join(" ")}</p>
         <Button>{DATING.cta}</Button>
-        <Photo {...DATING.photo} sizes="95vw" className={photoShape} />
+        <Photo {...DATING.photo} sizes="95vw" className={cn(photoShape, "aspect-[4/5] rounded-br-sm")} />
       </Band>
       <Band className="bg-[#e2e7d5]">
         <h2 className={cn(heading, "text-[#1d3b1c]")}>
