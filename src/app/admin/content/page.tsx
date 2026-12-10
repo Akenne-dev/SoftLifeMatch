@@ -169,7 +169,7 @@ export default function AdminContentPage() {
                         <Images className="size-8 text-ink-muted" />
                       </div>
                     )}
-                    <span className="absolute bottom-2 right-2 flex items-center gap-1 rounded-full bg-ink/80 px-2 py-0.5 text-xs font-bold text-white">
+                    <span className="absolute bottom-2 right-2 flex items-center gap-1 rounded-full bg-black/70 px-2 py-0.5 text-xs font-bold text-white">
                       <Images className="size-3" /> {a.photos.length}
                     </span>
                     {a.strikes ? (

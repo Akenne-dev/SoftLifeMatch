@@ -135,7 +135,7 @@ export function ActivityCard({ activity, className }: { activity: ActivityCardFi
           <Icon name={a.category.icon} className="size-3.5" /> {a.category.name}
         </span>
         <span className="absolute right-3 top-3 rounded-full bg-surface/90 px-2.5 py-0.5 text-xs font-bold text-ink">{INTENTION_LABEL[a.intention]}</span>
-        {a.externalEvent ? <span className="absolute bottom-3 right-3 rounded-full bg-ink/80 px-2.5 py-0.5 text-xs font-bold text-white">Go together</span> : null}
+        {a.externalEvent ? <span className="absolute bottom-3 right-3 rounded-full bg-black/70 px-2.5 py-0.5 text-xs font-bold text-white">Go together</span> : null}
         {/* Only the host receives requests, so only the host ever sees this. */}
         {a.pendingRequests.length && (a.status === "OPEN" || a.status === "FULL") ? (
           <span className="absolute bottom-3 left-3 flex items-center gap-1.5 rounded-full bg-unread px-2.5 py-1 text-xs font-bold text-white shadow-soft">

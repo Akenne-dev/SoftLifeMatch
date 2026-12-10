@@ -13,7 +13,8 @@ export type SlideCard =
 export interface HeroSlide {
   /** Read out to screen readers and used to label the slide's dot. */
   name: string;
-  photo: { name: string; alt: string };
+  /** `fade`: how far in from the left (percent) the photo is fully visible. Smaller keeps a face near that edge clear. */
+  photo: { name: string; alt: string; fade?: number; box?: [x: number, y: number, width: number, height: number] };
   badge: { icon: LucideIcon; strong: string; small: string; tone: string };
   cards: [SlideCard, SlideCard];
 }
@@ -21,11 +22,11 @@ export interface HeroSlide {
 export const HERO_SLIDES: HeroSlide[] = [
   {
     name: "Dating and romantic connections",
-    photo: { name: "mobile-couple", alt: "A smiling couple" },
+    photo: { name: "hero-laughing", alt: "A couple laughing close together", fade: 20 },
     badge: { icon: Heart, strong: "92%", small: "Chemistry", tone: "bg-[#fbe0dc] text-[#8a1232] border-[#f3a6ae]" },
     cards: [
       { kind: "person", photo: "card-titi", title: "Titi, 26", place: "Lagos" },
-      { kind: "person", photo: "card-emeka", title: "Emeka, 37", place: "Enugu" },
+      { kind: "person", photo: "card-emeka", title: "Emeka, 37", place: "Ibadan" },
     ],
   },
   {
@@ -39,7 +40,7 @@ export const HERO_SLIDES: HeroSlide[] = [
   },
   {
     name: "Activities, events and social experiences",
-    photo: { name: "slide-activities", alt: "Friends laughing outdoors" },
+    photo: { name: "brunch-friends", alt: "Three friends laughing together", fade: 22, box: [420, 320, 412, 470] },
     badge: { icon: CalendarDays, strong: "12", small: "Joining", tone: "bg-[#fde9c4] text-[#6b3b00] border-[#e8b866]" },
     cards: [
       { kind: "plan", photo: "activities", title: "Brunch meetup", place: "Port-Harcourt" },

@@ -96,12 +96,12 @@ export async function nextCities(db: Database, perRun: number): Promise<City[]> 
 
 /**
  * Called by the frequent scheduled job: syncs when the last successful run of any configured provider
- * is older than EVENTS_SYNC_HOURS (a day by default), covering EVENTS_CITIES_PER_RUN cities (8 by default).
- * Google: one search per city, 5 cities a run (150 a month). Eventbrite: one search a run (30 a month).
+ * is older than EVENTS_SYNC_HOURS (a day by default), covering EVENTS_CITIES_PER_RUN cities (4 by default).
+ * Google: one search per city plus one concert search, 5 a run (150 a month). Eventbrite: one search a run (30 a month).
  * That leaves room for one full sweep of every state (about 46 searches) inside SerpApi's free 250.
  */
 let syncing = false;
-export async function maybeSyncEvents(db: Database, everyHours: number, providers: EventProvider[] = PROVIDERS, perRun = 5): Promise<number | null> {
+export async function maybeSyncEvents(db: Database, everyHours: number, providers: EventProvider[] = PROVIDERS, perRun = 4): Promise<number | null> {
   const live = providers.filter((p) => p.configured());
   if (!live.length || syncing) return null;
   const last = await db.asService((q) =>

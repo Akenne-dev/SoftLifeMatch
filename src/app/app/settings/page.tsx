@@ -15,6 +15,7 @@ import {
   Loader2,
   Lock,
   Mail,
+  Moon,
   Phone,
   Plus,
   ShieldCheck,
@@ -55,6 +56,7 @@ import {
   UpdatePrivacyMutation,
 } from "@/graphql/documents/trust";
 import type { ConnectionMode, Gender, Intention, PrivacySettingsInput, SettingsQuery as SettingsData } from "@/graphql/generated/graphql";
+import { ThemePicker } from "@/components/app/theme-toggle";
 import { GENDERS, INTENTION_INFO, INTENTIONS } from "@/lib/constants";
 import { uploadFile } from "@/lib/upload";
 import { cn, formatDateTime } from "@/lib/utils";
@@ -64,6 +66,7 @@ type Pref = Me["preferences"][number];
 
 const SECTIONS: { id: string; label: string; icon: LucideIcon }[] = [
   { id: "notifications", label: "Notifications", icon: Bell },
+  { id: "appearance", label: "Appearance", icon: Moon },
   { id: "verification", label: "Verification", icon: ShieldCheck },
   { id: "privacy", label: "Privacy", icon: Lock },
   { id: "preferences", label: "Discovery preferences", icon: SlidersHorizontal },
@@ -455,6 +458,14 @@ function PreferenceCard({ pref, onSaved }: { pref: Pref; onSaved: () => void }) 
       <div>
         <p className="mb-1.5 text-sm font-semibold text-ink">Show me</p>
         <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            aria-pressed={v.genders.length === GENDERS.length}
+            onClick={() => setV({ ...v, genders: v.genders.length === GENDERS.length ? [] : [...GENDERS] })}
+            className={cn("rounded-full border px-3.5 py-1.5 text-xs font-semibold transition", v.genders.length === GENDERS.length ? (dating ? "border-accent-strong bg-accent-strong text-white" : "border-mint-deep bg-mint-deep text-white") : "border-ink/15 bg-surface text-ink hover:border-ink/30")}
+          >
+            All
+          </button>
           {GENDERS.map((g) => {
             const on = v.genders.includes(g);
             return (
@@ -694,6 +705,9 @@ export default function SettingsPage() {
 
         <div className="min-w-0 space-y-4">
           <NotificationsSection me={me} onChanged={reload} />
+          <Section id="appearance" icon={Moon} title="Appearance" description="Choose a light or dark look. This is remembered on this device.">
+            <ThemePicker />
+          </Section>
           <VerificationSection me={me} verification={data.myVerification[0]} onChanged={reload} />
           <PrivacySection privacy={me.privacy} onChanged={reload} />
           <Section id="preferences" icon={SlidersHorizontal} title="Discovery preferences" description="Set who you'd like to meet and the kind of connections you're open to. People who fit are shown first; everyone can still be browsed and searched.">

@@ -124,7 +124,7 @@ export default function OnboardingPage() {
   if (error) return <div className="mx-auto max-w-2xl p-8"><ErrorNotice message={errorMessage(error)} /></div>;
 
   return (
-    <div className="onboarding min-h-dvh bg-canvas" data-mode={dating && friendship ? "COMBINED" : dating ? "DATING" : "FRIENDSHIP"}>
+    <div data-themed className="onboarding min-h-dvh bg-canvas" data-mode={dating && friendship ? "COMBINED" : dating ? "DATING" : "FRIENDSHIP"}>
       <header className="mx-auto flex max-w-3xl items-center justify-between px-5 py-6">
         <Link href="/" aria-label="Home">
           <Logo />
@@ -233,6 +233,15 @@ export default function OnboardingPage() {
           <section className="mt-2 space-y-5">
             <h1 className="font-display text-3xl font-extrabold text-ink">Where do you want to be discovered?</h1>
             <Card className="divide-y divide-ink/8 px-5">
+              <Switch
+                checked={dating && friendship}
+                onCheckedChange={(on) => {
+                  setDating(on);
+                  setFriendship(on);
+                }}
+                label={<span className="flex items-center gap-2"><Sparkles className="size-4 text-accent-ink" /> All</span>}
+                description="Be discovered for dating, friendship and activities."
+              />
               <Switch checked={dating} onCheckedChange={setDating} label={<span className="flex items-center gap-2"><Heart className="size-4 text-coral-deep" /> Dating mode</span>} description="Appear to people looking for romance, at any pace." />
               <Switch checked={friendship} onCheckedChange={setFriendship} label={<span className="flex items-center gap-2"><Users className="size-4 text-sage-deep" /> Friendship & activity mode</span>} description="Appear to people looking for friends and activity partners. No romantic advances here." />
             </Card>
@@ -240,6 +249,9 @@ export default function OnboardingPage() {
               <Card className="p-5">
                 <p className="font-semibold text-ink">In dating mode, show me</p>
                 <div className="mt-3 flex flex-wrap gap-2">
+                  <Chip selected={datingGenders.length === GENDERS.length} onClick={() => setDatingGenders((l) => (l.length === GENDERS.length ? [] : [...GENDERS]))}>
+                    All
+                  </Chip>
                   {GENDERS.map((g) => (
                     <Chip key={g} selected={datingGenders.includes(g)} onClick={() => setDatingGenders((l) => (l.includes(g) ? l.filter((x) => x !== g) : [...l, g]))}>
                       {GENDER_LABEL[g]}

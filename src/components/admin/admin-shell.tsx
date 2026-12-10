@@ -67,7 +67,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
   if (!me || me.role === "USER") return null;
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[240px_1fr]">
+    <div data-themed className="min-h-dvh lg:grid lg:grid-cols-[240px_1fr]">
       <aside className="theme-ivory border-b border-ink/15 p-4 lg:sticky lg:top-0 lg:h-dvh lg:border-b-0">
         <div className="flex items-center justify-between lg:block">
           <Link href="/admin" aria-label="Admin home">

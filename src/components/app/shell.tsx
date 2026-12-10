@@ -45,6 +45,7 @@ import { MatchCelebrationQuery } from "@/graphql/documents/connect";
 import { AppShellQuery, NotificationReceivedSubscription, SwitchModeMutation } from "@/graphql/documents/account";
 import type { AppShellQuery as AppShellData, DiscoveryMode } from "@/graphql/generated/graphql";
 import { syncPush } from "@/lib/push";
+import { ThemeButton } from "@/components/app/theme-toggle";
 import { cn } from "@/lib/utils";
 
 type Viewer = NonNullable<AppShellData["me"]>;
@@ -255,7 +256,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <ShellContext.Provider value={value}>
-      <div className="min-h-dvh lg:grid lg:grid-cols-[272px_1fr]">
+      <div data-themed className="min-h-dvh lg:grid lg:grid-cols-[272px_1fr]">
         <a href="#app-main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-panel focus:px-4 focus:py-2 focus:text-cream">
           Skip to content
         </a>
@@ -306,6 +307,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                     {unread.notifications ? <span className="absolute right-1.5 top-1.5 size-2.5 rounded-full bg-unread ring-2 ring-canvas" /> : null}
                   </Link>
                 </Button>
+                <ThemeButton className="hidden sm:inline-flex" />
                 <LogoutButton compact className="lg:hidden" />
                 <Link href="/app/profile" className="hidden sm:block lg:hidden" aria-label="Your profile">
                   <Avatar seed={p?.avatarSeed ?? viewer.id} name={p?.displayName ?? "You"} photoUrl={p?.photos[0]?.url} size={36} />

@@ -159,6 +159,8 @@ export function Chip({
       aria-pressed={selected}
       className={cn(
         "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm font-medium transition-all [&_svg]:size-4",
+        // Greyed out once the limit is reached, so it is clear nothing more can be picked there.
+        "disabled:cursor-not-allowed disabled:border-ink/5 disabled:bg-ink/10 disabled:text-ink-muted disabled:opacity-45 disabled:grayscale",
         selected ? "border-accent-strong bg-accent-strong text-white shadow-soft" : "border-ink/12 bg-surface text-ink hover:border-ink/30",
         className,
       )}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, useState } from "react";
 import { useQuery } from "urql";
 import { ActivityForm, type ActivityPrefill } from "@/components/app/activity-form";
 import { ErrorNotice, Skeleton } from "@/components/ui/primitives";
@@ -29,9 +29,19 @@ function GoTogether({ eventId }: { eventId: string }) {
   return <ActivityForm key={e.id} prefill={prefill} event={{ id: e.id, title: e.title }} />;
 }
 
+/** With ?movie=<title> this is a movie night, picked from the Cinema tab. */
+function MovieNight({ title, categoryId, city }: { title: string; categoryId: string | null; city: string }) {
+  const [startsAt] = useState(() => new Date(hoursFromNow(48)).toISOString());
+  const prefill: ActivityPrefill = { categoryId: categoryId ?? undefined, title: `Movie night: ${title}`.slice(0, 80), startsAt, areaLabel: "", city, description: "" };
+  return <ActivityForm key={title} prefill={prefill} />;
+}
+
 function Page() {
-  const eventId = useSearchParams().get("event");
-  return eventId ? <GoTogether eventId={eventId} /> : <ActivityForm />;
+  const params = useSearchParams();
+  const eventId = params.get("event");
+  const movie = params.get("movie");
+  if (eventId) return <GoTogether eventId={eventId} />;
+  return movie ? <MovieNight title={movie} categoryId={params.get("category")} city={params.get("city") ?? ""} /> : <ActivityForm />;
 }
 
 export default function NewActivityPage() {

@@ -111,6 +111,8 @@ This note has three parts:
 ### Activities and events
 - **Community plans**: post a plan (title, category, time, area, size, cover picture), choose who it's for, and approve people who ask to join. Joined members get a **group chat** and reminders before it starts.
 - **Public events** from real listings (Google Events and Eventbrite), covering **every state**. Browse by city chips with counts, category, date (today, this weekend, next 30 days) and free entry. Events open the organiser's own page; SoftLifeMatch doesn't sell tickets.
+- **Concerts**: a Concerts filter, with concert searches that move through the states in turn.
+- **Cinema**: films now in Nigerian cinemas, with cinemas and showtimes for any city and a one-tap "movie night" plan.
 - **Go Together**: link a plan to a public event so others can join you.
 - **Communities**: interest-based groups with their own chat.
 - All plans and communities can be reported, and staff can hide anything misleading.
@@ -140,7 +142,9 @@ This note has three parts:
 ### Notifications
 - **Notification centre**: grouped into Today and Earlier, filterable (Matches, Messages, Activities, Gifts, System), with unread dots and a button that fits each item ("View match", "Start chat"…).
 - **Phone push notifications** (switch on in Settings), **email notifications** (never more than 15 a day), and live pop-ups.
+- **Come-back nudge on your phone**: away for a few days with notifications on? One gentle nudge, at most once a week.
 - A **match celebration** animation when you match.
+- **"We miss you" email**: if you haven't visited for about a week (and again at about a month), we email you what's really waiting: people who liked you and unread messages. It only goes to people with email notifications on, at most 60 a day, and never more than once every three weeks. After that, nothing until you come back.
 
 ### Weekly Wrapped
 - Your last 7 days: likes received, new connections, messages, vibe streak, SoftCash dashed out and received, with a short story for each. **Share my week** or **Save picture** (made on your device).
@@ -160,6 +164,9 @@ This note has three parts:
 - **Reports** to review and resolve, **Verifications** (selfie checks), **Users** (suspend, ban, restore, roles), **Content** (activities, communities, photos), **Public events** (sources, cities, "Load every state now"), and an **Audit log** of every staff action.
 - **Send announcement** to every member.
 
+### Appearance
+- **Light and dark themes**: switch from the header or Settings, or follow your phone's setting.
+
 ### Built to be fast and light
 - Photos are sent at the size they're shown, as small WebP files, kept in memory and cached by phones.
 - Each page downloads only what it needs. Notes, likes, and chat update live.
@@ -173,6 +180,8 @@ This note has three parts:
 - **Needs an account/key you add on Render:**
   - `PAYSTACK_SECRET_KEY` for real payments (plans, frames).
   - `SERPAPI_API_KEY` for real public events (free plan: 250 searches a month).
+  - `TMDB_API_KEY` for the film posters on the Cinema tab (free).
+  - `BREVO_API_KEY` for emails, and `CRON_SECRET` with a cron-job.org job so reminders go out on time.
   - `OPENAI_API_KEY` for AI-written Cupid suggestions (without it, Cupid uses profile-based ideas).
   - `CLOUDINARY_URL` to keep uploaded photos across restarts.
 - **On Render's free plan** the server sleeps when idle, so the first visit after a quiet period is slower. A scheduled ping helps.

@@ -4,6 +4,7 @@
  */
 export { PublicEventCardFieldsFragmentDoc as PublicEventCardFields } from "../generated/docs/PublicEventCardFieldsFragmentDoc";
 export { PublicEventsDocument as PublicEventsQuery } from "../generated/docs/PublicEventsDocument";
+export { NowShowingDocument as NowShowingQuery } from "../generated/docs/NowShowingDocument";
 export { EventCitiesDocument as EventCitiesQuery } from "../generated/docs/EventCitiesDocument";
 export { PublicEventDetailDocument as PublicEventDetailQuery } from "../generated/docs/PublicEventDetailDocument";
 export { SetActivityImageDocument as SetActivityImageMutation } from "../generated/docs/SetActivityImageDocument";

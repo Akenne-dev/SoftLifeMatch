@@ -202,6 +202,79 @@
   --accent-ink: var(--mode-ink);
 }
 
+/* Dark theme: chosen in Settings or from the header. It applies to the signed-in app, sign-up
+   steps and admin (the pages marked data-themed); the public website keeps its own colours. */
+html[data-theme="dark"]:has([data-themed]),
+html[data-theme="dark"]:has([data-themed]) .theme-ivory,
+html[data-theme="dark"]:has([data-themed]) .theme-cream {
+  --logo-wine: #fff3e6;
+  --background: #17080d;
+  --surface: #2a121a;
+  --surface-muted: rgb(255 243 230 / 0.07);
+  --band: rgb(255 243 230 / 0.04);
+  --panel: var(--brand-wine);
+  --panel-soft: #8a2941;
+
+  --text-primary: #fbeee2;
+  --text-secondary: #d9bdbf;
+  --border: rgb(255 243 230 / 0.15);
+
+  --primary: #fff3e6;
+  --primary-hover: #ffe6cc;
+  --on-primary: var(--brand-ink);
+  --secondary: var(--brand-rose);
+
+  --gold-text: var(--brand-gold-light);
+  --wine-fill: #9a2a45;
+  --rose: #e5a7ac;
+
+  --sage-text: #cbdac7;
+  --sage-soft: rgb(169 187 165 / 0.18);
+
+  --mint: #1b402f;
+  --mint-text: #ade5c7;
+  --verified-soft: #322655;
+  --verified: #c9cdff;
+  --notice: #4a3208;
+  --notice-text: #ffe3a8;
+  --notice-line: #8d6716;
+
+  --success: #a3e2c0;
+  --warning: #f2c46a;
+  --error: #ffb7ba;
+
+  color-scheme: dark;
+}
+html[data-theme="dark"]:has([data-themed]) .theme-ivory,
+html[data-theme="dark"]:has([data-themed]) .theme-cream {
+  background-color: var(--surface);
+}
+/* Cards set their own accent, so they are named here too. */
+html[data-theme="dark"]:has([data-themed]),
+html[data-theme="dark"]:has([data-themed]) [data-mode],
+html[data-theme="dark"]:has([data-themed]) .theme-ivory,
+html[data-theme="dark"]:has([data-themed]) .theme-cream {
+  --accent: var(--mode-glow);
+  --accent-strong: #9a2a45;
+  --accent-soft: rgb(255 243 230 / 0.12);
+  --accent-ink: var(--mode-ink-dark);
+}
+html[data-theme="dark"]:has([data-themed]) [data-mode="FRIENDSHIP"],
+html[data-theme="dark"]:has([data-themed]) [data-mode="FRIENDSHIP"] .theme-ivory {
+  --accent-strong: #4f7049;
+}
+html[data-theme="dark"] body:has([data-themed]) {
+  background: var(--background);
+}
+html[data-theme="dark"]:has([data-themed]) .skeleton {
+  background-image: linear-gradient(90deg, rgb(255 243 230 / 0.05) 0%, rgb(255 243 230 / 0.12) 40%, rgb(255 243 230 / 0.05) 80%);
+}
+html[data-theme="dark"] .onboarding input:not([type="checkbox"]),
+html[data-theme="dark"] .onboarding select,
+html[data-theme="dark"] .onboarding textarea {
+  --surface: #2a121a;
+}
+
 /* ---------------------------------------------------------------- 4. Utilities */
 @theme inline {
   /* Semantic names */

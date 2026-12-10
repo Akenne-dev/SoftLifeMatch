@@ -85,6 +85,26 @@ export const emailTemplates = {
     text: `Dear ${n.name},\n\n${n.title}\n${n.body ? `"${n.body}"\n` : ""}\n${n.buttonLabel}: ${n.url}\n\nWe hope you find your person on SoftLifeMatch.\n\nBest regards,\nThe SoftLifeMatch Team\n\nTurn these emails off in Settings: ${n.settingsUrl}`,
   }),
 
+  /** "We miss you": what is waiting for someone who has been away for a while. Only true, non-zero facts are listed. */
+  comeback: (n: { name: string; facts: string[]; url: string; settingsUrl: string }) => ({
+    subject: `${n.name}, people are waiting for you on SoftLifeMatch`,
+    html: `<!doctype html><html><body style="margin:0;background:#F8EBDD;font-family:Arial,sans-serif;color:#3A0A16">
+  <div style="max-width:520px;margin:0 auto;padding:32px 24px">
+    <p style="font-size:22px;font-weight:700;color:#4A0D1C;margin:0 0 24px">SoftLifeMatch</p>
+    <div style="background:#ffffff;border-radius:18px;padding:28px 24px">
+      <p style="font-size:16px;margin:0 0 14px">Dear ${esc(n.name)},</p>
+      <p style="font-size:18px;font-weight:700;line-height:1.4;margin:0 0 10px">We've missed you 💛</p>
+      <p style="font-size:15px;line-height:1.6;margin:0 0 8px">It's been about a week since you last visited. Here's what's waiting for you:</p>
+      <ul style="font-size:15px;line-height:1.7;margin:0 0 6px;padding-left:20px;color:#4A2530">${n.facts.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>
+      <p style="margin:26px 0"><a href="${n.url}" style="background:#E8B866;color:#3A0A16;padding:13px 26px;border-radius:999px;text-decoration:none;font-weight:700;display:inline-block">Come back to SoftLifeMatch</a></p>
+      <p style="font-size:15px;line-height:1.6;margin:0">We hope you find your person on SoftLifeMatch.</p>
+      <p style="font-size:15px;line-height:1.6;margin:18px 0 0">Best regards,<br>The SoftLifeMatch Team</p>
+    </div>
+    <p style="font-size:12px;color:#6B3641;margin-top:22px;line-height:1.5">You get this email because email notifications are on for your account. You can turn them off any time in <a href="${n.settingsUrl}" style="color:#6B3641">Settings</a>.</p>
+  </div></body></html>`,
+    text: `Dear ${n.name},\n\nWe've missed you. It's been about a week since you last visited. Here's what's waiting:\n${n.facts.map((f) => `- ${f}`).join("\n")}\n\nCome back to SoftLifeMatch: ${n.url}\n\nBest regards,\nThe SoftLifeMatch Team\n\nTurn these emails off in Settings: ${n.settingsUrl}`,
+  }),
+
   verifyEmail: (url: string) => ({
     subject: "Confirm your email for SoftLifeMatch",
     html: layout("Confirm your email", "<p>Tap the button below to confirm your email address. The link expires in 24 hours.</p>", { label: "Confirm email", url }),

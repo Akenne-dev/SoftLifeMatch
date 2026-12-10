@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SoftLifeMatch: one-page summary</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --wine: #6B1230; --ink: #2A0F1A; --muted: #6E5560; --blush: #FBE9E7; --gold: #E9A93F; --cream: #FFF8EF; }
+  body { font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif; color: var(--ink); background: #fff; }
+  .page { width: 210mm; height: 297mm; margin: 0 auto; padding: 8.5mm 11mm 7mm; background: var(--cream); display: flex; flex-direction: column; gap: 3mm; overflow: hidden; }
+  header { display: flex; justify-content: space-between; align-items: flex-end; gap: 8mm; border-bottom: 2px solid var(--wine); padding-bottom: 2.5mm; }
+  .brand { font-size: 8.5pt; letter-spacing: .18em; text-transform: uppercase; color: var(--wine); font-weight: 700; }
+  h1 { font-size: 21pt; line-height: 1.05; color: var(--wine); margin-top: 1mm; letter-spacing: -.5px; }
+  .tag { font-size: 9pt; color: var(--muted); margin-top: 1mm; max-width: 125mm; }
+  .live { text-align: right; font-size: 8.5pt; color: var(--muted); }
+  .live b { display: block; font-size: 10.5pt; color: var(--wine); }
+  h2 { font-size: 9pt; text-transform: uppercase; letter-spacing: .12em; color: var(--wine); margin-bottom: 1.4mm; }
+  .row { display: grid; gap: 3mm; }
+  .two { grid-template-columns: 1.1fr 1fr; }
+  .box { background: #fff; border: 1px solid #EBD3CF; border-radius: 3mm; padding: 2.8mm 3.4mm; }
+  .box p, .box li { font-size: 8.3pt; line-height: 1.32; color: var(--ink); }
+  .box ul { list-style: none; display: grid; gap: 1mm; }
+  .box li::before { content: "✓"; color: var(--wine); font-weight: 700; margin-right: 1.6mm; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.2mm; }
+  .f { background: #fff; border: 1px solid #EBD3CF; border-radius: 3mm; padding: 2.2mm 2.8mm; }
+  .f .t { font-weight: 700; font-size: 8.8pt; color: var(--wine); display: flex; gap: 1.6mm; align-items: center; }
+  .f p { font-size: 7.6pt; line-height: 1.3; color: var(--muted); margin-top: .6mm; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.2mm; }
+  .s { background: var(--wine); color: #fff; border-radius: 3mm; padding: 2mm 2.4mm; text-align: center; }
+  .s b { display: block; font-size: 13pt; color: #FFD58A; line-height: 1.1; }
+  .s span { font-size: 7pt; opacity: .92; }
+  .chips { display: flex; flex-wrap: wrap; gap: 1.6mm; }
+  .chips span { background: var(--blush); color: var(--wine); border-radius: 99px; padding: .6mm 2.2mm; font-size: 7.6pt; font-weight: 600; }
+  footer { margin-top: auto; display: flex; justify-content: space-between; font-size: 7.4pt; color: var(--muted); border-top: 1px solid #EBD3CF; padding-top: 1.6mm; }
+  @media screen { body { background: #EFE6E3; padding: 8mm 0; } .page { box-shadow: 0 4px 24px rgba(60, 10, 30, .18); } }
+  @media print { body { background: #fff; padding: 0; } .page { box-shadow: none; } }
+</style>
+</head>
+<body>
+<main class="page">
+  <header>
+    <div>
+      <p class="brand">SoftLifeMatch</p>
+      <h1>Meet people safely.<br>Do things together.</h1>
+      <p class="tag">A Nigeria-first, 18+ web app for dating and friendship, built around real plans, consent and safety instead of endless swiping.</p>
+    </div>
+    <div class="live"><b>softlifematch.onrender.com</b>Live now · works on any phone</div>
+  </header>
+
+  <section class="row two">
+    <div class="box">
+      <h2>The problem</h2>
+      <p>Most dating apps are built for swiping, not for real connection. Women get unwanted messages, people don't feel safe meeting strangers, and plans fall apart. Many of the apps also aren't designed for Nigerian life, language or events.</p>
+    </div>
+    <div class="box">
+      <h2>Our answer</h2>
+      <ul>
+        <li>Chat opens only after a <b>mutual yes</b>. No cold messages.</li>
+        <li>Dating <b>and</b> friendship, with real <b>events and group plans</b>.</li>
+        <li>Fun, local touches: SoftCash, Owambe Hour and real events across Nigeria.</li>
+        <li>Free where it matters. Plans only add extras.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>Standout features</h2>
+    <div class="grid">
+      <div class="f"><div class="t">🕶️ Chemistry Mode</div><p>A blind introduction: answer questions with no photos or names. Reveal only if <b>both</b> agree.</p></div>
+      <div class="f"><div class="t">🧬 Love DNA</div><p>A 6-question quiz becomes a shareable card (e.g. <i>The Quiet Dreamer</i>) with 7 theme scores. Compare with a match.</p></div>
+      <div class="f"><div class="t">🌅 Golden Hour</div><p>Every evening, 7pm to midnight, one handpicked person is revealed. A daily moment, not endless swiping.</p></div>
+      <div class="f"><div class="t">💸 SoftCash &amp; Owambe Hour</div><p>Fun money to dash, spray and shower. Saturday 8 to 9pm bonus. Earn titles like <i>Baller</i> or <i>Odogwu</i>.</p></div>
+      <div class="f"><div class="t">🎲 Bill Roulette</div><p>Two people stake SoftCash and let chance decide who pays for the date. Plus a date planner with real spots.</p></div>
+      <div class="f"><div class="t">🌫️ Slow Reveal</div><p>A match's photos start blurred and clear up as you chat. Conversation first, looks second.</p></div>
+      <div class="f"><div class="t">🎟️ Go Together</div><p>Real public events from every state. Attach a plan and invite others, with approvals and a group chat.</p></div>
+      <div class="f"><div class="t">👯 Double Dates</div><p>Team up with a friend and meet another pair. Group likes never become one-to-one matches.</p></div>
+      <div class="f"><div class="t">💘 Cupid AI</div><p>Bio ideas, openers, date ideas and profile tips. It never sends for you, and only names real places.</p></div>
+      <div class="f"><div class="t">✨ Vibe Check &amp; Wrapped</div><p>3 daily this-or-that questions, and a shareable "week on SoftLifeMatch" card for WhatsApp or Instagram.</p></div>
+      <div class="f"><div class="t">🎙️ Voice Hello</div><p>A 10-second voice intro on your profile. Hearing someone say hi says more than a photo.</p></div>
+      <div class="f"><div class="t">🧭 Connection Journey</div><p>Six stages from <i>The Spark</i> to <i>Something Special</i>, based on real events, never guessed feelings.</p></div>
+    </div>
+  </section>
+
+  <section class="row two">
+    <div class="box">
+      <h2>Safety and privacy by design</h2>
+      <ul>
+        <li>Selfie <b>verification</b> for a blue tick; block, report and a moderation team.</li>
+        <li><b>Safety check-ins</b>: miss one and a trusted contact is emailed.</li>
+        <li>Birthday, email, phone and exact location are private. Show or hide age, city, birthday and online status.</li>
+        <li><b>Download my data</b> and <b>delete my account</b> any time. Auto sign-out after 1 hour idle.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h2>Real, not a mock-up</h2>
+      <ul>
+        <li>Real payments with <b>Paystack</b> (plans from ₦2,500 a month, profile frames).</li>
+        <li>Real events from <b>Google Events and Eventbrite</b> across all 36 states and Abuja.</li>
+        <li>Admin console: reports, verifications, users, audit log, announcements.</li>
+        <li>Fast: right-sized images, per-page loading, live updates, phone push notifications.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="stats" aria-label="By the numbers">
+    <div class="s"><b>40</b><span>Nigerian cities for events (every state)</span></div>
+    <div class="s"><b>16</b><span>signature features, one app</span></div>
+    <div class="s"><b>320</b><span>automated tests (271 + 49) pass</span></div>
+    <div class="s"><b>₦0</b><span>to meet people: free where it matters</span></div>
+  </section>
+
+  <section class="box">
+    <h2>Built with</h2>
+    <div class="chips">
+      <span>Next.js</span><span>React</span><span>TypeScript</span><span>GraphQL</span><span>PostgreSQL (Neon)</span><span>Row-level security</span><span>Paystack</span><span>Cloudinary</span><span>Web push</span><span>Render</span>
+    </div>
+  </section>
+
+  <footer>
+    <span>SoftLifeMatch · a school project built to be real</span>
+    <span>Try it: softlifematch.onrender.com</span>
+  </footer>
+</main>
+</body>
+</html>
