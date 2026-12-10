@@ -26,7 +26,7 @@ export const HERO_SLIDES: HeroSlide[] = [
     badge: { icon: Heart, strong: "92%", small: "Chemistry", tone: "bg-[#fbe0dc] text-[#8a1232] border-[#f3a6ae]" },
     cards: [
       { kind: "person", photo: "card-titi", title: "Titi, 26", place: "Lagos" },
-      { kind: "person", photo: "card-emeka", title: "Emeka, 37", place: "Ibadan" },
+      { kind: "person", photo: "card-femi", title: "Femi, 33", place: "Abuja" },
     ],
   },
   {
@@ -35,7 +35,7 @@ export const HERO_SLIDES: HeroSlide[] = [
     badge: { icon: Users, strong: "Friends", small: "Same vibe", tone: "bg-[#e4ead9] text-[#2f5023] border-[#a9bba5]" },
     cards: [
       { kind: "person", photo: "card-ada", title: "Aisha, 25", place: "Kaduna" },
-      { kind: "person", photo: "card-femi", title: "Femi, 32", place: "Abuja" },
+      { kind: "person", photo: "card-emeka", title: "Emeka, 39", place: "Ibadan" },
     ],
   },
   {
