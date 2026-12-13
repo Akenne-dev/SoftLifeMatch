@@ -78,7 +78,7 @@ export async function expectLoadedImage(page: Page, name: string) {
 const next = (page: Page) => page.getByRole("button", { name: /^(Continue|Skip for now)/ }).click();
 
 /** Signs up through the real forms, including the profile picture step. */
-export async function signUp(page: Page, person: { name: string; email: string; gender: string; photo?: string; skipPrompts?: boolean; nearMe?: boolean }) {
+export async function signUp(page: Page, person: { name: string; email: string; gender: string; photo?: string; skipPrompts?: boolean; nearMe?: boolean; throughApp?: boolean }) {
   await page.goto("/signup");
   await page.getByLabel("What should we call you?").fill(person.name);
   await page.getByLabel("Email").fill(person.email);
@@ -90,6 +90,12 @@ export async function signUp(page: Page, person: { name: string; email: string; 
   await expect(page.getByText("Your account has been created successfully.")).toBeVisible();
   await page.getByRole("button", { name: "Continue to set up your profile" }).click();
   await page.waitForURL(/\/onboarding$/);
+
+  if (person.throughApp) {
+    // Opening the app before finishing sends you back to onboarding (the same page session).
+    await page.goto("/app");
+    await page.waitForURL(/\/onboarding$/);
+  }
 
   // Step 1 of 4: about you. A place is required, and the country list covers the world.
   await expect(page.getByText("Step 1 of 4")).toBeVisible();
@@ -144,5 +150,13 @@ export async function signUp(page: Page, person: { name: string; email: string; 
   await page.getByRole("button", { name: "Finish" }).click();
   await page.waitForURL(/\/app$/);
   await dismissWelcome(page);
+  if (person.throughApp) {
+    // It must stay on the app, not bounce back and forth with onboarding.
+    const moves: string[] = [];
+    page.on("framenavigated", (f) => f === page.mainFrame() && moves.push(f.url()));
+    await page.waitForTimeout(3000);
+    expect(moves.filter((u) => u.includes("/onboarding"))).toEqual([]);
+    await expect(page).toHaveURL(/\/app$/);
+  }
   await expect(page.getByRole("heading", { level: 1 })).toContainText(person.name);
 }

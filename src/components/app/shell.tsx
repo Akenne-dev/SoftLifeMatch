@@ -202,10 +202,22 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [mode]);
 
   useEffect(() => {
-    if (!data) return;
-    if (!data.me) router.replace(`/login?next=${encodeURIComponent(pathname)}`);
-    else if (!data.me.onboardingCompleted) router.replace("/onboarding");
-  }, [data, pathname, router]);
+    if (!data || data.me?.onboardingCompleted) return;
+    // What we remember may be out of date (this screen can be kept while you sign in or finish onboarding),
+    // so ask the server again before sending anyone away. Acting on the old answer made pages bounce forever.
+    let cancelled = false;
+    void client
+      .query(AppShellQuery, {}, { requestPolicy: "network-only" })
+      .toPromise()
+      .then((res) => {
+        if (cancelled || !res.data) return;
+        if (!res.data.me) router.replace(`/login?next=${encodeURIComponent(pathname)}`);
+        else if (!res.data.me.onboardingCompleted) router.replace("/onboarding");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [data, pathname, router, client]);
 
   if (error && !data) {
     return (

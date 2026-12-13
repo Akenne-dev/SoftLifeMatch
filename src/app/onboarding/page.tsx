@@ -2,7 +2,6 @@
 
 import { ArrowLeft, ArrowRight, Check, Heart, Loader2, Sparkles, Users } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 import { useMutation, useQuery } from "urql";
@@ -32,7 +31,6 @@ function deviceCountry(): string {
 }
 
 export default function OnboardingPage() {
-  const router = useRouter();
   const [{ data, fetching, error }, refetch] = useQuery({ query: OnboardingQuery });
   const [submitState, submit] = useMutation(CompleteOnboardingMutation);
   const [step, setStep] = useState(0);
@@ -59,8 +57,9 @@ export default function OnboardingPage() {
   const [skipPrompts, setSkipPrompts] = useState(false);
 
   useEffect(() => {
-    if (data?.me?.onboardingCompleted) router.replace("/app");
-  }, [data, router]);
+    // A full page load, so nothing remembered from before onboarding can send the person back here.
+    if (data?.me?.onboardingCompleted) window.location.replace("/app");
+  }, [data]);
 
   // One intention. Romantic ones switch dating on; friendship stays open so everyone can be found.
   function chooseIntention(choice: Intention) {
@@ -122,8 +121,7 @@ export default function OnboardingPage() {
     });
     if (res.data) {
       toast.success("You're all set! Welcome to SoftLifeMatch.");
-      router.replace("/app");
-      router.refresh();
+      window.location.assign("/app");
     }
   }
 
