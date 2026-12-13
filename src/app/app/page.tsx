@@ -190,11 +190,11 @@ export default function HomePage() {
         <span aria-hidden className="shrink-0 text-5xl leading-none">
           💵
         </span>
-        <div className="min-w-0 flex-1">
+        <div className="flex-1">
           <p className="text-sm font-semibold text-ink/80">Your SoftCash wallet</p>
-          <p className="font-display text-3xl font-extrabold text-ink">₦{Math.round(data.mySoftCash.balance).toLocaleString("en-NG")}</p>
+          <p className="whitespace-nowrap font-display text-3xl font-extrabold text-ink">₦{Math.round(data.mySoftCash.balance).toLocaleString("en-NG")}</p>
         </div>
-        <p className="hidden max-w-xs text-sm text-ink/80 lg:block">Dash friends, spray at owambe and climb the weekly leaderboard. Tops up every Monday.</p>
+        <p className="hidden max-w-xs text-sm text-ink/80 2xl:block">Dash friends, spray at owambe and climb the weekly leaderboard. Tops up every Monday.</p>
         <div className="flex gap-2">
           <Button asChild variant="coral">
             <Link href="/app/softcash">

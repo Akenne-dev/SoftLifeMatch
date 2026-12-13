@@ -381,8 +381,12 @@ export default function ConversationPage() {
                         "Message deleted"
                       ) : m.kind === "GIFT" ? (
                         <span className="flex items-center gap-2 font-semibold">
-                          <span aria-hidden className="text-3xl leading-none">{m.gift?.emoji ?? "🎁"}</span> {m.isMine ? "You sent" : "Sent you"} {m.gift?.name ?? "a gift"}
-                          {m.body ? <span className="font-normal">: “{m.body}”</span> : null}
+                          <span aria-hidden className="shrink-0 text-3xl leading-none">{m.gift?.emoji ?? "🎁"}</span>
+                          {/* One block of text, so the sentence wraps normally instead of splitting into columns. */}
+                          <span className="min-w-0">
+                            {m.isMine ? "You sent" : "Sent you"} {m.gift?.name ?? "a gift"}
+                            {m.body ? <span className="font-normal">: “{m.body}”</span> : null}
+                          </span>
                         </span>
                       ) : m.mediaUrl && m.kind === "IMAGE" ? (
                         // eslint-disable-next-line @next/next/no-img-element -- signed private media URL
