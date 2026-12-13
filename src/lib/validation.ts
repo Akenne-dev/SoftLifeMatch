@@ -73,6 +73,8 @@ export const communitySchema = z.object({
 export const loginSchema = z.object({
   email,
   password: z.string().min(1, "Enter your password").max(128),
+  /** Only needed when two-factor sign-in is on: the six-digit code, or a recovery code. */
+  twoFactorCode: z.string().trim().max(32).optional(),
 });
 export type LoginValues = z.infer<typeof loginSchema>;
 

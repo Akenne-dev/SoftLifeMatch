@@ -7,7 +7,7 @@ import { useMutation } from "urql";
 import { errorMessage } from "@/graphql/client";
 import { AnswerVibeCheckMutation } from "@/graphql/documents/engage";
 import type { VibeChoice } from "@/graphql/generated/graphql";
-import { cn } from "@/lib/utils";
+import { cn, dimOthers } from "@/lib/utils";
 
 interface Question {
   id: string;
@@ -77,6 +77,7 @@ export function VibeQuestionCard({ q, onAnswered, onPicked, stacked = false }: {
               className={cn(
                 "relative overflow-hidden rounded-xl border px-3 py-2.5 text-sm font-semibold transition",
                 mine ? "border-accent-strong text-accent-ink" : "border-ink/12 text-ink hover:border-ink/30",
+                dimOthers(Boolean(myChoice), mine),
               )}
             >
               {answered && pct !== undefined ? <span className="absolute inset-y-0 left-0 bg-accent-soft transition-all" style={{ width: `${pct}%` }} aria-hidden /> : null}

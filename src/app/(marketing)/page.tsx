@@ -58,7 +58,7 @@ const PLANS = [
 
 const FAQ = [
   ["Is SoftLifeMatch for dating or friendship?", "Both, clearly separated. You choose your intention and switch between Dating and Friendship & Activity modes. Switch dating off and romantic gifts, Chemistry Mode and dating activities can't reach you."],
-  ["Can I join from outside Nigeria?", "Yes. Nigeria is our main focus for now, but any adult (18+) anywhere can join. You can limit discovery to your own country in settings if you prefer."],
+  ["Where can I join from?", "Anywhere. SoftLifeMatch is open to every adult (18+) in every country. You can limit discovery to your own country in settings if you prefer."],
   ["How do you keep people safe?", "Adults-only sign-up, reporting and blocking everywhere, human moderation, scam detection, privacy controls and date check-ins. We give you the tools to stay safe and act on reports."],
   ["Do I have to pay?", "Matching, messaging, likes and activities are free, and so are the weekly gifts. Paid extras open once secure payments launch."],
   ["Can I delete my account?", "Yes, from Settings at any time. Your profile, photos, messages and matches are permanently deleted straight away."],
@@ -185,7 +185,7 @@ export default function LandingPage() {
             </Reveal>
           ))}
         </div>
-        <p className="mt-6 text-center text-sm text-ink-muted">Prices in Nigerian naira, shown for transparency ahead of launch. They may change before payments go live.</p>
+        <p className="mt-6 text-center text-sm text-ink-muted">Prices are shown in Nigerian naira for now, ahead of launch, and may change. More currencies are planned.</p>
       </section>
 
       {/* FAQ */}

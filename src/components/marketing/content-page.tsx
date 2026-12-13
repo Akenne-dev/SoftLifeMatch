@@ -1,4 +1,3 @@
-import { FileWarning } from "lucide-react";
 import { PAGES } from "@/content/pages";
 import { BackButton } from "./back-button";
 
@@ -11,14 +10,6 @@ export function ContentPage({ slug }: { slug: keyof typeof PAGES }) {
       <h1 className="mt-3 font-display text-4xl font-extrabold text-ink sm:text-5xl">{doc.title}</h1>
       <p className="mt-4 text-lg text-ink-muted">{doc.summary}</p>
       <p className="mt-2 text-sm text-ink-muted">Last updated {doc.updated}</p>
-      {doc.draft ? (
-        <div role="note" className="mt-8 flex gap-3 rounded-2xl border border-notice-line bg-notice p-4 text-sm text-notice-ink">
-          <FileWarning className="mt-0.5 size-5 shrink-0" aria-hidden />
-          <p>
-            <strong>Draft document.</strong> This policy is a working draft pending review by qualified legal counsel and may change before public launch.
-          </p>
-        </div>
-      ) : null}
       <div className="mt-10 space-y-10">
         {doc.sections.map((s) => (
           <section key={s.heading}>

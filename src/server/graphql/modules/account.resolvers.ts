@@ -7,6 +7,7 @@ import { profileCompletion } from "@/server/domain/achievements";
 import { createAccountRecords } from "@/server/services/accounts";
 import { audit } from "@/server/services/activityLog";
 import { emailTemplates, sendEmail } from "@/server/services/email";
+import { beginTwoFactorSetup, checkSecondFactor, confirmTwoFactorSetup, disableTwoFactor, isTwoFactorOn, newRecoverySet, twoFactorStatus } from "@/server/services/twoFactor";
 import { sendSms } from "@/server/services/sms";
 import { loadViewer, requireViewer, type GraphQLContext } from "../context";
 import { AppError, badInput, guard } from "../errors";
@@ -63,6 +64,7 @@ export const accountResolvers: Resolvers = {
   Query: {
     health: () => "ok",
     me: (_p, _a, ctx) => ctx.viewer,
+    twoFactorStatus: (_p, _a, ctx) => guard(async () => twoFactorStatus(ctx.db, requireViewer(ctx).id)),
     appConfig: (_p, _a, ctx) => ({
       authProvider: ctx.auth.name,
       storageProvider: ctx.env.storageProvider,
@@ -79,6 +81,43 @@ export const accountResolvers: Resolvers = {
   },
 
   Mutation: {
+    startTwoFactorSetup: (_p, _a, ctx) =>
+      guard(async () => {
+        const viewer = requireViewer(ctx);
+        enforce("login", `2fa-setup:${viewer.id}`);
+        const setup = await beginTwoFactorSetup(ctx.db, ctx.env.sessionSecret, viewer.id, viewer.email);
+        if (!setup) throw badInput("Two-factor sign-in is already on. Turn it off first if you want to set it up again.");
+        return setup;
+      }),
+
+    confirmTwoFactorSetup: (_p, { code }, ctx) =>
+      guard(async () => {
+        const viewer = requireViewer(ctx);
+        enforce("login", `2fa:${viewer.id}`);
+        const codes = await confirmTwoFactorSetup(ctx.db, ctx.env.sessionSecret, viewer.id, code);
+        if (!codes) throw badInput("That code isn't right. Check the newest code in your app and try again.");
+        await ctx.db.asService((q) => audit(q, { actorId: viewer.id, action: "auth.two_factor_enabled", ip: ctx.ip }));
+        return codes;
+      }),
+
+    disableTwoFactor: (_p, { code }, ctx) =>
+      guard(async () => {
+        const viewer = requireViewer(ctx);
+        enforce("login", `2fa:${viewer.id}`);
+        if (!(await checkSecondFactor(ctx.db, ctx.env.sessionSecret, viewer.id, code))) throw badInput("That code isn't right, so two-factor sign-in stays on.");
+        await disableTwoFactor(ctx.db, viewer.id);
+        await ctx.db.asService((q) => audit(q, { actorId: viewer.id, action: "auth.two_factor_disabled", ip: ctx.ip }));
+        return true;
+      }),
+
+    regenerateRecoveryCodes: (_p, { code }, ctx) =>
+      guard(async () => {
+        const viewer = requireViewer(ctx);
+        enforce("login", `2fa:${viewer.id}`);
+        if (!(await checkSecondFactor(ctx.db, ctx.env.sessionSecret, viewer.id, code))) throw badInput("That code isn't right.");
+        return newRecoverySet(ctx.db, viewer.id);
+      }),
+
     register: (_p, { input }, ctx) =>
       guard(async () => {
         enforce("register", ctx.ip);
@@ -122,6 +161,24 @@ export const accountResolvers: Resolvers = {
         const values = parseInput(loginSchema, input);
         enforce("login", `email:${values.email}`);
         const identity = await ctx.auth.login(values.email, values.password, ctx.jar);
+        // With two-factor on, the password alone isn't enough: undo the sign-in unless the code is right.
+        if (await isTwoFactorOn(ctx.db, identity.userId)) {
+          const code = values.twoFactorCode?.trim();
+          if (!code) {
+            await ctx.auth.logout(ctx.jar);
+            throw new AppError("TWO_FACTOR_REQUIRED", "Enter the 6-digit code from your authenticator app. If you lost your phone, use a recovery code.");
+          }
+          try {
+            enforce("login", `2fa:${identity.userId}`);
+          } catch (error) {
+            await ctx.auth.logout(ctx.jar);
+            throw error;
+          }
+          if (!(await checkSecondFactor(ctx.db, ctx.env.sessionSecret, identity.userId, code))) {
+            await ctx.auth.logout(ctx.jar);
+            throw new AppError("UNAUTHENTICATED", "That code isn't right, or it was already used. Try the newest code, or a recovery code.");
+          }
+        }
         const viewer = await signInAs(ctx, identity.userId);
         await ctx.db.asService((q) => audit(q, { actorId: viewer.id, action: "auth.login", ip: ctx.ip }));
         return { viewer, requiresEmailConfirmation: false };

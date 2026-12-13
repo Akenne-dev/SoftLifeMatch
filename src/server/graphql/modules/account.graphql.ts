@@ -78,15 +78,39 @@ export const accountTypeDefs = /* GraphQL */ `
   input LoginInput {
     email: String!
     password: String!
+    "The six-digit code from the authenticator app (or a recovery code), when two-factor sign-in is on."
+    twoFactorCode: String
+  }
+
+  type TwoFactorStatus {
+    enabled: Boolean!
+    recoveryCodesLeft: Int!
+  }
+
+  type TwoFactorSetup {
+    "The key to type into an authenticator app if the picture can't be scanned."
+    secret: String!
+    otpauthUrl: String!
+    "A QR picture (SVG) holding the key."
+    qrSvg: String!
   }
 
   extend type Query {
+    twoFactorStatus: TwoFactorStatus!
     me: Viewer
     appConfig: AppConfig!
     pendingGoogleSignup: PendingGoogleSignup
   }
 
   extend type Mutation {
+    "Starts setting up two-factor sign-in. Nothing changes until the first code is confirmed."
+    startTwoFactorSetup: TwoFactorSetup!
+    "Confirms the first code and turns two-factor sign-in on. Returns one-time recovery codes, shown once."
+    confirmTwoFactorSetup(code: String!): [String!]!
+    "Turns two-factor sign-in off. Needs a current code."
+    disableTwoFactor(code: String!): Boolean!
+    "Makes a fresh set of recovery codes. Needs a current code."
+    regenerateRecoveryCodes(code: String!): [String!]!
     register(input: RegisterInput!): AuthPayload!
     login(input: LoginInput!): AuthPayload!
     completeGoogleSignup(input: GoogleSignupInput!): AuthPayload!

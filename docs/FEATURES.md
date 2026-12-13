@@ -1,6 +1,6 @@
 # SoftLifeMatch: every feature, and how it works
 
-SoftLifeMatch is a Nigeria-first, 18+ web app for **dating and friendship**. The idea in one line:
+SoftLifeMatch is an 18+ web app, open to everyone in every country, for **dating and friendship**. The idea in one line:
 *meet people safely, on your terms, and get things to do together, not just a list of faces.*
 
 This note has three parts:
@@ -17,7 +17,7 @@ This note has three parts:
 | **Chemistry Mode** | A blind introduction. You're paired with someone anonymously and you both answer questions, with no photos and no names. | You get to know a person's mind before their face. Profiles are revealed only if **both** agree, so nobody is exposed. |
 | **Love DNA** | A short quiz that turns your answers into a "Love DNA" card, with an archetype title (like *The Quiet Dreamer*), a tagline and 7 theme scores. | It's a playful self-portrait you can share, and you can compare it with a connection. It never predicts compatibility. |
 | **Golden Hour** | Every day from 7pm until midnight, one handpicked person is revealed to you. | A daily moment to look forward to, instead of endless swiping. |
-| **Owambe Hour** | Every Saturday, 8pm to 9pm, everyone can claim a SoftCash party bonus. | A weekly "event" that brings people back, in a very Nigerian spirit. |
+| **Owambe Hour** | Every Saturday, 8pm to 9pm, everyone can claim a SoftCash party bonus. | A weekly "event" that brings people back, in a Nigerian party spirit that anyone can join. |
 | **SoftCash** | Fun money (not real money). Everyone starts with ₦25,000,000. You can **dash**, **spray** or **shower** it on people. | It makes small gestures playful. Your wallet earns you titles like *Baller*, *Odogwu* or *Sapa Survivor*. |
 | **Bill Roulette** | Two people stake SoftCash and let chance decide who pays for the date. | Turns the awkward "who pays?" moment into a joke. |
 | **Slow Reveal** | A match's photos start blurred and clear up as the two of you chat. | Rewards real conversation over first-glance judging. |
@@ -38,7 +38,10 @@ This note has three parts:
 ### Joining
 - **Sign up** with email and password, or **Google**. You must be 18 or older; under-18s are refused.
 - **Confirm your email** with a link. You can request it again any time.
-- A short **onboarding** collects your name, date of birth, gender, photo, interests and what you're looking for.
+- A **4-step onboarding** (about you, what you want, interests, photo and prompts). Gender is Male, Female, Non-binary or self-described. Prompts can be skipped with "Prefer not to answer".
+- **Show people close to me**: one switch that lets people nearby find you sooner and shows you the people nearest to you first. Only an approximate spot (about 1 km) is saved, never your exact location, and it's never shown. Off by default.
+- **Cookie notice** on first visit: Accept cookies or Essential only.
+- **Terms must be accepted** to create an account.
 - **Welcome credit**: new members get SoftCash to play with straight away.
 - **Log in / forgot password** with a reset link by email.
 - **Automatic sign-out** after 1 hour without activity, for safety.
@@ -163,6 +166,9 @@ This note has three parts:
 - **Dashboard**: key numbers, a sign-ups chart, the **moderation queue**, recent audit activity and quick actions.
 - **Reports** to review and resolve, **Verifications** (selfie checks), **Users** (suspend, ban, restore, roles), **Content** (activities, communities, photos), **Public events** (sources, cities, "Load every state now"), and an **Audit log** of every staff action.
 - **Send announcement** to every member.
+
+### Two-factor sign-in
+- Turn it on in Settings with any authenticator app (QR code or key). Signing in with a password then also needs the 6-digit code. Codes can't be reused, and 8 one-time recovery codes cover a lost phone.
 
 ### Appearance
 - **Light and dark themes**: switch from the header or Settings, or follow your phone's setting.

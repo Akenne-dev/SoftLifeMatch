@@ -256,7 +256,7 @@ export default function ActivitiesPage() {
       <PageHeader
         eyebrow="Activities"
         title="What's happening around you"
-        description={active === "cinema" ? "Films in cinemas around Nigeria. Pick one and make it a movie night." : active === "events" ? "Discover events, experiences and exciting things happening around Nigeria." : "Everything here is posted by members. Share your own plan and approve who joins. Listings show an area, never an exact address."}
+        description={active === "cinema" ? "Films in cinemas near you. Pick one and make it a movie night." : active === "events" ? "Discover events, experiences and exciting things happening near you." : "Everything here is posted by members. Share your own plan and approve who joins. Listings show an area, never an exact address."}
         actions={postButton}
       />
 

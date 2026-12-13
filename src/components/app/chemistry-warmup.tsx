@@ -3,7 +3,7 @@
 import { Check, Zap } from "lucide-react";
 import { useMemo } from "react";
 import { saveWarmup, useWarmupAnswer, warmupToday } from "@/lib/chemistry";
-import { cn } from "@/lib/utils";
+import { cn, dimOthers } from "@/lib/utils";
 
 /** An optional daily icebreaker for the waiting time. Never part of matching. */
 export function ChemistryWarmup() {
@@ -27,6 +27,7 @@ export function ChemistryWarmup() {
             className={cn(
               "flex min-h-11 items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left text-sm font-semibold transition",
               answer === o ? "border-accent-strong bg-accent-strong text-white" : "border-ink/15 bg-surface text-ink hover:border-ink/35",
+              dimOthers(Boolean(answer), answer === o),
             )}
           >
             {o}

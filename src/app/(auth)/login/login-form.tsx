@@ -1,15 +1,16 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2, LogIn } from "lucide-react";
+import { Loader2, LogIn, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useMutation } from "urql";
 import { GoogleButton } from "@/components/app/google-button";
 import { Button } from "@/components/ui/button";
 import { ErrorNotice, Field, Input, PasswordInput } from "@/components/ui/primitives";
-import { errorMessage } from "@/graphql/client";
+import { errorCode, errorMessage } from "@/graphql/client";
 import { LoginMutation } from "@/graphql/documents/account";
 import { loginSchema, type LoginValues } from "@/lib/validation";
 
@@ -22,7 +23,8 @@ export function LoginForm() {
   const params = useSearchParams();
   const next = safeNext(params.get("next"));
   const [loginState, login] = useMutation(LoginMutation);
-  const form = useForm<LoginValues>({ resolver: zodResolver(loginSchema), defaultValues: { email: "", password: "" } });
+  const [codeAsked, setCodeAsked] = useState(false);
+  const form = useForm<LoginValues>({ resolver: zodResolver(loginSchema), defaultValues: { email: "", password: "", twoFactorCode: "" } });
 
   function go(viewer: { onboardingCompleted: boolean; role: string }) {
     if (!viewer.onboardingCompleted) router.replace("/onboarding");
@@ -32,11 +34,14 @@ export function LoginForm() {
 
   const onSubmit = form.handleSubmit(async (values) => {
     const res = await login({ input: values });
+    if (errorCode(res.error) === "TWO_FACTOR_REQUIRED") setCodeAsked(true);
     if (res.data) go(res.data.login.viewer);
   });
 
   const busy = loginState.fetching;
-  const error = loginState.error;
+  // When two-factor sign-in is on, the first try says so and a code box appears.
+  const needsCode = codeAsked;
+  const error = errorCode(loginState.error) === "TWO_FACTOR_REQUIRED" ? undefined : loginState.error;
   const problem = params.get("error");
 
   return (
@@ -67,6 +72,16 @@ export function LoginForm() {
         <Field label="Password" error={form.formState.errors.password?.message}>
           {(p) => <PasswordInput {...p} autoComplete="current-password" {...form.register("password")} />}
         </Field>
+        {needsCode ? (
+          <Field label="Authentication code" hint="From your authenticator app. Lost your phone? Use one of your recovery codes.">
+            {(p) => <Input {...p} autoFocus inputMode="text" autoComplete="one-time-code" placeholder="123456" {...form.register("twoFactorCode")} />}
+          </Field>
+        ) : null}
+        {needsCode && !error ? (
+          <p className="flex items-center gap-2 rounded-xl bg-accent-soft px-3 py-2 text-sm text-accent-ink">
+            <ShieldCheck className="size-4 shrink-0" /> Two-factor sign-in is on for this account.
+          </p>
+        ) : null}
         <div className="flex justify-end">
           <Link href="/forgot-password" className="text-sm font-semibold text-accent-ink hover:underline">
             Forgot password?

@@ -56,6 +56,8 @@ import {
   UpdatePrivacyMutation,
 } from "@/graphql/documents/trust";
 import type { ConnectionMode, Gender, Intention, PrivacySettingsInput, SettingsQuery as SettingsData } from "@/graphql/generated/graphql";
+import { LocationShare } from "@/components/app/location-share";
+import { TwoFactorPanel } from "@/components/app/two-factor";
 import { ThemePicker } from "@/components/app/theme-toggle";
 import { GENDERS, INTENTION_INFO, INTENTIONS } from "@/lib/constants";
 import { uploadFile } from "@/lib/upload";
@@ -67,6 +69,7 @@ type Pref = Me["preferences"][number];
 const SECTIONS: { id: string; label: string; icon: LucideIcon }[] = [
   { id: "notifications", label: "Notifications", icon: Bell },
   { id: "appearance", label: "Appearance", icon: Moon },
+  { id: "security", label: "Two-factor sign-in", icon: Smartphone },
   { id: "verification", label: "Verification", icon: ShieldCheck },
   { id: "privacy", label: "Privacy", icon: Lock },
   { id: "preferences", label: "Discovery preferences", icon: SlidersHorizontal },
@@ -75,7 +78,7 @@ const SECTIONS: { id: string; label: string; icon: LucideIcon }[] = [
   { id: "account", label: "Account", icon: UserRound },
 ];
 
-const SHOW_ME: Record<Gender, string> = { WOMAN: "Women", MAN: "Men", NON_BINARY: "Non-binary", OTHER: "Self-described" };
+const SHOW_ME: Record<Gender, string> = { WOMAN: "Female", MAN: "Male", NON_BINARY: "Non-binary", OTHER: "Self-described" };
 const DISTANCES = [5, 10, 25, 50, 100, 250, 500];
 // Every allowed age (18 to 100), so a saved range always shows as it really is.
 const AGES = Array.from({ length: 83 }, (_, i) => 18 + i);
@@ -708,9 +711,15 @@ export default function SettingsPage() {
           <Section id="appearance" icon={Moon} title="Appearance" description="Choose a light or dark look. This is remembered on this device.">
             <ThemePicker />
           </Section>
+          <Section id="security" icon={Smartphone} title="Two-factor sign-in" description="Protect your account from being taken over, even if your password leaks.">
+            <TwoFactorPanel />
+          </Section>
           <VerificationSection me={me} verification={data.myVerification[0]} onChanged={reload} />
           <PrivacySection privacy={me.privacy} onChanged={reload} />
           <Section id="preferences" icon={SlidersHorizontal} title="Discovery preferences" description="Set who you'd like to meet and the kind of connections you're open to. People who fit are shown first; everyone can still be browsed and searched.">
+            <div className="mb-3 rounded-2xl bg-canvas px-4">
+              <LocationShare />
+            </div>
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               {me.preferences.map((p) => (
                 <PreferenceCard key={p.mode} pref={p} onSaved={reload} />

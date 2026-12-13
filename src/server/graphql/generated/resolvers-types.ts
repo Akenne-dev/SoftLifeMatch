@@ -972,6 +972,8 @@ export type LikeResult = {
 export type LoginInput = {
   email: Scalars['String']['input'];
   password: Scalars['String']['input'];
+  /** The six-digit code from the authenticator app (or a recovery code), when two-factor sign-in is on. */
+  twoFactorCode?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type LoveDnaAnswer = {
@@ -1186,11 +1188,15 @@ export type Mutation = {
   cancelSafetyCheckin: SafetyCheckin;
   claimOwambeBonus: Scalars['Float']['output'];
   claimWeeklyGifts: GiftInventory;
+  /** Forgets the saved approximate location. */
+  clearMyLocation: Scalars['Boolean']['output'];
   completeChallenge: ChallengeRun;
   completeGoogleSignup: AuthPayload;
   completeOnboarding: Viewer;
   confirmMilestone: ConnectionJourney;
   confirmSafetyCheckin: SafetyCheckin;
+  /** Confirms the first code and turns two-factor sign-in on. Returns one-time recovery codes, shown once. */
+  confirmTwoFactorSetup: Array<Scalars['String']['output']>;
   createActivity: Activity;
   createCheckout: CheckoutSession;
   createCommunity: Community;
@@ -1201,6 +1207,8 @@ export type Mutation = {
   deleteAccount: Scalars['Boolean']['output'];
   deleteCommunity: Scalars['Boolean']['output'];
   deleteMessage: Scalars['Boolean']['output'];
+  /** Turns two-factor sign-in off. Needs a current code. */
+  disableTwoFactor: Scalars['Boolean']['output'];
   /** Change the text of a message you sent. It is then marked as edited. */
   editMessage: Message;
   endChemistrySession: Scalars['Boolean']['output'];
@@ -1230,6 +1238,8 @@ export type Mutation = {
   /** Recipient acknowledges a gift and chooses whether it shows on their profile. */
   receiveGift: GiftTransaction;
   refreshSession: AuthPayload;
+  /** Makes a fresh set of recovery codes. Needs a current code. */
+  regenerateRecoveryCodes: Array<Scalars['String']['output']>;
   register: AuthPayload;
   removeActivityImage: Activity;
   removeCoverPhoto: Scalars['Boolean']['output'];
@@ -1274,12 +1284,16 @@ export type Mutation = {
   setIntentions: Profile;
   setInterests: Profile;
   setMood?: Maybe<Scalars['String']['output']>;
+  /** Saves the member's approximate location (rounded to about 1 km) so people nearby can find them sooner. */
+  setMyLocation: Scalars['Boolean']['output'];
   setProfileLike: Profile;
   setSlowReveal: Scalars['Boolean']['output'];
   setTyping: Scalars['Boolean']['output'];
   setUserRole: AdminUserSummary;
   startChallenge: ChallengeRun;
   startChemistrySession: ChemistryStartResult;
+  /** Starts setting up two-factor sign-in. Nothing changes until the first code is confirmed. */
+  startTwoFactorSetup: TwoFactorSetup;
   startTwoTruths: TwoTruthsGame;
   submitChemistryAnswer: ChemistrySession;
   submitLoveDnaAnswers: Array<LoveDnaAnswer>;
@@ -1459,6 +1473,11 @@ export type MutationConfirmSafetyCheckinArgs = {
 };
 
 
+export type MutationConfirmTwoFactorSetupArgs = {
+  code: Scalars['String']['input'];
+};
+
+
 export type MutationCreateActivityArgs = {
   input: ActivityInput;
 };
@@ -1501,6 +1520,11 @@ export type MutationDeleteCommunityArgs = {
 
 export type MutationDeleteMessageArgs = {
   messageId: Scalars['ID']['input'];
+};
+
+
+export type MutationDisableTwoFactorArgs = {
+  code: Scalars['String']['input'];
 };
 
 
@@ -1604,6 +1628,11 @@ export type MutationProposeDateBetArgs = {
 export type MutationReceiveGiftArgs = {
   showOnProfile: Scalars['Boolean']['input'];
   transactionId: Scalars['ID']['input'];
+};
+
+
+export type MutationRegenerateRecoveryCodesArgs = {
+  code: Scalars['String']['input'];
 };
 
 
@@ -1809,6 +1838,12 @@ export type MutationSetInterestsArgs = {
 
 export type MutationSetMoodArgs = {
   mood?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type MutationSetMyLocationArgs = {
+  latitude: Scalars['Float']['input'];
+  longitude: Scalars['Float']['input'];
 };
 
 
@@ -2358,6 +2393,8 @@ export type Query = {
   /** Liveness probe; also used by the PWA to detect connectivity. */
   health: Scalars['String']['output'];
   interests: Array<Interest>;
+  /** True when the member has allowed approximate-location sharing (to the nearest kilometre or so, never shown to others). */
+  locationSharing: Scalars['Boolean']['output'];
   loveDnaQuestions: Array<LoveDnaQuestion>;
   matchDetails?: Maybe<Match>;
   me?: Maybe<Viewer>;
@@ -2407,6 +2444,7 @@ export type Query = {
   softCashLeaderboard: Array<SoftCashRanking>;
   subscriptionPlans: Array<SubscriptionPlan>;
   subscriptionStatus: SubscriptionStatus;
+  twoFactorStatus: TwoFactorStatus;
   unreadCounts: UnreadCounts;
   verificationQueue: Array<AdminVerification>;
   /** Members who currently have the verified badge, newest first. */
@@ -2854,6 +2892,21 @@ export type SubscriptionStatus = {
   isPaid: Scalars['Boolean']['output'];
   plan: SubscriptionPlan;
   status: Scalars['String']['output'];
+};
+
+export type TwoFactorSetup = {
+  __typename?: 'TwoFactorSetup';
+  otpauthUrl: Scalars['String']['output'];
+  /** A QR picture (SVG) holding the key. */
+  qrSvg: Scalars['String']['output'];
+  /** The key to type into an authenticator app if the picture can't be scanned. */
+  secret: Scalars['String']['output'];
+};
+
+export type TwoFactorStatus = {
+  __typename?: 'TwoFactorStatus';
+  enabled: Scalars['Boolean']['output'];
+  recoveryCodesLeft: Scalars['Int']['output'];
 };
 
 export type TwoTruthsGame = {
@@ -3305,6 +3358,8 @@ export type ResolversTypes = {
   Subscription: ResolverTypeWrapper<Record<PropertyKey, never>>;
   SubscriptionPlan: ResolverTypeWrapper<SubscriptionPlanModel>;
   SubscriptionStatus: ResolverTypeWrapper<Omit<SubscriptionStatus, 'plan'> & { plan: ResolversTypes['SubscriptionPlan'] }>;
+  TwoFactorSetup: ResolverTypeWrapper<TwoFactorSetup>;
+  TwoFactorStatus: ResolverTypeWrapper<TwoFactorStatus>;
   TwoTruthsGame: ResolverTypeWrapper<TwoTruthsGame>;
   TypingEvent: ResolverTypeWrapper<Omit<TypingEvent, 'profile'> & { profile?: Maybe<ResolversTypes['Profile']> }>;
   UnreadCounts: ResolverTypeWrapper<UnreadCounts>;
@@ -3481,6 +3536,8 @@ export type ResolversParentTypes = {
   Subscription: Record<PropertyKey, never>;
   SubscriptionPlan: SubscriptionPlanModel;
   SubscriptionStatus: Omit<SubscriptionStatus, 'plan'> & { plan: ResolversParentTypes['SubscriptionPlan'] };
+  TwoFactorSetup: TwoFactorSetup;
+  TwoFactorStatus: TwoFactorStatus;
   TwoTruthsGame: TwoTruthsGame;
   TypingEvent: Omit<TypingEvent, 'profile'> & { profile?: Maybe<ResolversParentTypes['Profile']> };
   UnreadCounts: UnreadCounts;
@@ -4278,11 +4335,13 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   cancelSafetyCheckin?: Resolver<ResolversTypes['SafetyCheckin'], ParentType, ContextType, RequireFields<MutationCancelSafetyCheckinArgs, 'id'>>;
   claimOwambeBonus?: Resolver<ResolversTypes['Float'], ParentType, ContextType>;
   claimWeeklyGifts?: Resolver<ResolversTypes['GiftInventory'], ParentType, ContextType>;
+  clearMyLocation?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   completeChallenge?: Resolver<ResolversTypes['ChallengeRun'], ParentType, ContextType, RequireFields<MutationCompleteChallengeArgs, 'answers' | 'runId'>>;
   completeGoogleSignup?: Resolver<ResolversTypes['AuthPayload'], ParentType, ContextType, RequireFields<MutationCompleteGoogleSignupArgs, 'input'>>;
   completeOnboarding?: Resolver<ResolversTypes['Viewer'], ParentType, ContextType, RequireFields<MutationCompleteOnboardingArgs, 'input'>>;
   confirmMilestone?: Resolver<ResolversTypes['ConnectionJourney'], ParentType, ContextType, RequireFields<MutationConfirmMilestoneArgs, 'confirmed' | 'key' | 'matchId'>>;
   confirmSafetyCheckin?: Resolver<ResolversTypes['SafetyCheckin'], ParentType, ContextType, RequireFields<MutationConfirmSafetyCheckinArgs, 'id'>>;
+  confirmTwoFactorSetup?: Resolver<Array<ResolversTypes['String']>, ParentType, ContextType, RequireFields<MutationConfirmTwoFactorSetupArgs, 'code'>>;
   createActivity?: Resolver<ResolversTypes['Activity'], ParentType, ContextType, RequireFields<MutationCreateActivityArgs, 'input'>>;
   createCheckout?: Resolver<ResolversTypes['CheckoutSession'], ParentType, ContextType, RequireFields<MutationCreateCheckoutArgs, 'planCode'>>;
   createCommunity?: Resolver<ResolversTypes['Community'], ParentType, ContextType, RequireFields<MutationCreateCommunityArgs, 'input'>>;
@@ -4292,6 +4351,7 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   deleteAccount?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationDeleteAccountArgs, 'confirmation'>>;
   deleteCommunity?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationDeleteCommunityArgs, 'communityId'>>;
   deleteMessage?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationDeleteMessageArgs, 'messageId'>>;
+  disableTwoFactor?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationDisableTwoFactorArgs, 'code'>>;
   editMessage?: Resolver<ResolversTypes['Message'], ParentType, ContextType, RequireFields<MutationEditMessageArgs, 'body' | 'messageId'>>;
   endChemistrySession?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationEndChemistrySessionArgs, 'sessionId'>>;
   equipShopItem?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, Partial<MutationEquipShopItemArgs>>;
@@ -4316,6 +4376,7 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   proposeDateBet?: Resolver<ResolversTypes['DateBet'], ParentType, ContextType, RequireFields<MutationProposeDateBetArgs, 'amount' | 'matchId'>>;
   receiveGift?: Resolver<ResolversTypes['GiftTransaction'], ParentType, ContextType, RequireFields<MutationReceiveGiftArgs, 'showOnProfile' | 'transactionId'>>;
   refreshSession?: Resolver<ResolversTypes['AuthPayload'], ParentType, ContextType>;
+  regenerateRecoveryCodes?: Resolver<Array<ResolversTypes['String']>, ParentType, ContextType, RequireFields<MutationRegenerateRecoveryCodesArgs, 'code'>>;
   register?: Resolver<ResolversTypes['AuthPayload'], ParentType, ContextType, RequireFields<MutationRegisterArgs, 'input'>>;
   removeActivityImage?: Resolver<ResolversTypes['Activity'], ParentType, ContextType, RequireFields<MutationRemoveActivityImageArgs, 'activityId'>>;
   removeCoverPhoto?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
@@ -4357,12 +4418,14 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   setIntentions?: Resolver<ResolversTypes['Profile'], ParentType, ContextType, RequireFields<MutationSetIntentionsArgs, 'energyLevels' | 'intentions'>>;
   setInterests?: Resolver<ResolversTypes['Profile'], ParentType, ContextType, RequireFields<MutationSetInterestsArgs, 'interestIds'>>;
   setMood?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType, Partial<MutationSetMoodArgs>>;
+  setMyLocation?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationSetMyLocationArgs, 'latitude' | 'longitude'>>;
   setProfileLike?: Resolver<ResolversTypes['Profile'], ParentType, ContextType, RequireFields<MutationSetProfileLikeArgs, 'liked' | 'profileId'>>;
   setSlowReveal?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationSetSlowRevealArgs, 'enabled' | 'matchId'>>;
   setTyping?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationSetTypingArgs, 'conversationId' | 'typing'>>;
   setUserRole?: Resolver<ResolversTypes['AdminUserSummary'], ParentType, ContextType, RequireFields<MutationSetUserRoleArgs, 'reason' | 'role' | 'userId'>>;
   startChallenge?: Resolver<ResolversTypes['ChallengeRun'], ParentType, ContextType, RequireFields<MutationStartChallengeArgs, 'challengeId' | 'matchId'>>;
   startChemistrySession?: Resolver<ResolversTypes['ChemistryStartResult'], ParentType, ContextType>;
+  startTwoFactorSetup?: Resolver<ResolversTypes['TwoFactorSetup'], ParentType, ContextType>;
   startTwoTruths?: Resolver<ResolversTypes['TwoTruthsGame'], ParentType, ContextType, RequireFields<MutationStartTwoTruthsArgs, 'conversationId' | 'lieIndex' | 'statements'>>;
   submitChemistryAnswer?: Resolver<ResolversTypes['ChemistrySession'], ParentType, ContextType, RequireFields<MutationSubmitChemistryAnswerArgs, 'answer' | 'questionKey' | 'sessionId'>>;
   submitLoveDnaAnswers?: Resolver<Array<ResolversTypes['LoveDnaAnswer']>, ParentType, ContextType, RequireFields<MutationSubmitLoveDnaAnswersArgs, 'answers'>>;
@@ -4645,6 +4708,7 @@ export type QueryResolvers<ContextType = GraphQLContext, ParentType extends Reso
   goldenHour?: Resolver<ResolversTypes['GoldenHour'], ParentType, ContextType>;
   health?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   interests?: Resolver<Array<ResolversTypes['Interest']>, ParentType, ContextType>;
+  locationSharing?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   loveDnaQuestions?: Resolver<Array<ResolversTypes['LoveDnaQuestion']>, ParentType, ContextType>;
   matchDetails?: Resolver<Maybe<ResolversTypes['Match']>, ParentType, ContextType, RequireFields<QueryMatchDetailsArgs, 'id'>>;
   me?: Resolver<Maybe<ResolversTypes['Viewer']>, ParentType, ContextType>;
@@ -4687,6 +4751,7 @@ export type QueryResolvers<ContextType = GraphQLContext, ParentType extends Reso
   softCashLeaderboard?: Resolver<Array<ResolversTypes['SoftCashRanking']>, ParentType, ContextType, RequireFields<QuerySoftCashLeaderboardArgs, 'board'>>;
   subscriptionPlans?: Resolver<Array<ResolversTypes['SubscriptionPlan']>, ParentType, ContextType>;
   subscriptionStatus?: Resolver<ResolversTypes['SubscriptionStatus'], ParentType, ContextType>;
+  twoFactorStatus?: Resolver<ResolversTypes['TwoFactorStatus'], ParentType, ContextType>;
   unreadCounts?: Resolver<ResolversTypes['UnreadCounts'], ParentType, ContextType>;
   verificationQueue?: Resolver<Array<ResolversTypes['AdminVerification']>, ParentType, ContextType>;
   verifiedMembers?: Resolver<Array<ResolversTypes['AdminVerification']>, ParentType, ContextType>;
@@ -4802,6 +4867,17 @@ export type SubscriptionStatusResolvers<ContextType = GraphQLContext, ParentType
   isPaid?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   plan?: Resolver<ResolversTypes['SubscriptionPlan'], ParentType, ContextType>;
   status?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+};
+
+export type TwoFactorSetupResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['TwoFactorSetup'] = ResolversParentTypes['TwoFactorSetup']> = {
+  otpauthUrl?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  qrSvg?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  secret?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+};
+
+export type TwoFactorStatusResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['TwoFactorStatus'] = ResolversParentTypes['TwoFactorStatus']> = {
+  enabled?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  recoveryCodesLeft?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
 };
 
 export type TwoTruthsGameResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['TwoTruthsGame'] = ResolversParentTypes['TwoTruthsGame']> = {
@@ -5044,6 +5120,8 @@ export type Resolvers<ContextType = GraphQLContext> = {
   Subscription?: SubscriptionResolvers<ContextType>;
   SubscriptionPlan?: SubscriptionPlanResolvers<ContextType>;
   SubscriptionStatus?: SubscriptionStatusResolvers<ContextType>;
+  TwoFactorSetup?: TwoFactorSetupResolvers<ContextType>;
+  TwoFactorStatus?: TwoFactorStatusResolvers<ContextType>;
   TwoTruthsGame?: TwoTruthsGameResolvers<ContextType>;
   TypingEvent?: TypingEventResolvers<ContextType>;
   UnreadCounts?: UnreadCountsResolvers<ContextType>;

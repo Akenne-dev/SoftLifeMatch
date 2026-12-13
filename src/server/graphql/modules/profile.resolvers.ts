@@ -324,6 +324,13 @@ export const profileResolvers: Resolvers = {
   },
 
   Query: {
+    locationSharing: (_p, _a, ctx) =>
+      guard(async () => {
+        const viewer = requireViewer(ctx);
+        const row = await ctx.db.asService((q) => q.one<{ shared: boolean }>(`select (approx_lat is not null and approx_lng is not null) as shared from public.profiles where user_id = $1`, [viewer.id]));
+        return row?.shared ?? false;
+      }),
+
     profile: async (_p, { id }, ctx) => {
       requireViewer(ctx);
       return ctx.loaders.profile.load(assertUuid(id, "profile id"));
@@ -423,6 +430,26 @@ export const profileResolvers: Resolvers = {
   },
 
   Mutation: {
+    setMyLocation: (_p, { latitude, longitude }, ctx) =>
+      guard(async () => {
+        const viewer = requireViewer(ctx);
+        if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || Math.abs(latitude) > 90 || Math.abs(longitude) > 180) throw badInput("That location isn't valid.");
+        // Rounded to two decimals (about 1 km): enough to find people nearby, never a street address.
+        await ctx.db.asService((q) =>
+          q.query(`update public.profiles set approx_lat = round($2::numeric, 2), approx_lng = round($3::numeric, 2) where user_id = $1`, [viewer.id, latitude, longitude]),
+        );
+        ctx.loaders.profile.clear(viewer.id);
+        return true;
+      }),
+
+    clearMyLocation: (_p, _a, ctx) =>
+      guard(async () => {
+        const viewer = requireViewer(ctx);
+        await ctx.db.asService((q) => q.query(`update public.profiles set approx_lat = null, approx_lng = null where user_id = $1`, [viewer.id]));
+        ctx.loaders.profile.clear(viewer.id);
+        return true;
+      }),
+
     completeOnboarding: (_p, { input }, ctx) =>
       guard(async () => {
         const viewer = requireViewer(ctx);

@@ -217,6 +217,8 @@ export const profileTypeDefs = /* GraphQL */ `
   }
 
   extend type Query {
+    "True when the member has allowed approximate-location sharing (to the nearest kilometre or so, never shown to others)."
+    locationSharing: Boolean!
     profile(id: ID!): Profile
     interests: [Interest!]!
     profilePromptCatalogue: [PromptTemplate!]!
@@ -224,6 +226,10 @@ export const profileTypeDefs = /* GraphQL */ `
   }
 
   extend type Mutation {
+    "Saves the member's approximate location (rounded to about 1 km) so people nearby can find them sooner."
+    setMyLocation(latitude: Float!, longitude: Float!): Boolean!
+    "Forgets the saved approximate location."
+    clearMyLocation: Boolean!
     completeOnboarding(input: OnboardingInput!): Viewer!
     updateProfile(input: UpdateProfileInput!): Profile!
     setIntentions(intentions: [Intention!]!, energyLevels: [Int!]!): Profile!

@@ -198,7 +198,7 @@ test.describe.serial("two members meet", () => {
     await zuri.getByRole("main").getByRole("link", { name: "Preview" }).click();
     await zuri.waitForURL(/\/app\/profile\/[0-9a-f-]{36}$/);
     await expect(zuri.getByRole("region", { name: "What I'm looking for" })).toContainText("Slow dating");
-    for (const detail of ["Lagos", "Woman", "Designer"]) {
+    for (const detail of ["Lagos", "Female", "Designer"]) {
       await expect(zuri.getByRole("main").locator("span:visible", { hasText: new RegExp(`^\\s*${detail}$`) }).first().locator("svg")).toBeVisible();
     }
   });
@@ -602,13 +602,13 @@ test.describe.serial("two members meet", () => {
     await expect(zuri.getByRole("switch", { name: "Push notifications on this device" })).toBeVisible();
     await expect(zuri.getByRole("switch", { name: "Email notifications" })).toBeVisible();
     const nav = zuri.getByRole("navigation", { name: "Settings sections" });
-    for (const s of ["Notifications", "Verification", "Privacy", "Discovery preferences", "Safety check-ins", "Blocked people", "Account"]) await expect(nav.getByRole("button", { name: s })).toBeVisible();
+    for (const s of ["Notifications", "Two-factor sign-in", "Verification", "Privacy", "Discovery preferences", "Safety check-ins", "Blocked people", "Account"]) await expect(nav.getByRole("button", { name: s })).toBeVisible();
     await nav.getByRole("button", { name: "Discovery preferences" }).click();
     const dating = zuri.locator("#preferences [data-mode=DATING]");
     await expect(dating.getByRole("button", { name: "Saved" })).toBeDisabled();
     // The saved age range shows as it is, all the way up to 100.
     await expect(dating.getByLabel("Maximum age")).toHaveValue("100");
-    await dating.getByRole("button", { name: "Men", exact: true }).click();
+    await dating.getByRole("button", { name: "Male", exact: true }).click();
     await dating.getByRole("button", { name: "Save" }).click();
     await expect(dating.getByRole("button", { name: "Saved" })).toBeDisabled();
     // A birthday can be shown as day and month (never the year); it is private until turned on.

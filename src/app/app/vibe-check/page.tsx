@@ -9,7 +9,7 @@ import { ErrorNotice, Skeleton } from "@/components/ui/primitives";
 import { errorMessage } from "@/graphql/client";
 import { AnswerVibeCheckMutation, VibeCheckQuery } from "@/graphql/documents/engage";
 import type { VibeCheckQuery as VibeData, VibeChoice } from "@/graphql/generated/graphql";
-import { cn } from "@/lib/utils";
+import { cn, dimOthers } from "@/lib/utils";
 
 const STREAK_LABEL: Record<string, string> = { VIBE_CHECK: "Vibe Check", ACTIVITY: "Activities", CHEMISTRY: "Chemistry", WEEKLY_CHALLENGE: "Weekly challenges", FRIENDSHIP: "Friendship" };
 const ICONS: LucideIcon[] = [Users, PawPrint, Sparkles, Coffee, Music, Zap];
@@ -69,6 +69,7 @@ function Question({ q, icon: QIcon, onAnswered }: { q: Question; icon: LucideIco
                 className={cn(
                   "flex h-11 items-center justify-center gap-1.5 rounded-full border px-3 text-sm font-semibold transition sm:h-12",
                   chosen ? "border-accent-strong bg-accent-strong text-white shadow-soft" : "border-ink/12 bg-surface/80 text-ink hover:border-accent-strong/40",
+                  dimOthers(Boolean(mine), chosen),
                 )}
               >
                 {chosen ? <Check aria-hidden className="size-4" strokeWidth={3} /> : null}

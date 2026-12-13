@@ -62,12 +62,16 @@ test("landing page content is visible with reduced motion and without JavaScript
   }
 });
 
-test("legal pages are clearly marked as drafts", async ({ page }) => {
+test("legal pages carry no draft labels, and the terms cover changes and governing law", async ({ page }) => {
   for (const slug of ["privacy", "terms", "cookies", "community-guidelines"]) {
     await page.goto(`/${slug}`);
-    await expect(page.getByText("Draft document.")).toBeVisible();
+    await expect(page.getByText(/draft/i)).toHaveCount(0);
     await expectNoSidewaysScroll(page);
   }
+  await page.goto("/terms");
+  await expect(page.getByRole("heading", { name: "Changes to these terms" })).toBeVisible();
+  await expect(page.getByText("without prior notice")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Governing law and where you live" })).toBeVisible();
 });
 
 test("signed-out visitors can't open the app or admin", async ({ page }) => {

@@ -1,12 +1,7 @@
-/**
- * Support and legal page content. Legal documents are DRAFTS written for the
- * product as built; they must be reviewed by a qualified Nigerian lawyer (and
- * for each future market) before public launch. See docs/COMPLIANCE.md.
- */
+/** Support and legal page content. See docs/COMPLIANCE.md for the legal checklist. */
 export interface PageDoc {
   title: string;
   summary: string;
-  draft: boolean;
   updated: string;
   sections: { heading: string; body: string[] }[];
 }
@@ -16,8 +11,7 @@ const UPDATED = "23 November 2026";
 export const PAGES: Record<string, PageDoc> = {
   about: {
     title: "About SoftLifeMatch",
-    summary: "A social app for friendship, activities, dating and something real, starting in Nigeria.",
-    draft: false,
+    summary: "A social app for friendship, activities, dating and something real, open to adults everywhere.",
     updated: UPDATED,
     sections: [
       {
@@ -33,19 +27,18 @@ export const PAGES: Record<string, PageDoc> = {
           "Fun and trust aren't opposites. Engagement should come from valuable experiences, not guilt, fake urgency or pay-to-be-seen tricks. Safety and privacy are designed in from the start, not added later.",
         ],
       },
-      { heading: "Where we are", body: ["We're in beta. Nigeria is our main focus for now, and adults anywhere in the world are welcome to join."] },
+      { heading: "Where we are", body: ["We're in beta, and adults in every country are welcome to join. Some features, such as public event listings and payments, are rolling out country by country."] },
     ],
   },
   contact: {
     title: "Contact us",
     summary: "How to reach the SoftLifeMatch team.",
-    draft: false,
     updated: UPDATED,
     sections: [
       {
         heading: "Safety concerns",
         body: [
-          "If you're in immediate danger, contact local emergency services first (112 in Nigeria).",
+          "If you're in immediate danger, contact local emergency services first (your local emergency number).",
           "To report a person, message, community or activity, use the report option inside the app. Reports go straight to our trust & safety queue and reporters stay anonymous.",
         ],
       },
@@ -61,7 +54,6 @@ export const PAGES: Record<string, PageDoc> = {
   help: {
     title: "Help centre",
     summary: "Answers to common questions about using SoftLifeMatch.",
-    draft: false,
     updated: UPDATED,
     sections: [
       { heading: "Getting started", body: ["Create an account (18+ only), confirm your email, then complete onboarding: your intentions, connection energy, interests and a few prompts. You can change everything later in your profile."] },
@@ -76,7 +68,6 @@ export const PAGES: Record<string, PageDoc> = {
   "community-guidelines": {
     title: "Community guidelines",
     summary: "The standards that keep SoftLifeMatch kind, honest and safe.",
-    draft: true,
     updated: UPDATED,
     sections: [
       { heading: "Be real", body: ["Use your own photos and honest details. No impersonation, fake profiles or misleading intentions. You must be 18 or older."] },
@@ -89,10 +80,9 @@ export const PAGES: Record<string, PageDoc> = {
   privacy: {
     title: "Privacy policy",
     summary: "What we collect, why, and the choices you have.",
-    draft: true,
     updated: UPDATED,
     sections: [
-      { heading: "Who we are", body: ["SoftLifeMatch (“we”) operates the SoftLifeMatch web application. For the purposes of the Nigeria Data Protection Act 2023 (NDPA), we are the data controller for the personal data described here. Company registration and contact details will be added before launch."] },
+      { heading: "Who we are", body: ["SoftLifeMatch (“we”) operates the SoftLifeMatch web application. We are the data controller for the personal data described here, under the Nigeria Data Protection Act 2023 (NDPA) and, for people in other regions, the data protection laws that apply there, such as the EU and UK GDPR."] },
       {
         heading: "Data we collect",
         body: [
@@ -115,34 +105,34 @@ export const PAGES: Record<string, PageDoc> = {
       { heading: "Sharing", body: ["We do not sell personal data. We use carefully selected processors (hosting and database, email delivery, payments, error monitoring, AI) under data processing agreements, and share data with authorities only where required by law."] },
       { heading: "AI features", body: ["Cupid AI is optional. When used, only public profile details relevant to the request are sent to the AI provider. Never your email, phone, date of birth, coordinates or private messages."] },
       { heading: "Retention", body: ["Account data is kept while your account is active. When you delete your account it is permanently deleted straight away, except records we must keep for legal or safety reasons (for example, moderation actions), which are retained for a limited period."] },
-      { heading: "Your rights", body: ["Under the NDPA you may request access, correction, deletion, restriction, portability, and object to certain processing, and you may complain to the Nigeria Data Protection Commission (NDPC). Most controls are available directly in settings."] },
-      { heading: "International transfers", body: ["Our providers may process data outside Nigeria. Where they do, we rely on safeguards recognised under the NDPA."] },
+      { heading: "Your rights", body: ["Depending on where you live (for example under the NDPA, the EU or UK GDPR, or US state laws), you may request access, correction, deletion, restriction and portability, and object to certain processing, and you may complain to your local data protection authority (in Nigeria, the NDPC). Most controls are available directly in settings."] },
+      { heading: "International transfers", body: ["SoftLifeMatch is used in many countries, and our providers may process data outside the country you live in. Where they do, we rely on safeguards recognised under the NDPA and, where relevant, other applicable laws."] },
       { heading: "Children", body: ["SoftLifeMatch is strictly for adults aged 18 and over. We remove accounts we believe belong to minors."] },
     ],
   },
   terms: {
     title: "Terms of service",
     summary: "The agreement between you and SoftLifeMatch.",
-    draft: true,
     updated: UPDATED,
     sections: [
       { heading: "Eligibility", body: ["You must be at least 18 years old and legally able to enter this agreement. One personal account per person."] },
-      { heading: "Your account", body: ["Keep your login details secure. You're responsible for activity on your account. Provide accurate information and keep it up to date."] },
+      { heading: "Accepting these terms", body: ["You must accept these terms, the Community Guidelines and the Privacy Policy to create an account. If you do not accept them, you cannot use SoftLifeMatch."] },
+      { heading: "Your account", body: ["Keep your login details secure, and switch on two-factor authentication in Settings so your account is harder to take over. You're responsible for activity on your account. Provide accurate information and keep it up to date."] },
       { heading: "Your content", body: ["You own the content you post. You give us a limited licence to host, display and process it to operate SoftLifeMatch. Don't post content you don't have rights to or that breaks our Community Guidelines."] },
       { heading: "Conduct", body: ["You agree to follow the Community Guidelines. We may remove content and suspend or terminate accounts that break them."] },
       { heading: "Meeting people", body: ["SoftLifeMatch does not run criminal background checks. Verification confirms a photo match only. Use the safety guidance and meet in public places. You are responsible for your interactions."] },
       { heading: "Virtual gifts and payments", body: ["Free gifts have no monetary value and can't be exchanged for money. Paid features, when available, are processed by our payment provider, priced clearly before purchase and subject to the refund terms shown at checkout."] },
       { heading: "Disclaimers and liability", body: ["The service is provided “as is”. Compatibility insights are not scientific predictions. To the extent permitted by law, our liability is limited."] },
-      { heading: "Governing law", body: ["These terms are intended to be governed by the laws of the Federal Republic of Nigeria. This clause is subject to legal review."] },
+      { heading: "Changes to these terms", body: ["These terms of service may be changed or modified at any time, without prior notice to users. Every change will be clearly stated and written on this page, with the date it was updated.", "It is the duty of every user to stay up to date with the terms of service by checking this page regularly. By continuing to use SoftLifeMatch after a change, you accept the updated terms. For significant changes we will also try to tell you in the app or by email, but this does not remove your duty to keep yourself informed."] },
+      { heading: "Governing law and where you live", body: ["SoftLifeMatch is open to adults in every country. These terms are governed by the laws of the Federal Republic of Nigeria, where SoftLifeMatch is operated, without regard to conflict-of-law rules.", "If you live in another country, you also keep any mandatory consumer-protection and data-protection rights you have under the laws of that country, and nothing in these terms takes those rights away. Disputes will first be handled by contacting us; where a court is needed, it will be the courts of Nigeria, unless the law where you live gives you the right to use your local courts."] },
     ],
   },
   safety: {
     title: "Safety centre",
     summary: "Tools and tips for meeting people safely, online and offline.",
-    draft: false,
     updated: UPDATED,
     sections: [
-      { heading: "In an emergency", body: ["Contact local emergency services first: 112 in Nigeria. Then report the person in SoftLifeMatch so our team can act."] },
+      { heading: "In an emergency", body: ["Contact your local emergency services first (for example 112, 911 or 999, depending on where you are). Then report the person in SoftLifeMatch so our team can act."] },
       { heading: "Online", body: ["Keep conversations in SoftLifeMatch until you trust someone. Be cautious of anyone who avoids video calls or asks to move to another app quickly. We flag common scam phrases with a safety tip."] },
       { heading: "Meeting in person", body: ["Meet in busy public places. Tell a friend your plans, or schedule a safety check-in in SoftLifeMatch: if you don't confirm you're safe, we'll nudge you and (if you added one) email your trusted contact. Stay in control of your drink and belongings."] },
       { heading: "Activities", body: ["Hosts approve every guest and listings show approximate areas only. Agree on a public meeting point in the group chat. You can leave an activity at any time."] },
@@ -152,10 +142,9 @@ export const PAGES: Record<string, PageDoc> = {
   cookies: {
     title: "Cookie policy",
     summary: "The small files we use and why.",
-    draft: true,
     updated: UPDATED,
     sections: [
-      { heading: "Strictly necessary", body: ["slm_session: keeps you signed in securely (httpOnly, 30 days). When Supabase Auth is enabled, Supabase's session cookies serve the same purpose. These cookies are required for the service to work."] },
+      { heading: "Strictly necessary", body: ["slm_cookie_choice (and slm-theme): remember your cookie choice and your light or dark theme on this device. slm_session: keeps you signed in securely (httpOnly, 30 days). When Supabase Auth is enabled, Supabase's session cookies serve the same purpose. These cookies are required for the service to work."] },
       { heading: "Analytics (optional)", body: ["Product analytics are off by default and only enabled if you consent in privacy settings. We never send your name, email or messages to analytics providers."] },
       { heading: "Managing cookies", body: ["You can clear cookies in your browser settings. Clearing the session cookie signs you out."] },
     ],
@@ -163,7 +152,6 @@ export const PAGES: Record<string, PageDoc> = {
   careers: {
     title: "Careers",
     summary: "Help build a kinder way to meet people.",
-    draft: false,
     updated: UPDATED,
     sections: [
       { heading: "Open roles", body: ["We're not hiring right now. When we are, roles will be listed here first."] },
@@ -173,13 +161,12 @@ export const PAGES: Record<string, PageDoc> = {
   press: {
     title: "Press kit",
     summary: "Brand basics for journalists and partners.",
-    draft: false,
     updated: UPDATED,
     sections: [
       { heading: "In one line", body: ["SoftLifeMatch is a social app for friendship, activities, dating and something real. Your people. Your pace. Your story."] },
       { heading: "Brand colours", body: ["Deep burgundy #4A0D1C · Rich wine #751C32 · Warm cream #F8EBDD · Warm off-white #FFF9F0 · Champagne gold #E8B866 · Soft blush #F8E9E9 · Muted rose #C77C82 · Muted sage #A9BBA5"] },
       { heading: "Typography", body: ["Headings: Plus Jakarta Sans. Body: DM Sans."] },
-      { heading: "Facts", body: ["Currently in beta, focused on Nigeria and open to adults everywhere. We don't publish user numbers until they're independently verifiable."] },
+      { heading: "Facts", body: ["Currently in beta and open to adults everywhere. We don't publish user numbers until they're independently verifiable."] },
     ],
   },
 };

@@ -78,7 +78,7 @@ export async function expectLoadedImage(page: Page, name: string) {
 const next = (page: Page) => page.getByRole("button", { name: /^(Continue|Skip for now)/ }).click();
 
 /** Signs up through the real forms, including the profile picture step. */
-export async function signUp(page: Page, person: { name: string; email: string; gender: string; photo?: string }) {
+export async function signUp(page: Page, person: { name: string; email: string; gender: string; photo?: string; skipPrompts?: boolean; nearMe?: boolean }) {
   await page.goto("/signup");
   await page.getByLabel("What should we call you?").fill(person.name);
   await page.getByLabel("Email").fill(person.email);
@@ -91,35 +91,56 @@ export async function signUp(page: Page, person: { name: string; email: string; 
   await page.getByRole("button", { name: "Continue to set up your profile" }).click();
   await page.waitForURL(/\/onboarding$/);
 
-  await expect(page.getByRole("button", { name: "Continue" })).toBeDisabled(); // a state is required
+  // Step 1 of 4: about you. A place is required, and the country list covers the world.
+  await expect(page.getByText("Step 1 of 4")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Continue" })).toBeDisabled();
+  await page.getByLabel("Country").selectOption("NG");
   await expect(page.getByLabel("State").getByRole("option")).toHaveCount(38); // 37 and the placeholder
   await page.getByLabel("State").selectOption("Lagos");
   await page.getByLabel("Gender (optional)").selectOption(person.gender);
   await page.getByLabel("Short bio").fill("Brunch, live music and long walks. Here to meet good people.");
+  await expect(page.getByText("Show people close to me")).toBeVisible();
+  if (person.nearMe) {
+    await page.context().grantPermissions(["geolocation"]);
+    await page.context().setGeolocation({ latitude: 6.5244, longitude: 3.3792 });
+    await page.getByRole("switch", { name: /Show people close to me/ }).click();
+    await expect(page.getByRole("switch", { name: /Show people close to me/ })).toBeChecked();
+  }
   await next(page);
+
+  // Step 2 of 4: what you want, your pace, and where you appear.
+  await expect(page.getByText("Step 2 of 4")).toBeVisible();
   const intention = page.getByRole("radio", { name: /^Slow dating/ });
   await page.getByRole("radio", { name: /^Friendship Platonic/ }).click();
   await intention.click();
   await expect(page.getByRole("radio", { checked: true })).toHaveCount(1); // only one intention
   await expect(page.locator(".onboarding [role=progressbar] > div")).toHaveCSS("background-color", "rgb(232, 184, 102)");
-  await next(page);
-  await page.getByRole("button", { name: /Slow and steady/ }).click();
-  await next(page);
+  await page.getByRole("radio", { name: /Slow and steady/ }).click();
+  await expect(page.getByRole("radio", { name: /^Friendship Platonic/ })).toHaveCSS("opacity", "0.55"); // the other answers fade
   await expect(page.getByText("Age range")).toHaveCount(0);
-  await next(page); // modes: defaults follow the chosen intention
-  for (const interest of ["Afrobeats", "Brunch", "Hiking", "Photography", "Live music", "Cooking"]) await page.getByRole("button", { name: interest, exact: true }).click();
-  await next(page);
-  const prompts = page.getByRole("textbox");
-  await expect(prompts).toHaveCount(7);
-  for (let i = 0; i < 7; i++) await prompts.nth(i).fill(`Honest answer number ${i + 1}.`);
   await next(page);
 
-  await expect(page.getByRole("heading", { name: "Add your profile picture" })).toBeVisible();
+  // Step 3 of 4: interests.
+  await expect(page.getByText("Step 3 of 4")).toBeVisible();
+  for (const interest of ["Afrobeats", "Brunch", "Hiking", "Photography", "Live music", "Cooking"]) await page.getByRole("button", { name: interest, exact: true }).click();
+  await next(page);
+
+  // Step 4 of 4: a picture and some prompts (which can be skipped).
+  await expect(page.getByText("Step 4 of 4")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Show yourself" })).toBeVisible();
+  const prompts = page.getByRole("textbox");
+  await expect(prompts).toHaveCount(7);
+  if (person.skipPrompts) {
+    // "Prefer not to answer": nothing has to be filled in.
+    await page.getByRole("switch", { name: /Prefer not to answer/ }).click();
+    await expect(prompts.first()).toBeDisabled();
+  } else {
+    for (let i = 0; i < 7; i++) await prompts.nth(i).fill(`Honest answer number ${i + 1}.`);
+  }
   if (person.photo) {
     await page.getByLabel("Choose photos").setInputFiles(person.photo);
     await expectLoadedImage(page, `Photo of ${person.name}`);
   }
-  await next(page);
   await page.getByRole("button", { name: "Finish" }).click();
   await page.waitForURL(/\/app$/);
   await dismissWelcome(page);

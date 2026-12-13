@@ -51,6 +51,33 @@ mutation Register($input: RegisterInput!) {
     }
   }
 
+query TwoFactorStatus {
+    twoFactorStatus {
+      enabled
+      recoveryCodesLeft
+    }
+  }
+
+mutation StartTwoFactorSetup {
+    startTwoFactorSetup {
+      secret
+      otpauthUrl
+      qrSvg
+    }
+  }
+
+mutation ConfirmTwoFactorSetup($code: String!) {
+    confirmTwoFactorSetup(code: $code)
+  }
+
+mutation DisableTwoFactor($code: String!) {
+    disableTwoFactor(code: $code)
+  }
+
+mutation RegenerateRecoveryCodes($code: String!) {
+    regenerateRecoveryCodes(code: $code)
+  }
+
 mutation Login($input: LoginInput!) {
     login(input: $input) {
       viewer {
@@ -130,6 +157,18 @@ query Onboarding {
       key
       prompt
     }
+  }
+
+query LocationSharing {
+    locationSharing
+  }
+
+mutation SetMyLocation($latitude: Float!, $longitude: Float!) {
+    setMyLocation(latitude: $latitude, longitude: $longitude)
+  }
+
+mutation ClearMyLocation {
+    clearMyLocation
   }
 
 mutation CompleteOnboarding($input: OnboardingInput!) {

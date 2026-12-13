@@ -49,6 +49,7 @@ export function CountryField({ value, onChange }: { value: string; onChange: (co
     <Field label="Country">
       {(p) => (
         <NativeSelect {...p} autoComplete="country" value={value} onChange={(e) => onChange(e.target.value)}>
+          <option value="">Choose your country</option>
           {countryOptions().map((c) => (
             <option key={c.code} value={c.code}>
               {c.name}

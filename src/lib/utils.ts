@@ -5,6 +5,14 @@ export function cn(...inputs: ClassValue[]): string {
   return twMerge(clsx(inputs));
 }
 
+/**
+ * For a question with one answer: once something is chosen, the other options fade and blur a little
+ * so the choice stands out. They stay clickable (and clear up on hover or focus) in case someone changes their mind.
+ */
+export function dimOthers(somethingChosen: boolean, thisOne: boolean): string {
+  return somethingChosen && !thisOne ? "opacity-55 blur-[0.6px] hover:opacity-100 hover:blur-0 focus-visible:opacity-100 focus-visible:blur-0" : "";
+}
+
 export function initials(name: string): string {
   return name
     .split(/\s+/)

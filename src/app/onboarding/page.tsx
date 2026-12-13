@@ -3,10 +3,11 @@
 import { ArrowLeft, ArrowRight, Check, Heart, Loader2, Sparkles, Users } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 import { useMutation, useQuery } from "urql";
 import { CityField, CountryField } from "@/components/app/location-fields";
+import { LocationShare } from "@/components/app/location-share";
 import { PhotoManager } from "@/components/app/photo-manager";
 import { LogoutButton } from "@/components/app/logout-button";
 import { Logo } from "@/components/marketing/logo";
@@ -16,10 +17,19 @@ import { Card, Chip, ErrorNotice, Field, Input, NativeSelect, Progress, Skeleton
 import { errorMessage } from "@/graphql/client";
 import { CompleteOnboardingMutation, OnboardingQuery } from "@/graphql/documents/account";
 import type { Gender, Intention } from "@/graphql/generated/graphql";
-import { ENERGY_LEVELS, GENDER_LABEL, GENDERS, INTENTION_INFO, INTENTIONS, MAX_INTERESTS_PER_TOPIC, MIN_INTERESTS, countryName } from "@/lib/constants";
-import { cn } from "@/lib/utils";
+import { ENERGY_LEVELS, GENDER_LABEL, GENDERS, INTENTION_INFO, INTENTIONS, MAX_INTERESTS_PER_TOPIC, MIN_INTERESTS, countryOptions } from "@/lib/constants";
+import { cn, dimOthers } from "@/lib/utils";
 
-const STEPS = ["About you", "Intentions", "Connection energy", "Modes", "Interests", "Prompts", "Profile picture", "Review"] as const;
+const STEPS = ["About you", "What you want", "Your interests", "Your profile"] as const;
+
+/** The country the device is set to (for example "en-GB" gives GB), or "" when it can't tell. */
+function deviceCountry(): string {
+  try {
+    return new Intl.Locale(navigator.language).maximize().region ?? "";
+  } catch {
+    return "";
+  }
+}
 
 export default function OnboardingPage() {
   const router = useRouter();
@@ -27,7 +37,13 @@ export default function OnboardingPage() {
   const [submitState, submit] = useMutation(CompleteOnboardingMutation);
   const [step, setStep] = useState(0);
 
-  const [countryCode, setCountryCode] = useState("NG");
+  const detected = useSyncExternalStore(
+    () => () => {},
+    deviceCountry,
+    () => "",
+  );
+  const [chosenCountry, setChosenCountry] = useState<string | null>(null);
+  const countryCode = chosenCountry ?? (countryOptions().some((c) => c.code === detected) ? detected : "");
   const [city, setCity] = useState("");
   const [gender, setGender] = useState<Gender | "">("");
   const [genderLabel, setGenderLabel] = useState("");
@@ -40,6 +56,7 @@ export default function OnboardingPage() {
   const [datingGenders, setDatingGenders] = useState<Gender[]>([]);
   const [interestIds, setInterestIds] = useState<string[]>([]);
   const [prompts, setPrompts] = useState<Record<string, string>>({});
+  const [skipPrompts, setSkipPrompts] = useState(false);
 
   useEffect(() => {
     if (data?.me?.onboardingCompleted) router.replace("/app");
@@ -63,16 +80,12 @@ export default function OnboardingPage() {
   }, [data]);
 
   const photos = data?.me?.profile?.photos ?? [];
-  const answeredPrompts = Object.entries(prompts).filter(([, v]) => v.trim().length > 0);
+  const answeredPrompts = skipPrompts ? [] : Object.entries(prompts).filter(([, v]) => v.trim().length > 0);
   const canContinue = [
-    city.trim().length > 0 && bio.trim().length <= 500,
-    intentions.length > 0,
-    energy.length > 0 || !dating,
-    dating || friendship,
+    countryCode !== "" && city.trim().length > 0 && bio.trim().length <= 500,
+    intentions.length > 0 && (energy.length > 0 || !dating) && (dating || friendship),
     interestIds.length >= MIN_INTERESTS,
-    answeredPrompts.length >= 1,
-    true,
-    true,
+    skipPrompts || answeredPrompts.length >= 1,
   ][step];
 
   async function finish() {
@@ -123,6 +136,7 @@ export default function OnboardingPage() {
     );
   if (error) return <div className="mx-auto max-w-2xl p-8"><ErrorNotice message={errorMessage(error)} /></div>;
 
+  const allGenders = datingGenders.length === GENDERS.length;
   return (
     <div data-themed className="onboarding min-h-dvh bg-canvas" data-mode={dating && friendship ? "COMBINED" : dating ? "DATING" : "FRIENDSHIP"}>
       <header className="mx-auto flex max-w-3xl items-center justify-between px-5 py-6">
@@ -131,8 +145,8 @@ export default function OnboardingPage() {
         </Link>
         <div className="flex items-center gap-3">
           <span className="text-sm font-semibold text-ink-muted">
-          Step {step + 1} of {STEPS.length}
-        </span>
+            Step {step + 1} of {STEPS.length}
+          </span>
           <LogoutButton compact className="onboarding-logout" />
         </div>
       </header>
@@ -147,7 +161,7 @@ export default function OnboardingPage() {
               <CountryField
                 value={countryCode}
                 onChange={(code) => {
-                  setCountryCode(code);
+                  setChosenCountry(code);
                   setCity("");
                 }}
               />
@@ -170,102 +184,106 @@ export default function OnboardingPage() {
             <Field label="Short bio" hint={`${bio.length}/500. You can polish it later with Cupid AI.`}>
               {(p) => <Textarea {...p} maxLength={500} rows={4} placeholder="Food lover, weekend explorer, always down for a good conversation…" value={bio} onChange={(e) => setBio(e.target.value)} />}
             </Field>
+            <Card className="px-5">
+              <LocationShare />
+            </Card>
           </section>
         ) : null}
 
         {step === 1 ? (
-          <section className="mt-2">
-            <h1 className="font-display text-3xl font-extrabold text-ink">What are you looking for?</h1>
-            <p className="mt-2 text-ink-muted">Pick the one that fits you best. It&apos;s shown on your profile so people know what you want, and you can change it anytime.</p>
-            <div className="mt-6 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="What are you looking for?">
-              {INTENTIONS.map((i) => {
-                const info = INTENTION_INFO[i];
-                const on = intentions.includes(i);
-                return (
-                  <button
-                    key={i}
-                    type="button"
-                    role="radio"
-                    aria-checked={on}
-                    onClick={() => chooseIntention(i)}
-                    className={cn("rounded-[var(--radius-card)] border-2 theme-ivory p-5 text-left transition", on ? "border-accent-strong shadow-soft" : "border-transparent shadow-soft hover:border-ink/15")}
-                  >
-                    <span className="flex items-center justify-between">
-                      <span className="font-display text-lg font-bold text-ink">{info.label}</span>
-                      <span className={cn("grid size-6 place-items-center rounded-full border-2", on ? "border-accent-strong bg-accent-strong text-white" : "border-ink/20")}>{on ? <Check className="size-3.5" /> : null}</span>
-                    </span>
-                    <span className="mt-1 block text-sm text-ink-muted">{info.description}</span>
-                  </button>
-                );
-              })}
+          <section className="mt-2 space-y-8">
+            <div>
+              <h1 className="font-display text-3xl font-extrabold text-ink">What are you looking for?</h1>
+              <p className="mt-2 text-ink-muted">Pick the one that fits you best. It&apos;s shown on your profile so people know what you want, and you can change it anytime.</p>
+              <div className="mt-5 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="What are you looking for?">
+                {INTENTIONS.map((i) => {
+                  const info = INTENTION_INFO[i];
+                  const on = intentions.includes(i);
+                  return (
+                    <button
+                      key={i}
+                      type="button"
+                      role="radio"
+                      aria-checked={on}
+                      onClick={() => chooseIntention(i)}
+                      className={cn("rounded-[var(--radius-card)] border-2 theme-ivory p-4 text-left transition", on ? "border-accent-strong shadow-soft" : "border-transparent shadow-soft hover:border-ink/15", dimOthers(intentions.length > 0, on))}
+                    >
+                      <span className="flex items-center justify-between">
+                        <span className="font-display text-lg font-bold text-ink">{info.label}</span>
+                        <span className={cn("grid size-6 place-items-center rounded-full border-2", on ? "border-accent-strong bg-accent-strong text-white" : "border-ink/20")}>{on ? <Check className="size-3.5" /> : null}</span>
+                      </span>
+                      <span className="mt-1 block text-sm text-ink-muted">{info.description}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {dating ? (
+              <div>
+                <h2 className="font-display text-2xl font-extrabold text-ink">What&apos;s your connection energy?</h2>
+                <p className="mt-1 text-ink-muted">How you&apos;re approaching connections right now. It&apos;s about pace, never a ranking of anyone&apos;s worth.</p>
+                <div className="mt-4 grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label="Connection energy">
+                  {ENERGY_LEVELS.map((e) => {
+                    const on = energy.includes(e.level);
+                    return (
+                      <button
+                        key={e.level}
+                        type="button"
+                        role="radio"
+                        aria-checked={on}
+                        onClick={() => setEnergy([e.level])}
+                        className={cn("flex items-start gap-3 rounded-2xl border-2 theme-ivory p-3 text-left transition", on ? "border-accent-strong" : "border-transparent hover:border-ink/15", dimOthers(energy.length > 0, on))}
+                      >
+                        <span className={cn("grid size-8 shrink-0 place-items-center rounded-xl font-display font-extrabold", on ? "bg-accent-strong text-white" : "bg-accent-soft text-accent-ink")}>{e.level}</span>
+                        <span>
+                          <span className="block font-semibold text-ink">{e.label}</span>
+                          <span className="block text-sm text-ink-muted">{e.description}</span>
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : null}
+
+            <div className="space-y-4">
+              <h2 className="font-display text-2xl font-extrabold text-ink">Where do you want to be discovered?</h2>
+              <Card className="divide-y divide-ink/8 px-5">
+                <Switch
+                  checked={dating && friendship}
+                  onCheckedChange={(on) => {
+                    setDating(on);
+                    setFriendship(on);
+                  }}
+                  label={<span className="flex items-center gap-2"><Sparkles className="size-4 text-accent-ink" /> All</span>}
+                  description="Be discovered for dating, friendship and activities."
+                />
+                <Switch checked={dating} onCheckedChange={setDating} label={<span className="flex items-center gap-2"><Heart className="size-4 text-coral-deep" /> Dating mode</span>} description="Appear to people looking for romance, at any pace." />
+                <Switch checked={friendship} onCheckedChange={setFriendship} label={<span className="flex items-center gap-2"><Users className="size-4 text-sage-deep" /> Friendship & activity mode</span>} description="Appear to people looking for friends and activity partners. No romantic advances here." />
+              </Card>
+              {dating ? (
+                <Card className="p-5">
+                  <p className="font-semibold text-ink">In dating mode, show me</p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <Chip selected={allGenders} onClick={() => setDatingGenders(allGenders ? [] : [...GENDERS])}>
+                      All
+                    </Chip>
+                    {GENDERS.map((g) => (
+                      <Chip key={g} selected={datingGenders.includes(g)} onClick={() => setDatingGenders((l) => (l.includes(g) ? l.filter((x) => x !== g) : [...l, g]))}>
+                        {GENDER_LABEL[g]}
+                      </Chip>
+                    ))}
+                  </div>
+                  <p className="mt-2 text-sm text-ink-muted">{datingGenders.length === 0 ? "Everyone. Pick one or more to see them first." : "The people you've chosen are shown first."}</p>
+                </Card>
+              ) : null}
+              {!dating && !friendship ? <ErrorNotice message="Switch on at least one mode to continue." /> : null}
             </div>
           </section>
         ) : null}
 
         {step === 2 ? (
-          <section className="mt-2">
-            <h1 className="font-display text-3xl font-extrabold text-ink">What&apos;s your connection energy?</h1>
-            <p className="mt-2 text-ink-muted">How are you approaching connections right now? Pick the one that fits you best right now. This is about pace and approach, never a ranking of anyone&apos;s worth.</p>
-            <div className="mt-6 grid gap-2 sm:grid-cols-2">
-              {ENERGY_LEVELS.map((e) => {
-                const on = energy.includes(e.level);
-                return (
-                  <button
-                    key={e.level}
-                    type="button"
-                    aria-pressed={on}
-                    onClick={() => setEnergy([e.level])}
-                    className={cn("flex items-start gap-3 rounded-2xl border-2 theme-ivory p-4 text-left transition disabled:opacity-40", on ? "border-accent-strong" : "border-transparent hover:border-ink/15")}
-                  >
-                    <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl font-display font-extrabold", on ? "bg-accent-strong text-white" : "bg-accent-soft text-accent-ink")}>{e.level}</span>
-                    <span>
-                      <span className="block font-semibold text-ink">{e.label}</span>
-                      <span className="block text-sm text-ink-muted">{e.description}</span>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-        ) : null}
-
-        {step === 3 ? (
-          <section className="mt-2 space-y-5">
-            <h1 className="font-display text-3xl font-extrabold text-ink">Where do you want to be discovered?</h1>
-            <Card className="divide-y divide-ink/8 px-5">
-              <Switch
-                checked={dating && friendship}
-                onCheckedChange={(on) => {
-                  setDating(on);
-                  setFriendship(on);
-                }}
-                label={<span className="flex items-center gap-2"><Sparkles className="size-4 text-accent-ink" /> All</span>}
-                description="Be discovered for dating, friendship and activities."
-              />
-              <Switch checked={dating} onCheckedChange={setDating} label={<span className="flex items-center gap-2"><Heart className="size-4 text-coral-deep" /> Dating mode</span>} description="Appear to people looking for romance, at any pace." />
-              <Switch checked={friendship} onCheckedChange={setFriendship} label={<span className="flex items-center gap-2"><Users className="size-4 text-sage-deep" /> Friendship & activity mode</span>} description="Appear to people looking for friends and activity partners. No romantic advances here." />
-            </Card>
-            {dating ? (
-              <Card className="p-5">
-                <p className="font-semibold text-ink">In dating mode, show me</p>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  <Chip selected={datingGenders.length === GENDERS.length} onClick={() => setDatingGenders((l) => (l.length === GENDERS.length ? [] : [...GENDERS]))}>
-                    All
-                  </Chip>
-                  {GENDERS.map((g) => (
-                    <Chip key={g} selected={datingGenders.includes(g)} onClick={() => setDatingGenders((l) => (l.includes(g) ? l.filter((x) => x !== g) : [...l, g]))}>
-                      {GENDER_LABEL[g]}
-                    </Chip>
-                  ))}
-                </div>
-                <p className="mt-2 text-sm text-ink-muted">{datingGenders.length === 0 ? "Everyone. Pick one or more to see them first." : "The people you've chosen are shown first."}</p>
-              </Card>
-            ) : null}
-            {!dating && !friendship ? <ErrorNotice message="Switch on at least one mode to continue." /> : null}
-          </section>
-        ) : null}
-
-        {step === 4 ? (
           <section className="mt-2">
             <h1 className="font-display text-3xl font-extrabold text-ink">What are you into?</h1>
             <p className="mt-2 text-ink-muted">Pick up to {MAX_INTERESTS_PER_TOPIC} in each topic, and at least {MIN_INTERESTS} altogether. We&apos;ll use them to explain why people and activities are recommended.</p>
@@ -290,69 +308,68 @@ export default function OnboardingPage() {
           </section>
         ) : null}
 
-        {step === 5 ? (
-          <section className="mt-2">
-            <h1 className="font-display text-3xl font-extrabold text-ink">Give people something to talk about</h1>
-            <p className="mt-2 text-ink-muted">Answer as many as you like, even all of them (at least one). Good answers make great conversation starters.</p>
-            <div className="mt-6 space-y-3">
-              {(data?.profilePromptCatalogue ?? []).map((p) => {
-                return (
-                  <Field key={p.key} label={p.prompt}>
-                    {(f) => <Input {...f} maxLength={300} value={prompts[p.key] ?? ""} onChange={(e) => setPrompts((s) => ({ ...s, [p.key]: e.target.value }))} placeholder="Your answer…" />}
-                  </Field>
-                );
-              })}
+        {step === 3 ? (
+          <section className="mt-2 space-y-8">
+            <div>
+              <h1 className="font-display text-3xl font-extrabold text-ink">Show yourself</h1>
+              <p className="mt-2 text-ink-muted">A clear photo of your face works best. You can add more or change it later in your profile.</p>
+              <Card className="mt-4 p-5">
+                <PhotoManager photos={photos} name={data?.me?.profile?.displayName ?? "You"} seed={data?.me?.profile?.avatarSeed ?? "me"} onChanged={() => refetch({ requestPolicy: "network-only" })} />
+              </Card>
             </div>
-          </section>
-        ) : null}
-
-        {step === 6 ? (
-          <section className="mt-2">
-            <h1 className="font-display text-3xl font-extrabold text-ink">Add your profile picture</h1>
-            <p className="mt-2 text-ink-muted">A clear photo of your face works best. You can add more or change it later in your profile.</p>
-            <Card className="mt-6 p-5">
-              <PhotoManager photos={photos} name={data?.me?.profile?.displayName ?? "You"} seed={data?.me?.profile?.avatarSeed ?? "me"} onChanged={() => refetch({ requestPolicy: "network-only" })} />
-            </Card>
-          </section>
-        ) : null}
-
-        {step === 7 ? (
-          <section className="mt-2">
-            <h1 className="font-display text-3xl font-extrabold text-ink">Looking good!</h1>
-            <Card className="mt-6 space-y-3 p-6 text-sm text-ink">
-              <p>
-                <strong>Location:</strong> {city}, {countryName(countryCode)}
+            <div>
+              <h2 className="font-display text-2xl font-extrabold text-ink">Give people something to talk about</h2>
+              <p className="mt-1 text-ink-muted">Answer as many as you like, even all of them (at least one). Good answers make great conversation starters.</p>
+              <Card className="mt-4 px-5">
+                <Switch
+                  checked={skipPrompts}
+                  onCheckedChange={setSkipPrompts}
+                  label="Prefer not to answer"
+                  description="I'd rather talk directly to people I like and get to know them in chat. You can add answers later in your profile."
+                />
+              </Card>
+              <div className={cn("mt-4 space-y-3 transition", skipPrompts && "pointer-events-none opacity-40 blur-[1px]")}>
+                {(data?.profilePromptCatalogue ?? []).map((p) => (
+                  <Field key={p.key} label={p.prompt}>
+                    {(f) => <Input {...f} disabled={skipPrompts} maxLength={300} value={prompts[p.key] ?? ""} onChange={(e) => setPrompts((v) => ({ ...v, [p.key]: e.target.value }))} placeholder="Your answer…" />}
+                  </Field>
+                ))}
+              </div>
+            </div>
+            <div className="text-sm text-ink-muted">
+              <p className="flex items-center gap-2">
+                <Sparkles className="size-4 text-accent-ink" /> Next up: discover your Love DNA.
               </p>
-              <p>
-                <strong>Looking for:</strong> {intentions.map((i) => INTENTION_INFO[i].label).join(", ")}
+              <p className="mt-2">
+                By finishing, you confirm you accept our{" "}
+                <Link href="/terms" target="_blank" className="font-semibold underline">
+                  Terms
+                </Link>
+                ,{" "}
+                <Link href="/community-guidelines" target="_blank" className="font-semibold underline">
+                  Community Guidelines
+                </Link>{" "}
+                and{" "}
+                <Link href="/privacy" target="_blank" className="font-semibold underline">
+                  Privacy Policy
+                </Link>
+                .
               </p>
-              <p>
-                <strong>Connection energy:</strong> {energy.sort((a, b) => a - b).map((l) => ENERGY_LEVELS[l - 1]!.label).join(", ") || "Not set"}
-              </p>
-              <p>
-                <strong>Modes:</strong> {[dating && "Dating", friendship && "Friendship & activities"].filter(Boolean).join(" + ")}
-              </p>
-              <p>
-                <strong>Interests:</strong> {interestIds.length} selected · <strong>Prompts:</strong> {answeredPrompts.length} answered · <strong>Photos:</strong> {photos.length}
-              </p>
-            </Card>
-            <p className="mt-4 flex items-center gap-2 text-sm text-ink-muted">
-              <Sparkles className="size-4 text-accent-ink" /> Next up: discover your Love DNA.
-            </p>
-            {submitState.error ? <div className="mt-4"><ErrorNotice message={errorMessage(submitState.error)} /></div> : null}
+            </div>
+            {submitState.error ? <ErrorNotice message={errorMessage(submitState.error)} /> : null}
           </section>
         ) : null}
 
         <div className="mt-10 flex items-center justify-between">
-          <Button variant="ghost" onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0}>
+          <Button variant="ghost" onClick={() => setStep((n) => Math.max(0, n - 1))} disabled={step === 0}>
             <ArrowLeft /> Back
           </Button>
           {step < STEPS.length - 1 ? (
-            <Button variant="accent" className="onboarding-next" onClick={() => setStep((s) => s + 1)} disabled={!canContinue}>
-              {step === 6 && photos.length === 0 ? "Skip for now" : "Continue"} <ArrowRight />
+            <Button variant="accent" className="onboarding-next" onClick={() => setStep((n) => n + 1)} disabled={!canContinue}>
+              Continue <ArrowRight />
             </Button>
           ) : (
-            <Button variant="accent" size="lg" className="onboarding-next" onClick={finish} disabled={submitState.fetching}>
+            <Button variant="accent" size="lg" className="onboarding-next" onClick={finish} disabled={submitState.fetching || !canContinue}>
               {submitState.fetching ? <Loader2 className="animate-spin" /> : <Check />} Finish
             </Button>
           )}

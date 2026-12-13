@@ -77,9 +77,8 @@ export function MarketingFooter() {
         </div>
         <div className="mt-14 flex flex-col gap-3 border-t border-ink/25 pt-6 text-xs text-ink-muted sm:flex-row sm:justify-between">
           <p>
-            © <CopyrightYear /> SoftLifeMatch. Built in Nigeria for the world.
+            © <CopyrightYear /> SoftLifeMatch. Open to adults everywhere.
           </p>
-          <p>Legal pages are drafts pending professional legal review.</p>
         </div>
       </div>
     </footer>

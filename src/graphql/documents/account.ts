@@ -23,3 +23,11 @@ export { NotificationsDocument as NotificationsQuery } from "../generated/docs/N
 export { MarkNotificationReadDocument as MarkNotificationReadMutation } from "../generated/docs/MarkNotificationReadDocument";
 export { NotificationReceivedDocument as NotificationReceivedSubscription } from "../generated/docs/NotificationReceivedDocument";
 export { UnreadCountsDocument as UnreadCountsQuery } from "../generated/docs/UnreadCountsDocument";
+export { LocationSharingDocument as LocationSharingQuery } from "../generated/docs/LocationSharingDocument";
+export { SetMyLocationDocument as SetMyLocationMutation } from "../generated/docs/SetMyLocationDocument";
+export { ClearMyLocationDocument as ClearMyLocationMutation } from "../generated/docs/ClearMyLocationDocument";
+export { TwoFactorStatusDocument as TwoFactorStatusQuery } from "../generated/docs/TwoFactorStatusDocument";
+export { StartTwoFactorSetupDocument as StartTwoFactorSetupMutation } from "../generated/docs/StartTwoFactorSetupDocument";
+export { ConfirmTwoFactorSetupDocument as ConfirmTwoFactorSetupMutation } from "../generated/docs/ConfirmTwoFactorSetupDocument";
+export { DisableTwoFactorDocument as DisableTwoFactorMutation } from "../generated/docs/DisableTwoFactorDocument";
+export { RegenerateRecoveryCodesDocument as RegenerateRecoveryCodesMutation } from "../generated/docs/RegenerateRecoveryCodesDocument";

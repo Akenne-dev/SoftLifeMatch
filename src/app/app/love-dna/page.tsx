@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Card, Chip, ErrorNotice, Progress, Skeleton } from "@/components/ui/primitives";
 import { errorMessage } from "@/graphql/client";
 import { CalculateLoveDnaMutation, LoveDnaQuery, SubmitLoveDnaAnswersMutation, UpdateLoveDnaPrivacyMutation } from "@/graphql/documents/engage";
-import { cn } from "@/lib/utils";
+import { cn, dimOthers } from "@/lib/utils";
 
 type Answer = { value?: string | null; values?: string[] | null; scale?: number | null };
 
@@ -90,7 +90,7 @@ export default function LoveDnaPage() {
             <div>
               <div className="flex justify-between gap-2" role="radiogroup" aria-label={q.prompt}>
                 {[1, 2, 3, 4, 5].map((n) => (
-                  <button key={n} role="radio" aria-checked={a.scale === n} onClick={() => set({ scale: n })} className={cn("grid size-12 place-items-center rounded-full border-2 font-display text-lg font-bold transition sm:size-14", a.scale === n ? "border-accent-strong bg-accent-strong text-white" : "border-ink/15 text-ink hover:border-ink/35")}>
+                  <button key={n} role="radio" aria-checked={a.scale === n} onClick={() => set({ scale: n })} className={cn("grid size-12 place-items-center rounded-full border-2 font-display text-lg font-bold transition sm:size-14", a.scale === n ? "border-accent-strong bg-accent-strong text-white" : "border-ink/15 text-ink hover:border-ink/35", dimOthers(a.scale !== undefined, a.scale === n))}>
                     {n}
                   </button>
                 ))}
@@ -115,7 +115,7 @@ export default function LoveDnaPage() {
           ) : (
             <div className="grid grid-cols-1 gap-2" role="radiogroup" aria-label={q.prompt}>
               {q.choices.map((c) => (
-                <button key={c.value} role="radio" aria-checked={a.value === c.value} onClick={() => set({ value: c.value })} className={cn("rounded-2xl border-2 px-4 py-3 text-left font-semibold transition", a.value === c.value ? "border-accent-strong bg-accent-soft text-accent-ink" : "border-ink/10 text-ink hover:border-ink/25")}>
+                <button key={c.value} role="radio" aria-checked={a.value === c.value} onClick={() => set({ value: c.value })} className={cn("rounded-2xl border-2 px-4 py-3 text-left font-semibold transition", a.value === c.value ? "border-accent-strong bg-accent-soft text-accent-ink" : "border-ink/10 text-ink hover:border-ink/25", dimOthers(a.value !== undefined, a.value === c.value))}>
                   {c.label}
                 </button>
               ))}

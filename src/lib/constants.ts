@@ -80,8 +80,8 @@ export const ENERGY_LEVELS: { level: number; label: string; description: string 
 export const GENDERS = ["WOMAN", "MAN", "NON_BINARY", "OTHER"] as const;
 export type Gender = (typeof GENDERS)[number];
 export const GENDER_LABEL: Record<Gender, string> = {
-  WOMAN: "Woman",
-  MAN: "Man",
+  WOMAN: "Female",
+  MAN: "Male",
   NON_BINARY: "Non-binary",
   OTHER: "Self-described",
 };
@@ -192,11 +192,9 @@ export function countryName(code: string): string {
   return new Intl.DisplayNames(["en"], { type: "region" }).of(code) ?? code;
 }
 
-/** Nigeria first (our main audience), then everywhere else alphabetically. */
+/** Every country, alphabetically. */
 export function countryOptions(): { code: string; name: string }[] {
-  return COUNTRY_CODES.map((code) => ({ code, name: countryName(code) })).sort((a, b) =>
-    a.code === "NG" ? -1 : b.code === "NG" ? 1 : a.name.localeCompare(b.name),
-  );
+  return COUNTRY_CODES.map((code) => ({ code, name: countryName(code) })).sort((a, b) => a.name.localeCompare(b.name));
 }
 
 export const SUPPORTED_COUNTRIES = [
