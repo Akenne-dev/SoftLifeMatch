@@ -328,7 +328,7 @@ export default function OnboardingPage() {
                   description="I'd rather talk directly to people I like and get to know them in chat. You can add answers later in your profile."
                 />
               </Card>
-              <div className={cn("mt-4 space-y-3 transition", skipPrompts && "pointer-events-none opacity-40 blur-[1px]")}>
+              <div className={cn("mt-4 space-y-3 transition", skipPrompts && "pointer-events-none opacity-45 grayscale")}>
                 {(data?.profilePromptCatalogue ?? []).map((p) => (
                   <Field key={p.key} label={p.prompt}>
                     {(f) => <Input {...f} disabled={skipPrompts} maxLength={300} value={prompts[p.key] ?? ""} onChange={(e) => setPrompts((v) => ({ ...v, [p.key]: e.target.value }))} placeholder="Your answer…" />}

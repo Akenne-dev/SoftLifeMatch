@@ -6,11 +6,12 @@ export function cn(...inputs: ClassValue[]): string {
 }
 
 /**
- * For a question with one answer: once something is chosen, the other options fade and blur a little
- * so the choice stands out. They stay clickable (and clear up on hover or focus) in case someone changes their mind.
+ * For a question with one answer: once something is chosen, the other options grey out, the same look as
+ * interests that can no longer be picked. They stay clickable (and clear up on hover or focus) so the
+ * answer can be changed. The "!" lets the grey win over card backgrounds.
  */
 export function dimOthers(somethingChosen: boolean, thisOne: boolean): string {
-  return somethingChosen && !thisOne ? "opacity-55 blur-[0.6px] hover:opacity-100 hover:blur-0 focus-visible:opacity-100 focus-visible:blur-0" : "";
+  return somethingChosen && !thisOne ? "border-ink/5! bg-ink/10! shadow-none opacity-45 grayscale hover:opacity-100 hover:grayscale-0 focus-visible:opacity-100 focus-visible:grayscale-0" : "";
 }
 
 export function initials(name: string): string {
