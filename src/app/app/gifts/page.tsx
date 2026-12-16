@@ -87,7 +87,7 @@ export default function GiftsPage() {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.05fr_1fr] lg:gap-5">
         <section className="relative overflow-hidden rounded-[var(--radius-card)] bg-gradient-to-br from-[#8E1A3A] via-[#7A1530] to-[#5E0F25] p-5 text-white shadow-soft sm:p-6">
           <div className="relative z-10 sm:max-w-[66%]">
-            <h2 className="section-title flex items-center gap-3 whitespace-nowrap">
+            <h2 className="section-title flex items-center gap-3 whitespace-nowrap text-white!">
               <CalendarDays aria-hidden className="size-7 shrink-0 opacity-90" /> Weekly free gifts <span aria-hidden>🎁</span>
             </h2>
             <p className="mt-2 text-sm text-white/85 sm:pl-10 sm:text-base">
