@@ -16,7 +16,20 @@ export function watchErrors(page: Page): string[] {
 
 export async function expectNoSidewaysScroll(page: Page) {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  expect(overflow, `horizontal overflow on ${page.url()}`).toBeLessThanOrEqual(1);
+  const wide =
+    overflow > 1
+      ? await page.evaluate(() =>
+          [...document.querySelectorAll("body *")]
+            .filter((el) => {
+              if (el.getBoundingClientRect().right <= window.innerWidth + 1) return false;
+              for (let up = el.parentElement; up && up !== document.body; up = up.parentElement) if (getComputedStyle(up).overflowX !== "visible") return false;
+              return true;
+            })
+            .slice(-6)
+            .map((el) => `<${el.tagName.toLowerCase()} class="${el.getAttribute("class") ?? ""}"> ${(el.textContent ?? "").trim().slice(0, 40)} → ${Math.round(el.getBoundingClientRect().right)}`),
+        )
+      : [];
+  expect(overflow, `horizontal overflow on ${page.url()}\n${wide.join("\n")}`).toBeLessThanOrEqual(1);
 }
 
 /** Text that can actually be read: contrast against the nearest solid background. */

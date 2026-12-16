@@ -2,7 +2,7 @@
 
 import { ArrowLeft, ArrowRight, Check, Heart, Loader2, Sparkles, Users } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 import { useMutation, useQuery } from "urql";
 import { CityField, CountryField } from "@/components/app/location-fields";
@@ -56,9 +56,11 @@ export default function OnboardingPage() {
   const [prompts, setPrompts] = useState<Record<string, string>>({});
   const [skipPrompts, setSkipPrompts] = useState(false);
 
+  // Set while the Finish button is doing its own page load, so only one navigation happens.
+  const finishing = useRef(false);
   useEffect(() => {
     // A full page load, so nothing remembered from before onboarding can send the person back here.
-    if (data?.me?.onboardingCompleted) window.location.replace("/app");
+    if (data?.me?.onboardingCompleted && !finishing.current) window.location.replace("/app");
   }, [data]);
 
   // One intention. Romantic ones switch dating on; friendship stays open so everyone can be found.
@@ -99,6 +101,7 @@ export default function OnboardingPage() {
       sameCountryOnly: false,
       acceptableIntentions: [],
     });
+    finishing.current = true;
     const res = await submit({
       input: {
         profile: {
@@ -122,7 +125,7 @@ export default function OnboardingPage() {
     if (res.data) {
       toast.success("You're all set! Welcome to SoftLifeMatch.");
       window.location.assign("/app");
-    }
+    } else finishing.current = false;
   }
 
   if (fetching && !data)

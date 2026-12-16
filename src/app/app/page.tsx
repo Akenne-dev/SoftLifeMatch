@@ -195,7 +195,7 @@ export default function HomePage() {
           <p className="whitespace-nowrap font-display text-3xl font-extrabold text-ink">₦{Math.round(data.mySoftCash.balance).toLocaleString("en-NG")}</p>
         </div>
         <p className="hidden max-w-xs text-sm text-ink/80 2xl:block">Dash friends, spray at owambe and climb the weekly leaderboard. Tops up every Monday.</p>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button asChild variant="coral">
             <Link href="/app/softcash">
               <span aria-hidden className="text-lg leading-none">💵</span> Dash someone
