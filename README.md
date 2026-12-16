@@ -1,8 +1,6 @@
 <div align="center">
 
-<img src="public/brand/app-icon-1024.png" alt="" width="96" />
-
-# SoftLifeMatch
+<h1><img src="docs/images/wordmark/banner-two-tone.png" alt="SoftLifeMatch" width="100%" /></h1>
 
 ### Meet people. Catch vibes. Find your person.
 
