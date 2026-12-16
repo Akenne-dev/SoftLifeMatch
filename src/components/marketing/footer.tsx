@@ -1,6 +1,7 @@
 import { AtSign, Globe, Mail } from "lucide-react";
 import { cacheLife } from "next/cache";
 import Link from "next/link";
+import { LandingWordmark } from "./landing-wordmark";
 import { Logo } from "./logo";
 
 const COLUMNS = [
@@ -81,6 +82,7 @@ export function MarketingFooter() {
           </p>
         </div>
       </div>
+      <LandingWordmark />
     </footer>
   );
 }
