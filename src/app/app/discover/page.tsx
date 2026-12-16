@@ -140,7 +140,7 @@ export default function DiscoverPage() {
   const personCard = (c: DiscoveryCardFieldsFragment, layout: "tile" | "wide") => (
     <DiscoverPersonCard key={c.profile.id + c.mode} card={c} layout={layout} busy={busy} onLike={(m) => void onLike(c, m)} onPass={() => void onPass(c)} onExplain={() => setExplain({ id: c.profile.id, mode: c.mode })} />
   );
-  const arrow = "absolute top-1/2 z-20 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-surface text-ink shadow-lift transition hover:scale-105";
+  const arrow = "absolute top-1/2 z-20 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-[var(--brand-wine)] text-white shadow-lift transition hover:scale-105";
 
   return (
     <div data-mode={mode} className="space-y-8">
