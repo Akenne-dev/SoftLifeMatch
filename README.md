@@ -21,17 +21,17 @@ For adults (18+), everywhere.
 
 Most apps show you a list of faces. SoftLifeMatch helps you meet people **safely, on your own terms, and gives you something to do together**.
 
-| | Feature | What happens |
-|---|---|---|
-| 🧪 | **Chemistry Mode** | A blind introduction. Answer questions together first; photos and names appear only if you **both** agree. |
-| 🧬 | **Love DNA** | A short quiz becomes a card about how you love, which you can share or compare with a connection. |
-| 🌅 | **Golden Hour** | Every day from 7pm, one handpicked person is revealed until midnight. |
-| 🎉 | **Owambe Hour** | A Saturday-night party where everyone claims bonus SoftCash. |
-| 💵 | **SoftCash** | Play money to dash, spray and shower on people. It is not real money. |
-| 🫶 | **Double Dates** | Team up with a friend and meet another pair. |
-| 🤝 | **Go Together** | Pick a real event and find people to go with. |
-| 💘 | **Cupid AI** | Bio ideas, conversation starters and date ideas. It never sends anything for you. |
-| 🛟 | **Safety check-ins** | Set a check-in for a date. If you don't confirm you're safe, your trusted contact is emailed. |
+| Feature | What happens |
+|---|---|
+| **Chemistry Mode** | A blind introduction. Answer questions together first; photos and names appear only if you **both** agree. |
+| **Love DNA** | A short quiz becomes a card about how you love, which you can share or compare with a connection. |
+| **Golden Hour** | Every day from 7pm, one handpicked person is revealed until midnight. |
+| **Owambe Hour** | A Saturday-night party where everyone claims bonus SoftCash. |
+| **SoftCash** | Play money to dash, spray and shower on people. It is not real money. |
+| **Double Dates** | Team up with a friend and meet another pair. |
+| **Go Together** | Pick a real event and find people to go with. |
+| **Cupid AI** | Bio ideas, conversation starters and date ideas. It never sends anything for you. |
+| **Safety check-ins** | Set a check-in for a date. If you don't confirm you're safe, your trusted contact is emailed. |
 
 ## The home page
 
